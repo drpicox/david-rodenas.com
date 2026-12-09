@@ -45,4 +45,13 @@ describe("what an agent is told of a file it has just edited", () => {
     const working = readHistory(JSON.stringify(encodeHistory([...STEPS, { ...step("working", 5, ["platform/page/page.ts"]), commit: { sha: "working", date: "2026-09-05T10:00:00+02:00", subject: "not committed yet" } }])));
     expect(editNoteOf(working)("platform/page/page.ts")).toContain("platform/page/page.ts changed 4 times since it was written, in the history to ddddddd and what is not committed yet.");
   });
+
+  it("says the history goes to the last commit when nothing in the source is waiting to be committed", () => {
+    const clean = readHistory(JSON.stringify(encodeHistory([...STEPS, { ...step("working", 5, []), commit: { sha: "working", date: "2026-09-05T10:00:00+02:00", subject: "not committed yet" } }])));
+    expect(editNoteOf(clean)("platform/page/page.ts")).toContain("platform/page/page.ts changed 3 times since it was written, in the history to ddddddd.");
+  });
+
+  it("says nothing at all from a history with no commit in it", () => {
+    expect(editNoteOf(readHistory(JSON.stringify(encodeHistory([]))))("platform/page/page.ts")).toBeNull();
+  });
 });

@@ -1,3 +1,4 @@
+import type { Change } from "./History";
 import { plural } from "./plural";
 import { reachedByOf } from "./reachedByOf";
 import type { HistoryRead } from "./readHistory";
@@ -10,10 +11,16 @@ const PARTNERS = 4;
 /** What the history tool calls the work not committed yet, when it reads it in as one more commit. */
 const WORKING = "working";
 
-/** How far the history goes: its last commit, or, where the last is the work not committed yet, the commit before and that. */
+/** Whether a commit did anything to the source: the work not committed yet may touch none of it. */
+function didAnything(change: Change | undefined): boolean {
+  return change !== undefined && [change.added, change.removed, change.moved, change.resized, change.retyped, change.changed, change.linked, change.unlinked].some((each) => each.length > 0);
+}
+
+/** How far the history goes: its last commit, or, where the last is the work not committed yet and it did something, the commit before and that. */
 function upToOf(read: HistoryRead, at: number): string {
   const [last, before] = [read.history.commits[at], read.history.commits[at - 1]];
   if (last?.sha !== WORKING) return last?.sha ?? "";
+  if (!didAnything(read.history.changes[at])) return before?.sha ?? "";
   return before ? `${before.sha} and what is not committed yet` : "what is not committed yet";
 }
 
@@ -61,7 +68,8 @@ function threadsByFile(threads: readonly Thread[]): Map<number, Thread[]> {
 export function editNoteOf(read: HistoryRead): (path: string) => string | null {
   const at = read.snapshots.length - 1;
   const snapshot = read.snapshots[at];
-  if (!snapshot || !read.history.commits[at]) return () => null;
+  // A snapshot stands for each commit: with none, the history has nothing to say.
+  if (!snapshot) return () => null;
   const upTo = upToOf(read, at);
   const byPath = new Map(snapshot.modules.map((module) => [module.path, module.id]));
   const pathOf = new Map(snapshot.modules.map((module) => [module.id, module.path]));

@@ -15,7 +15,9 @@ import { basename, dirname, join, resolve } from "node:path";
  * node, with nothing to start, so it takes a moment and not seconds. Notes
  * older than HEAD are written again in the background; meanwhile, and of a
  * file they do not know yet, the agent is told the rules every file keeps,
- * and whether a test imports it yet. What it decides is decided in
+ * and whether a test imports it yet — and, when writing them again failed,
+ * what the history tool said, once to each agent for each file, since that
+ * is news even of a file it heard the rules of. What it decides is decided in
  * src/features/architecture and tested there: here, only what it reads and
  * writes. Whatever goes wrong, it says nothing at all — a note that cannot be
  * written is no reason to trouble an edit, still less with a stack trace.
@@ -96,26 +98,31 @@ try {
   const path = sourcePathOf(root, input.tool_input?.file_path ?? "", real);
   if (path) {
     const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-    const named = ["claude-notes.json", "claude-history.json", "claude-notes.refresh", "claude-said.json", "logs/HEAD"];
-    const [notes, history, started, said, moved] = git("rev-parse", ...named.flatMap((name) => ["--git-path", name]))
+    const named = ["claude-notes.json", "claude-history.json", "claude-notes.refresh", "claude-notes.failed", "claude-said.json", "logs/HEAD"];
+    const [notes, history, started, failed, said, moved] = git("rev-parse", ...named.flatMap((name) => ["--git-path", name]))
       .trim()
       .split("\n")
       .map((found) => resolve(root, found));
     const now = Date.now();
     // When HEAD last moved is when its log was last written; a repository that keeps none has the time of its last commit.
-    const plan = notesPlanOf({ writtenAt: mtimeOf(notes), headMovedAt: mtimeOf(moved) ?? Number(git("log", "-1", "--format=%ct")) * 1_000, refreshStartedAt: mtimeOf(started), now });
+    const headMovedAt = mtimeOf(moved) ?? Number(git("log", "-1", "--format=%ct")) * 1_000;
+    const plan = notesPlanOf({ writtenAt: mtimeOf(notes), headMovedAt, refreshStartedAt: mtimeOf(started), refreshFailedAt: mtimeOf(failed), now });
+    // What the last try said, read before another starts over it.
+    const failure = plan.failed ? textOf(failed).trim().split("\n")[0] : "";
     if (plan.refresh) {
       writeFileSync(started, `${now}\n`);
-      spawn(process.execPath, ["tools/architecture-history.mjs", "--out", history, "--notes", notes, "--with-working-tree"], { cwd: root, detached: true, stdio: "ignore" })
+      spawn(process.execPath, [".claude/hooks/refresh-notes.mjs", history, notes, failed], { cwd: root, detached: true, stdio: "ignore" })
         .on("error", () => {})
         .unref();
     }
     const known = plan.read ? readJson(notes)?.[path] : undefined;
+    const kind = typeof known === "string" ? "history" : plan.failed ? "failed" : "rules";
     // A subagent's hook is handed its session's transcript and not its own, so only the main agent's compactions can be seen.
     const listener = { session: input.session_id, agent: input.agent_id, compactions: input.agent_id ? 0 : compactionsIn(textOf(input.transcript_path)) };
-    const { say, said: remembered } = onceToEachAgent(readJson(said), listener, `${typeof known === "string" ? "history" : "rules"} ${path}`);
+    const { say, said: remembered } = onceToEachAgent(readJson(said), listener, `${kind} ${path}`);
     if (say) {
-      const note = typeof known === "string" ? known : rulesNoteOf(path, await testedOf(join(root, "src"), path), plan.read ? "new" : "stale");
+      const why = plan.read ? "new" : plan.failed ? { failed: failure } : "stale";
+      const note = typeof known === "string" ? known : rulesNoteOf(path, await testedOf(join(root, "src"), path), why);
       writeWhole(said, `${JSON.stringify(remembered)}\n`);
       process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: note } }));
     }

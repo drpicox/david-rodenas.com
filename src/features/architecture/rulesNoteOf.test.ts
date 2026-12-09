@@ -6,8 +6,12 @@ describe("what an agent is told of a file the history cannot speak of yet", () =
 
   it("says the file is new to the history, and the rules every file keeps", () => {
     expect(note).toMatch(/^features\/lcars\/codeOf\.ts is new to the history; like every file, it keeps what architecture\.test\.ts holds at the commit: /);
-    expect(note).toContain("architecture.test.ts");
-    expect(note).toContain("one value export, named after the file (codeOf)");
+    expect(note).toContain("at most one value export");
+  });
+
+  it("asks for no value export where there may be none, and says the name is CLAUDE.md's to ask, since the test does not look at it", () => {
+    expect(rulesNoteOf("main.ts", true, "new")).toContain("holds at the commit: at most one value export;");
+    expect(note).toContain("and, as CLAUDE.md asks, the value it exports, if any, is named after it (codeOf).");
   });
 
   it("keeps the DOM out of a file outside browser/, and lets one inside it, or the page's first script, touch it", () => {
@@ -29,5 +33,12 @@ describe("what an agent is told of a file the history cannot speak of yet", () =
 
   it("says, while what the history knows of a file is brought up to date after a commit, that the rules come instead", () => {
     expect(rulesNoteOf("platform/workbench/browser/Workbench.ts", true, "stale")).toMatch(/^What the history knows of platform\/workbench\/browser\/Workbench\.ts is being brought up to date in the background; meanwhile, like every file, it keeps what architecture\.test\.ts holds at the commit: /);
+  });
+
+  it("says, when bringing it up to date failed, what the history tool said, and that it is being tried again", () => {
+    const failed = rulesNoteOf("platform/workbench/browser/Workbench.ts", true, { failed: "SyntaxError: Unexpected token (3:7)" });
+    expect(failed).toMatch(
+      /^What the history knows of platform\/workbench\/browser\/Workbench\.ts could not be brought up to date in the background — tools\/architecture-history\.mjs said "SyntaxError: Unexpected token \(3:7\)" — and is being tried again; meanwhile, like every file, it keeps /,
+    );
   });
 });

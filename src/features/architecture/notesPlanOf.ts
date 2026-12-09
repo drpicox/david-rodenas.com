@@ -6,6 +6,8 @@ export interface NotesTimes {
   readonly headMovedAt: number;
   /** When they were last set to be written again; none, if never. */
   readonly refreshStartedAt?: number;
+  /** When writing them again last ended in failure; none, if it never did, or did well since. */
+  readonly refreshFailedAt?: number;
   readonly now: number;
 }
 
@@ -13,16 +15,22 @@ export interface NotesTimes {
 const PATIENCE = 60_000;
 
 /**
- * Whether the notes are read, and whether they are set to be written again.
- * Notes written since HEAD last moved are read as they are, though the files
- * have changed since: what a file changes with, and what needs it, move
- * slowly, and the check writes them again whenever it runs. Notes older than
- * HEAD are not read, since the history they come from is short of a commit at
- * least, and are written again, once: not again while the rewriting begun
- * since may still be under way.
+ * Whether the notes are read, whether they are set to be written again, and
+ * whether the last try to write them failed. Notes written since HEAD last
+ * moved are read as they are, though the files have changed since: what a
+ * file changes with, and what needs it, move slowly, and the check writes
+ * them again whenever it runs. Notes older than HEAD are not read, since the
+ * history they come from is short of a commit at least — and of notes written
+ * in the very moment it moved, a coarse clock cannot tell which came first —
+ * and are written again, once: not again while the rewriting begun since may
+ * still be under way. A rewriting that failed is said, and tried again at the
+ * next edit, which may have mended what it failed on.
  */
-export function notesPlanOf(times: NotesTimes): { readonly read: boolean; readonly refresh: boolean } {
-  const fresh = times.writtenAt !== undefined && times.writtenAt >= times.headMovedAt;
-  const underway = times.refreshStartedAt !== undefined && times.refreshStartedAt >= times.headMovedAt && times.now - times.refreshStartedAt < PATIENCE;
-  return { read: fresh, refresh: !fresh && !underway };
+export function notesPlanOf(times: NotesTimes): { readonly read: boolean; readonly refresh: boolean; readonly failed: boolean } {
+  const { writtenAt, headMovedAt, refreshStartedAt, refreshFailedAt, now } = times;
+  const fresh = writtenAt !== undefined && writtenAt > headMovedAt;
+  const begun = refreshStartedAt !== undefined && refreshStartedAt > headMovedAt;
+  const failed = !fresh && begun && refreshFailedAt !== undefined && refreshFailedAt >= refreshStartedAt;
+  const underway = begun && !failed && now - refreshStartedAt < PATIENCE;
+  return { read: fresh, refresh: !fresh && !underway, failed };
 }
