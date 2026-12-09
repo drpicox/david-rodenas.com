@@ -229,19 +229,25 @@ try {
   const text = JSON.stringify(history);
   writeWhole(OUT, `${text}\n`);
 
+  // The history is written, and stands, whatever becomes of the notes: a check reads it, and says on its own that they could not be.
   if (NOTES) {
-    const { readHistory } = await vite.ssrLoadModule("/src/features/architecture/readHistory.ts");
-    const { editNoteOf } = await vite.ssrLoadModule("/src/features/architecture/editNoteOf.ts");
-    const noteOf = editNoteOf(readHistory(text));
-    const notes = Object.fromEntries(
-      played
-        .at(-1)
-        .graph.modules.filter((module) => !module.test)
-        .map((module) => [module.path, noteOf(module.path)])
-        .filter(([, note]) => note),
-    );
-    writeWhole(NOTES, `${JSON.stringify(notes)}\n`);
-    console.log(`${NOTES}: a note for each of ${Object.keys(notes).length} files`);
+    try {
+      const { readHistory } = await vite.ssrLoadModule("/src/features/architecture/readHistory.ts");
+      const { editNoteOf } = await vite.ssrLoadModule("/src/features/architecture/editNoteOf.ts");
+      const noteOf = editNoteOf(readHistory(text));
+      const notes = Object.fromEntries(
+        played
+          .at(-1)
+          .graph.modules.filter((module) => !module.test)
+          .map((module) => [module.path, noteOf(module.path)])
+          .filter(([, note]) => note),
+      );
+      writeWhole(NOTES, `${JSON.stringify(notes)}\n`);
+      console.log(`${NOTES}: a note for each of ${Object.keys(notes).length} files`);
+    } catch (error) {
+      console.error(`${NOTES} could not be written: ${error instanceof Error ? (error.stack ?? error.message) : error}`);
+      process.exitCode = 1;
+    }
   }
 
   // The lines the tests run, if `npm run coverage` has counted them: only for the last commit, which is the one they ran on.

@@ -18,6 +18,40 @@ const linesOf = (text, saying, count) =>
     .slice(0, count)
     .join("\n") || text.trim().split("\n").slice(-count).join("\n");
 
+/** Why something could not be done, in the words of what refused: git says it after the command it failed, and a stack's frames never do. */
+const whyOf = (error) =>
+  (error instanceof Error ? error.message : String(error))
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("at "))
+    .slice(0, 4)
+    .join("\n");
+
+/** The groups of the steps under way. */
+const underway = new Set();
+let watching = false;
+
+/**
+ * Steps that end with the check, if the check is ended first: Claude Code
+ * stops a hook out of its time, and so may a person, and a step in a group of
+ * its own would never hear of it — the tests would run on with no limit at
+ * all. Watched for from the first step on, and only then.
+ */
+function endingWithTheCheck(group) {
+  underway.add(group);
+  if (watching) return;
+  watching = true;
+  const stopAll = () => {
+    for (const each of underway) {
+      try {
+        process.kill(-each, "SIGKILL");
+      } catch {}
+    }
+  };
+  process.once("exit", stopAll);
+  for (const [signal, code] of [["SIGTERM", 143], ["SIGINT", 130], ["SIGHUP", 129]]) process.once(signal, () => process.exit(code));
+}
+
 /**
  * One step of the check, as a group of processes of its own, so that a step
  * out of time is stopped whole — the workers of the tests with it — and the
@@ -28,11 +62,14 @@ function step(root, command, args, seconds, env = process.env) {
     let output = "";
     let late = false;
     let timer;
+    const child = spawn(command, args, { cwd: root, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    if (child.pid) endingWithTheCheck(child.pid);
+    // A step stopped for its time may leave workers behind it, until they are killed: its group is ended with the check.
     const end = (result) => {
       clearTimeout(timer);
+      if (!late) underway.delete(child.pid);
       done(result);
     };
-    const child = spawn(command, args, { cwd: root, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
     const stop = (signal) => {
       try {
         process.kill(-child.pid, signal);
@@ -68,17 +105,28 @@ function writeWhole(file, text) {
  * real one, so only what changed is read again — and the real index left as
  * it was. Git reads the files and leaves a folder that is another checkout
  * alone, where reading every untracked path as a file once crashed the check.
+ * What git cannot add — a repository inside with no commit yet — it says why,
+ * and the check passes that on.
  */
 function stateOf(root, gitPath, run) {
   const [real, index] = [gitPath("index"), gitPath(`claude-index.${run}`)];
   try {
     if (existsSync(real)) copyFileSync(real, index);
     const env = { ...process.env, GIT_INDEX_FILE: index };
-    execFileSync("git", ["add", "-A"], { cwd: root, env, stdio: "ignore" });
+    execFileSync("git", ["add", "-A"], { cwd: root, env, stdio: ["ignore", "ignore", "pipe"] });
     return execFileSync("git", ["write-tree"], { cwd: root, env, encoding: "utf8" }).trim();
   } finally {
     rmSync(index, { force: true });
   }
+}
+
+/** What the step that writes the history left red: the history, which keeps the tests from running, or only the notes written after it. */
+function historyRedOf(written, historyWritten) {
+  if (written.ok) return "";
+  if (!historyWritten && written.late) return `The history did not finish in ${LIMITS.history} s, so the tests did not run: it counts as red.`;
+  if (!historyWritten) return `The history could not be written, so the tests did not run (node tools/architecture-history.mjs --out <file> --with-working-tree says why):\n${linesOf(written.output, /error/i, 6)}`;
+  if (written.late) return `The history was written, but the notes the hook after an edit reads did not finish in ${LIMITS.history} s: they count as red.`;
+  return `The history was written, but the notes the hook after an edit reads could not be (node tools/architecture-history.mjs --out <file> --notes <file> --with-working-tree says why):\n${linesOf(written.output, /error|could not/i, 6)}`;
 }
 
 /**
@@ -90,7 +138,9 @@ function stateOf(root, gitPath, run) {
  * the place of the last. A history from before a file moved does not know its
  * new path, and cannot see what it changes with. Beside it, the notes the hook
  * after an edit reads. A history that could not be written is red: the tests
- * would read an old one and judge by it.
+ * would read an old one and judge by it. Notes that could not be written are
+ * red too, on their own: the history is written before them, whole, so the
+ * tests still run.
  */
 async function redOfChecks(root, gitPath, run) {
   const bin = (name) => join(root, "node_modules", ".bin", name);
@@ -100,17 +150,13 @@ async function redOfChecks(root, gitPath, run) {
       step(root, bin("tsc"), ["-b", "--noEmit"], LIMITS.typecheck),
       step(root, process.execPath, ["tools/architecture-history.mjs", "--out", history, "--notes", gitPath("claude-notes.json"), "--with-working-tree"], LIMITS.history),
     ]);
-    const historyWritten = written.ok && existsSync(history);
+    const historyWritten = existsSync(history);
     const tests = historyWritten ? await step(root, bin("vitest"), ["run", "--silent"], LIMITS.tests, { ...process.env, ARCHITECTURE_HISTORY: history }) : null;
     if (historyWritten) renameSync(history, gitPath("claude-history.json"));
     return (
       [
         typecheck.ok ? "" : typecheck.late ? `The type check did not finish in ${LIMITS.typecheck} s, and counts as red.` : `The type check is red:\n${typecheck.output.trim().split("\n").slice(0, 8).join("\n")}`,
-        historyWritten
-          ? ""
-          : written.late
-            ? `The history did not finish in ${LIMITS.history} s, so the tests did not run: it counts as red.`
-            : `The history could not be written, so the tests did not run (node tools/architecture-history.mjs --out <file> --with-working-tree says why):\n${linesOf(written.output, /error/i, 6)}`,
+        historyRedOf(written, historyWritten),
         !tests || tests.ok ? "" : tests.late ? `The tests did not finish in ${LIMITS.tests} s, and count as red.` : `The tests are red:\n${linesOf(tests.output, /×|FAIL|held, /, 12)}`,
       ]
         .filter(Boolean)
@@ -144,6 +190,6 @@ export async function redOf(root) {
     else writeWhole(green, state);
     return { state, red };
   } catch (error) {
-    return { state: null, red: `The check could not be made, and counts as red: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}` };
+    return { state: null, red: `The check could not be made, and counts as red: ${whyOf(error)}` };
   }
 }

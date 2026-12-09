@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { redOf } from "./green.mjs";
 
 /**
@@ -16,7 +17,8 @@ const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8"
 if (!git("status", "--porcelain").trim()) process.exit(0);
 
 const { state, red } = await redOf(root);
-const held = `${root}/${git("rev-parse", "--git-path", "claude-held").trim()}`;
+// Inside the repository's own folder git names the path from it; in another checkout of it, from the root of the disk.
+const held = resolve(root, git("rev-parse", "--git-path", "claude-held").trim());
 if (!red) {
   rmSync(held, { force: true });
   process.exit(0);
