@@ -8,7 +8,8 @@ import { basename, dirname, join, resolve } from "node:path";
  * changed, what it usually changes with — and, where no arrow joins the two,
  * whether a test holds what they agree on — what needs it, and the tests that
  * import it. The panel beside the picture, said at the moment it matters, and
- * once a session: the agent still has it the second time.
+ * once to each agent of a session: the agent still has it the second time,
+ * unless its conversation was compacted meanwhile.
  *
  * It reads the notes the check writes beside the history into .git, in plain
  * node, with nothing to start, so it takes a moment and not seconds. Notes
@@ -32,6 +33,15 @@ function real(path) {
 }
 
 const mtimeOf = (file) => statSync(file, { throwIfNoEntry: false })?.mtimeMs;
+
+/** A file's text, or none, for a file that is not there or not named. */
+function textOf(file) {
+  try {
+    return readFileSync(file, "utf8");
+  } catch {
+    return "";
+  }
+}
 
 function readJson(file) {
   try {
@@ -75,11 +85,12 @@ async function testedOf(src, path) {
 
 try {
   const input = JSON.parse(readFileSync(0, "utf8") || "{}");
-  const [{ sourcePathOf }, { notesPlanOf }, { rulesNoteOf }, { onceASession }] = await Promise.all([
+  const [{ sourcePathOf }, { notesPlanOf }, { rulesNoteOf }, { onceToEachAgent }, { compactionsIn }] = await Promise.all([
     import("../../src/features/architecture/sourcePathOf.ts"),
     import("../../src/features/architecture/notesPlanOf.ts"),
     import("../../src/features/architecture/rulesNoteOf.ts"),
-    import("../../src/features/architecture/onceASession.ts"),
+    import("../../src/features/architecture/onceToEachAgent.ts"),
+    import("../../src/features/architecture/compactionsIn.ts"),
   ]);
   const root = real(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
   const path = sourcePathOf(root, input.tool_input?.file_path ?? "", real);
@@ -100,7 +111,9 @@ try {
         .unref();
     }
     const known = plan.read ? readJson(notes)?.[path] : undefined;
-    const { say, said: remembered } = onceASession(readJson(said), input.session_id, `${typeof known === "string" ? "history" : "rules"} ${path}`);
+    // A subagent's hook is handed its session's transcript and not its own, so only the main agent's compactions can be seen.
+    const listener = { session: input.session_id, agent: input.agent_id, compactions: input.agent_id ? 0 : compactionsIn(textOf(input.transcript_path)) };
+    const { say, said: remembered } = onceToEachAgent(readJson(said), listener, `${typeof known === "string" ? "history" : "rules"} ${path}`);
     if (say) {
       const note = typeof known === "string" ? known : rulesNoteOf(path, await testedOf(join(root, "src"), path), plan.read ? "new" : "stale");
       writeWhole(said, `${JSON.stringify(remembered)}\n`);
