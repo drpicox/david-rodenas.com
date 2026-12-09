@@ -16,8 +16,7 @@ function onlyTypes(clauseIsTypeOnly: boolean, elements: readonly { isTypeOnly: b
  * pattern, so that an import written inside a string or a comment is not one,
  * and so that it can be told whether only a type was wanted.
  */
-export function importsOf(text: string): Import[] {
-  const file = ts.createSourceFile("source.ts", text, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
+export function importsOf(file: ts.SourceFile): Import[] {
   const found: Import[] = [];
   const visit = (node: ts.Node): void => {
     if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {

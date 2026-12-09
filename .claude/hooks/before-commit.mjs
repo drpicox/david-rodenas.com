@@ -10,7 +10,7 @@ import { redOf } from "./green.mjs";
 const input = JSON.parse(readFileSync(0, "utf8") || "{}");
 const command = input.tool_input?.command ?? "";
 if (!/\bgit\b[^;&|\n]*\bcommit\b/.test(command)) process.exit(0);
-const { red } = redOf(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
+const { red } = await redOf(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
 if (red)
   process.stdout.write(
     JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `Not committed: the source is red. Put it right, then commit.\n\n${red}` } }),

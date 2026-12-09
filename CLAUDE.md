@@ -42,7 +42,12 @@ traced, write the weaker sentence.
   `public/data/architecture.json`: the history the architecture page plays
   and the changes page reads. The deploy runs it, with `npm run coverage`, on
   every push, with the whole history checked out; run it here only to see the
-  page in dev. Its output is not committed back by the deploy
+  page in dev. Its output is not committed back by the deploy. `--out <file>`
+  writes the history there instead, `--with-working-tree` adds what is not
+  committed yet as one more commit, and `--notes <file>` writes beside it what
+  the agent is told after it edits each file of the source. Each text is read
+  once, however many commits hold it, and each file is written whole (under a
+  name of its own, then renamed): a second or two for the whole history
 - `node tools/shape-report.mjs [sha]` — how the shape of the source moved
   from a commit (or the one before the last) to the last, as markdown: the
   deploy writes it into the summary of its run. To be read; the ratchet is
@@ -160,17 +165,26 @@ talk to each other.
   source stands — box arrows against stability, the deepest core, the tallest
   stack, the files with something to run that no test imports. None may get
   worse; one that gets better is written in, in the same commit.
-- **The agent's harness.** `.claude/settings.json` holds two Claude Code
-  hooks. After every edit to a file of the source, the agent is told what the
-  history knows of it — how often it changed, what it changes with and
-  whether a test holds what they agree on, what needs it, the tests that
-  import it (`.claude/hooks/after-edit.mjs`). A commit is not let through,
-  and a turn cannot end, while the type check or the tests are red — the
-  history's checks read against the history as the deploy will write it, the
-  work not committed yet as one more commit (`before-commit.mjs`,
-  `stop-when-green.mjs`, both asking `green.mjs`; a state found green is
-  remembered in `.git/`, and the same red is held at the end of a turn at
-  most twice).
+- **The agent's harness.** `.claude/settings.json` holds three Claude Code
+  hooks. The first time in a session the agent edits a file of the source, it
+  is told what the history knows of it — how often it changed, what it changes
+  with and whether a test holds what they agree on, what needs it, the tests
+  that import it — read in plain node from the notes the last check wrote into
+  `.git/` (`.claude/hooks/after-edit.mjs`, a tenth of a second). Notes older
+  than HEAD are written again in the background; meanwhile, and of a file the
+  notes do not know yet, the agent is told the rules every file keeps and
+  whether a test imports it yet. What the hook decides is decided in
+  `src/features/architecture/` and tested there, in files that need nothing
+  of the source but types, so plain node loads them (`src/harness.test.ts`
+  holds that). A commit is not let through, and a turn cannot end, while the
+  type check or the tests are red — the history's checks read against the
+  history as the deploy will write it, the work not committed yet as one more
+  commit (`before-commit.mjs`, `stop-when-green.mjs`, both asking `green.mjs`:
+  the type check and the history at once, then the tests, each with a time
+  limit; a step out of time, or a history that could not be written, is red.
+  The state of the files is the tree `git add -A` would commit; one found
+  green is remembered in `.git/`, and the same red is held at the end of a
+  turn at most twice).
 - **A contract no import states is held by a test.** Two files of different
   boxes that changed together twice with no arrow joining them need a test
   that imports both (`platform/page/browser/pageContract.test.ts` is the

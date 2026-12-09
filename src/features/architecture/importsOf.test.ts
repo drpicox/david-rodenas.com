@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { importsOf } from "./importsOf";
+import { sourceFileOf } from "./sourceFileOf";
 
 describe("what a file imports, as the compiler reads it", () => {
   it("reads each import and re-export, and whether it needs a value or only a type", () => {
@@ -12,7 +13,7 @@ describe("what a file imports, as the compiler reads it", () => {
       'export type { H } from "./h";',
       'import "./styles.css";',
     ].join("\n");
-    expect(importsOf(source)).toEqual([
+    expect(importsOf(sourceFileOf(source))).toEqual([
       { specifier: "./a", typeOnly: false },
       { specifier: "./b", typeOnly: true },
       { specifier: "./c", typeOnly: true },
@@ -24,10 +25,10 @@ describe("what a file imports, as the compiler reads it", () => {
   });
 
   it("is not fooled by an import written in a string or a comment", () => {
-    expect(importsOf('// import { x } from "./x";\nconst s = \'import { y } from "./y"\';')).toEqual([]);
+    expect(importsOf(sourceFileOf('// import { x } from "./x";\nconst s = \'import { y } from "./y"\';'))).toEqual([]);
   });
 
   it("reads a dynamic import with a string in it", () => {
-    expect(importsOf('const m = await import("./later");')).toEqual([{ specifier: "./later", typeOnly: false }]);
+    expect(importsOf(sourceFileOf('const m = await import("./later");'))).toEqual([{ specifier: "./later", typeOnly: false }]);
   });
 });

@@ -12,3 +12,6 @@ coverage/
 
 # The year still running: asked for again every day, so never committed (see DECISIONS.md).
 public/data/*/running.json
+
+# Claude Code's worktrees, for agents working apart: other checkouts, never part of this one.
+.claude/worktrees/

@@ -21,7 +21,8 @@ try {
     ...readdirSync(".claude/hooks").filter((name) => name.endsWith(".mjs")).map((name) => `.claude/hooks/${name}`),
     "vite.config.ts",
   ];
-  const loaded = new Set(scripts.flatMap((file) => [...readFileSync(file, "utf8").matchAll(/["'`]\.?\/src\/([^"'`]+?)(?:\.ts)?["'`]/g)].map((found) => `${found[1]}.ts`)));
+  // By a path from the root, `/src/…`, or from where the script is, `../../src/…`, as a hook loads a file of the source in plain node.
+  const loaded = new Set(scripts.flatMap((file) => [...readFileSync(file, "utf8").matchAll(/["'`](?:\.{0,2}\/)+src\/([^"'`]+?)(?:\.ts)?["'`]/g)].map((found) => `${found[1]}.ts`)));
   process.stdout.write(renderUnrunReport(unrunOf(coverage, readGraph(readSources(resolve("src"))), loaded)));
 } finally {
   await vite.close();

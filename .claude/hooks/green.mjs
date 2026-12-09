@@ -1,18 +1,124 @@
-import { execFileSync, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { copyFileSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 /**
- * The history the checks read, as the deploy will write it once what is not
- * committed yet is: every commit, and then the working tree as one more,
- * written into .git and never into what is committed. A history from before a
- * file moved does not know its new path, and cannot see what it changes with.
+ * How long each step may take, in seconds, before it counts as red. Together
+ * they stay inside the five minutes a hook is given: a hook given up on lets
+ * the commit through, so a check out of time has to say so itself.
  */
-function historyOf(root, git) {
-  const fresh = `${root}/${git("rev-parse", "--git-path", "claude-history.json").trim()}`;
-  rmSync(fresh, { force: true });
-  spawnSync("node", ["tools/architecture-history.mjs", "--out", fresh, "--with-working-tree"], { cwd: root, encoding: "utf8" });
-  return existsSync(fresh) ? fresh : null;
+const LIMITS = { typecheck: 90, history: 60, tests: 180 };
+/** A step's output without the colours a terminal would show it in. */
+const plain = (text) => text.replace(/\x1b\[[0-9;]*m/g, "");
+/** The first lines of an output that say what went wrong — a stack's frames never do — or else its last lines. */
+const linesOf = (text, saying, count) =>
+  text
+    .split("\n")
+    .filter((line) => saying.test(line) && !/^\s+at /.test(line))
+    .slice(0, count)
+    .join("\n") || text.trim().split("\n").slice(-count).join("\n");
+
+/**
+ * One step of the check, as a group of processes of its own, so that a step
+ * out of time is stopped whole — the workers of the tests with it — and the
+ * check goes on to say so. Never rejects: what went wrong is in what it gives.
+ */
+function step(root, command, args, seconds, env = process.env) {
+  return new Promise((done) => {
+    let output = "";
+    let late = false;
+    let timer;
+    const end = (result) => {
+      clearTimeout(timer);
+      done(result);
+    };
+    const child = spawn(command, args, { cwd: root, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    const stop = (signal) => {
+      try {
+        process.kill(-child.pid, signal);
+      } catch {}
+    };
+    timer = setTimeout(() => {
+      late = true;
+      stop("SIGTERM");
+      setTimeout(() => stop("SIGKILL"), 5_000).unref();
+    }, seconds * 1_000);
+    child.stdout.on("data", (chunk) => (output += chunk));
+    child.stderr.on("data", (chunk) => (output += chunk));
+    // A command that cannot start says so with an error, and may close after it: the promise keeps the first.
+    child.once("error", (error) => end({ ok: false, late, output: error.message }));
+    child.once("close", (status) => end({ ok: status === 0 && !late, late, output: plain(output) }));
+  });
+}
+
+/** A file written whole: under a name of this run's first, then put in the old one's place, so a check running beside this one never reads half of it. */
+function writeWhole(file, text) {
+  const part = `${file}.${process.pid}.part`;
+  try {
+    writeFileSync(part, text);
+    renameSync(part, file);
+  } finally {
+    rmSync(part, { force: true });
+  }
+}
+
+/**
+ * The state of the files: the tree `git add -A` would commit, everything not
+ * ignored in it, hashed by git through an index of its own — a copy of the
+ * real one, so only what changed is read again — and the real index left as
+ * it was. Git reads the files and leaves a folder that is another checkout
+ * alone, where reading every untracked path as a file once crashed the check.
+ */
+function stateOf(root, gitPath, run) {
+  const [real, index] = [gitPath("index"), gitPath(`claude-index.${run}`)];
+  try {
+    if (existsSync(real)) copyFileSync(real, index);
+    const env = { ...process.env, GIT_INDEX_FILE: index };
+    execFileSync("git", ["add", "-A"], { cwd: root, env, stdio: "ignore" });
+    return execFileSync("git", ["write-tree"], { cwd: root, env, encoding: "utf8" }).trim();
+  } finally {
+    rmSync(index, { force: true });
+  }
+}
+
+/**
+ * The type check and the history at once, then the tests, which read the
+ * history: what is red, in a few lines each, or nothing. The history is the
+ * one the deploy will write once what is not committed yet is: every commit,
+ * and the working tree as one more, written into .git and never into what is
+ * committed, under a name of this run's while the tests read it, and then in
+ * the place of the last. A history from before a file moved does not know its
+ * new path, and cannot see what it changes with. Beside it, the notes the hook
+ * after an edit reads. A history that could not be written is red: the tests
+ * would read an old one and judge by it.
+ */
+async function redOfChecks(root, gitPath, run) {
+  const bin = (name) => join(root, "node_modules", ".bin", name);
+  const history = gitPath(`claude-history.${run}.json`);
+  try {
+    const [typecheck, written] = await Promise.all([
+      step(root, bin("tsc"), ["-b", "--noEmit"], LIMITS.typecheck),
+      step(root, process.execPath, ["tools/architecture-history.mjs", "--out", history, "--notes", gitPath("claude-notes.json"), "--with-working-tree"], LIMITS.history),
+    ]);
+    const historyWritten = written.ok && existsSync(history);
+    const tests = historyWritten ? await step(root, bin("vitest"), ["run", "--silent"], LIMITS.tests, { ...process.env, ARCHITECTURE_HISTORY: history }) : null;
+    if (historyWritten) renameSync(history, gitPath("claude-history.json"));
+    return (
+      [
+        typecheck.ok ? "" : typecheck.late ? `The type check did not finish in ${LIMITS.typecheck} s, and counts as red.` : `The type check is red:\n${typecheck.output.trim().split("\n").slice(0, 8).join("\n")}`,
+        historyWritten
+          ? ""
+          : written.late
+            ? `The history did not finish in ${LIMITS.history} s, so the tests did not run: it counts as red.`
+            : `The history could not be written, so the tests did not run (node tools/architecture-history.mjs --out <file> --with-working-tree says why):\n${linesOf(written.output, /error/i, 6)}`,
+        !tests || tests.ok ? "" : tests.late ? `The tests did not finish in ${LIMITS.tests} s, and count as red.` : `The tests are red:\n${linesOf(tests.output, /×|FAIL|held, /, 12)}`,
+      ]
+        .filter(Boolean)
+        .join("\n\n") || null
+    );
+  } finally {
+    rmSync(history, { force: true });
+  }
 }
 
 /**
@@ -21,32 +127,23 @@ function historyOf(root, git) {
  * nothing when it does, and what is red when it does not. A state of the files
  * once found green is remembered inside .git, so asking again of the same
  * state costs nothing — the hook before a commit and the one before the end of
- * a turn ask the same question, often of the same files.
+ * a turn ask the same question, often of the same files. A check that cannot
+ * be made at all is red too, with why: a check that fails must never be one
+ * that lets the commit through.
  */
-export function redOf(root) {
-  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 });
-  const untracked = git("ls-files", "--others", "--exclude-standard").split("\n").filter(Boolean);
-  const state = createHash("sha1")
-    .update(git("rev-parse", "HEAD"))
-    .update(git("diff", "HEAD"))
-    .update(untracked.map((file) => `${file}\0${existsSync(`${root}/${file}`) ? readFileSync(`${root}/${file}`, "utf8") : ""}`).join("\0"))
-    .digest("hex");
-  const green = `${root}/${git("rev-parse", "--git-path", "claude-green").trim()}`;
-  if (existsSync(green) && readFileSync(green, "utf8") === state) return { state, red: null };
-  const plain = (text) => text.replace(/\x1b\[[0-9;]*m/g, "");
-  const typecheck = spawnSync("npx", ["tsc", "-b", "--noEmit"], { cwd: root, encoding: "utf8" });
-  const history = historyOf(root, git);
-  const tests = spawnSync("npx", ["vitest", "run", "--silent"], { cwd: root, encoding: "utf8", env: { ...process.env, ...(history ? { ARCHITECTURE_HISTORY: history } : {}) } });
-  if (typecheck.status === 0 && tests.status === 0) {
-    writeFileSync(green, state);
-    return { state, red: null };
+export async function redOf(root) {
+  try {
+    const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 });
+    const gitPath = (name) => resolve(root, git("rev-parse", "--git-path", name).trim());
+    const run = `${process.pid}-${Date.now()}`;
+    const state = stateOf(root, gitPath, run);
+    const green = gitPath("claude-green");
+    if (existsSync(green) && readFileSync(green, "utf8") === state) return { state, red: null };
+    const red = await redOfChecks(root, gitPath, run);
+    if (red) rmSync(green, { force: true });
+    else writeWhole(green, state);
+    return { state, red };
+  } catch (error) {
+    return { state: null, red: `The check could not be made, and counts as red: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}` };
   }
-  rmSync(green, { force: true });
-  const red = [
-    typecheck.status !== 0 ? `The type check is red:\n${plain(typecheck.stdout).split("\n").slice(0, 8).join("\n")}` : "",
-    tests.status !== 0 ? `The tests are red:\n${plain(`${tests.stdout}${tests.stderr}`).split("\n").filter((line) => /×|FAIL|held, /.test(line)).slice(0, 12).join("\n")}` : "",
-  ]
-    .filter(Boolean)
-    .join("\n\n");
-  return { state, red };
 }

@@ -31,3 +31,21 @@ describe("the graph of the source", () => {
     expect(graph.dependencies.map((dependency) => dependency.to)).not.toContain("styles.css");
   });
 });
+
+describe("the graph of the source at many commits", () => {
+  it("reads each text once, however many commits or names it stands under, keeping what it found where the caller keeps it", () => {
+    const readings = new Map();
+    const before = readGraph(sources, readings);
+    const moved = sources.map((source) => (source.path === "platform/content/Page.ts" ? { ...source, path: "platform/content/Pages.ts" } : source));
+    const after = readGraph(moved, readings);
+    expect(readings.size).toBe(sources.length);
+    expect(after.modules.find((module) => module.path === "platform/content/Pages.ts")).toEqual({ ...before.modules.find((module) => module.path === "platform/content/Page.ts"), path: "platform/content/Pages.ts" });
+  });
+
+  it("takes what the caller kept of a text as read, without reading it again", () => {
+    const kept = new Map([["export const shell = 1;\n", { lines: 40, typesOnly: true, imports: [{ specifier: "./elsewhere", typeOnly: false }] }]]);
+    const graph = readGraph([{ path: "shell.ts", text: "export const shell = 1;\n" }, { path: "elsewhere.ts", text: "" }], kept);
+    expect(graph.modules[0]).toEqual({ path: "shell.ts", lines: 40, test: false, typesOnly: true });
+    expect(graph.dependencies).toEqual([{ from: "shell.ts", to: "elsewhere.ts", typeOnly: false }]);
+  });
+});

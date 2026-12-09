@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createServer } from "vite";
 
@@ -8,14 +8,17 @@ import { createServer } from "vite";
  * architecture page plays: `public/data/architecture.json`.
  *
  *   npm run coverage && node tools/architecture-history.mjs
- *   node tools/architecture-history.mjs --out <file> [--with-working-tree]
+ *   node tools/architecture-history.mjs --out <file> [--with-working-tree] [--notes <file>]
  *
  * With --out, the history alone goes to that file and public/data is left as
  * it is: for a check that wants the history as it now is without touching
  * what is committed. With --with-working-tree, what is not committed yet comes
  * after the last commit, as one more: the files as they are, the moves git
  * sees against the last commit. A check before a commit then reads the
- * history as the deploy will, once the commit is made.
+ * history as the deploy will, once the commit is made. With --notes, beside
+ * the history, what the agent is told after it edits each file of the source
+ * that is not a test, by its path in `src/`: the hook after an edit reads it
+ * in plain node, with nothing to start.
  *
  * With the coverage counted first, it also writes `public/data/coverage.json`:
  * how many of each file's lines the tests run, at the last commit.
@@ -24,15 +27,22 @@ import { createServer } from "vite";
  * commit and a build needs only one: the deploy checks out all of them and runs
  * it on every push, so the page is always the commit being published. Here it
  * is for seeing the page as it will be. The graph is read with the same code the
- * architecture test uses, loaded through vite so this tool needs nothing else.
+ * architecture test uses, loaded through vite so this tool needs nothing else —
+ * and without the site's own config, which loads every feature: slower, and
+ * broken whenever any of them is.
  *
  * The history is the main line's, each commit against the one before it on
  * that line: a branch's commits arrive with the merge that brought them. Taken
  * in the order of their dates instead, a branch's commits and the main line's
  * took turns, and each looked as if it had deleted the files of the other.
  */
-const asked = process.argv.indexOf("--out");
-const OUT = asked >= 0 ? process.argv[asked + 1] : "public/data/architecture.json";
+const option = (name) => {
+  const at = process.argv.indexOf(name);
+  return at >= 0 ? process.argv[at + 1] : undefined;
+};
+const ASKED = option("--out");
+const OUT = ASKED ?? "public/data/architecture.json";
+const NOTES = option("--notes");
 const WORKING = process.argv.includes("--with-working-tree");
 /** What the ratchet holds, read at every commit too, so the page can show how it went. */
 const RATCHET = "src/architecture.ratchet.json";
@@ -87,7 +97,66 @@ function touchesByCommit() {
   return touches;
 }
 
-const vite = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "warn" });
+/** One commit's tree under `src/`, as git lists it: `{ path, blob }`, in git's order. */
+function listedAt(sha) {
+  return git("ls-tree", "-r", sha, "--", "src")
+    .trim()
+    .split("\n")
+    .map((line) => {
+      const [meta, path] = line.split("\t");
+      return { blob: meta.split(" ")[2], path };
+    });
+}
+
+/**
+ * Every commit's tree under `src/`, built forwards from what each one changed
+ * against the one before it on the main line — one `git log` for all of them,
+ * where asking git for each tree was one process a commit. Built this way, the
+ * last must be what git lists at HEAD; should it ever not be, each tree is
+ * asked for, as it was before, which is slower and cannot be wrong.
+ */
+function treesOf(commits) {
+  const trees = new Map();
+  const tree = new Map();
+  let current = null;
+  // In git's order, which is the order of the whole paths: a folder sorts as its name and a slash.
+  const keep = () => {
+    if (current) trees.set(current, [...tree.keys()].sort().map((path) => ({ blob: tree.get(path), path })));
+  };
+  const log = git("log", "--reverse", "--first-parent", "--diff-merges=first-parent", "--raw", "--no-renames", "--no-abbrev", "--root", "--no-color", "--format=@%H", "--", "src");
+  for (const line of log.split("\n")) {
+    if (line.startsWith("@")) {
+      keep();
+      current = line.slice(1);
+      continue;
+    }
+    const change = /^:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) ([A-Z])\d*\t(.+)$/.exec(line);
+    if (!change) continue;
+    const [, blob, status, path] = change;
+    if (status === "D") tree.delete(path);
+    else tree.set(path, blob);
+  }
+  keep();
+  const every = commits.every(({ sha }) => trees.has(sha));
+  const atHead = commits.length === 0 || JSON.stringify(trees.get(commits.at(-1).sha)) === JSON.stringify(listedAt("HEAD"));
+  if (every && atHead) return commits.map(({ sha }) => trees.get(sha));
+  console.warn("the trees built from git log are not what git lists at HEAD: asking git for each one instead");
+  return commits.map(({ sha }) => listedAt(sha));
+}
+
+/** A file written whole or not at all: under a name of this run's first, then put in the old one's place, so that whoever reads it meanwhile reads the old one whole. */
+function writeWhole(file, text) {
+  const part = `${file}.${process.pid}.part`;
+  try {
+    writeFileSync(part, text);
+    renameSync(part, file);
+  } finally {
+    rmSync(part, { force: true });
+  }
+}
+
+// Nothing to serve and nothing to bundle: only modules to load, so nothing is written into the dev server's cache either.
+const vite = await createServer({ configFile: false, root: process.cwd(), optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom", logLevel: "warn" });
 try {
   const { readGraph } = await vite.ssrLoadModule("/src/features/architecture/readGraph.ts");
   const { encodeHistory } = await vite.ssrLoadModule("/src/features/architecture/encodeHistory.ts");
@@ -95,21 +164,14 @@ try {
   const commits = git("log", "--reverse", "--first-parent", "--format=%H%x09%ad%x09%s", "--date=iso-strict", "--", "src")
     .trim()
     .split("\n")
+    .filter(Boolean)
     .map((line) => {
       const [sha, date, subject] = line.split("\t");
       return { sha, date, subject };
     });
   const touches = touchesByCommit();
 
-  const listed = commits.map(({ sha }) =>
-    git("ls-tree", "-r", sha, "--", "src")
-      .trim()
-      .split("\n")
-      .map((line) => {
-        const [meta, path] = line.split("\t");
-        return { blob: meta.split(" ")[2], path };
-      }),
-  );
+  const listed = treesOf(commits);
   const trees = listed.map((tree) => tree.filter(({ path }) => path.endsWith(".ts") && !path.endsWith(".d.ts")));
   const ratchets = listed.map((tree) => tree.find(({ path }) => path === RATCHET)?.blob);
   const texts = await readBlobs([...new Set([...trees.flatMap((tree) => tree.map(({ blob }) => blob)), ...ratchets.filter(Boolean)])]);
@@ -122,9 +184,14 @@ try {
     }
   };
 
+  // Each text is read once, whichever commits it stands in: most files stand unchanged in most commits.
+  const readings = new Map();
   const played = commits.map((commit, index) => ({
     commit: { sha: commit.sha.slice(0, 7), date: commit.date, subject: commit.subject },
-    graph: readGraph(trees[index].map(({ blob, path }) => ({ path: path.slice(4), text: texts.get(blob) ?? "" }))),
+    graph: readGraph(
+      trees[index].map(({ blob, path }) => ({ path: path.slice(4), text: texts.get(blob) ?? "" })),
+      readings,
+    ),
     renamed: touches.get(commit.sha)?.renamed ?? [],
     touched: touches.get(commit.sha)?.touched ?? [],
     ratchet: ratchetAt(index),
@@ -148,7 +215,10 @@ try {
     } catch {}
     played.push({
       commit: { sha: "working", date: new Date().toISOString(), subject: "not committed yet" },
-      graph: readGraph(files.map((path) => ({ path: path.slice(4), text: readFileSync(path, "utf8") }))),
+      graph: readGraph(
+        files.map((path) => ({ path: path.slice(4), text: readFileSync(path, "utf8") })),
+        readings,
+      ),
       renamed,
       touched,
       ...(ratchet ? { ratchet } : {}),
@@ -156,18 +226,34 @@ try {
   }
 
   const history = encodeHistory(played);
-  writeFileSync(OUT, `${JSON.stringify(history)}\n`);
+  const text = JSON.stringify(history);
+  writeWhole(OUT, `${text}\n`);
+
+  if (NOTES) {
+    const { readHistory } = await vite.ssrLoadModule("/src/features/architecture/readHistory.ts");
+    const { editNoteOf } = await vite.ssrLoadModule("/src/features/architecture/editNoteOf.ts");
+    const noteOf = editNoteOf(readHistory(text));
+    const notes = Object.fromEntries(
+      played
+        .at(-1)
+        .graph.modules.filter((module) => !module.test)
+        .map((module) => [module.path, noteOf(module.path)])
+        .filter(([, note]) => note),
+    );
+    writeWhole(NOTES, `${JSON.stringify(notes)}\n`);
+    console.log(`${NOTES}: a note for each of ${Object.keys(notes).length} files`);
+  }
 
   // The lines the tests run, if `npm run coverage` has counted them: only for the last commit, which is the one they ran on.
-  const { coverageOf } = await vite.ssrLoadModule("/src/features/architecture/coverageOf.ts");
-  if (asked >= 0) console.log("the history only, written where asked");
+  if (ASKED) console.log("the history only, written where asked");
   else if (existsSync(SUMMARY)) {
+    const { coverageOf } = await vite.ssrLoadModule("/src/features/architecture/coverageOf.ts");
     const coverage = coverageOf(JSON.parse(readFileSync(SUMMARY, "utf8")), resolve("src"), played.at(-1).commit.sha);
-    writeFileSync(COVERAGE, `${JSON.stringify(coverage)}\n`);
+    writeWhole(COVERAGE, `${JSON.stringify(coverage)}\n`);
     console.log(`${COVERAGE}: ${Object.keys(coverage.lines).length} files`);
   } else console.log(`no ${SUMMARY}: run npm run coverage first to put the lines the tests run on the page`);
   const last = played.at(-1).graph;
-  console.log(`${OUT}: ${commits.length} commits, ${last.modules.length} modules and ${last.dependencies.length} arrows at the end, ${(JSON.stringify(history).length / 1024).toFixed(0)} KB`);
+  console.log(`${OUT}: ${commits.length} commits, ${last.modules.length} modules and ${last.dependencies.length} arrows at the end, ${(text.length / 1024).toFixed(0)} KB`);
 } finally {
   await vite.close();
 }

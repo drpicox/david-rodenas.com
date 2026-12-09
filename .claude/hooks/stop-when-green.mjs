@@ -15,7 +15,7 @@ const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
 const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 });
 if (!git("status", "--porcelain").trim()) process.exit(0);
 
-const { state, red } = redOf(root);
+const { state, red } = await redOf(root);
 const held = `${root}/${git("rev-parse", "--git-path", "claude-held").trim()}`;
 if (!red) {
   rmSync(held, { force: true });
