@@ -7,7 +7,9 @@ import { importsOf as importsWrittenIn } from "./features/architecture/importsOf
 import { readGraph } from "./features/architecture/readGraph";
 import { readHistory } from "./features/architecture/readHistory";
 import { readSources } from "./features/architecture/readSources";
+import { shapeFilesOf } from "./features/architecture/shapeFilesOf";
 import { type Shape, shapeOf } from "./features/architecture/shapeOf";
+import { shapeWorseSaid } from "./features/architecture/shapeWorseSaid";
 import { snapshotOf } from "./features/architecture/snapshotOf";
 import { sourceFileOf } from "./features/architecture/sourceFileOf";
 import { stronglyConnectedOf } from "./features/architecture/stronglyConnectedOf";
@@ -25,6 +27,8 @@ const sources = every.filter((source) => !source.path.endsWith(".test.ts")).map(
 /** The shipped source only: a test may reach wherever it has to, and its arrows are not the architecture's. */
 const shipped = { modules: graph.modules.filter((module) => !module.test), dependencies: graph.dependencies.filter((dependency) => !dependency.from.endsWith(".test.ts")) };
 const importsOf = (file: string) => graph.dependencies.filter((dependency) => dependency.from === file).map((dependency) => dependency.to);
+/** The history the deploy writes; or, asked by name, one written just now, which a check before a commit wants. Read when asked, since reading it costs. */
+const historyRead = () => readHistory(readFileSync(process.env["ARCHITECTURE_HISTORY"] ?? join(ROOT, "public/data/architecture.json"), "utf8"));
 
 /**
  * The file with its comments and its strings taken out, so that a page which
@@ -159,16 +163,29 @@ describe("the shape of the source", () => {
 describe("the ratchet on the shape of the source", () => {
   const RATCHET = join(SRC, "architecture.ratchet.json");
   const held = JSON.parse(readFileSync(RATCHET, "utf8")) as Record<string, number>;
-  const now = shapeOf(snapshotOf(graph));
+  const snapshot = snapshotOf(graph);
+  const now = shapeOf(snapshot);
   const measures = Object.keys(now) as (keyof Shape)[];
 
   it("holds every measure of the shape, and nothing else", () => {
     expect(Object.keys(held).sort()).toEqual([...measures].sort());
   });
 
+  // Each one that got worse is said with where it did, by name: whoever made it worse has no script to write to find the knot.
   it("lets no measure get worse than it holds", () => {
-    const worse = measures.filter((name) => now[name] > (held[name] ?? 0)).map((name) => `${name}: ${held[name]} held, ${now[name]} now`);
-    expect(worse, "the shape of the source got worse").toEqual([]);
+    const history = () => {
+      try {
+        return historyRead();
+      } catch {
+        return undefined;
+      }
+    };
+    expect(shapeWorseSaid(held, snapshot, history), "the shape of the source got worse").toEqual([]);
+  });
+
+  it("names, of a measure that got worse, as many as it counts: the arrows against stability, the files no test imports, and the steps of the tallest chain", () => {
+    const files = shapeFilesOf(snapshot);
+    expect([files.againstStability.length, files.untested.length, files.tallestStack.length - 1]).toEqual([now.againstStability, now.untested, now.tallestStack]);
   });
 
   it("keeps every gain: a measure that got better is written into the ratchet", () => {
@@ -187,8 +204,7 @@ describe("the ratchet on the shape of the source", () => {
  * `node tools/architecture-history.mjs` wrote last.
  */
 describe("the contracts no import states", () => {
-  // The history the deploy writes; or, asked by name, one written just now, which a check before a commit wants.
-  const history = readHistory(readFileSync(process.env["ARCHITECTURE_HISTORY"] ?? join(ROOT, "public/data/architecture.json"), "utf8"));
+  const history = historyRead();
   /** Pairs whose agreement the compiler already holds, each with why: two implementations of one interface change together when it grows. */
   const HELD_BY_THE_COMPILER = [
     // Both are a Program; they gained each thing a Program can do together, and the type says what a Program is.
