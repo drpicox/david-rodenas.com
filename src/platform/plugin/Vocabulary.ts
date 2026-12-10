@@ -35,8 +35,14 @@ export interface Vocabulary {
    * feeds, the wire out of what it leaves.
    */
   readonly wire: Noun & { readonly verb: string; readonly done: string; readonly from: string; readonly into: string; readonly outOf: string };
-  /** A value set by hand on the board, and setting it: a dial, to turn it, it turns, turned. */
-  readonly dial: Noun & { readonly verb: string; readonly does: string; readonly done: string };
+  /**
+   * A value set by hand on the board, and setting it: a dial, to turn it, it
+   * turns, turned; and, where words that call an input what they call a dial
+   * would have it taken for one, what it is as one of the nodes of the
+   * canvas, which takes no wire where an input does: a Setting box. As a dial
+   * is called, where they do not.
+   */
+  readonly dial: Noun & { readonly verb: string; readonly does: string; readonly done: string; readonly asNode?: string };
   /** Where the blueprint is drawn. */
   readonly canvas: Place;
   /** Where the dials and the pictures stand. */

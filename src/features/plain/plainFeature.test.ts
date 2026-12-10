@@ -209,7 +209,7 @@ describe("the blueprints in plain words", () => {
     expect([...new Set(heard.filter(([, words]) => jargonIn(words)).map(([what, words]) => `${what}: ${words}`))]).toEqual([]);
     expect(heard).toContainEqual(["a picture added with nothing to paint", "Connect a table to it."]);
     expect(heard).toContainEqual(["dragging n.table.outputs to n.from.inputs", "Not here: a box cannot feed itself."]);
-    expect(heard.map(([, words]) => words)).toContain("Not here: a setting is set by hand, and takes no connection.");
+    expect(heard.map(([, words]) => words)).toContain("Not here: a Setting box is set by hand, and takes no connection.");
     expect(heard.map(([, words]) => words)).toContain("Not connected: a box cannot feed itself.");
     expect(heard).toContainEqual(["a value promoted", "from is among the answers now, as a setting — and in the drawing, beside the box it sets."]);
   });

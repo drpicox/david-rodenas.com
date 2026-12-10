@@ -9,7 +9,7 @@ const BOXES: Vocabulary = {
   output: { a: "an answer", one: "answer", many: "answers" },
   pin: { a: "a dot", one: "dot", many: "dots" },
   wire: { a: "a connection", one: "connection", many: "connections", verb: "connect", done: "connected", from: "to", into: "to", outOf: "from" },
-  dial: { a: "a setting", one: "setting", many: "settings", verb: "set", does: "sets", done: "set" },
+  dial: { a: "a setting", one: "setting", many: "settings", verb: "set", does: "sets", done: "set", asNode: "a Setting box" },
   canvas: { one: "drawing", the: "the drawing", on: "in the drawing" },
   board: { one: "answers", the: "the answers", on: "among the answers" },
   plainTitles: true,
@@ -114,7 +114,9 @@ describe("what the workbench says", () => {
     expect(said.unwiredOut("table of Nights", 2)).toBe("2 connections from table of Nights taken away. Undo brings them back.");
     expect(said.leftAsking("Nights", "Place", true)).toBe("Nights still asks for what Place gives, which sets other settings too: set it, or Undo.");
     expect(said.turns("Place", [])).toBe("Place sets nothing yet: connect it to a setting. It is lit in the drawing.");
-    expect(said.refused.dial).toBe("a setting is set by hand, and takes no connection");
+    expect(said.refused.dial, "a dial, among settings that take a wire, by what it is").toBe("a Setting box is set by hand, and takes no connection");
+    expect(workbenchSaid.in({ ...BOXES, dial: { ...BOXES.dial, asNode: undefined } }).refused.dial, "by its own name, where it is not called another").toBe("a setting is set by hand, and takes no connection");
+    expect(workbenchSaid.refused.dial).toBe("a dial is turned by hand, and takes no wire");
     expect(said.board.lacks(["table"])).toBe("Connect a table to it.");
     expect(said.next.shown("for each ten")).toBe("Among the answers: for each ten");
     expect(new Map(said.help).get("◉ beside a value")).toBe("puts it among the answers as a setting; ▶ on a setting plays it.");
