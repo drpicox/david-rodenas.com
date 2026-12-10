@@ -16,10 +16,11 @@ describe("the pictures of a blueprint's board, one for every node that paints", 
     expect(nights?.painting?.caption).toBe("nights by year, 5 bars");
   });
 
-  it("say why there is no picture, where a node failed or was not wired", () => {
+  /** A picture with nothing wired into it said, on the board, to wire a table into it, and at its node's foot, to choose where it reads its table from: two instructions for one thing to do. */
+  it("say why there is no picture, where a node failed or was not wired, as its node's foot says it", () => {
     const [, rain, lines] = cardsOf(blueprint, aKit, evaluateBlueprint(blueprint, aKit, { read: () => "" }));
     expect(rain).toEqual({ node: "bars-2", title: "Rain", problem: "height: the table has no column rain — it has year, nights" });
-    expect(lines).toEqual({ node: "lines", title: "Lines", missing: ["table"] });
+    expect(lines).toEqual({ node: "lines", title: "Lines", problem: "choose where it reads its table from" });
   });
 
   /** Before the blueprint had run, every picture said it was fetching its data, whether it needed a file or not. */
@@ -115,7 +116,7 @@ describe("a picture a run cannot paint anew", () => {
     const painting = cardsOf(blueprint(2000), aKit, answered)[0]?.painting;
     expect(painting?.html).toContain(">20<");
     expect(shown({ state: "waiting", path: "/data/x.json", was: last })).toEqual({ node: "readout", title: "Each decade", was: painting, waiting: true });
-    expect(shown({ state: "missing", pins: ["value"], was: last })).toEqual({ node: "readout", title: "Each decade", was: painting, missing: ["value"] });
+    expect(shown({ state: "missing", pins: ["value"], was: last })).toEqual({ node: "readout", title: "Each decade", was: painting, problem: "choose where it reads its value from" });
     expect(shown({ state: "failed", inputs: {}, message: "no", key: [], was: last })).toEqual({ node: "readout", title: "Each decade", was: painting, problem: "no" });
   });
 });

@@ -59,7 +59,6 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   "nodes.promoteLabel": [["place"]],
   "nodes.unknown": [["weather"]],
   "board.empty": [[["Bar chart", "Line chart", "Scatter chart"]]],
-  "board.lacks": [[["table"]], [["table", "number"]]],
   "board.heldBack": [["Straight-line trend", "a trend needs at least two different years with a tn"], ["Straight-line trend", ""]],
   "board.find": [["Straight-line trend"]],
 };
@@ -309,7 +308,6 @@ const REACHED: readonly { readonly at: string; readonly plain: string; readonly 
   { at: "dragging n.table.outputs to w.value.inputs", plain: "Not here: a Setting box is set by hand, and takes no connection.", canvas: "Not here: a dial is turned by hand, and takes no wire." },
   { at: "dragging n.table.outputs to b.table.inputs", plain: "4 connections from table of Nights taken away. Undo brings them back.", canvas: "4 wires out of table of Nights taken away. Undo brings them back." },
   { at: "taken away", plain: "Bar chart taken away, with its connections. Undo brings it back.", canvas: "Bars taken away, with its wires. Undo brings it back." },
-  { at: "a picture added with nothing to paint", plain: "Connect a table to it.", canvas: "Wire a table into it." },
   { at: "dragging n.table.outputs to bars.table.inputs", plain: "Let go to connect it to table of Bar chart.", canvas: "Let go to wire it into table of Bars." },
   { at: "dropped n.table.outputs on bars.table.inputs", plain: "Connected: table of Nights to table of Bar chart.", canvas: "Wired: table of Nights into table of Bars." },
   { at: "a wire chosen", plain: "A connection chosen: Delete takes it away; or drag its end off the setting it goes into.", canvas: "A wire chosen: Delete takes it away; or drag its end off the input it goes into." },

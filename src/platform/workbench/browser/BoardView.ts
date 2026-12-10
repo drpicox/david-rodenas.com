@@ -102,7 +102,6 @@ export class BoardView {
   private whyOf(card: Card): (Markup | string)[] {
     if (card.painting) return [];
     if (card.problem !== undefined) return [card.problem];
-    if (card.missing) return [this.phrases.board.lacks(card.missing)];
     if (card.waiting) return [this.phrases.board.fetching];
     if (!card.held) return [];
     const { node, title, kind, result } = card.held;

@@ -104,8 +104,6 @@ describe("what the workbench says", () => {
     expect([workbenchSaid.bench.dialFoot("Girona"), workbenchSaid.bench.thisDial]).toEqual(["on the board: Girona", "This dial"]);
     expect(workbenchSaid.board.label).toBe("The board: dials and pictures");
     expect(workbenchSaid.board.empty(["Bars", "Lines", "Scatter"])).toBe("The pictures a blueprint paints come here. Add a node from the shelf called Paint — Bars, Lines, Scatter — and wire a table into it.");
-    expect(workbenchSaid.board.lacks(["table"])).toBe("Wire a table into it.");
-    expect(workbenchSaid.board.lacks(["table", "number"])).toBe("Wire a table and a number into it.");
     expect([workbenchSaid.board.fetching, workbenchSaid.board.heldBack("Trend", "a trend needs at least two different years with a tn"), workbenchSaid.board.heldBack("Trend", ""), workbenchSaid.board.find("Trend")]).toEqual(["Fetching its data…", "Held back: Trend cannot run — a trend needs at least two different years with a tn", "Held back: Trend cannot run", "Find Trend"]);
     expect(workbenchSaid.menu).toEqual({ label: "Add a node", search: "Search for a node…", searchLabel: "Search for a kind of node", listLabel: "Kinds of node", paints: "paints on the board", turned: "turned by hand" });
     expect([workbenchSaid.nodes.rename, workbenchSaid.nodes.promote, workbenchSaid.nodes.promoteLabel("place"), workbenchSaid.nodes.unknown("weather")]).toEqual(["Rename the node", "Put it on the board, as a dial", "Put place on the board as a dial", "There is no kind of node called weather."]);
@@ -128,7 +126,6 @@ describe("what the workbench says", () => {
     expect(said.refused.dial, "a dial, among settings that take a wire, by what it is").toBe("a Setting box is set by hand, and takes no connection");
     expect(workbenchSaid.in({ ...BOXES, dial: { ...BOXES.dial, asNode: undefined } }).refused.dial, "by its own name, where it is not called another").toBe("a setting is set by hand, and takes no connection");
     expect(workbenchSaid.refused.dial).toBe("a dial is turned by hand, and takes no wire");
-    expect(said.board.lacks(["table"])).toBe("Connect a table to it.");
     expect(said.next.shown("for each ten")).toBe("Among the answers: for each ten");
     expect(new Map(said.help).get("◉ beside a value")).toBe("puts it among the answers as a setting; ▶ on a setting plays it.");
     expect(workbenchSaid.in(undefined)).toEqual({ ...workbenchSaid, in: undefined });

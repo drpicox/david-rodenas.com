@@ -406,7 +406,8 @@ by the title a reader knows it by, never the name the text gives it: it
 waits for it while it fetches a file, and is held back by it where it
 cannot run (`footOf`, at both benches, in the still and to an agent); one
 given nothing to read where it has to be says to choose where it reads it
-from.
+from, naming each input by the label a reader sees on the node, and the
+board and the still say the same of a picture that lacks one.
 What the board shows, at either bench, is read off a run in node too
 (`cardsOf`): for each node that paints, its picture, or why there is none —
 and where a node before it cannot run, however far back, that node by its

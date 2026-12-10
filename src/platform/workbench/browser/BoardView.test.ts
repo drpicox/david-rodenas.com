@@ -126,17 +126,13 @@ describe("the board beside the canvas", () => {
     view.show([], [{ node: "b", title: "Bars", problem: "height: the table has no column rain" }]);
     expect(view.element.querySelector(".bp-problem")?.textContent).toBe("height: the table has no column rain");
     expect((view.element.querySelector(".wb-empty") as HTMLElement).hidden).toBe(true);
-    view.show([], [{ node: "l", title: "Lines", missing: ["table"] }]);
-    expect(view.element.querySelector(".bp-problem")?.textContent).toBe("Wire a table into it.");
   });
 
-  it("says what it is, how to get a picture and what a picture lacks in the words it is told, and the pictures it is told of", () => {
-    const view = new BoardView({ turn: () => {}, find: () => {}, point: () => {}, rename: () => {} }, { ...workbenchSaid, board: { ...workbenchSaid.board, label: "The answers", empty: (pictures) => `Paint ${pictures.join(" or ")}.`, lacks: (pins) => `Connect a ${pins.join("")}.` } }, ["Bar chart", "Line chart"]);
+  it("says what it is, and how to get a picture, in the words it is told, and the pictures it is told of", () => {
+    const view = new BoardView({ turn: () => {}, find: () => {}, point: () => {}, rename: () => {} }, { ...workbenchSaid, board: { ...workbenchSaid.board, label: "The answers", empty: (pictures) => `Paint ${pictures.join(" or ")}.` } }, ["Bar chart", "Line chart"]);
     view.show([], []);
     expect(view.element.getAttribute("aria-label")).toBe("The answers");
     expect(view.element.querySelector(".wb-empty")?.textContent).toBe("Paint Bar chart or Line chart.");
-    view.show([], [{ node: "l", title: "Lines", missing: ["table"] }]);
-    expect(view.element.querySelector(".bp-problem")?.textContent).toBe("Connect a table.");
   });
 });
 
@@ -189,8 +185,8 @@ describe("a picture the blueprint cannot paint anew", () => {
     const view = board();
     view.show([], [{ node: "b", title: "Bars", was: NUMBER(7), problem: "height: the table has no column rain" }]);
     expect([view.element.querySelector(".bp-card")?.className, view.element.querySelector(".bp-problem")?.textContent, view.element.querySelector(".bp-readout")?.textContent]).toEqual(["bp-card unpainted stale", "height: the table has no column rain", "7"]);
-    view.show([], [{ node: "b", title: "Bars", was: NUMBER(7), missing: ["table"] }]);
-    expect([view.element.querySelector(".bp-problem")?.textContent, view.element.querySelector(".bp-readout")?.textContent]).toEqual(["Wire a table into it.", "7"]);
+    view.show([], [{ node: "b", title: "Bars", was: NUMBER(7), problem: "choose where it reads its table from" }]);
+    expect([view.element.querySelector(".bp-problem")?.textContent, view.element.querySelector(".bp-readout")?.textContent]).toEqual(["choose where it reads its table from", "7"]);
   });
 
   it("says of a picture held back what the page said of it before any script, so that nothing changes but the way to the step when the board is drawn here", () => {
@@ -203,6 +199,17 @@ describe("a picture the blueprint cannot paint anew", () => {
     const said = still.querySelector(".bp-problem")?.textContent;
     expect(said).toBe("Held back: The slope cannot run — a trend needs at least two different years with a nights");
     expect(view.element.querySelector(".bp-problem")?.textContent).toBe(`${said} Find The slope`);
+  });
+
+  /** The page's board said of a picture with nothing wired into it that it needed value, the board in the browser to wire a value into it, and its node's foot to choose where it reads its value from. */
+  it("says of a picture its node cannot paint what the page said of it before any script, and its node's foot", () => {
+    const { blueprint } = parseBlueprint('readout "Each decade"', aKit);
+    const evaluation = evaluateBlueprint(blueprint, aKit, { read: () => "" });
+    const still = document.createElement("div");
+    still.innerHTML = renderBoard(blueprint, aKit, evaluation, () => "");
+    const view = board();
+    view.show([], cardsOf(blueprint, aKit, evaluation));
+    expect([still.querySelector(".bp-problem")?.textContent, view.element.querySelector(".bp-problem")?.textContent]).toEqual(["choose where it reads its value from", "choose where it reads its value from"]);
   });
 
   it("says why in the words it is told: a step of a kind not known, the way to it, and a file on its way", () => {

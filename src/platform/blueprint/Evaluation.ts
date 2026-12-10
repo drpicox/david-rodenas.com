@@ -39,6 +39,7 @@ export type NodeResult =
   | Failed
   | { readonly state: "waiting"; readonly path: string; readonly was?: Done }
   | { readonly state: "blocked"; readonly by: string; readonly fetching?: string; readonly was?: Done }
+  /** Missing the inputs it has to be given, by the labels a reader sees them by on the node. */
   | { readonly state: "missing"; readonly pins: readonly string[]; readonly was?: Done }
   | { readonly state: "unknown" };
 

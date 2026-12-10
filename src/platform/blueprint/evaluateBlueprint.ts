@@ -71,7 +71,8 @@ function resolve(node: PlacedNode, kind: NodeKind, { into, kindOf }: Surveyed, k
       inputs[pin.name] = made.value;
     } else if (node.values[pin.name] !== undefined && kit.types.get(pin.type)?.writable === true) inputs[pin.name] = literalAs(pin.type, node.values[pin.name] as Literal);
     else if (pin.initial !== undefined) inputs[pin.name] = literalAs(pin.type, pin.initial);
-    else if (!pin.optional) missing.push(pin.name);
+    // Said by the label a reader sees on the node, not the name the text gives it: a stack lacks its first, not its a.
+    else if (!pin.optional) missing.push(pin.label);
   }
   return missing.length > 0 ? { result: { state: "missing", pins: missing } } : { inputs };
 }

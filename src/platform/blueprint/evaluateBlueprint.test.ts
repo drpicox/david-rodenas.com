@@ -117,6 +117,14 @@ describe("a blueprint, run", () => {
     expect(results.get("sum")).toEqual({ state: "missing", pins: ["table"] });
   });
 
+  /** A stack given nothing to read said to choose where it reads its a and b from, the names its text gives the inputs its pins call first and second. */
+  it("says them by the labels a reader sees on the node, not the names its text gives them", () => {
+    const both: NodeKind = { name: "both", title: "Both", role: "step", shelf: "Test", summary: "two tables, one after the other", inputs: [{ name: "a", label: "first", type: "table" }, { name: "b", label: "second", type: "table" }], outputs: [], run: () => ({}) };
+    const blueprint: Blueprint = { nodes: [node("ns", "numbers"), node("s", "both")], wires: [wire("ns", "table", "s", "b")] };
+    expect(evaluateBlueprint(blueprint, kitOf([numbers, both], coreTypes), files({})).get("s")).toEqual({ state: "missing", pins: ["first"] });
+    expect(evaluateBlueprint({ nodes: [node("s", "both")], wires: [] }, kitOf([both], coreTypes), files({})).get("s")).toEqual({ state: "missing", pins: ["first", "second"] });
+  });
+
   it("hands no run words written where only a wire brings what an input takes, a table, and the node lacks it as though nothing were written there: words are no table, and a run handed them as one threw a programmer's error", () => {
     runs.length = 0;
     const results = evaluateBlueprint({ nodes: [node("sum", "total", { table: "a year a row" })], wires: [] }, kit, files({}));

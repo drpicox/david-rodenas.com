@@ -209,6 +209,18 @@ describe("a blueprint worked on in the page", () => {
     expect([...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"))).toEqual(["mine"]);
   });
 
+  /** Trend taken out of One season, the board said of Each decade to wire a value into it, and its node's foot to choose where it reads its value from. */
+  it("says on the board of a picture that lost what it reads what its node's foot says, and keeps the last picture there was", async () => {
+    const { element } = bench('n = nights @ 0 0\nfit = trend table: n y: nights @ 300 0\nreadout "Each decade" value: fit.per-ten @ 600 0');
+    await settle();
+    chooseNode(element, "fit");
+    key(element.querySelector(".wb-canvas")!, "Delete");
+    await settle();
+    const foot = element.querySelector('.wb-node[data-node="readout"] .wb-foot')?.textContent;
+    expect([foot, element.querySelector(".wb-board .bp-problem")?.textContent]).toEqual(["choose where it reads its value from", "choose where it reads its value from"]);
+    expect(element.querySelector(".wb-board .bp-card")?.classList.contains("stale")).toBe(true);
+  });
+
   /**
    * Pointing at the way to the step that held a picture back said the step
    * was where the picture came from, and that it came from itself: Trend

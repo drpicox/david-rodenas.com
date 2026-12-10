@@ -25,7 +25,7 @@ describe("a blueprint's board, before any script", () => {
   });
 
   it("says why a picture could not be made, where it would have been", () => {
-    expect(html).toContain('<figure class="bp-card unpainted" data-node="readout"><figcaption>Too few</figcaption><p class="bp-problem">it needs value</p></figure>');
+    expect(html).toContain('<figure class="bp-card unpainted" data-node="readout"><figcaption>Too few</figcaption><p class="bp-problem">choose where it reads its value from</p></figure>');
   });
 
   /**

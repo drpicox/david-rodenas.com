@@ -29,7 +29,8 @@ export function renderBoard(blueprint: Blueprint, kit: Kit, evaluation: Evaluati
     const title = titleOf(node);
     const painting = result?.state === "done" ? result.painting : undefined;
     if (!painting) {
-      const why = result?.state === "failed" ? result.message : result?.state === "missing" ? `it needs ${result.pins.join(", ")}` : result?.state === "blocked" ? heldBy(result.by) : "";
+      // What its own node says at its foot, as the board in the browser says it: why it failed, or where to choose what it reads from.
+      const why = result?.state === "blocked" ? heldBy(result.by) : result?.state === "done" ? "" : footOf(result, node.kind).said;
       return tag("figure", { class: "bp-card unpainted", "data-node": node.id }, tag("figcaption", {}, title), tag("p", { class: "bp-problem" }, why));
     }
     return tag(
