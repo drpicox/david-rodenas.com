@@ -203,18 +203,24 @@ talk to each other.
   line says, on the commit before it; the commit each ref is pushed at, on its
   first parent; the working tree, at the end of a turn, on HEAD. It is checked
   where it stands when it is the working tree, else in a copy of itself with
-  node_modules linked, so work left out can neither break nor mend it. The
-  type check and the history at once, then the tests, each with a time limit,
-  the history's checks read against the history as the deploy will write it,
-  up to that commit, the tree as one more; a step out of time, a history that
-  could not be written, a check that could not be made, is red. A tree found
-  green is remembered in `.git/` with the commit it was checked on (the last
-  300), so committing again what was checked, amending only the message, or
-  pushing what was committed costs nothing; a revert, or an amend that changes
-  the files, is checked again. Every hook checks the checkout the agent works
-  in, so a worktree checks itself. At the end of a turn the same red is held
-  at most twice, and one prompt's turn at most three times, so holding it can
-  never loop.
+  node_modules linked, so work left out can neither break nor mend it. Where
+  it stands, the folder is read throughout the check, so one that changed
+  meanwhile sends the tree to be checked again in a copy: leave the folder
+  alone while a commit or a push runs. A commit or a push by an agent takes
+  about twenty seconds, and up to five minutes with slow tests: give
+  `git commit` and `git push` a Bash timeout of 300000, and wait for them,
+  since a command that outlasts its timeout goes on in the background while
+  the agent goes on. The type check and the history at once, then the tests,
+  each with a time limit, the history's checks read against the history as the
+  deploy will write it, up to that commit, the tree as one more; a step out of
+  time, a history that could not be written, a check that could not be made,
+  is red. A tree found green is remembered in `.git/` with the commit it was
+  checked on (the last 300), so committing again what was checked, amending
+  only the message, or pushing what was committed costs nothing; a revert, or
+  an amend that changes the files, is checked again. Every hook checks the
+  checkout the agent works in, so a worktree checks itself. At the end of a
+  turn the same red is held at most twice, and one prompt's turn at most three
+  times, so holding it can never loop.
 - **A contract no import states is held by a test.** Two files of different
   boxes that changed together twice with no arrow joining them need a test
   that imports both (`platform/page/browser/pageContract.test.ts` is the

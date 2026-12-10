@@ -25,6 +25,10 @@ try {
   process.exit(1);
 }
 
+/** What the folder had to do with what was found, where it was not where the tree was checked. */
+const AGAIN = " The folder changed while it was checked where it stands, so it was checked again in a copy of itself, and what the folder holds had no part in it.";
+const APART = { "in a copy": " It was checked in a copy of itself, so what the folder holds beside it had no part in it.", "again in a copy": AGAIN };
+
 let refused = false;
 for (const tip of tips) {
   const started = Date.now();
@@ -38,9 +42,8 @@ for (const tip of tips) {
   }
   const { place, red } = await checkTree(root, made);
   if (red) {
-    const apart = place === "in a copy" ? " It was checked in a copy of itself, so what the folder holds beside it had no part in it." : "";
-    console.error(`Not pushed: commit ${tip.slice(0, 7)} is red. Put it right, then push.${apart}\n\n${red}`);
+    console.error(`Not pushed: commit ${tip.slice(0, 7)} is red. Put it right, then push.${APART[place] ?? ""}\n\n${red}`);
     refused = true;
-  } else if (place !== "known green") console.error(`Commit ${tip.slice(0, 7)} is green, checked ${place} in ${Math.round((Date.now() - started) / 1_000)} s.`);
+  } else if (place !== "known green") console.error(`Commit ${tip.slice(0, 7)} is green, checked ${place} in ${Math.round((Date.now() - started) / 1_000)} s.${place === "again in a copy" ? AGAIN : ""}`);
 }
 process.exit(refused ? 1 : 0);

@@ -45,19 +45,10 @@ function shellOf(claudeCode: string | undefined): NodeJS.ProcessEnv {
   return claudeCode === undefined ? env : { ...env, CLAUDECODE: claudeCode };
 }
 
-/**
- * A repository of its own, outside this one, whose hooks before a commit
- * write down what `committingOf` reads there, a line of JSON each time, as
- * the check before a commit reads it; and git in it, as an agent asks it.
- */
-function repositoryReadingCommits(dir: string) {
+/** A repository of its own, outside this one, with a first commit, where it really is; and git in it, as an agent asks it, and a file written in it. */
+function scratchRepository(dir: string) {
   const repo = join(dir, "repo");
-  const hooks = join(dir, "hooks");
-  const read = join(dir, "read.jsonl");
   mkdirSync(repo);
-  mkdirSync(hooks);
-  writeFileSync(join(hooks, "read.mjs"), `import { appendFileSync } from "node:fs";\nimport { committingOf } from ${JSON.stringify(pathToFileURL(join(HOOKS, "committingOf.mjs")).href)};\nappendFileSync(${JSON.stringify(read)}, JSON.stringify(committingOf()) + "\\n");\n`);
-  for (const hook of ["pre-commit", "pre-merge-commit"]) writeFileSync(join(hooks, hook), `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(join(hooks, "read.mjs"))}\n`, { mode: 0o755 });
   const git = (...args: string[]) => execFileSync("git", args, { cwd: repo, env: shellOf(undefined), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
   git("init", "-q", "-b", "main");
   for (const [name, value] of [["user.name", "Harness"], ["user.email", "harness@example.invalid"], ["commit.gpgsign", "false"]] as const) git("config", name, value);
@@ -66,12 +57,48 @@ function repositoryReadingCommits(dir: string) {
   write("b.txt", "b\n");
   git("add", "-A");
   git("commit", "-q", "-m", "first");
+  return { repo: realpathSync(repo), git, write };
+}
+
+/**
+ * A scratch repository whose hooks before a commit write down what
+ * `committingOf` reads there, a line of JSON each time, as the check before a
+ * commit reads it.
+ */
+function repositoryReadingCommits(dir: string) {
+  const { repo, git, write } = scratchRepository(dir);
+  const hooks = join(dir, "hooks");
+  const read = join(dir, "read.jsonl");
+  mkdirSync(hooks);
+  writeFileSync(join(hooks, "read.mjs"), `import { appendFileSync } from "node:fs";\nimport { committingOf } from ${JSON.stringify(pathToFileURL(join(HOOKS, "committingOf.mjs")).href)};\nappendFileSync(${JSON.stringify(read)}, JSON.stringify(committingOf()) + "\\n");\n`);
+  for (const hook of ["pre-commit", "pre-merge-commit"]) writeFileSync(join(hooks, hook), `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(join(hooks, "read.mjs"))}\n`, { mode: 0o755 });
   // The first commit is made on nothing, and is not what is asked here: the hooks read from the second on.
   git("config", "core.hooksPath", hooks);
   /** What the hook read for the last commit, beside what git made: the checkout, its tree, and the commit it was made on. */
   const lastRead = () => JSON.parse(readFileSync(read, "utf8").trim().split("\n").at(-1) ?? "null") as unknown;
-  const made = () => ({ root: realpathSync(repo), on: git("rev-parse", "HEAD^1"), tree: git("rev-parse", "HEAD^{tree}") });
+  const made = () => ({ root: repo, on: git("rev-parse", "HEAD^1"), tree: git("rev-parse", "HEAD^{tree}") });
   return { git, write, lastRead, made };
+}
+
+/** What the check of a tree on a commit found, and where; with the checks it puts the tree through handed in, each given the folder to read, to say what is red there, or nothing. */
+type CheckTree = (root: string, made: { on: string; tree: string }, checks?: (folder: string) => Promise<string | null>) => Promise<{ place: string; red: string | null }>;
+/** The check, as the hooks load it. */
+const checkTreeOf = async () => ((await import(pathToFileURL(join(HOOKS, "green.mjs")).href)) as { checkTree: CheckTree }).checkTree;
+
+/**
+ * Checks that say a tree is red where its a.txt says so, and that, the first
+ * time, see the folder written under them, as by an agent that goes on
+ * editing while its commit is checked: what each read, and where.
+ */
+function checksWritingMeanwhile(root: string, write: (file: string, text: string) => void, meanwhile: string | null) {
+  const read: string[] = [];
+  const checks = async (folder: string) => {
+    if (read.length === 0 && meanwhile !== null) write("a.txt", meanwhile);
+    const text = readFileSync(join(folder, "a.txt"), "utf8").trim();
+    read.push(`${folder === root ? "the folder" : "a copy"}: ${text}`);
+    return text.startsWith("red") ? `a.txt says ${text}` : null;
+  };
+  return { checks, read };
 }
 
 /**
@@ -139,6 +166,46 @@ describe("the agent's harness", () => {
       git("switch", "-q", "main");
       git("merge", "-q", "--no-ff", "-m", "merged", "topic");
       expect(lastRead(), "a merge, which runs the hook before a merge commit and none before a commit").toEqual(made());
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("counts a check made where the tree stands when the folder held the tree throughout", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "harness-check-"));
+    try {
+      const { repo, git, write } = scratchRepository(dir);
+      write("a.txt", "red\n");
+      git("add", "-A");
+      const { checks, read } = checksWritingMeanwhile(repo, write, null);
+      expect(await (await checkTreeOf())(repo, { on: git("rev-parse", "HEAD"), tree: git("write-tree") }, checks)).toEqual({ place: "in place", red: "a.txt says red" });
+      expect(read).toEqual(["the folder: red"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // What is found where the tree stands is the folder's, read for seconds: a commit that outlasts the time an agent gave it goes on in the background, and the agent goes on editing.
+  it("checks a tree again in a copy of itself when the folder changed while it was checked where it stands, and only what the copy says counts, and is remembered", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "harness-check-"));
+    try {
+      const { repo, git, write } = scratchRepository(dir);
+      const checkTree = await checkTreeOf();
+      const on = git("rev-parse", "HEAD");
+      write("a.txt", "red\n");
+      git("add", "-A");
+      const redTree = git("write-tree");
+      const mended = checksWritingMeanwhile(repo, write, "green, mended meanwhile\n");
+      expect(await checkTree(repo, { on, tree: redTree }, mended.checks), "a red tree, the folder mended under its check").toEqual({ place: "again in a copy", red: "a.txt says red" });
+      expect(mended.read).toEqual(["the folder: green, mended meanwhile", "a copy: red"]);
+      expect((await checkTree(repo, { on, tree: redTree }, checksWritingMeanwhile(repo, write, null).checks)).place, "asked again of the red tree").not.toBe("known green");
+      write("a.txt", "green\n");
+      git("add", "-A");
+      const greenTree = git("write-tree");
+      const broken = checksWritingMeanwhile(repo, write, "red, broken meanwhile\n");
+      expect(await checkTree(repo, { on, tree: greenTree }, broken.checks), "a green tree, the folder broken under its check").toEqual({ place: "again in a copy", red: null });
+      expect(broken.read).toEqual(["the folder: red, broken meanwhile", "a copy: green"]);
+      expect((await checkTree(repo, { on, tree: greenTree }, checksWritingMeanwhile(repo, write, null).checks)).place, "asked again of the green tree").toBe("known green");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

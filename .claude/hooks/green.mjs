@@ -226,36 +226,49 @@ async function redOfChecks(dir, root, made, places) {
   }
 }
 
+/** Checks made in a copy of a tree alone, the copy taken away after, whatever they found. */
+async function inACopy(root, tree, check) {
+  const { dir, copy } = copyOf(root, tree);
+  try {
+    return await check(copy);
+  } finally {
+    removed(dir);
+  }
+}
+
 /**
  * Whether a tree made on a commit — the one a commit or a push is about to
  * make, on the commit before it, or the working tree's at the end of a turn,
  * on HEAD — passes the type check and the tests, the history's checks read
  * against the history as it will be once that tree is committed on that
  * commit: nothing when it does, and what is red when it does not; and where it
- * was checked (`checkPlanOf`). A tree found green is remembered in `.git`,
- * with the commit it was checked on, so asking again of the same tree on the
- * same commit costs nothing: a commit of what the end of a turn found green,
- * an amend of the message, a push of what was committed. The last red is
- * remembered too, for a session that starts to be told. A check that cannot
- * be made at all is red too, with why: a check that fails must never be one
- * that lets a commit through.
+ * was checked (`checkPlanOf`). Checks handed in are made instead: given the
+ * folder to read, they say what is red there, or nothing. Where the tree
+ * stands, the checks read the folder for seconds, and anything may write to
+ * it meanwhile — another agent, or this one, when its commit outlasts the time
+ * it gave it and goes on in the background — so what they found is the
+ * tree's only if the folder still holds it once they are done; if not, the
+ * tree is checked again in a copy of itself, and only that counts. A tree
+ * found green is remembered in `.git`, with the commit it was checked on, so
+ * asking again of the same tree on the same commit costs nothing: a commit of
+ * what the end of a turn found green, an amend of the message, a push of what
+ * was committed. The last red is remembered too, for a session that starts to
+ * be told. A check that cannot be made at all is red too, with why: a check
+ * that fails must never be one that lets a commit through.
  */
-export async function checkTree(root, made) {
+export async function checkTree(root, made, checks = undefined) {
   let place = "in place";
   try {
     const places = placesOf(root);
-    const { green } = rememberedOf(places);
-    place = checkPlanOf(made, workingTreeOrNone(root), green);
+    const check = checks ?? ((folder) => redOfChecks(folder, root, made, places));
+    place = checkPlanOf(made, workingTreeOrNone(root), rememberedOf(places).green);
     if (place === "known green") return { place, red: null };
-    const copy = place === "in a copy" ? copyOf(root, made.tree) : null;
-    try {
-      const red = await redOfChecks(copy?.copy ?? root, root, made, places);
-      if (red) writeWhole(places.red, `${JSON.stringify({ on: made.on, tree: made.tree, red })}\n`);
-      else writeWhole(places.green, rememberedOf(places).green.with(made.on, made.tree));
-      return { place, red };
-    } finally {
-      if (copy) removed(copy.dir);
-    }
+    let red = place === "in place" ? await check(root) : null;
+    if (place === "in place" && workingTreeOrNone(root) !== made.tree) place = "again in a copy";
+    if (place !== "in place") red = await inACopy(root, made.tree, check);
+    if (red) writeWhole(places.red, `${JSON.stringify({ on: made.on, tree: made.tree, red })}\n`);
+    else writeWhole(places.green, rememberedOf(places).green.with(made.on, made.tree));
+    return { place, red };
   } catch (error) {
     return { place, red: `The check could not be made, and counts as red: ${whyOf(error)}` };
   }
