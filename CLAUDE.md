@@ -33,6 +33,13 @@ traced, write the weaker sentence.
   (`strictPort`). A second one of your own goes on 5181–5189:
   `npx vite --port 5181 --strictPort`
 - `npm run build` — `npm run data`, typecheck, then a static build into `dist/`
+- `git push` to main — the deploy (`.github/workflows/deploy.yml`): the tests
+  with their coverage (thirty seconds a test there, where a desk gives five),
+  the history and the architecture test, then the build, published as soon as
+  they pass, in a few minutes and never more than thirty; then, in a job
+  of its own, what `shape-report`, `unrun` and `mutate` say, into the summary
+  of its run, to be read and never failing it, and stopped by the reports of
+  a later push once that one is published
 - `npm run data` — fetch any finished year of open data that `public/data/`
   does not hold yet, and the year still running into an uncommitted
   `running.json`; runs before every build, asks for a finished year only when

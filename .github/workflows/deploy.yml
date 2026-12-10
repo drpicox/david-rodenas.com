@@ -1,5 +1,7 @@
 # Builds the site and publishes dist/ as the whole of drpicox.github.io, which
 # is what serves david-rodenas.com. The same route the 2024 and 2025 sites took.
+# The reports on each push come after, in a job of their own: they are there to
+# be read, and the site does not wait for them.
 #
 # Needs one secret in this repository: DEPLOY_TOKEN, a fine-grained personal
 # access token with "Contents: read and write" on drpicox/drpicox.github.io.
@@ -22,13 +24,15 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: deploy
-  cancel-in-progress: false
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # A deploy takes a few minutes. Without a limit, a test that loops would hold it, and every push queued behind it, for the six hours a runner gives a job.
+    timeout-minutes: 30
+    # One deploy at a time, each to its end, the latest push waiting its turn. On the job, not the whole run, so that the reports of one push never keep the next from being published.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
     steps:
       # The whole history, not one commit: the architecture page draws every commit that changed the source.
       - uses: actions/checkout@v4
@@ -48,20 +52,6 @@ jobs:
       - run: node tools/architecture-history.mjs
       # With the history as it now is, what keeps changing together with nothing joining it must be held by a test.
       - run: npx vitest run src/architecture.test.ts
-      # How the shape of the source moved with this push, in the run's summary: to be read, not to pass.
-      - name: Report how the shape moved
-        continue-on-error: true
-        run: node tools/shape-report.mjs "${{ github.event.before }}" >> "$GITHUB_STEP_SUMMARY"
-      # What no test runs, and what each file of it asks: whether it is hard to test, has no purpose, or has one no test states.
-      - name: Report what no test runs
-        continue-on-error: true
-        run: node tools/unrun.mjs >> "$GITHUB_STEP_SUMMARY"
-      # The lines this push changed, broken on purpose one small change at a time: what no test caught, in the run's summary.
-      - name: Break the changed lines on purpose
-        continue-on-error: true
-        # Each run of the tests has its own limit; this is the limit of them all, so that the deploy is never held for hours.
-        timeout-minutes: 45
-        run: node tools/mutate.mjs "${{ github.event.before }}" >> "$GITHUB_STEP_SUMMARY"
       - run: npm run build
 
       # The build fetched whatever finished year was missing into public/data.
@@ -100,3 +90,65 @@ jobs:
           git diff --cached --quiet && echo "Nothing changed." && exit 0
           git commit -m "Deploy david-rodenas.com from ${GITHUB_SHA::7}"
           git push
+
+      # What the reports read, as this deploy counted it: the lines each test ran, and the history the architecture page plays. Handed over,
+      # not counted again, so that the reports speak of what was published and the tests do not run twice. Once the site is published,
+      # so that a failure here never keeps it from being.
+      - name: Hand the reports what they read
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: counted
+          path: |
+            coverage/coverage-final.json
+            public/data/architecture.json
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  # How the push went, in the run's summary: to be read, not to pass, so none of it fails the run. The reports of a later push, once that
+  # push is published, stop these where they are, since only the latest are read; the run they were part of is then shown cancelled,
+  # though what it built was published.
+  reports:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    # Breaking the changed lines has three quarters of an hour; the rest takes minutes.
+    timeout-minutes: 60
+    concurrency:
+      group: reports
+      cancel-in-progress: true
+    # They write nothing back.
+    permissions:
+      contents: read
+    steps:
+      # The whole history, to find the lines this push changed since the commit it started from.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: counted
+      # How the shape of the source moved with this push: to be read, not to pass. Each report has a limit of its own, so that one that hangs leaves the others their time.
+      - name: Report how the shape moved
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node tools/shape-report.mjs "${{ github.event.before }}" >> "$GITHUB_STEP_SUMMARY"
+      # What no test runs, and what each file of it asks: whether it is hard to test, has no purpose, or has one no test states.
+      - name: Report what no test runs
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node tools/unrun.mjs >> "$GITHUB_STEP_SUMMARY"
+      # The lines this push changed, broken on purpose one small change at a time: what no test caught.
+      - name: Break the changed lines on purpose
+        continue-on-error: true
+        # Each run of the tests has its own limit; this is the limit of them all, so that the reports are never held for hours, as the deploy once was.
+        timeout-minutes: 45
+        run: node tools/mutate.mjs "${{ github.event.before }}" >> "$GITHUB_STEP_SUMMARY"

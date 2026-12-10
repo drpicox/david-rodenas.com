@@ -26,7 +26,9 @@ import { inACopyOfTheWorkingTree } from "./inACopyOfTheWorkingTree.mjs";
  *
  * A change can make the tests loop for ever — `>=` into `<` in the condition
  * of a loop, a step by one the other way — and a run that never ends would
- * hold the deploy until the runner gave up on it, hours later, as it did once.
+ * take all the time the deploy's reports are given, every other change left
+ * untried; before the reports had a job and a limit of their own, one held
+ * the deploy itself for hours, until the runner gave up on it.
  * So each run has as long as a whole run of the tests could take, and one
  * that takes longer is stopped, its workers with it, and counted as caught:
  * the tests did not pass.

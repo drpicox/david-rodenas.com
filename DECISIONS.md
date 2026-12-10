@@ -328,6 +328,26 @@ names the frame's markup still meets something the frame shows, renamed
 classes, a legend's or the page's blueprint open now, included, and that
 it gives again every colour the blueprints give.
 
+### The site is published first, and the reports on a push come after (10 December 2026)
+The deploy ran three reports on each push before it built the site: how the
+shape of the source moved, what no test runs, and the lines the push changed
+broken on purpose one small change at a time, which alone may take three
+quarters of an hour. They are there to be read, and none of them could stop
+a push, but the site waited for them, and every later push waited behind
+them. Now the deploy builds and publishes as soon as the tests and the
+architecture test pass, and hands what the reports read, the lines each test
+ran and the history it wrote, to a second job that comes after it. The
+reports read those rather than count them again, so that they speak of the
+run that was published, and the tests, minutes on GitHub's runner, do not
+run twice. Only the latest reports are read, so the reports of a later push
+stop those still running, and nothing in them fails a run. A deploy has
+thirty minutes, where it takes a few: a test that loops can no longer
+hold it, and every push queued behind it, for the six hours a runner gives a
+job. And there, counting coverage, each test has thirty seconds where a desk
+gives five: two walks over the whole workbench took six and seven seconds on
+the runner, and five of the ten deploys of the day this was written failed
+on them, while nobody heard.
+
 ### Chrome is started one way, and a change is looked at in it (10 December 2026)
 A change a reader sees is looked at before it is committed, and the Chrome
 extension cannot show it: its tab is hidden, so timers crawl,
