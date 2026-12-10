@@ -10,8 +10,8 @@ import { rootOf } from "./rootOf.mjs";
  * not committed, the type check and the tests have to be green, or the agent
  * is told to put them right first, with what is red. The checkout is the one
  * the agent works in, so a worktree checks itself, and what is not committed
- * is known by its tree, as a commit's is, so a working tree found green
- * before costs nothing. Whether the turn is held is `stopHeldOf`: the same
+ * is known by its tree, as one more commit on HEAD, as a commit's is, so a
+ * working tree found green on HEAD before costs nothing. Whether the turn is held is `stopHeldOf`: the same
  * red twice at most, since a red the agent cannot mend is for the person to
  * see, and the turn of one prompt three times at most, so that holding it can
  * never loop. Claude Code says when the agent goes on because it was held;
@@ -36,17 +36,17 @@ try {
 }
 let head = null;
 try {
-  head = git("rev-parse", "HEAD^{tree}");
+  head = { commit: git("rev-parse", "HEAD"), tree: git("rev-parse", "HEAD^{tree}") };
 } catch {}
 
 const before = jsonOf(held);
-if (!red && tree === head) {
+if (!red && tree === head?.tree) {
   // Nothing is left uncommitted: nothing to hold, and nothing held is kept.
   rmSync(held, { force: true });
   process.exit(0);
 }
 if (!stopHeldOf(before, { prompt, tree, red: true }).hold) process.exit(0);
-red ??= (await checkTree(root, tree)).red;
+red ??= (await checkTree(root, { on: head?.commit ?? "", tree })).red;
 
 const { hold, held: after } = stopHeldOf(before, { prompt, tree, red: red !== null });
 if (after) writeWhole(held, `${JSON.stringify(after)}\n`);

@@ -8,20 +8,23 @@ import { createServer } from "vite";
  * architecture page plays: `public/data/architecture.json`.
  *
  *   npm run coverage && node tools/architecture-history.mjs
- *   node tools/architecture-history.mjs --out <file> [--with-working-tree | --with-tree <sha>] [--notes <file>]
+ *   node tools/architecture-history.mjs --out <file> [--on <commit>] [--with-working-tree | --with-tree <sha>] [--notes <file>]
  *
  * With --out, the history alone goes to that file and public/data is left as
  * it is: for a check that wants the history as it now is without touching
- * what is committed. With --with-working-tree, what is not committed yet comes
- * after the last commit, as one more: the files as they are, the moves git
- * sees against the last commit. With --with-tree, the one more is a tree git
- * holds — the one a commit or a push is about to make — read from git, so
- * the tool may run in a copy of it, given the repository as GIT_DIR. A check
- * before a commit then reads the history as the deploy will, once the commit
- * is made, whatever else the folder holds. With --notes, beside
- * the history, what the agent is told after it edits each file of the source
- * that is not a test, by its path in `src/`: the hook after an edit reads it
- * in plain node, with nothing to start.
+ * what is committed. With --on, the history is the one up to that commit, as
+ * the deploy reads it there, where it is HEAD's without. With
+ * --with-working-tree, what is not committed yet comes after that commit, as
+ * one more: the files as they are, the moves git sees against the commit.
+ * With --with-tree, the one more is a tree git holds — the one a commit or a
+ * push is about to make — read from git, so the tool may run in a copy of it,
+ * given the repository as GIT_DIR. A check before a commit then reads the
+ * history as the deploy will, once the commit is made on the commit it is
+ * made on — HEAD's parent, for an amend, which replaces HEAD; the first
+ * parent, for a commit being pushed — whatever else the folder holds. With
+ * --notes, beside the history, what the agent is told after it edits each
+ * file of the source that is not a test, by its path in `src/`: the hook
+ * after an edit reads it in plain node, with nothing to start.
  *
  * With the coverage counted first, it also writes `public/data/coverage.json`:
  * how many of each file's lines the tests run, at the last commit.
@@ -48,6 +51,8 @@ const OUT = ASKED ?? "public/data/architecture.json";
 const NOTES = option("--notes");
 const WORKING = process.argv.includes("--with-working-tree");
 const TREE = option("--with-tree");
+/** The commit the history goes up to, and what is not committed yet comes after. */
+const ON = option("--on") ?? "HEAD";
 /** What the ratchet holds, read at every commit too, so the page can show how it went. */
 const RATCHET = "src/architecture.ratchet.json";
 const COVERAGE = "public/data/coverage.json";
@@ -105,7 +110,7 @@ function movesOf(listing) {
 function touchesByCommit() {
   const touches = new Map();
   let current = null;
-  for (const line of git("log", "--first-parent", "--diff-merges=first-parent", "-M", "--name-status", "--format=@%H", "--", "src").split("\n")) {
+  for (const line of git("log", "--first-parent", "--diff-merges=first-parent", "-M", "--name-status", "--format=@%H", ON, "--", "src").split("\n")) {
     if (line.startsWith("@")) {
       current = { renamed: [], touched: [] };
       touches.set(line.slice(1), current);
@@ -129,8 +134,9 @@ function listedAt(sha) {
  * Every commit's tree under `src/`, built forwards from what each one changed
  * against the one before it on the main line — one `git log` for all of them,
  * where asking git for each tree was one process a commit. Built this way, the
- * last must be what git lists at HEAD; should it ever not be, each tree is
- * asked for, as it was before, which is slower and cannot be wrong.
+ * last must be what git lists at the commit the history goes up to; should it
+ * ever not be, each tree is asked for, as it was before, which is slower and
+ * cannot be wrong.
  */
 function treesOf(commits) {
   const trees = new Map();
@@ -140,7 +146,7 @@ function treesOf(commits) {
   const keep = () => {
     if (current) trees.set(current, [...tree.keys()].sort().map((path) => ({ blob: tree.get(path), path })));
   };
-  const log = git("log", "--reverse", "--first-parent", "--diff-merges=first-parent", "--raw", "--no-renames", "--no-abbrev", "--root", "--no-color", "--format=@%H", "--", "src");
+  const log = git("log", "--reverse", "--first-parent", "--diff-merges=first-parent", "--raw", "--no-renames", "--no-abbrev", "--root", "--no-color", "--format=@%H", ON, "--", "src");
   for (const line of log.split("\n")) {
     if (line.startsWith("@")) {
       keep();
@@ -155,9 +161,9 @@ function treesOf(commits) {
   }
   keep();
   const every = commits.every(({ sha }) => trees.has(sha));
-  const atHead = commits.length === 0 || JSON.stringify(trees.get(commits.at(-1).sha)) === JSON.stringify(listedAt("HEAD"));
-  if (every && atHead) return commits.map(({ sha }) => trees.get(sha));
-  console.warn("the trees built from git log are not what git lists at HEAD: asking git for each one instead");
+  const atTheEnd = commits.length === 0 || JSON.stringify(trees.get(commits.at(-1).sha)) === JSON.stringify(listedAt(ON));
+  if (every && atTheEnd) return commits.map(({ sha }) => trees.get(sha));
+  console.warn(`the trees built from git log are not what git lists at ${ON}: asking git for each one instead`);
   return commits.map(({ sha }) => listedAt(sha));
 }
 
@@ -178,7 +184,7 @@ try {
   const { readGraph } = await vite.ssrLoadModule("/src/features/architecture/readGraph.ts");
   const { encodeHistory } = await vite.ssrLoadModule("/src/features/architecture/encodeHistory.ts");
 
-  const commits = git("log", "--reverse", "--first-parent", "--format=%H%x09%ad%x09%s", "--date=iso-strict", "--", "src")
+  const commits = git("log", "--reverse", "--first-parent", "--format=%H%x09%ad%x09%s", "--date=iso-strict", ON, "--", "src")
     .trim()
     .split("\n")
     .filter(Boolean)
@@ -226,11 +232,11 @@ try {
         trees[at].map(({ blob, path }) => ({ path: path.slice(4), text: texts.get(blob) ?? "" })),
         readings,
       ),
-      ...movesOf(git("diff-tree", "-r", "-M", "--name-status", "HEAD", TREE, "--", "src")),
+      ...movesOf(git("diff-tree", "-r", "-M", "--name-status", ON, TREE, "--", "src")),
       ...(ratchetAt(at) ? { ratchet: ratchetAt(at) } : {}),
     });
   } else if (WORKING) {
-    const { renamed, touched } = movesOf(git("diff", "HEAD", "-M", "--name-status", "--", "src"));
+    const { renamed, touched } = movesOf(git("diff", ON, "-M", "--name-status", "--", "src"));
     const files = git("ls-files", "--cached", "--others", "--exclude-standard", "--", "src")
       .split("\n")
       .filter((path) => path.endsWith(".ts") && !path.endsWith(".d.ts") && existsSync(path));

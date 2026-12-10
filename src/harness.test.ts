@@ -1,8 +1,8 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -44,6 +44,35 @@ function shellOf(claudeCode: string | undefined): NodeJS.ProcessEnv {
 }
 
 /**
+ * A repository of its own, outside this one, whose hooks before a commit
+ * write down what `committingOf` reads there, a line of JSON each time, as
+ * the check before a commit reads it; and git in it, as an agent asks it.
+ */
+function repositoryReadingCommits(dir: string) {
+  const repo = join(dir, "repo");
+  const hooks = join(dir, "hooks");
+  const read = join(dir, "read.jsonl");
+  mkdirSync(repo);
+  mkdirSync(hooks);
+  writeFileSync(join(hooks, "read.mjs"), `import { appendFileSync } from "node:fs";\nimport { committingOf } from ${JSON.stringify(pathToFileURL(join(HOOKS, "committingOf.mjs")).href)};\nappendFileSync(${JSON.stringify(read)}, JSON.stringify(committingOf()) + "\\n");\n`);
+  for (const hook of ["pre-commit"]) writeFileSync(join(hooks, hook), `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(join(hooks, "read.mjs"))}\n`, { mode: 0o755 });
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: repo, env: shellOf(undefined), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  git("init", "-q", "-b", "main");
+  for (const [name, value] of [["user.name", "Harness"], ["user.email", "harness@example.invalid"], ["commit.gpgsign", "false"]] as const) git("config", name, value);
+  const write = (file: string, text: string) => writeFileSync(join(repo, file), text);
+  write("a.txt", "a\n");
+  write("b.txt", "b\n");
+  git("add", "-A");
+  git("commit", "-q", "-m", "first");
+  // The first commit is made on nothing, and is not what is asked here: the hooks read from the second on.
+  git("config", "core.hooksPath", hooks);
+  /** What the hook read for the last commit, beside what git made: the checkout, its tree, and the commit it was made on. */
+  const lastRead = () => JSON.parse(readFileSync(read, "utf8").trim().split("\n").at(-1) ?? "null") as unknown;
+  const made = () => ({ root: realpathSync(repo), on: git("rev-parse", "HEAD^1"), tree: git("rev-parse", "HEAD^{tree}") });
+  return { git, write, lastRead, made };
+}
+
+/**
  * The hooks in `.claude/hooks` run in plain node, with nothing to build them.
  * Node strips the types from a file of the source, but does not find files as
  * the compiler does: it follows an import only to a file named whole, `.ts`
@@ -78,6 +107,31 @@ describe("the agent's harness", () => {
       const files = filesRunBy(readFileSync(path, "utf8"));
       expect(files, `${hook} hands over to a file`).not.toEqual([]);
       expect(files.filter((file) => !existsSync(join(ROOT, file)))).toEqual([]);
+    }
+  });
+
+  // The check is only as right as what it reads: the index git hands its hook, and HEAD's parent for an amend, which git does not tell it of.
+  it("reads, before a commit, the tree git then commits and the commit git makes it on, whichever way the commit is asked for", () => {
+    const dir = mkdtempSync(join(tmpdir(), "harness-commit-"));
+    try {
+      const { git, write, lastRead, made } = repositoryReadingCommits(dir);
+      write("a.txt", "a, staged\n");
+      git("add", "a.txt");
+      git("commit", "-q", "-m", "staged");
+      expect(lastRead(), "a commit of what is staged").toEqual(made());
+      write("a.txt", "a, not staged\n");
+      git("commit", "-q", "-a", "-m", "all");
+      expect(lastRead(), "commit -a, which stages as it commits").toEqual(made());
+      write("a.txt", "a, named\n");
+      write("b.txt", "b, staged but not named\n");
+      git("add", "b.txt");
+      git("commit", "-q", "-m", "named", "--", "a.txt");
+      expect(lastRead(), "commit <paths>, with other work staged").toEqual(made());
+      write("a.txt", "a, amended\n");
+      git("commit", "-q", "-a", "--amend", "-m", "amended");
+      expect(lastRead(), "an amend, made on the commit before the one it replaces").toEqual(made());
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 

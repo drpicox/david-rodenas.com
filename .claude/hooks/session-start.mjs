@@ -71,15 +71,25 @@ function checkoutsOf(root) {
     });
 }
 
+/** HEAD: the commit, what it holds, and the commit before it — none for the first; or nothing, before the first commit. */
+function headOf(root) {
+  const git = gitIn(root);
+  try {
+    const [commit, tree] = git("rev-parse", "HEAD", "HEAD^{tree}").split("\n");
+    let parent = "";
+    try {
+      parent = git("rev-parse", "--verify", "HEAD^1");
+    } catch {}
+    return { commit, tree, parent };
+  } catch {
+    return undefined;
+  }
+}
+
 /** How the working tree stands, from what the checks remember. */
 function treeSaid(root) {
   const { green, red } = rememberedOf(placesOf(root));
-  const tree = workingTreeOf(root);
-  let head = null;
-  try {
-    head = gitIn(root)("rev-parse", "HEAD^{tree}");
-  } catch {}
-  return workingTreeSaid({ tree, atHead: tree === head, green: green.has(tree), red });
+  return workingTreeSaid({ tree: workingTreeOf(root), head: headOf(root), green, red });
 }
 
 /** A line, or what kept it from being said. */

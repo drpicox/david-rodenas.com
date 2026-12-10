@@ -6,10 +6,14 @@ import { checkTree } from "./green.mjs";
 /**
  * Git's own hook before a push, as `.githooks/pre-push` runs it for an agent
  * of Claude Code, with the refs being pushed on its input. Nothing is pushed
- * unless the tree of every commit it sends is known green, or found green
- * now: a commit made past the check before a commit — by a person, by another
- * tool, with the check skipped — is checked here, in a copy of itself when
- * the folder has moved on from it. What is pushed is what the deploy builds.
+ * unless the commit each ref is pushed at is known green, or found green now:
+ * its tree on its first parent, the history read up to that parent, as the
+ * deploy reads it once the commit is pushed — not up to HEAD, which may be
+ * another line altogether. What the deploy builds is that commit, so the
+ * commits under it are not checked again. A commit made past the check
+ * before a commit — by a person, by another tool, with the check skipped, by
+ * a rebase, a cherry-pick or a revert, which make commits without it — is
+ * checked here, in a copy of itself when the folder has moved on from it.
  */
 const tips = pushedTipsOf(readFileSync(0, "utf8"));
 const git = gitIn(process.cwd(), process.env);
@@ -24,15 +28,15 @@ try {
 let refused = false;
 for (const tip of tips) {
   const started = Date.now();
-  let tree;
+  let made;
   try {
-    tree = git("rev-parse", `${tip}^{tree}`);
+    made = { on: git("rev-parse", "--verify", `${tip}^1`), tree: git("rev-parse", `${tip}^{tree}`) };
   } catch (error) {
-    console.error(`Not pushed: what ${tip.slice(0, 7)} holds could not be read, which counts as red: ${whyOf(error)}`);
+    console.error(`Not pushed: what ${tip.slice(0, 7)} holds, or the commit it was made on, could not be read, which counts as red: ${whyOf(error)}`);
     refused = true;
     continue;
   }
-  const { place, red } = await checkTree(root, tree);
+  const { place, red } = await checkTree(root, made);
   if (red) {
     const apart = place === "in a copy" ? " It was checked in a copy of itself, so what the folder holds beside it had no part in it." : "";
     console.error(`Not pushed: commit ${tip.slice(0, 7)} is red. Put it right, then push.${apart}\n\n${red}`);

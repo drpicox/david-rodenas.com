@@ -15,11 +15,27 @@ was a hook of Claude Code, run before any shell command that looked like
 unstaged passed it and failed the deploy, while unrelated work elsewhere in
 the folder refused a commit that was right. It never saw `git -C … commit`,
 `sh -c`, or a push, and when it crashed or ran out of time the commit went
-ahead. Git's own hooks see what git is about to write — the tree of the
-commit, the commits of the push — however git was asked, and a hook that
-fails stops it. So the check moved there, into `.githooks/`: it checks that
-tree, in a copy of it when the folder holds more, and remembers the trees it
-found green, so committing again what was checked costs nothing.
+ahead. Git's own hooks see what git is about to write — the tree of a
+commit, the commit each ref of a push is pushed at — however `git commit` or
+`git push` was asked for, and a hook that fails stops it. So the check moved
+there, into `.githooks/`: it checks that tree, in a copy of it when the
+folder holds more, and remembers the trees it found green, so committing
+again what was checked costs nothing.
+
+A tree is green or red on the commit it is made on, not by itself, as a
+review found the same night: the history's checks count how often two files
+changed together, so the same files can pass after one line of commits and
+fail after another. Remembered by its tree alone, a revert brought back a
+tree found green before, though the change it undoes now counted twice; an
+amend was read against a history that still held the commit it replaces,
+and could be refused when right or let through when red; a branch pushed
+was read against HEAD's line. So a tree found green is remembered with the
+commit it was checked on; an amend is checked on the commit before the one
+it replaces — git does not tell its hook of an amend, so the hook reads
+git's command line, as `ps` shows it, and where that misleads it, the check
+before a push still reads the real commit; and the commit each ref is pushed
+at is checked on its own first parent, the history read up to there, as the
+deploy reads it.
 
 It changes nothing outside Claude Code. The hooks act only when
 `CLAUDECODE=1`, which Claude Code sets in the shells it runs, so a commit or

@@ -36,10 +36,10 @@ export function placesOf(root) {
   return { gitDir, history, notes, green: join(shared, "claude-green"), red: join(shared, "claude-red.json") };
 }
 
-/** What the checks remember: the trees found green, and the last tree found red, with what was red. */
+/** What the checks remember: the trees found green, each on the commit it was checked on, and the last tree found red, with the commit it was checked on and what was red. */
 export function rememberedOf(places) {
   const red = jsonOf(places.red);
-  return { green: greenTreesOf(textOf(places.green)), red: typeof red?.tree === "string" && typeof red?.red === "string" ? red : undefined };
+  return { green: greenTreesOf(textOf(places.green)), red: ["on", "tree", "red"].every((key) => typeof red?.[key] === "string") ? red : undefined };
 }
 
 /**
@@ -176,8 +176,8 @@ function step(dir, command, args, seconds, env) {
 }
 
 /** What the step that writes the history left red: the history, which keeps the tests from running, or only the notes written after it. */
-function historyRedOf(written, historyWritten, tree) {
-  const asked = `node tools/architecture-history.mjs --out <file> --notes <file> --with-tree ${tree.slice(0, 7)}`;
+function historyRedOf(written, historyWritten, made) {
+  const asked = `node tools/architecture-history.mjs --out <file> --notes <file> --on ${made.on.slice(0, 7)} --with-tree ${made.tree.slice(0, 7)}`;
   if (written.ok) return "";
   if (!historyWritten && written.late) return `The history did not finish in ${LIMITS.history} s, so the tests did not run: it counts as red.`;
   if (!historyWritten) return `The history could not be written, so the tests did not run (${asked} says why):\n${linesOf(written.output, /error/i, 6)}`;
@@ -189,8 +189,9 @@ function historyRedOf(written, historyWritten, tree) {
  * The type check and the history at once, then the tests, which read the
  * history, all in one folder — the checkout, or a copy of the tree: what is
  * red, in a few lines each, or nothing. The history is the one the deploy
- * will write once the tree is committed: every commit, and the tree as one
- * more, read from git, so it is the same in a copy, written into `.git` and
+ * will write once the tree is committed on the commit it is made on: every
+ * commit up to that one, and the tree as one more, read from git, so it is
+ * the same in a copy, written into `.git` and
  * never into what is committed, under a name of this run's while the tests
  * read it, and then in the place of the last. A history from before a file
  * moved does not know its new path, and cannot see what it changes with.
@@ -199,14 +200,14 @@ function historyRedOf(written, historyWritten, tree) {
  * that could not be written are red too, on their own: the history is
  * written before them, whole, so the tests still run.
  */
-async function redOfChecks(dir, root, tree, places) {
+async function redOfChecks(dir, root, made, places) {
   const bin = (name) => join(nodeModulesOf(root), ".bin", name);
   const env = withoutGit();
   const history = places.history.replace(/\.json$/, `.${process.pid}-${Date.now()}.json`);
   try {
     const [typecheck, written] = await Promise.all([
       step(dir, bin("tsc"), ["-b", "--noEmit"], LIMITS.typecheck, env),
-      step(dir, process.execPath, ["tools/architecture-history.mjs", "--out", history, "--notes", places.notes, "--with-tree", tree], LIMITS.history, { ...env, GIT_DIR: places.gitDir }),
+      step(dir, process.execPath, ["tools/architecture-history.mjs", "--out", history, "--notes", places.notes, "--on", made.on, "--with-tree", made.tree], LIMITS.history, { ...env, GIT_DIR: places.gitDir }),
     ]);
     const historyWritten = existsSync(history);
     const tests = historyWritten ? await step(dir, bin("vitest"), ["run", "--silent"], LIMITS.tests, { ...env, ARCHITECTURE_HISTORY: history }) : null;
@@ -214,7 +215,7 @@ async function redOfChecks(dir, root, tree, places) {
     return (
       [
         typecheck.ok ? "" : typecheck.late ? `The type check did not finish in ${LIMITS.typecheck} s, and counts as red.` : `The type check is red:\n${typecheck.output.trim().split("\n").slice(0, 8).join("\n")}`,
-        historyRedOf(written, historyWritten, tree),
+        historyRedOf(written, historyWritten, made),
         !tests || tests.ok ? "" : tests.late ? `The tests did not finish in ${LIMITS.tests} s, and count as red.` : `The tests are red:\n${linesOf(tests.output, /×|FAIL|held, /, 12)}`,
       ]
         .filter(Boolean)
@@ -226,29 +227,31 @@ async function redOfChecks(dir, root, tree, places) {
 }
 
 /**
- * Whether a tree — the one a commit or a push is about to make, or the
- * working tree's at the end of a turn — passes the type check and the tests,
- * the history's checks read against the history as it will be once that tree
- * is committed: nothing when it does, and what is red when it does not; and
- * where it was checked (`checkPlanOf`). A tree found green is remembered in
- * `.git`, so asking again of the same tree costs nothing: a commit of what
- * the end of a turn found green, an amend of the message, a push. The last
- * red is remembered too, for a session that starts to be told. A check that
- * cannot be made at all is red too, with why: a check that fails must never
- * be one that lets a commit through.
+ * Whether a tree made on a commit — the one a commit or a push is about to
+ * make, on the commit before it, or the working tree's at the end of a turn,
+ * on HEAD — passes the type check and the tests, the history's checks read
+ * against the history as it will be once that tree is committed on that
+ * commit: nothing when it does, and what is red when it does not; and where it
+ * was checked (`checkPlanOf`). A tree found green is remembered in `.git`,
+ * with the commit it was checked on, so asking again of the same tree on the
+ * same commit costs nothing: a commit of what the end of a turn found green,
+ * an amend of the message, a push of what was committed. The last red is
+ * remembered too, for a session that starts to be told. A check that cannot
+ * be made at all is red too, with why: a check that fails must never be one
+ * that lets a commit through.
  */
-export async function checkTree(root, tree) {
+export async function checkTree(root, made) {
   let place = "in place";
   try {
     const places = placesOf(root);
     const { green } = rememberedOf(places);
-    place = checkPlanOf(tree, workingTreeOrNone(root), green);
+    place = checkPlanOf(made, workingTreeOrNone(root), green);
     if (place === "known green") return { place, red: null };
-    const copy = place === "in a copy" ? copyOf(root, tree) : null;
+    const copy = place === "in a copy" ? copyOf(root, made.tree) : null;
     try {
-      const red = await redOfChecks(copy?.copy ?? root, root, tree, places);
-      if (red) writeWhole(places.red, `${JSON.stringify({ tree, red })}\n`);
-      else writeWhole(places.green, rememberedOf(places).green.with(tree));
+      const red = await redOfChecks(copy?.copy ?? root, root, made, places);
+      if (red) writeWhole(places.red, `${JSON.stringify({ on: made.on, tree: made.tree, red })}\n`);
+      else writeWhole(places.green, rememberedOf(places).green.with(made.on, made.tree));
       return { place, red };
     } finally {
       if (copy) removed(copy.dir);
