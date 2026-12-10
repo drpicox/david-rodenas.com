@@ -229,12 +229,8 @@ export class Workbench implements Bench {
       this.panel.close();
       return true;
     }
-    const gesture = this.gesture;
-    if (gesture) {
-      this.dropGesture();
-      // A rectangle stopped gives back what it took in: the chosen are as they were before it was drawn.
-      if (gesture.kind === "marquee") this.selection = new Set(gesture.base);
-      this.render();
+    if (this.gesture) {
+      this.stopGesture();
       return true;
     }
     const active = document.activeElement;
@@ -266,6 +262,28 @@ export class Workbench implements Bench {
     this.dropGesture();
     this.selection.clear();
     this.chosenWire = null;
+  }
+
+  /** What a hand is doing on the canvas, stopped and drawn so: a rectangle stopped gives back what it took in, the chosen as they were before it was drawn. */
+  private stopGesture(): void {
+    const { gesture } = this;
+    this.dropGesture();
+    if (gesture?.kind === "marquee") this.selection = new Set(gesture.base);
+    this.render();
+  }
+
+  /**
+   * The whole window given back, what was opened there to work is put away:
+   * the menu and a look at an output stand where that canvas had them, past
+   * the edges of the page's; the help and the examples would stand over the
+   * page's board; a drag is stopped where it is. What is chosen stays, and so
+   * does the text, with whatever was typed in it.
+   */
+  private putAway(): void {
+    this.closeMenu?.();
+    this.closePeek?.();
+    if (this.panel?.kind !== "text") this.panel?.close();
+    if (this.gesture) this.stopGesture();
   }
 
   /**
@@ -517,9 +535,10 @@ export class Workbench implements Bench {
     this.applyCamera();
   }
 
-  /** Given the whole window, or given it back: the way out shown, or the way in, and how to begin said as the hands there do it. */
+  /** Given the whole window, or given it back: the way out shown, or the way in, what was opened there put away, and how to begin said as the hands there do it. */
   private focusChanged(): void {
     const { open } = this.focus;
+    if (!open) this.putAway();
     this.buttons.back.hidden = !open;
     this.buttons.full.hidden = open;
     this.buttons.browserFull.hidden = !open || !this.focus.browserFullOffered;

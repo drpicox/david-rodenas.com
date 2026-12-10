@@ -325,6 +325,23 @@ export class LcarsConsole implements Bench {
     this.swallow = false;
   }
 
+  /**
+   * The whole window given back, what was opened there to work is put away:
+   * the menu, or a question, and the help and the examples, which would stand
+   * over the page; a conduit being run, or a module carried, is let go of.
+   * The module chosen stays, and so does the text, with whatever was typed in
+   * it.
+   */
+  private putAway(): void {
+    this.closeMenu?.();
+    if (this.panel?.kind !== "text") this.panel?.close();
+    if (!this.running && !this.moving) return;
+    this.letGo?.();
+    this.running = null;
+    this.moving = null;
+    this.render();
+  }
+
   wake(): void {
     this.work.wake();
   }
@@ -811,9 +828,10 @@ export class LcarsConsole implements Bench {
     this.keys.flow.setAttribute("aria-pressed", String(this.flowing));
   }
 
-  /** Given the whole window, or given it back: the way out shown, or the way in. */
+  /** Given the whole window, or given it back: the way out shown, or the way in, and what was opened there put away. */
   private focusChanged(): void {
     const { open } = this.focus;
+    if (!open) this.putAway();
     this.keys.back.hidden = !open;
     this.keys.full.hidden = open;
     this.keys.browserFull.hidden = !open || !this.focus.browserFullOffered;

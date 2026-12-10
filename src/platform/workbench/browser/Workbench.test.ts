@@ -746,6 +746,45 @@ describe("the whole window, to work on it", () => {
     expect(held(), "the whole window").toEqual([false, false, false, false, false]);
   });
 
+  it("puts away what was opened on the whole window to work there as the browser's Back gives the page back — the menu, a look at an output, the help, the examples — and stops a node being dragged where it stood", async () => {
+    const { element } = bench([NIGHTS, anExample("m = nights @ 0 0", "Bars of nights")]);
+    await settle();
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    const leftAfter = async (open: () => void) => {
+      element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
+      open();
+      const back = travelled();
+      window.history.back();
+      await back;
+      return element.classList.contains("full");
+    };
+    expect(await leftAfter(() => element.querySelector<HTMLButtonElement>(".wb-add")?.click()), "left").toBe(false);
+    expect([element.querySelector(".wb-menu"), element.querySelector(".wb-status")?.textContent === workbenchSaid.choosing], "the menu").toEqual([null, false]);
+    await leftAfter(() => element.querySelector<HTMLButtonElement>('.wb-node[data-node="n"] .wb-peek')?.click());
+    expect(element.querySelector(".wb-peek-panel"), "a look at an output").toBeNull();
+    await leftAfter(() => element.querySelector<HTMLButtonElement>(".wb-help-button")?.click());
+    expect(element.querySelector(".wb-help"), "the help").toBeNull();
+    await leftAfter(() => element.querySelector<HTMLButtonElement>(".wb-examples-button")?.click());
+    expect(element.querySelector(".wb-examples"), "the examples").toBeNull();
+    await leftAfter(() => {
+      press(element.querySelector('.wb-node[data-node="bars"] .wb-head')!, { clientX: 420, clientY: 10 });
+      move(canvas, { clientX: 470, clientY: 60 });
+    });
+    expect([element.querySelector<HTMLElement>('.wb-node[data-node="bars"]')?.style.left, element.querySelector('.wb-node[data-node="bars"]')?.classList.contains("selected")], "the node dragged, where it stood and still chosen").toEqual(["400px", true]);
+  });
+
+  it("keeps the text open over the bench as the browser's Back gives the page back, with what was typed in it", async () => {
+    const { element } = bench([NIGHTS]);
+    element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".wb-bar button")].find((button) => button.textContent === "Text")?.click();
+    const area = element.querySelector<HTMLTextAreaElement>(".wb-text-area")!;
+    area.value += "\nmore = nights";
+    const back = travelled();
+    window.history.back();
+    await back;
+    expect([element.classList.contains("full"), element.querySelector<HTMLTextAreaElement>(".wb-text-area")?.value.endsWith("more = nights")]).toEqual([false, true]);
+  });
+
   it("runs the blueprint as it enters, though it never came near the screen: it opened there by a link, asleep", async () => {
     const workbench = new Workbench({ kit: aKit, files: new FilesInBrowser(async () => ""), examples: [NIGHTS], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
     made.push(workbench);

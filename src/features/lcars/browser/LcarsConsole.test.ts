@@ -403,6 +403,28 @@ describe("a blueprint on the display of a starship", () => {
     expect([element.querySelector(".wb-menu"), module("n")?.getAttribute("aria-pressed"), element.classList.contains("full")]).toEqual([null, "true", true]);
   });
 
+  it("puts away what was opened on the whole window to work there as the browser's Back gives the page back — the menu, the help, a conduit being run — and keeps the module chosen", async () => {
+    const { element, key, module } = display("n = nights\nbars");
+    await settle();
+    const leftAfter = async (open: () => void) => {
+      key("full").click();
+      open();
+      const back = travelled();
+      window.history.back();
+      await back;
+      return element.classList.contains("full");
+    };
+    expect(await leftAfter(() => key("add").click()), "left").toBe(false);
+    expect(element.querySelector(".wb-menu"), "the menu").toBeNull();
+    await leftAfter(() => key("help").click());
+    expect(element.querySelector(".lc-help"), "the help").toBeNull();
+    await leftAfter(() => {
+      module("n")?.click();
+      (element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement).click();
+    });
+    expect([element.querySelector(".lc-world")?.classList.contains("joining"), module("n")?.getAttribute("aria-pressed")], "the conduit let go of, the module still chosen").toEqual([false, "true"]);
+  });
+
   it("wakes the blueprint as it takes the whole window, though it never came near the screen", async () => {
     const console = new LcarsConsole({ kit: aKit, files: new FilesInBrowser(async () => ""), examples: [anExample(NIGHTS)], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
     made.push(console);

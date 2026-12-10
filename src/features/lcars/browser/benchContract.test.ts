@@ -106,6 +106,31 @@ describe("what the page counts on of a bench, whichever it is", () => {
     });
 
   for (const [name, make] of Object.entries(BENCHES))
+    it(`${name}, given the page back by the browser's Back, a phone's gesture among them, puts away the menu and the help opened on the whole window, and keeps the text open with what was typed in it`, async () => {
+      const { bench } = onAPage(make);
+      const pressed = (title: string) => bench.element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)!.click();
+      const full = bench.element.querySelector<HTMLButtonElement>('button[title$="(Esc gives the page back)"]')!;
+      const leftAfter = async (open: () => void) => {
+        full.click();
+        open();
+        const back = new Promise((resolve) => window.addEventListener("popstate", () => setTimeout(resolve, 0), { once: true }));
+        window.history.back();
+        await back;
+        return bench.element.hasAttribute("role");
+      };
+      expect(await leftAfter(() => pressed("Add a")), "left").toBe(false);
+      expect(bench.element.querySelector(".wb-menu"), "the menu").toBeNull();
+      await leftAfter(() => pressed("How"));
+      expect(bench.element.querySelector("[role=dialog]"), "the help").toBeNull();
+      await leftAfter(() => {
+        pressed("The blueprint as text");
+        bench.element.querySelector<HTMLTextAreaElement>("textarea")!.value += "\nmore = nights";
+      });
+      expect(bench.element.querySelector("textarea")?.value.endsWith("more = nights"), "the text, as it was typed").toBe(true);
+      bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
     it(`${name} opens one panel at a time over it — the examples, the text, the help — each put away by Escape in it, by its ✕, or by its button pressed again`, () => {
       const { bench } = onAPage(make, [NIGHTS, { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" }]);
       const panels = () => [...bench.element.querySelectorAll("[role=dialog]")].map((panel) => panel.getAttribute("aria-label"));
