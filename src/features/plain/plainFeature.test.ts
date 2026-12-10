@@ -54,6 +54,7 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   holdsBack: [["Straight-line trend", "Each decade"]],
   worksOut: [["Each decade", "Straight-line trend"]],
   workedOut: [["Each decade", "Straight-line trend"], ["Bar chart", null]],
+  nothingWorksOut: [["Each decade"]],
   "foot.unknown": [["weather"]],
   "next.nothingAfter": [["Nights"]],
   "next.take": [["Bar chart"]],

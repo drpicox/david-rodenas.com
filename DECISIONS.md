@@ -23,7 +23,12 @@ worked out by whatever feeds that input, which the kind names
 (`NodeKind.shows`); a chart draws what it shows itself, so for a chart it is
 its own. Following the wire once is enough for every picture on the page;
 a step that only passes the figure on would want following further, and
-none does yet.
+none does yet. Where what a picture shows is handed nothing, no wire into
+it and nothing written on it, nothing works it out yet, and the button
+says so, Nothing works out Each decade yet: wire something into its node,
+chosen on the canvas, choosing the picture's own node for it to be given
+something and lighting nothing: it said the number was drawn by its own
+node, which draws nothing.
 
 The node is brought into view and chosen, and what the picture stands on is
 lit — itself, every node a wire brings something from, however far back,

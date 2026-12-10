@@ -183,7 +183,7 @@ export class LcarsConsole implements Bench {
       trace: (picture) => this.trace(picture),
       point: (node) => this.point(node),
       // What pressing it would choose: the module that works the picture out, which pointing at the picture does not light.
-      pointHow: (picture) => this.point(workedOutBy(this.work.now, this.setting.kit, picture)),
+      pointHow: (picture) => this.point(workedOutBy(this.work.now, this.setting.kit, picture) ?? picture),
       rename: (node, title) => this.work.edit(withTitle(this.work.now, node, title)),
     });
 
@@ -510,11 +510,14 @@ export class LcarsConsole implements Bench {
    */
   private trace(picture: string): void {
     const by = workedOutBy(this.work.now, this.setting.kit, picture);
-    if (!this.work.now.nodes.some((node) => node.id === by)) return;
-    this.traced = { picture, by, said: `${this.titleOf(picture)} is ${by === picture ? "drawn by its own module" : `worked out by ${this.titleOf(by)}`}, lit with the conduits it stands on.` };
-    this.chosen = by;
-    this.work.tell(this.traced.said);
-    this.inView(by);
+    // Handed nothing to show: its own module, to be fed, with nothing to light.
+    const at = by ?? picture;
+    if (!this.work.now.nodes.some((node) => node.id === at)) return;
+    const said = by === null ? `Nothing works out ${this.titleOf(picture)} yet: feed its module from another.` : `${this.titleOf(picture)} is ${by === picture ? "drawn by its own module" : `worked out by ${this.titleOf(by)}`}, lit with the conduits it stands on.`;
+    this.traced = by === null ? null : { picture, by, said };
+    this.chosen = at;
+    this.work.tell(said);
+    this.inView(at);
   }
 
   /**

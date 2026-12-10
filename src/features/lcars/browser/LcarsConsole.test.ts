@@ -456,6 +456,26 @@ describe("a blueprint on the display of a starship", () => {
       expect(status()).toBe("Nights a year is drawn by its own module, lit with the conduits it stands on.");
     });
 
+    it("does nothing where the picture it is asked under is gone, as the button of a board not drawn again yet would ask: what is chosen, lit and said stays", async () => {
+      const { element, module, status } = display(TRACED);
+      await settle();
+      asked(element, "bars").click();
+      const how = asked(element, "readout");
+      how.dataset["trace"] = "gone";
+      how.click();
+      expect([module("bars")?.getAttribute("aria-pressed"), aside(element), status()]).toEqual(["true", ["t", "readout"], "Nights a year is drawn by its own module, lit with the conduits it stands on."]);
+    });
+
+    /** What the review of the button found: under a number nothing feeds, it said the number was drawn by its own module, which draws nothing. */
+    it("says nothing works a picture out yet where what it shows is given nothing, and chooses its own module to be fed, with nothing lit", async () => {
+      const { element, module, status } = display('n = nights\nreadout "Each decade"');
+      await settle();
+      asked(element, "readout").dispatchEvent(new Event("pointerover", { bubbles: true }));
+      expect(module("readout")?.classList.contains("pointed"), "pointed at").toBe(true);
+      asked(element, "readout").click();
+      expect([module("readout")?.getAttribute("aria-pressed"), aside(element), element.querySelector(".bp-card.traced"), status()]).toEqual(["true", [], null, "Nothing works out Each decade yet: feed its module from another."]);
+    });
+
     /**
      * What the review of the button found: Escape let go of what was lit,
      * and the line went on saying it was lit until another module was

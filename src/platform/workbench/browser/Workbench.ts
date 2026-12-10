@@ -788,7 +788,7 @@ export class Workbench implements Bench {
    */
   private pointHow(picture: string): void {
     const by = workedOutBy(this.work.now, this.setting.kit, picture);
-    if (by === picture) return this.point(picture);
+    if (by === null || by === picture) return this.point(picture);
     this.lightPointed(by);
     this.signs.point(this.phrases.worksOut(this.scene.title(picture), this.scene.title(by)));
   }
@@ -828,6 +828,11 @@ export class Workbench implements Bench {
    */
   private trace(picture: string): void {
     const by = workedOutBy(this.work.now, this.setting.kit, picture);
+    // Handed nothing to show: its own node, to be given it, with nothing to light.
+    if (by === null) {
+      if (this.bringIn(picture)) this.work.tell(this.phrases.nothingWorksOut(this.scene.title(picture)));
+      return;
+    }
     if (!this.bringIn(by)) return;
     this.traced = { picture, by, said: this.phrases.workedOut(this.scene.title(picture), by === picture ? null : this.scene.title(by)) };
     this.work.tell(this.traced.said);

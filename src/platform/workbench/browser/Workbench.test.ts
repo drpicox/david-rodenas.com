@@ -753,6 +753,25 @@ describe("a blueprint worked on in the page", () => {
     });
 
     /**
+     * What the review of the button found: under a number with nothing wired
+     * into it, it said the number was drawn by its own node, which draws
+     * nothing.
+     */
+    it("says nothing works a picture out yet where what it shows is given nothing, and chooses its own node, in the middle of the view, to be given it, with nothing lit", async () => {
+      const { element } = bench('n = nights @ 0 0\nreadout "Each decade" @ 400 0');
+      await settle();
+      sized(element, 600, 400);
+      asked(element, "readout").dispatchEvent(new Event("pointerover", { bubbles: true }));
+      expect(element.querySelector(".wb-pointed")?.textContent, "pointed at").toBe("Each decade comes from the Number node lit on the canvas.");
+      asked(element, "readout").click();
+      expect([...element.querySelectorAll<HTMLElement>(".wb-node.selected")].map((node) => node.dataset["node"])).toEqual(["readout"]);
+      const { x, y, zoom } = looking(element);
+      const number = nodeShapeOf(aKit.kinds.get("readout"));
+      expect([Math.round(x + (400 + number.width / 2) * zoom), Math.round(y + (0 + number.height / 2) * zoom)], "in the middle of the view").toEqual([300, 200]);
+      expect([element.querySelector(".wb-canvas")?.classList.contains("tracing"), lit(element), status(element)]).toEqual([false, [], "Nothing works out Each decade yet: wire something into its node, chosen on the canvas."]);
+    });
+
+    /**
      * What the review of the button found: Escape let go of what was lit,
      * and the line went on saying it was lit until another node was chosen.
      */

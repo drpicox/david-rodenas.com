@@ -92,10 +92,11 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     /**
      * How is this worked out?, asked under a picture of the board: the node
      * that works it out, chosen — another, whose title is said, or its own,
-     * which draws it — and what the picture stands on, lit, until another is
-     * chosen.
+     * which draws it — and what the picture stands on, lit while it is.
      */
     workedOut: (picture: string, by: string | null) => `${picture} is ${by === null ? `drawn by its own ${node.one}` : `worked out by ${by}`}, lit with what it stands on.`,
+    /** How is this worked out?, asked under a picture what it shows is handed nothing by: its own node, chosen to be given it. */
+    nothingWorksOut: (picture: string) => `Nothing works out ${picture} yet: ${wire.verb} something ${wire.into} its ${node.one}, chosen ${canvas.on}.`,
     dialled: (name: string) => `${name} is ${board.on} now, as ${dial.a} — and ${canvas.on}, beside the ${node.one} it ${dial.does}.`,
     wired: (from: string, into: string) => `${first(wire.done)}: ${from} ${wire.into} ${into}.`,
     notWired: (why: string) => `Not ${wire.done}: ${why}.`,

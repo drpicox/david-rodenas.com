@@ -446,10 +446,12 @@ worked out? chooses the node that works it out (`workedOutBy`): the one
 that feeds the input a picture shows as it is handed it, which its kind
 names (`NodeKind.shows`: a number's value, a table's table), so the trend
 for the change each decade; or the picture's own, for a chart, which draws
-what it shows itself. What the picture stands on (`lineageOf`: itself and
-every node a wire brings something from, however far back) is lit, with the
-wires into it, and the rest stands back, at either bench, for as long as
-that node is the one chosen; the title is a title, no longer a button. A
+what it shows itself; or none, where what it shows is handed nothing,
+which the bench says, choosing the picture's own. What the picture stands
+on (`lineageOf`: itself and every node a wire brings something from,
+however far back) is lit, with the wires into it, and the rest stands
+back, at either bench, for as long as that node is the one chosen; the
+title is a title, no longer a button. A
 field
 its kind says a reader pastes into (`Editor.pasted`, the table of Your
 numbers) is chosen whole whenever it is reached until a hand writes in it,

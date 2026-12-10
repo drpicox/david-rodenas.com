@@ -32,4 +32,14 @@ describe("the node that works out what a picture of the board shows", () => {
     expect(workedOutBy(NIGHTS, aKit, "written")).toBe("written");
     expect(workedOutBy({ nodes: [node("x", "weather")], wires: [] }, aKit, "x")).toBe("x");
   });
+
+  /**
+   * What the review of How is this worked out? found: a number with nothing
+   * wired into it and nothing written on it was said to be drawn by its own
+   * node, which draws nothing.
+   */
+  it("is none where what the picture shows as it is handed it is handed nothing: no wire into it, nothing written on it, or words where a table is wanted", () => {
+    const bare: Blueprint = { nodes: [node("number", "readout"), node("table", "show-table"), node("typed", "show-table", { table: "a table" })], wires: [] };
+    expect(["number", "table", "typed"].map((id) => workedOutBy(bare, aKit, id))).toEqual([null, null, null]);
+  });
 });

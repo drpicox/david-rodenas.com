@@ -22,7 +22,7 @@ function onThePage(title: string) {
     if (!found) throw new Error(`${title} has no picture called ${shown}`);
     return found.id;
   };
-  const kindOf = (id: string) => blueprint.nodes.find((node) => node.id === id)?.kind;
+  const kindOf = (id: string | null) => blueprint.nodes.find((node) => node.id === id)?.kind;
   return { blueprint, picture, kindOf };
 }
 
