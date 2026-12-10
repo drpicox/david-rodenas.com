@@ -65,6 +65,11 @@ describe("what the workbench says", () => {
     expect(help.get("Undo, or Ctrl+Z,")).toMatch(/all that was typed into a field at once, Ctrl\+Z in the field too/);
   });
 
+  it("in its help, that what is typed into the text is kept when it is put away, until it is applied or thrown away", () => {
+    const help = new Map<string, string>(workbenchSaid.help);
+    expect(help.get("Text")).toMatch(/kept, not applied, when it is put away by Escape or Close, until Apply writes it or Throw away lets it go/);
+  });
+
   it("of what could come next: that nothing is chosen, or nothing comes after what is", () => {
     expect(workbenchSaid.next.nothingAfter("Days a year")).toBe("nothing is offered after Days a year.");
     expect(workbenchSaid.next.rest).toMatch(/^choose a node/);

@@ -8,6 +8,7 @@ import type { Bench, BenchMaker } from "../../../platform/plugin/Bench";
 import { mountTerminal } from "../../../platform/shell/browser/mountTerminal";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
 import { Workbench } from "../../../platform/workbench/browser/Workbench";
+import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";
 import { LcarsConsole } from "./LcarsConsole";
 
 /**
@@ -207,6 +208,34 @@ describe("what the page counts on of a bench, whichever it is", () => {
         bench.element.querySelector<HTMLTextAreaElement>("textarea")!.value += "\nmore = nights";
       });
       expect(bench.element.querySelector("textarea")?.value.endsWith("more = nights"), "the text, as it was typed").toBe(true);
+      bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} keeps what was typed into the text when it is put away without applying it — by Escape, by Close, by its button pressed again — says so, and shows it again; Throw away lets it go`, () => {
+      const { bench } = onAPage(make);
+      const area = () => bench.element.querySelector<HTMLTextAreaElement>(".wb-text textarea");
+      const writeIt = () => bench.element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]')!.click();
+      const pressed = (name: string) => [...bench.element.querySelectorAll<HTMLButtonElement>(".wb-text button")].find((button) => button.textContent === name)!.click();
+      const said = () => bench.element.querySelector(".wb-status, .lc-status")?.textContent;
+      const typed = () => area()?.value.endsWith("more = nights");
+      writeIt();
+      area()!.value += "\nmore = nights";
+      area()!.dispatchEvent(new Event("input"));
+      area()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      expect([area(), said()], "Escape").toEqual([null, workbenchSaid.draftKept]);
+      writeIt();
+      expect(typed(), "shown again").toBe(true);
+      pressed("Close");
+      writeIt();
+      writeIt();
+      writeIt();
+      expect(typed(), "after Close, and its button").toBe(true);
+      pressed("Throw away");
+      expect([typed(), said()], "thrown away").toEqual([false, expect.not.stringContaining(workbenchSaid.draftKept)]);
+      pressed("Close");
+      writeIt();
+      expect(typed(), "gone").toBe(false);
       bench.stop();
     });
 

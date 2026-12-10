@@ -926,8 +926,10 @@
   color: var(--warn);
 }
 
+/* Four buttons, which a phone's width, or the display's round pads, cannot always hold in a row. */
 .app .wb-text-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4em;
 }
 

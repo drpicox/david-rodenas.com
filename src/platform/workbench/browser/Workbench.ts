@@ -737,14 +737,16 @@ export class Workbench implements Bench {
     this.panels.toggle("text", (closed) =>
       openTextPanel(
         this.element,
-        this.work.text(),
-        this.setting.kit,
-        (text) => {
-          const { blueprint } = parseBlueprint(text, this.setting.kit);
-          const before = new Map(this.work.now.nodes.map((node) => [node.id, node]));
-          const kept = blueprint.nodes.every((node) => before.has(node.id));
-          this.edit(kept ? { ...blueprint, nodes: blueprint.nodes.map((node) => ({ ...node, x: before.get(node.id)?.x ?? 0, y: before.get(node.id)?.y ?? 0 })) } : tidyBlueprint(blueprint, this.setting.kit));
-          if (!kept) this.fit();
+        { text: this.work.text(), draft: this.work.draft, kit: this.setting.kit },
+        {
+          applied: (text) => {
+            const { blueprint } = parseBlueprint(text, this.setting.kit);
+            const before = new Map(this.work.now.nodes.map((node) => [node.id, node]));
+            const kept = blueprint.nodes.every((node) => before.has(node.id));
+            this.edit(kept ? { ...blueprint, nodes: blueprint.nodes.map((node) => ({ ...node, x: before.get(node.id)?.x ?? 0, y: before.get(node.id)?.y ?? 0 })) } : tidyBlueprint(blueprint, this.setting.kit));
+            if (!kept) this.fit();
+          },
+          kept: (draft) => this.work.keep(draft),
         },
         closed,
       ),

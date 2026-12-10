@@ -458,7 +458,9 @@ saying what it held (`dismiss`); then the browser's own full screen, where
 it was taken, which a browser that keeps Escape to itself gives back first;
 and, with nothing left, gives the page back. A panel opens over either one at a
 time, the one rule kept for both in one place (`PanelSlot`), and closes by
-Escape, by its ✕, or by its button again. A
+Escape, by its ✕, or by its button again; the text, closed so, keeps what
+was typed into it, which the blueprint open holds for each example until it
+is applied or thrown away (`OpenBlueprint.keep`). A
 key pressed on a bench is the bench's: its root carries `data-bench`, and
 the site's prompt, which takes a letter typed anywhere, leaves alone a key
 pressed there, as it does any key already answered, and so does the search

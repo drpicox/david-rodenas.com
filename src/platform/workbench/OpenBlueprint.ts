@@ -23,6 +23,12 @@ import { workbenchSaid } from "./workbenchSaid";
 
 const NONE: Example = { title: "", slug: "", about: "", text: "" };
 
+/** What was typed into the text of a blueprint and not applied, and the text it was typed over. */
+export interface Draft {
+  readonly typed: string;
+  readonly over: string;
+}
+
 /** What became of one of the page's blueprints on this visit to the page: the blueprint the page wrote, and every state it was in since. */
 interface Visit {
   readonly original: Blueprint;
@@ -69,6 +75,8 @@ export class OpenBlueprint {
   private history: EditHistory<Blueprint>;
   /** Each of the page's blueprints opened on this visit, as it was left, so that opened again Undo still takes back what was done to it. */
   private readonly visits = new Map<Example, Visit>();
+  /** What was typed into the text of each of them and not applied: put away, the text keeps it, as every field keeps what is typed into it. */
+  private readonly drafts = new Map<Example, Draft>();
   private scheduled = false;
   private stopped = false;
   /** Run only once it is near the screen: a page of blueprints does not run all of them for a reader who reads the first. */
@@ -145,6 +153,28 @@ export class OpenBlueprint {
     this.setting.opened?.(example);
     this.wake();
     return true;
+  }
+
+  /** What was typed into the text of the blueprint open and not applied, if anything. */
+  get draft(): Draft | null {
+    return this.drafts.get(this.example) ?? null;
+  }
+
+  /**
+   * What was typed into the text, kept for the blueprint open, and said to
+   * be, as the text is put away without it being applied: so that a reader
+   * who closed it, by Escape as every panel closes, has lost nothing, and
+   * knows it is not applied either. Nothing kept, once it is applied or
+   * thrown away, or nothing was typed, and no longer said to be.
+   */
+  keep(draft: Draft | null): void {
+    if (!draft) {
+      // Applied, or thrown away: what said it was kept would be saying what is no longer so.
+      if (this.drafts.delete(this.example) && this.said === workbenchSaid.draftKept) this.tell("");
+      return;
+    }
+    this.drafts.set(this.example, draft);
+    this.tell(workbenchSaid.draftKept);
   }
 
   /** A blueprint written by someone else — an agent — taken as an edit, so that Undo and Reset still work. */

@@ -28,6 +28,11 @@ export const workbenchSaid = {
   // ---- what was just done, said until the next thing is
 
   kept: "As you left it: your changes are kept in this browser. Reset goes back to the page's own.",
+  /** Of the text put away with what was typed into it, not applied. */
+  draftKept: "What you typed into the text is kept, not applied: Text shows it again, to apply it or throw it away.",
+  /** Over the text opened again with what was typed into it before, and whether the blueprint changed since. */
+  draft: (since: boolean) =>
+    since ? "What you typed before, not applied yet. The blueprint has changed since: Apply writes this over it, and Throw away shows it as it is now." : "What you typed before, not applied yet: Apply writes it, and Throw away shows the blueprint as it is.",
   /** Of one opened again on the same visit to the page, with what was done to it still to be taken back. */
   resumed: "As you left it: Undo still takes back what you did to it, and Reset goes back to the page's own.",
   fromALink: "Opened as a link carried it. Reset goes back to the page's own.",
@@ -108,6 +113,7 @@ export const workbenchSaid = {
     ["Alt and a click on a pin", "lets go of its wires; so does dragging a wire off its input into empty space."],
     ["◉ beside a value", "puts it on the board as a dial; ▶ on a dial plays it."],
     ["Double-click a title", "to rename the node; a picture's title on the board finds its node."],
+    ["Text", "shows the blueprint as text, to read, to copy or to write by hand: what is typed there is kept, not applied, when it is put away by Escape or Close, until Apply writes it or Throw away lets it go."],
     ["The line along the top", "says what was just done, or why it could not be, until the next thing is; and, on its right, what is under the pointer."],
     ["Full screen", "gives it the whole window to work in, as Work on it does under fingers; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
     ["Escape", "lets go of one thing at a time: a menu or a panel, then a drag, then the keyboard in a node's field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first."],

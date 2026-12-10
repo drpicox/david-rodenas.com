@@ -52,7 +52,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
   ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
   ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field of the module asked, then the module chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first."],
-  ["Text", "is the blueprint as it is written, for whatever the pads do not reach. The workbench is a flag away: flags lcars off."],
+  ["Text", "is the blueprint as it is written, for whatever the pads do not reach: what is typed there is kept, not applied, when it is put away, until Apply writes it or Throw away lets it go. The workbench is a flag away: flags lcars off."],
 ];
 
 /** A wire of the blueprint open, and one end of one, called so without this display having to know the blueprint's own files. */
@@ -787,7 +787,9 @@ export class LcarsConsole implements Bench {
 
   /** The blueprint as text, for whatever the pads do not reach; pressed again, put away. */
   private toggleText(): void {
-    this.panels.toggle("text", (closed) => openTextPanel(this.body, this.work.text(), this.setting.kit, (text) => this.work.edit(this.work.laidOut(text)), closed));
+    this.panels.toggle("text", (closed) =>
+      openTextPanel(this.body, { text: this.work.text(), draft: this.work.draft, kit: this.setting.kit }, { applied: (text) => this.work.edit(this.work.laidOut(text)), kept: (draft) => this.work.keep(draft) }, closed),
+    );
   }
 
   /** A panel opened over the display in place of any other, or, its own pad pressed again, put away: however it closes, the display knows it has. */

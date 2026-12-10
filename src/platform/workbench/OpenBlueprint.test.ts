@@ -214,6 +214,32 @@ describe("a blueprint open at a bench", () => {
     expect([open.canRedo, open.notice], "with nothing to take back, opened as the page wrote it").toEqual([true, "Opened here: Bars"]);
   });
 
+  it("keeps what was typed into its text and not applied, for the blueprint open, until it is applied or thrown away, and says so where it is kept", () => {
+    const { open } = opened(MANY);
+    const typed = { typed: "n = nights\nbars table: n", over: "n = nights" };
+    open.tell("Nights added.");
+    open.keep(null);
+    expect([open.draft, open.notice], "nothing typed, nothing said").toEqual([null, "Nights added."]);
+    open.keep(typed);
+    expect([open.draft, open.notice]).toEqual([typed, workbenchSaid.draftKept]);
+    open.keep(null);
+    expect([open.draft, open.notice], "thrown away, or applied: said to be kept no longer").toEqual([null, ""]);
+    open.keep(typed);
+    open.tell("Nights added.");
+    open.keep(null);
+    expect(open.notice, "what was said since, still said").toBe("Nights added.");
+    open.tell(workbenchSaid.draftKept);
+    open.keep(null);
+    expect(open.notice, "with nothing kept, nothing let go of").toBe(workbenchSaid.draftKept);
+    open.keep(typed);
+    open.open(MANY[1]!);
+    expect(open.draft, "another's").toBeNull();
+    open.open(MANY[0]!);
+    expect(open.draft).toEqual(typed);
+    open.keep(null);
+    expect(open.draft).toBeNull();
+  });
+
   it("keeps what is told of the last thing done, whoever tells it, through the runs that follow, until the next edit or the next thing told", async () => {
     const { open, drawn } = opened("n = nights");
     open.wake();

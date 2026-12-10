@@ -1,42 +1,96 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../blueprint/aKit";
+import type { Draft } from "../OpenBlueprint";
+import { workbenchSaid } from "../workbenchSaid";
 import { openTextPanel } from "./openTextPanel";
 
-describe("the blueprint as text, in a panel", () => {
-  it("shows the text, says by line what cannot be read as it is typed, and applies it", () => {
-    const host = document.createElement("div");
-    const applied: string[] = [];
-    openTextPanel(host, "n = nights", aKit, (text) => applied.push(text));
-    const area = host.querySelector("textarea") as HTMLTextAreaElement;
-    expect(area.value).toBe("n = nights");
-    area.value = "n = nights\nbars tabel: n";
+/** The text over a host, with what it was asked to apply and told to keep of what was typed, each time it was told. */
+function opened(text: string, draft: Draft | null = null, closed: () => void = () => {}) {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const applied: string[] = [];
+  const kept: (Draft | null)[] = [];
+  const close = openTextPanel(host, { text, draft, kit: aKit }, { applied: (written) => applied.push(written), kept: (what) => kept.push(what) }, closed);
+  const area = host.querySelector("textarea") as HTMLTextAreaElement;
+  const typed = (words: string) => {
+    area.value = words;
     area.dispatchEvent(new Event("input"));
+  };
+  const button = (name: string) => [...host.querySelectorAll<HTMLButtonElement>(".wb-text-buttons button")].find((each) => each.textContent === name)!;
+  const note = () => host.querySelector<HTMLElement>(".wb-text-draft");
+  return { host, applied, kept, close, area, typed, button, note };
+}
+
+describe("the blueprint as text, in a panel", () => {
+  it("shows the text, says by line what cannot be read as it is typed, and applies it, keeping nothing of what was typed", () => {
+    const { host, applied, kept, typed, button } = opened("n = nights");
+    expect((host.querySelector("textarea") as HTMLTextAreaElement).value).toBe("n = nights");
+    typed("n = nights\nbars tabel: n");
     expect(host.querySelector(".wb-problems")?.textContent).toBe("line 2: bars takes no tabel");
-    (host.querySelector(".wb-apply") as HTMLButtonElement).click();
-    expect(applied).toEqual(["n = nights\nbars tabel: n"]);
+    button("Apply").click();
+    expect([applied, kept]).toEqual([["n = nights\nbars tabel: n"], [null]]);
     expect(host.querySelector(".wb-text")).toBeNull();
+    host.remove();
   });
 
-  it("closes taking nothing", () => {
-    const host = document.createElement("div");
-    const applied: string[] = [];
-    openTextPanel(host, "n = nights", aKit, (text) => applied.push(text));
-    (host.querySelector(".wb-text") as HTMLElement).querySelector("textarea")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    expect(host.querySelector(".wb-text")).toBeNull();
-    expect(applied).toEqual([]);
+  it("closes applying nothing, by Escape or by Close, and keeps what was typed, with the text it was typed over, to be shown again", () => {
+    for (const shut of ["Escape", "Close", "put away"]) {
+      const { host, applied, kept, close, area, typed, button } = opened("n = nights");
+      typed("n = nights\nbars table: n");
+      if (shut === "Escape") area.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      else if (shut === "Close") button("Close").click();
+      else close();
+      expect([host.querySelector(".wb-text"), applied, kept], shut).toEqual([null, [], [{ typed: "n = nights\nbars table: n", over: "n = nights" }]]);
+      host.remove();
+    }
+  });
+
+  it("keeps nothing when nothing was typed, or what was typed is the text again", () => {
+    const { host, kept, typed, button } = opened("n = nights");
+    typed("n = nights\n");
+    typed("n = nights");
+    button("Close").click();
+    expect(kept).toEqual([null]);
+    host.remove();
+  });
+
+  it("opens with what was typed before in its place, saying it is not applied, and whether the blueprint changed since; Throw away shows the text as it is and keeps nothing", () => {
+    const before = opened("n = nights", { typed: "n = nights\nbars table: n", over: "n = nights" });
+    expect([before.area.value, before.note()?.hidden, before.note()?.textContent, before.button("Throw away").disabled]).toEqual(["n = nights\nbars table: n", false, workbenchSaid.draft(false), false]);
+    before.button("Throw away").click();
+    expect([before.area.value, before.note()?.hidden, before.button("Throw away").disabled, before.kept, document.activeElement]).toEqual(["n = nights", true, true, [null], before.area]);
+    before.button("Close").click();
+    expect(before.kept).toEqual([null, null]);
+    before.host.remove();
+    const since = opened("m = nights", { typed: "n = nights\nbars table: n", over: "n = nights" });
+    expect(since.note()?.textContent).toBe(workbenchSaid.draft(true));
+    since.button("Close").click();
+    expect(since.kept, "still typed over what it was typed over").toEqual([{ typed: "n = nights\nbars table: n", over: "n = nights" }]);
+    since.host.remove();
+  });
+
+  it("offers nothing to throw away until something is typed", () => {
+    const { host, button, typed } = opened("n = nights");
+    expect(button("Throw away").disabled).toBe(true);
+    typed("n = nights\nm = nights");
+    expect(button("Throw away").disabled).toBe(false);
+    host.remove();
   });
 
   it("closes on Escape pressed anywhere in it, on its buttons as in its text, and says it closed, whichever way it did", () => {
-    const host = document.createElement("div");
-    document.body.append(host);
     let closed = 0;
-    openTextPanel(host, "n = nights", aKit, () => {}, () => (closed += 1));
-    host.querySelector(".wb-apply")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
-    expect([host.querySelector(".wb-text"), closed], "Escape on Apply").toEqual([null, 1]);
-    openTextPanel(host, "n = nights", aKit, () => {}, () => (closed += 1));
-    (host.querySelector(".wb-apply") as HTMLButtonElement).click();
-    expect(closed, "applied").toBe(2);
-    host.remove();
+    const first = opened("n = nights", null, () => (closed += 1));
+    first.button("Apply").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect([first.host.querySelector(".wb-text"), closed], "Escape on Apply").toEqual([null, 1]);
+    first.close();
+    expect([closed, first.kept], "closed again, as a bench putting away what it thinks open").toEqual([1, [null]]);
+    const second = opened("n = nights", null, () => (closed += 1));
+    second.typed("m = nights");
+    second.button("Apply").click();
+    second.close();
+    expect([closed, second.kept], "applied, and closed again: nothing kept").toEqual([2, [null]]);
+    first.host.remove();
+    second.host.remove();
   });
 });
