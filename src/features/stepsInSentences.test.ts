@@ -135,12 +135,12 @@ describe("the steps of every blueprint a page writes, each said in its kind's se
     });
   });
 
-  it("say the steps a reader changed the method in, in One season: the season kept, a row made of each year, its mean night through it", () => {
+  it("say the steps a reader changed the method in, in One season: the season kept, a row made of each year, its mean night through it, and the straight line fitted through it drawn over it", () => {
     expect(stepsOf("One season, year by year")).toMatchObject({
       months: "Take the weather at Barcelona - el Raval, month by month",
       only: "Keep the rows where season equals summer",
       years: "Group the rows by year, with the mean of tn",
-      lines: "Draw a line of tn along year",
+      lines: "Draw a line of tn along year, with the fitted line from Trend",
     });
   });
 

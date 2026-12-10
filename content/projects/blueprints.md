@@ -169,7 +169,7 @@ months = weather-months station: X4
 only = keep "Only one season" table: months column: season is: equals value: which
 whole = keep "Only the months measured whole" table: only column: whole is: equals value: yes
 years = group "A year a row" table: whole by: year value: tn how: mean
-lines "The season's mean night, year by year" table: years x: year y: tn
+lines "The season's mean night, year by year" table: years x: year y: tn line: trend.line
 trend = trend table: years y: tn
 readout "Each decade" value: trend.per-ten unit: °C about: "along the straight line fitted through the years"
 
@@ -206,7 +206,7 @@ readout "Each decade, every point together" value: trend.per-ten unit: µg/m³
 start = dial "From" value: 1780
 years = barcelona-years
 kept = keep "From the dial's year on" table: years column: year is: at-least value: start
-lines "Barcelona's mean temperature, year by year" table: kept x: year y: mean
+lines "Barcelona's mean temperature, year by year" table: kept x: year y: mean line: trend.line
 trend = trend table: kept y: mean
 readout "Each decade" value: trend.per-ten unit: °C about: "along the straight line fitted through the years from the dial's on"
 

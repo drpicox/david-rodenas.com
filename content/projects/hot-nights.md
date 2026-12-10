@@ -100,7 +100,7 @@ which = dial "Season" value: summer
 months = barcelona-months
 only = keep "Only one season" table: months column: season is: equals value: which
 years = group "A year a row" table: only by: year value: mean how: mean
-lines "The season's mean, year by year" table: years x: year y: mean
+lines "The season's mean, year by year" table: years x: year y: mean line: trend.line
 trend = trend table: years y: mean
 readout "Each decade" value: trend.per-ten unit: °C about: "along the straight line fitted through the years"
 
@@ -118,7 +118,7 @@ readout "r" value: together.r about: "of a year's mean temperature and its tropi
 start = dial "From" value: 1786
 rain = barcelona-rain
 kept = keep "From the dial's year on" table: rain column: year is: at-least value: start
-lines "Barcelona's rain, year by year" table: kept x: year y: rain
+lines "Barcelona's rain, year by year" table: kept x: year y: rain line: trend.line
 trend = trend table: kept y: rain
 readout "Each decade" value: trend.per-ten unit: mm about: "along the straight line fitted through the years from the dial's on"
 ```

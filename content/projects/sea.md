@@ -24,7 +24,7 @@ off = dial "Off" value: barcelona
 warmth = dial "Warm from, °C" value: 26
 years = sea-years point: off warm: warmth
 whole = keep "Only the whole years" table: years column: whole is: equals value: yes
-lines "The sea's mean, year by year" table: whole x: year y: sst
+lines "The sea's mean, year by year" table: whole x: year y: sst line: trend.line
 trend = trend table: whole y: sst
 readout "Each decade" value: trend.per-ten unit: °C about: "the change along the straight line fitted through the whole years"
 bars "Days at least as warm as the dial" table: years x: year y: warm faded: whole

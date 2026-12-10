@@ -13,11 +13,11 @@ const ROOT = new URL("../..", import.meta.url).pathname;
 const read = (path: string) => readFileSync(join(ROOT, "public", path), "utf8");
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
 
-/** One of the blueprints the page of blueprints writes, open at a bench as a reader opens it, and run on the files the site serves. */
-async function opened(title: string): Promise<OpenBlueprint> {
-  const page = readFileSync(join(ROOT, "content/projects/blueprints.md"), "utf8");
+/** One of the blueprints a page writes, the page of blueprints unless another is named, open at a bench as a reader opens it, and run on the files the site serves. */
+async function opened(title: string, at = "blueprints"): Promise<OpenBlueprint> {
+  const page = readFileSync(join(ROOT, `content/projects/${at}.md`), "utf8");
   const example = examplesOf(/^```::blueprint\n([\s\S]*?)^```/m.exec(page)?.[1] ?? "").find((each) => each.title === title);
-  if (!example) throw new Error(`the page of blueprints writes none called ${title}`);
+  if (!example) throw new Error(`the page of ${at} writes none called ${title}`);
   const open = new OpenBlueprint({ kit: blueprintKitOf(allFeatures), files: { read, listen: () => () => {} }, examples: [example], own: { get: () => null, set: () => {} }, linkTo: () => "", copy: async () => {} }, () => {});
   open.wake();
   await settle();
@@ -105,4 +105,28 @@ describe("the board of Nights that do not cool, read without opening anything", 
     const result = open.evaluation.get(card(open, "Each decade").node);
     expect(result?.state === "done" && result.said).toBe(`${figure} days a decade, ${perTen > 0 ? "more" : "less"} each decade`);
   });
+});
+
+/**
+ * The first example was not the only one whose words promise a straight
+ * line no picture drew: each of these says it fits one through the years
+ * its lines draw, and only a number on the board said it.
+ */
+describe("the examples whose words promise the straight line through what their lines draw", () => {
+  const promising: readonly (readonly [string, string, string])[] = [
+    ["blueprints", "One season, year by year", "The season's mean night, year by year"],
+    ["blueprints", "Barcelona since 1780", "Barcelona's mean temperature, year by year"],
+    ["hot-nights", "Summers since 1780", "The season's mean, year by year"],
+    ["hot-nights", "Rain since 1786", "Barcelona's rain, year by year"],
+    ["sea", "The sea, year by year", "The sea's mean, year by year"],
+  ];
+  for (const [at, title, picture] of promising)
+    it(`draw it over them, with the change it makes each decade: ${title}`, async () => {
+      const open = await opened(title, at);
+      expect(open.example.about, "its words promise it").toMatch(/the straight line/);
+      const line = given(open, "trend", "line") as StraightLine;
+      const html = card(open, picture).painting?.html ?? "";
+      expect(html.match(/<path class="fit"/g)).toHaveLength(1);
+      expect(/<text class="fit-said"[^>]*>([^<]+)<\/text>/.exec(html)?.[1]).toMatch(new RegExp(`^${numberSaid(line.slope * 10, { signed: true }).replace("+", "\\+")} \\S+ a decade$`));
+    });
 });
