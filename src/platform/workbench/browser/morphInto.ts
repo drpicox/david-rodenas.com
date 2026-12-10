@@ -9,6 +9,21 @@ function morphElement(from: Element, to: Element): void {
   morphChildren(from, to);
 }
 
+/**
+ * A child found further on put where `current` stands. Moved, an element
+ * takes the keyboard off whatever in it has it, as a browser takes it off
+ * what leaves the page, and the way to how a picture is worked out lost it
+ * where the picture above it went: where the keyboard is in it, what stands
+ * from `current` up to it is moved after it instead, which comes to the
+ * same order.
+ */
+function moveTo(from: Node, match: Node, current: Node | undefined): void {
+  if (!current || !match.contains(match.ownerDocument?.activeElement ?? null)) return void from.insertBefore(match, current ?? null);
+  const before: Node[] = [];
+  for (let node: Node | null = current; node && node !== match; node = node.nextSibling) before.push(node);
+  (match as ChildNode).after(...before);
+}
+
 /** A list of children made to look like another: those that are the same, by key where there is one, kept and changed; the rest added or taken away. */
 function morphChildren(from: Node, to: Node): void {
   const keyed = new Map<string, Element>();
@@ -19,7 +34,7 @@ function morphChildren(from: Node, to: Node): void {
     const current = from.childNodes[at];
     const match = key !== null ? keyed.get(key) : current && same(current, target) ? current : undefined;
     if (match && same(match, target)) {
-      if (match !== current) from.insertBefore(match, current ?? null);
+      if (match !== current) moveTo(from, match, current);
       if (match instanceof Element) morphElement(match, target as Element);
       else if (match.textContent !== target.textContent) match.textContent = target.textContent;
     } else from.insertBefore(target.cloneNode(true), current ?? null);
@@ -31,7 +46,8 @@ function morphChildren(from: Node, to: Node): void {
  * An element's insides made to look like some markup, changing what is there
  * rather than replacing it: a bar that grows is the same bar, so the
  * stylesheet can let it grow, and a dot that moves glides. Keyed elements
- * are matched by key, wherever they stand; the rest by place and tag.
+ * are matched by key, wherever they stand; the rest by place and tag. What
+ * the keyboard is in stays where it is, and the keyboard with it.
  */
 export function morphInto(element: Element, html: string): void {
   const template = element.ownerDocument.createElement("template");

@@ -20,6 +20,32 @@ describe("markup drawn again over what is there", () => {
     expect(host.querySelectorAll("rect").length).toBe(1);
   });
 
+  /**
+   * Moved, an element takes the keyboard off whatever in it has it, as a
+   * browser takes it off what leaves the page: the way to how a picture is
+   * worked out lost it where the picture above it went.
+   */
+  it("never moves the element the keyboard is on, or in: what is to stand before it is put before it, and what stood before it and is to stand after it is moved after it, which comes to the same", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    host.innerHTML = '<p>title</p><div>picture</div><p>caption</p><button data-key="how">How</button>';
+    const how = host.querySelector("button")!;
+    how.focus();
+    morphInto(host, '<p>title</p><button data-key="how">How</button>');
+    expect([host.innerHTML, host.querySelector("button"), document.activeElement]).toEqual(['<p>title</p><button data-key="how">How</button>', how, how]);
+    host.innerHTML = '<ul><li data-key="a">a</li><li data-key="b"><button>b</button></li></ul>';
+    const b = host.querySelector("button")!;
+    b.focus();
+    morphInto(host, '<ul><li data-key="b"><button>b</button></li><li data-key="a">a</li></ul>');
+    expect([host.textContent, host.querySelector("button"), document.activeElement], "the keyboard in it").toEqual(["ba", b, b]);
+    host.innerHTML = '<ul><li data-key="a"><button>a</button></li><li data-key="b">b</li></ul>';
+    const a = host.querySelector("button")!;
+    a.focus();
+    morphInto(host, '<ul><li data-key="b">b</li><li data-key="a"><button>a</button></li></ul>');
+    expect([host.textContent, host.querySelector("button"), document.activeElement], "the keyboard in what another is put before").toEqual(["ba", a, a]);
+    host.remove();
+  });
+
   it("finds a keyed element wherever it stands, and puts it where it now goes", () => {
     const host = document.createElement("div");
     host.innerHTML = '<ul><li data-key="a">a</li><li data-key="b">b</li></ul>';

@@ -169,6 +169,20 @@ describe("the board beside the canvas", () => {
     expect(pointed.splice(0)).toEqual(["r", "how r is worked out", null]);
   });
 
+  /** A card's parts are matched by where they stand as it is drawn again: the button would be made anew, and the keyboard lost with the one it was on, where the picture before it goes. */
+  it("keeps How is this worked out? the button it was, with the keyboard on it, when the picture above it goes or comes back", () => {
+    const view = board();
+    document.body.replaceChildren(view.element);
+    view.show([], [{ node: "r", title: "Each decade", painting: NUMBER(20) }]);
+    const how = view.element.querySelector<HTMLButtonElement>(".wb-how")!;
+    how.focus();
+    view.show([], [{ node: "r", title: "Each decade", problem: "choose where it reads its value from" }]);
+    expect([view.element.querySelector(".bp-readout"), view.element.querySelector(".wb-how"), document.activeElement], "the picture gone").toEqual([null, how, how]);
+    view.show([], [{ node: "r", title: "Each decade", painting: NUMBER(24) }]);
+    expect([view.element.querySelector(".wb-how"), document.activeElement], "back").toEqual([how, how]);
+    document.body.replaceChildren();
+  });
+
   it("draws a picture again in place, so what grows is seen growing", () => {
     const view = board();
     view.show([], [{ node: "b", title: "Bars", painting: { html: '<svg><rect data-key="bar:1" height="3"></rect></svg>' } }]);
