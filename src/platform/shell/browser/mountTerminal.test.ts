@@ -73,6 +73,15 @@ describe("the prompt, which takes what is typed anywhere on the page", () => {
     expect(prompt.value).toBe("");
   });
 
+  it("keeps Tab, which completes what is typed, and lets Shift+Tab leave it, so that the keyboard is never shut in it", () => {
+    const { prompt } = page();
+    prompt.focus();
+    expect(press(prompt, "Tab"), "Tab, taken").toBe(false);
+    expect(prompt.value).toBe("help");
+    expect(prompt.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true })), "Shift+Tab, left to the browser").toBe(true);
+    expect(prompt.value).toBe("help");
+  });
+
   it("leaves alone a key someone already answered", () => {
     const { prompt } = page();
     const answer = (event: Event) => event.preventDefault();

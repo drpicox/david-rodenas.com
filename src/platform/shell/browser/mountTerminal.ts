@@ -171,7 +171,8 @@ export function mountTerminal(site: Site, route: string, options: TerminalOption
   let killed = "";
 
   input.addEventListener("keydown", (event) => {
-    if (event.key === "Tab") {
+    // Tab completes, as in a shell; Shift+Tab is left to the browser, so that the keyboard always has a way out of the prompt.
+    if (event.key === "Tab" && !event.shiftKey) {
       event.preventDefault();
       complete();
     } else if (event.key === "ArrowUp") {

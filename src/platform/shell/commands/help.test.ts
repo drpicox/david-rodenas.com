@@ -12,7 +12,7 @@ describe("help", () => {
     // Lined up: every description starts where the longest usage ends, and two spaces after.
     expect(text).toContain("echo <words>    say the words back");
     expect(text).toContain("help [command]  this");
-    expect(text).toContain("Tab completes");
+    expect(text).toContain("Tab completes, ⇧Tab leaves");
     expect(html).toContain('<a href="#" data-run="help echo">echo &lt;words&gt;</a>');
   });
 

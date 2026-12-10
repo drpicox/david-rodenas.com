@@ -14,7 +14,7 @@ export const help: Command = {
     const width = Math.max(...commands.map((command) => command.usage.length));
     const lines = commands.map((command) => `${command.usage.padEnd(width)}  ${command.description}`);
     const keys =
-      "Tab completes; → takes the grey suggestion. ↑↓ recall. ^K kills to the end of the line, ^U back to the start, ^Y puts it back.";
+      "Tab completes, ⇧Tab leaves; → takes the grey suggestion. ↑↓ recall. ^K kills to the end of the line, ^U back to the start, ^Y puts it back.";
     // The text is columns, which only hold on a wide screen; the markup is a grid, which folds on a narrow one.
     const rows = commands.map((command) => `<dt><a href="#" data-run="help ${command.name}">${escapeHtml(command.usage)}</a></dt><dd>${escapeHtml(command.description)}</dd>`).join("");
     return {
