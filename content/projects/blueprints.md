@@ -46,7 +46,8 @@ picture.
   the wire carries. A step that changes nothing yet, a filter keeping every
   row, goes into the chain, and whatever read what the wire carries reads
   it, the picture and the figure alike, so that they change together when
-  you choose; anything else stands beside, wired from the same place.
+  you choose; anything else stands beside, wired from the same place, and
+  the line along the top says that nothing reads it yet.
 - **Press an output's name** to look at what it gives: a table's first rows,
   and what its columns are. A wire says what it carries when pointed at.
 - **Drag from a pin** to wire it. Let go on another pin to join them, or in

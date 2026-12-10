@@ -48,6 +48,14 @@ describe("what the workbench says", () => {
     expect(workbenchSaid.added("Nights", [])).toBe("Nights added.");
   });
 
+  it("of a step set beside the chain it would have changed: that nothing reads it yet, and what reads what it follows as before", () => {
+    expect(workbenchSaid.setBeside("Group", "Nights", ["Bars", "Trend"])).toBe("Group added beside Nights, wired from it: nothing reads it yet, and Bars and Trend read Nights as before.");
+    expect(workbenchSaid.setBeside("Join", "Nights", ["Bars"], ["Hours"])).toBe("Join added beside Nights, wired from it and Hours: nothing reads it yet, and Bars reads Nights as before.");
+    expect(workbenchSaid.in(BOXES).setBeside("Group rows", "Nights", ["Bar chart", "Straight-line trend"])).toBe(
+      "Group rows added beside Nights, connected to it: nothing reads it yet, and Bar chart and Straight-line trend read Nights as before.",
+    );
+  });
+
   it("of what was taken away: what it was, and that Undo brings it back", () => {
     expect(workbenchSaid.takenAway(["Days of a kind"])).toBe("Days of a kind taken away, with its wires. Undo brings it back.");
     expect(workbenchSaid.takenAway(["Nights", "Bars"])).toBe("2 nodes taken away, with their wires. Undo brings them back.");
@@ -108,9 +116,11 @@ describe("what the workbench says", () => {
     expect(new Map<string, string>(workbenchSaid.in(BOXES).help).get("Shift and drag")).toMatch(/whatever read it reads what fed it, and a setting that set nothing else goes with it\./);
   });
 
-  it("of a ＋ on a wire: what it puts in where, in the canvas's words and in others; and of a wire chosen, that ＋ on it puts a node in after what it carries", () => {
-    expect(workbenchSaid.bench.plus("A year a row", "Trend")).toBe("Put a node in after A year a row, on the wire into Trend");
-    expect(workbenchSaid.in(BOXES).bench.plus("A year a row", "Straight-line trend")).toBe("Put a box in after A year a row, on the connection to Straight-line trend");
+  /** What the review of the ＋ on a wire found: a ＋ that said on the wire into Trend set what it put beside, on no wire, where it would change Trend at once. */
+  it("of a ＋ on a wire: what it puts in after what, and through which output where there are several, in the canvas's words and in others, never on which wire, which what it puts may not go on; and of a wire chosen, that ＋ on it puts a node in after what it carries", () => {
+    expect(workbenchSaid.bench.plus("A year a row")).toBe("Put a node in after A year a row");
+    expect(workbenchSaid.bench.plus("Trend", "for each ten")).toBe("Put a node in after Trend, from its output for each ten");
+    expect(workbenchSaid.in(BOXES).bench.plus("Straight-line trend", "for each ten")).toBe("Put a box in after Straight-line trend, from its answer for each ten");
     expect(workbenchSaid.wireChosen).toBe("A wire chosen: ＋ on it puts a node in after what it carries; Delete takes it away; or drag its end off the input it goes into.");
     expect(workbenchSaid.in(BOXES).wireChosen).toBe("A connection chosen: ＋ on it puts a box in after what it carries; Delete takes it away; or drag its end off the setting it goes into.");
   });

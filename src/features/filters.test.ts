@@ -146,7 +146,7 @@ describe("a filter put in after a table of the page of blueprints, worked on wit
     await settle();
     const before = { blueprint: open.now, years: yearsReadBy(open, "lines"), decade: givenBy(open, "trend", "per-ten") };
     expect([before.years[0], yearsReadBy(open, "trend")]).toEqual([2007, before.years]);
-    expect(open.follow("years", open.nextFor("years")[0]!)).toEqual({ added: "keep", readers: ["lines", "trend"] });
+    expect(open.follow("years", open.nextFor("years")[0]!)).toEqual({ added: "keep", readers: ["lines", "trend"], asBefore: [] });
     await settle();
     expect([yearsReadBy(open, "lines"), givenBy(open, "trend", "per-ten")], "every year, until one is chosen").toEqual([before.years, before.decade]);
     open.write("keep", "value", "2015", true);

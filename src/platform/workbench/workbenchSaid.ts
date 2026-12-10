@@ -89,6 +89,9 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       from.length > 0 ? `${what} added, ${wire.done} ${wire.from} ${and(from)}.` : into ? `${what} added, ${wire.done} ${wire.into} ${into}.` : `${what} added.`,
     /** A step put into the chain after a node: what it is, what it was put after, and whatever read that, which reads it now. */
     putAfter: (what: string, after: string, readers: readonly string[]) => `${what} put after ${after}: ${and(readers)} now ${readers.length === 1 ? "reads" : "read"} it.`,
+    /** A step set beside the chain it would have changed: what it is, what it is wired from, and what reads what it follows as before, since nothing reads it. */
+    setBeside: (what: string, after: string, asBefore: readonly string[], also: readonly string[] = []) =>
+      `${what} added beside ${after}, ${wire.done} ${wire.from} ${and(["it", ...also])}: nothing reads it yet, and ${and(asBefore)} ${asBefore.length === 1 ? "reads" : "read"} ${after} as before.`,
     /**
      * How is this worked out?, asked under a picture of the board: the node
      * that works it out, chosen — another, whose title is said, or its own,
@@ -203,8 +206,12 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       dialFoot: (value: string) => `${board.on}: ${value}`,
       /** A dial pointed at that has no title of its own. */
       thisDial: `This ${dial.one}`,
-      /** A ＋ on a wire: what it puts in, after what, on which wire. */
-      plus: (after: string, into: string) => `Put ${node.a} in after ${after}, on the ${wire.one} ${wire.into} ${into}`,
+      /**
+       * A ＋ on a wire: what it puts in, after what, and through which of its
+       * outputs where it gives several — not on which wire, since what it
+       * puts may go on every wire out of that output, or on none.
+       */
+      plus: (after: string, from?: string) => (from === undefined ? `Put ${node.a} in after ${after}` : `Put ${node.a} in after ${after}, from its ${output.one} ${from}`),
     },
     /** A node on the canvas: its buttons, and what it says when its kind is not known. */
     nodes: {

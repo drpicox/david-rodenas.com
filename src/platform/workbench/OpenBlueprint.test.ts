@@ -435,7 +435,7 @@ describe("a blueprint open at a bench", () => {
   it("takes a next step, and puts an input on the board, saying what was added", () => {
     const { open } = opened("n = nights from: 2010");
     const put = open.follow("n", { label: "Trend of nights", kind: "trend", from: "table", into: "table", values: { y: "nights" } }, (blueprint, step) => ({ ...blueprint, nodes: blueprint.nodes.map((node) => (node.id === step.id ? { ...node, x: 300, y: 40 } : node)) }));
-    expect([put, open.now.nodes.at(-1)]).toEqual([{ added: "trend", readers: [] }, { id: "trend", kind: "trend", x: 300, y: 40, values: { y: "nights" } }]);
+    expect([put, open.now.nodes.at(-1)]).toEqual([{ added: "trend", readers: [], asBefore: [] }, { id: "trend", kind: "trend", x: 300, y: 40, values: { y: "nights" } }]);
     expect(open.promote("n", "from", { x: 0, y: 0 })).toBe("from");
     expect(open.now.wires.at(-1)).toEqual({ from: { node: "from", pin: "value" }, to: { node: "n", pin: "from" } });
     expect(open.promote("n", "nothing", { x: 0, y: 0 })).toBeNull();
@@ -461,7 +461,7 @@ describe("a blueprint open at a bench", () => {
     it("goes into the chain where, put in as it is offered, it gives back what it follows as it was, a filter keeping every year until one is chosen: what read the table reads the step, in one step, which one Undo takes back whole", async () => {
       const { open } = await ran(READ_TWICE);
       const before = open.now;
-      expect(open.follow("n", KEEP)).toEqual({ added: "keep", readers: ["bars", "trend"] });
+      expect(open.follow("n", KEEP)).toEqual({ added: "keep", readers: ["bars", "trend"], asBefore: [] });
       expect(wiresOf(open)).toEqual(["keep.table → bars.table", "keep.table → trend.table", "trend.per-ten → readout.value", "n.table → keep.table"]);
       open.undo();
       expect([open.now, open.canUndo]).toEqual([before, false]);
@@ -557,19 +557,27 @@ describe("a blueprint open at a bench", () => {
       const { open } = opened(READ_TWICE, { kit: kitOf([...aKit.kinds.values(), same], [...aKit.types.values()]) });
       open.wake();
       await settle();
-      expect(open.putAfter("trend", "same")).toEqual({ added: "same", readers: [] });
+      expect(open.putAfter("trend", "same")).toEqual({ added: "same", readers: [], asBefore: ["readout"] });
       expect(wiresOf(open)).toContain("trend.per-ten → readout.value");
     });
 
     it("puts a node of any kind after a node, as ＋ Node does with one chosen: wired from the first of its outputs the kind takes, into the chain where it changes nothing yet; nothing, where the kind takes nothing the node gives", async () => {
       const { open } = await ran(READ_TWICE);
-      expect(open.putAfter("n", "keep")).toEqual({ added: "keep", readers: ["bars", "trend"] });
+      expect(open.putAfter("n", "keep")).toEqual({ added: "keep", readers: ["bars", "trend"], asBefore: [] });
       expect(open.now.nodes.at(-1)).toMatchObject({ kind: "keep", values: {} });
-      expect(open.putAfter("trend", "readout")).toEqual({ added: "readout-2", readers: [] });
+      expect(open.putAfter("trend", "readout")).toEqual({ added: "readout-2", readers: [], asBefore: [] });
       expect(open.now.wires.at(-1)).toEqual({ from: { node: "trend", pin: "per-ten" }, to: { node: "readout-2", pin: "value" } });
       const edits = open.now;
       expect([open.putAfter("bars", "keep"), open.putAfter("n", "nights"), open.putAfter("gone", "keep")]).toEqual([null, null, null]);
       expect(open.now, "nothing put, nothing done").toBe(edits);
+    });
+
+    /** What the review of the ＋ on a wire found: Group, taken from the ＋ on the wire into Trend, stood beside it, and nothing said that nothing read it. */
+    it("says, of a step set beside the chain it would have changed, the nodes that read what it follows as before; of one put into the chain, or that nothing would have read, none", async () => {
+      const { open } = await ran(READ_TWICE);
+      expect(open.putAfter("n", "group")).toEqual({ added: "group", readers: [], asBefore: ["bars", "trend"] });
+      expect(wiresOf(open)).toEqual(["n.table → bars.table", "n.table → trend.table", "trend.per-ten → readout.value", "n.table → group.table"]);
+      expect(open.putAfter("group", "group")?.asBefore, "after a node nothing reads").toEqual([]);
     });
 
     /**
@@ -624,7 +632,7 @@ describe("a blueprint open at a bench", () => {
       open.write("f", "from", 2010, true);
       await settle();
       expect(open.evaluation.get("f")?.state).toBe("waiting");
-      expect(open.putAfter("f", "keep")).toEqual({ added: "keep", readers: ["bars", "trend"] });
+      expect(open.putAfter("f", "keep")).toEqual({ added: "keep", readers: ["bars", "trend"], asBefore: [] });
       here.add("/data/far-2010.json");
       arrived();
       await settle();
@@ -633,12 +641,12 @@ describe("a blueprint open at a bench", () => {
       const never = opened("f = far from: 1999\nbars table: f", { kit, files }).open;
       never.wake();
       await settle();
-      expect(never.putAfter("f", "keep")).toEqual({ added: "keep", readers: [] });
+      expect(never.putAfter("f", "keep")).toEqual({ added: "keep", readers: [], asBefore: ["bars"] });
     });
 
     it("puts a node of a kind after one output of a node, and no other, as a ＋ on a wire out of it does", async () => {
       const { open } = await ran(READ_TWICE);
-      expect(open.putAfter("trend", "readout", undefined, "slope")).toEqual({ added: "readout-2", readers: [] });
+      expect(open.putAfter("trend", "readout", undefined, "slope")).toEqual({ added: "readout-2", readers: [], asBefore: [] });
       expect(open.now.wires.at(-1)).toEqual({ from: { node: "trend", pin: "slope" }, to: { node: "readout-2", pin: "value" } });
       const edits = open.now;
       expect([open.putAfter("n", "keep", undefined, "nothing"), open.putAfter("trend", "keep", undefined, "per-ten")]).toEqual([null, null]);

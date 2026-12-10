@@ -247,6 +247,17 @@ describe("a blueprint on the display of a starship", () => {
     expect(kept.at(-1)).toBe("n = nights\nbars table: keep\nkeep = keep table: n\nkeep");
   });
 
+  /** What the review of the step that goes into the chain found on the canvas, and the display said no better: a step set beside what it would have changed, with nothing to say that nothing read it. */
+  it("says of a module ADD sets beside the flow it would have changed that nothing reads it yet, and what reads what it follows as before", async () => {
+    const { element, module, kept, status, key } = display("n = nights\nbars table: n\ntrend table: n y: nights");
+    await settle();
+    module("n")?.click();
+    key("add").click();
+    element.querySelector<HTMLElement>('.wb-menu [data-kind="group"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(kept.at(-1)).toBe("n = nights\nbars table: n\ntrend table: n y: nights\ngroup table: n");
+    expect(status()).toBe("Group: added beside Nights, wired from it; nothing reads it yet, and Bars and Trend read Nights as before. What could come after it is offered in turn.");
+  });
+
   /**
    * What the review of the step that goes into the chain found with a dial
    * chosen: ADD said it chose what came after the dial, and the dial's value

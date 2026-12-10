@@ -522,13 +522,13 @@ export class Workbench implements Bench {
   private drawPluses(): void {
     const [chosen = null] = this.selection.size === 1 ? [...this.selection] : [];
     const pluses = this.gesture ? [] : plusesOf(this.scene.wires, { chosen, wire: this.chosenWire, pointed: this.pointedWire }, (id) => this.work.followable(id));
-    const drawn = pluses.map(({ wire, at }) => ({ wire, at, said: this.phrases.bench.plus(this.scene.title(wire.from.node), this.scene.title(wire.to.node)) }));
+    const drawn = pluses.map(({ wire, at }) => ({ wire, at, said: this.plusSaid(wire.from) }));
     const key = JSON.stringify(drawn);
     if (key === this.plusesDrawn) return;
     this.plusesDrawn = key;
     this.pluses.replaceChildren(
       ...drawn.map(({ wire, at, said }) => {
-        const plus = el("button", { type: "button", class: "wb-plus", title: said, "aria-label": said }, "＋");
+        const plus = el("button", { type: "button", class: "wb-plus", title: said, "aria-label": said, "data-to": `${wire.to.node}\u0000${wire.to.pin}` }, "＋");
         // Where it stands is the blueprint's, and the stylesheet puts it on the canvas through the camera: so a pan or a zoom moves it with its wire, drawing nothing again.
         plus.style.setProperty("--at-x", String(at.x));
         plus.style.setProperty("--at-y", String(at.y));
@@ -541,6 +541,12 @@ export class Workbench implements Bench {
         return plus;
       }),
     );
+  }
+
+  /** What a ＋ on a wire out of an output puts in: a node after the node it leaves, through that output where the node gives more than one. */
+  private plusSaid(from: PinRef): string {
+    const outputs = this.scene.nodes.find((standing) => standing.id === from.node)?.shape.outputs.size ?? 0;
+    return this.phrases.bench.plus(this.scene.title(from.node), outputs > 1 ? (this.scene.declared(from.node, from.pin, "output")?.label ?? from.pin) : undefined);
   }
 
   /** A ＋ on a wire pressed: the menu of what takes what the wire carries, where the ＋ stands, and what is taken put in after the node the wire leaves, through that output, as what comes next is. */
@@ -586,13 +592,20 @@ export class Workbench implements Bench {
    * found it called Keep some years, as it was offered, over a node titled
    * Keep rows: put into the chain, the nodes that read it now, which may
    * have moved a column on to make room for it, out of sight; set beside,
-   * what it is wired from.
+   * what it is wired from, and, beside a chain it would have changed, that
+   * nothing reads it, where a ＋ on a wire of that chain had asked for it.
    */
   private stepPut(put: Put, after: string, alsoFrom: readonly string[]): void {
     this.choose([put.added]);
     this.reveal([put.added, ...put.readers]);
     const title = (id: string) => this.scene.title(id);
-    this.work.tell(put.readers.length > 0 ? this.phrases.putAfter(title(put.added), title(after), put.readers.map(title)) : this.phrases.added(title(put.added), [after, ...alsoFrom].map(title)));
+    this.work.tell(
+      put.readers.length > 0
+        ? this.phrases.putAfter(title(put.added), title(after), put.readers.map(title))
+        : put.asBefore.length > 0
+          ? this.phrases.setBeside(title(put.added), title(after), put.asBefore.map(title), alsoFrom.map(title))
+          : this.phrases.added(title(put.added), [after, ...alsoFrom].map(title)),
+    );
   }
 
   /** What an offer under the canvas is called: as it is made, but a number put on the board of its own in the words of the bench. */

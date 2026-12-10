@@ -551,16 +551,20 @@ export class LcarsConsole implements Bench {
     if (put) this.stepPut(put, id);
   }
 
-  /** A module put in after another, chosen, and said by the title it stands under: into the chain, the modules that read it now; beside it, only that it was added. */
+  /** A module put in after another, chosen, and said by the title it stands under: into the chain, the modules that read it now; beside a chain it would have changed, that nothing reads it, and what reads what it follows as before; beside it, only that it was added. */
   private stepPut(put: Put, after: string): void {
     this.choose(put.added);
     const what = this.titleOf(put.added);
+    const from = this.titleOf(after);
     const readers = put.readers.map((id) => this.titleOf(id));
-    this.work.tell(
+    const asBefore = put.asBefore.map((id) => this.titleOf(id));
+    const said =
       readers.length > 0
-        ? `${what}: put in after ${this.titleOf(after)}; ${and(readers)} now ${readers.length === 1 ? "reads" : "read"} it. What could come after it is offered in turn.`
-        : `${what}: added, wired from ${this.titleOf(after)}. What could come after it is offered in turn.`,
-    );
+        ? `${what}: put in after ${from}; ${and(readers)} now ${readers.length === 1 ? "reads" : "read"} it.`
+        : asBefore.length > 0
+          ? `${what}: added beside ${from}, wired from it; nothing reads it yet, and ${and(asBefore)} ${asBefore.length === 1 ? "reads" : "read"} ${from} as before.`
+          : `${what}: added, wired from ${from}.`;
+    this.work.tell(`${said} What could come after it is offered in turn.`);
   }
 
   /**

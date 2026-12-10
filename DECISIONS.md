@@ -244,9 +244,16 @@ comes next keeps (`putAfter`): into the chain where it changes nothing yet,
 so that every reader of that output reads it, not only the one the wire
 went into, since a filter on the wire into the trend alone would leave the
 chart beside it showing years the figure no longer counts; set beside
-otherwise. It stands at the middle of the wire's two ends, which is the
-middle of the wire as drawn, since a wire leaves and arrives level by the
-same reach.
+otherwise. So the ＋ is named for what it puts in after, Put a node in
+after Nights, and for the output it is put in after, where the node gives
+more than one, and not for the wire it stands on: the review of the ＋
+found it saying on the wire into Trend while what it put stood beside the
+chain, on no wire, since it would have changed Trend at once. A step set
+beside a chain it would have changed is said so, on either bench: Group
+added beside Nights, wired from it: nothing reads it yet, and Bars and
+Trend read Nights as before. It stands at the middle of the wire's two
+ends, which is the middle of the wire as drawn, since a wire leaves and
+arrives level by the same reach.
 
 The page's own examples are unchanged: every step in them is already wired
 where it reads.

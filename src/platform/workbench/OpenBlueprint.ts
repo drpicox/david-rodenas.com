@@ -45,10 +45,17 @@ interface Visit {
   readonly history: EditHistory<Blueprint>;
 }
 
-/** A step put in after a node: what it is called, and the nodes that read it now — none, where it was set beside what it follows. */
+/**
+ * A step put in after a node: what it is called; the nodes that read it now,
+ * none where it was set beside what it follows; and, where it was set beside
+ * a chain it would have changed, the nodes of that chain that read what it
+ * follows as before, which the bench names, so that a reader is not left
+ * to think it went in where it stands.
+ */
 export interface Put {
   readonly added: string;
   readonly readers: readonly string[];
+  readonly asBefore: readonly string[];
 }
 
 /** Where a chain was joined again as a step was taken out of it: the node that fed the step, and the nodes that read it now in its place. */
@@ -504,7 +511,7 @@ export class OpenBlueprint {
     const blueprint = chained ? spliced.blueprint : withWire(withNode(now, node), { from: after, to: { node: node.id, pin: input } });
     const joined = also ? withWire(blueprint, { from: also.from, to: { node: node.id, pin: also.into } }) : blueprint;
     this.edit(placed(joined, { id: node.id, feeds: feeds.map((feed) => feed.from), into: input, readers }));
-    return { added: node.id, readers };
+    return { added: node.id, readers, asBefore: chained ? [] : spliced.readers };
   }
 
   /**

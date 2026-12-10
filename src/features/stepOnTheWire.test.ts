@@ -76,7 +76,7 @@ describe("a filter put in on a wire of the page of blueprints, with the site's o
     const wire = [...element.querySelectorAll<SVGElement>(".wb-wire-hit")].find((path) => path.dataset["to"] === "trend\u0000table")!;
     wire.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
     const plus = element.querySelector<HTMLButtonElement>(".wb-plus")!;
-    expect(plus.title).toBe("Put a node in after A year a row, on the wire into Trend");
+    expect([plus.title, plus.dataset["to"]], "named for what it puts in after, standing on the wire into Trend").toEqual(["Put a node in after A year a row", "trend\u0000table"]);
     plus.click();
     const search = element.querySelector<HTMLInputElement>(".wb-menu input")!;
     search.value = "filter";
