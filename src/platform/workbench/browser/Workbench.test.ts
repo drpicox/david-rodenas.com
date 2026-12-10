@@ -569,6 +569,19 @@ describe("the keyboard on the canvas", () => {
     expect(element.contains(document.activeElement), "the keyboard on the bench").toBe(true);
   });
 
+  it("never scrolls: what the browser scrolls into view, as the keyboard reaches a node out of sight, the camera is moved to instead, which a hand's press is read through", () => {
+    const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    const world = element.querySelector<HTMLElement>(".wb-world")!;
+    const translation = () => (/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(world.style.transform) ?? []).slice(1, 3).map(Number);
+    const [x = 0, y = 0] = translation();
+    canvas.scrollLeft = 120;
+    canvas.scrollTop = 40;
+    canvas.dispatchEvent(new Event("scroll"));
+    expect([canvas.scrollLeft, canvas.scrollTop], "scrolled back").toEqual([0, 0]);
+    expect(translation(), "the camera moved as far").toEqual([x - 120, y - 40]);
+  });
+
   it("presses a button inside the canvas with the space bar, as anywhere, and opens no menu for it", () => {
     const { element } = bench("n = nights @ 0 0");
     const rename = element.querySelector<HTMLButtonElement>('.wb-node[data-node="n"] .wb-rename')!;

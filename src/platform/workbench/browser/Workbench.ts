@@ -700,6 +700,15 @@ export class Workbench implements Bench {
     canvas.addEventListener("pointerover", (event) => {
       if (!this.gesture) this.hovered(event.target);
     });
+    // The canvas never scrolls, though the browser scrolls it to bring a node the keyboard reached into view: the camera
+    // moves there instead, since a hand's press is read through the camera, and would land that far from what it pressed.
+    canvas.addEventListener("scroll", () => {
+      this.camera.x -= canvas.scrollLeft;
+      this.camera.y -= canvas.scrollTop;
+      canvas.scrollLeft = 0;
+      canvas.scrollTop = 0;
+      this.applyCamera();
+    });
     // Heard anywhere on the bench, not only on the canvas: a press on a button of its bar leaves the keyboard there.
     this.element.addEventListener("keydown", (event) => this.keyed(event));
     // Full screen is left on Escape once the canvas has nothing more to let go of: heard after it, so it knows.
