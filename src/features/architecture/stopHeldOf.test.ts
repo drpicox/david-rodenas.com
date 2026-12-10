@@ -28,10 +28,19 @@ describe("whether the end of a turn is held", () => {
 
   it("lets the same red through the third time: a red the agent cannot mend is for the person to see", () => {
     expect(heldAt([red("a"), red("a"), red("a")])).toEqual([true, true, false]);
+    const twice = stopHeldOf(stopHeldOf(stopHeldOf(undefined, red("a")).held, red("a")).held, red("a"));
+    expect(twice.because).toBe("the same red held twice");
   });
 
   it("holds a red the agent changed afresh, but one prompt's turn at most three times, so that holding it can never loop", () => {
     expect(heldAt([red("a"), red("b"), red("c"), red("d"), red("e")])).toEqual([true, true, true, false, false]);
+    const thrice = [red("a"), red("b"), red("c")].reduce<unknown>((before, stop) => stopHeldOf(before, stop).held, undefined);
+    expect(stopHeldOf(thrice, red("d")).because).toBe("the prompt held three times");
+  });
+
+  it("says why only when it lets a red through", () => {
+    expect(stopHeldOf(undefined, red("a")).because).toBeUndefined();
+    expect(stopHeldOf(undefined, green("a")).because).toBeUndefined();
   });
 
   it("holds the turn of a new prompt again, but never for a red already held twice", () => {

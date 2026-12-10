@@ -1,8 +1,9 @@
 import { readFileSync, rmSync } from "node:fs";
 import { stopHeldOf } from "../../src/features/architecture/stopHeldOf.ts";
+import { turnEndedRedSaid } from "../../src/features/architecture/turnEndedRedSaid.ts";
 import { jsonOf, writeWhole } from "./files.mjs";
 import { gitIn, whyOf } from "./git.mjs";
-import { checkTree, workingTreeOf } from "./green.mjs";
+import { checkTree, placesOf, rememberedOf, workingTreeOf } from "./green.mjs";
 import { rootOf } from "./rootOf.mjs";
 
 /**
@@ -16,7 +17,9 @@ import { rootOf } from "./rootOf.mjs";
  * see, and the turn of one prompt three times at most, so that holding it can
  * never loop. Claude Code says when the agent goes on because it was held;
  * that is no reason to let it go, and only the counting decides. When no red
- * could be held any more, no check is made: its answer would change nothing.
+ * could be held any more, no check is made, since its answer would change
+ * nothing, and the person is told the turn ended red, with what was red, or
+ * unchecked (`turnEndedRedSaid`): letting a red through is for them to see it.
  */
 const input = JSON.parse(readFileSync(0, "utf8") || "{}");
 const root = rootOf(input);
@@ -45,7 +48,13 @@ if (!red && tree === head?.tree) {
   rmSync(held, { force: true });
   process.exit(0);
 }
-if (!stopHeldOf(before, { prompt, tree, red: true }).hold) process.exit(0);
+const holdable = stopHeldOf(before, { prompt, tree, red: true });
+if (!holdable.hold) {
+  const last = rememberedOf(placesOf(root)).red;
+  const known = red ?? (last?.on === (head?.commit ?? "") && last.tree === tree ? last.red : undefined);
+  process.stdout.write(JSON.stringify({ systemMessage: turnEndedRedSaid(holdable.because, known) }));
+  process.exit(0);
+}
 red ??= (await checkTree(root, { on: head?.commit ?? "", tree })).red;
 
 const { hold, held: after } = stopHeldOf(before, { prompt, tree, red: red !== null });

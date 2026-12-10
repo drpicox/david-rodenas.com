@@ -26,13 +26,18 @@ function heldOf(before: unknown): Held | null {
  * same red, though it was sent back once already — Claude Code says so, and
  * that is no reason to let it go — but not a third time; and the turn of one
  * prompt is held three times at most, however the red changes. A new prompt
- * may be held again, though never for a red already held twice.
+ * may be held again, though never for a red already held twice. A red let
+ * through says because of which, for the person to be told.
  */
-export function stopHeldOf(before: unknown, now: { readonly prompt: string; readonly tree: string; readonly red: boolean }): { readonly hold: boolean; readonly held: Held | null } {
+export function stopHeldOf(
+  before: unknown,
+  now: { readonly prompt: string; readonly tree: string; readonly red: boolean },
+): { readonly hold: boolean; readonly held: Held | null; readonly because?: "the same red held twice" | "the prompt held three times" } {
   if (!now.red) return { hold: false, held: null };
   const remembered = heldOf(before);
   const holds = remembered?.prompt === now.prompt ? remembered.holds : 0;
   const times = remembered?.tree === now.tree ? remembered.times : 0;
-  if (holds >= ONE_PROMPT || times >= SAME_RED) return { hold: false, held: remembered };
+  if (times >= SAME_RED) return { hold: false, held: remembered, because: "the same red held twice" };
+  if (holds >= ONE_PROMPT) return { hold: false, held: remembered, because: "the prompt held three times" };
   return { hold: true, held: { prompt: now.prompt, holds: holds + 1, tree: now.tree, times: times + 1 } };
 }

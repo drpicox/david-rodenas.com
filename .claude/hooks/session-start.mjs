@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { join } from "node:path";
 import { portHolderSaid } from "../../src/features/architecture/portHolderSaid.ts";
 import { workingTreeSaid } from "../../src/features/architecture/workingTreeSaid.ts";
 import { gitIn, whyOf } from "./git.mjs";
@@ -18,7 +19,8 @@ const HOOKS = ".githooks";
  * to .githooks in the repository's own config where nothing sets it, so the
  * checks before a commit and a push run — for an agent of Claude Code only,
  * since they look for CLAUDECODE=1 — and one set to anything else is left
- * alone, and said. The notes the hook after an edit reads are set to be
+ * alone, and said; so is a checkout with no .githooks of its own. The notes
+ * the hook after an edit reads are set to be
  * written again, when they are older than HEAD. And the agent is told, in two
  * lines, who holds the port the dev server is kept on, and how the working
  * tree stands, from what the checks remember: it runs none, since a check
@@ -26,7 +28,12 @@ const HOOKS = ".githooks";
  * session is never kept from starting.
  */
 
-/** Sets core.hooksPath where nothing sets it; says so only when something else does, since then the checks do not run. */
+/**
+ * Sets core.hooksPath where nothing sets it; says so only when the checks do
+ * not run: something else sets it, or the checkout has no hooks of its own —
+ * git finds them from the top of each checkout, and a checkout of a commit
+ * older than the hooks has none.
+ */
 function hooksSaid(root) {
   const git = gitIn(root);
   let set = "";
@@ -36,7 +43,8 @@ function hooksSaid(root) {
     // Not set: git answers so by failing.
   }
   if (!set) git("config", "--local", "core.hooksPath", HOOKS);
-  return !set || set === HOOKS ? "" : `core.hooksPath is ${set}, so the checks before a commit and a push, in ${HOOKS}, do not run here.`;
+  if (set && set !== HOOKS) return `core.hooksPath is ${set}, so the checks before a commit and a push, in ${HOOKS}, do not run here.`;
+  return existsSync(join(root, HOOKS)) ? "" : `This checkout has no ${HOOKS}, being of a commit older than the checks: a commit, a merge or a push made from it is not checked.`;
 }
 
 /** The program listening on the port, from lsof and ps: its process, its command and the folder it runs in; none, when nothing listens. */

@@ -1,8 +1,9 @@
 #!/bin/sh
-# Git's own hook before a push: the tree of every commit pushed must be known
-# green, or be found green now (.claude/hooks/before-push.mjs, which reads the
-# refs being pushed from its input). Only for an agent of Claude Code, which
-# sets CLAUDECODE=1 in the shells it runs: a push made anywhere else is left
-# alone, without so much as starting node.
+# Git's own hook before a push: the commit each ref is pushed at must be
+# known green on its first parent, or be found green now
+# (.claude/hooks/before-push.mjs, which reads the refs being pushed from its
+# input). Only for an agent of Claude Code, which sets CLAUDECODE=1 in the
+# shells it runs: a push made anywhere else is left alone, without so much as
+# starting node.
 [ "$CLAUDECODE" = 1 ] || exit 0
 exec node .claude/hooks/before-push.mjs "$@"
