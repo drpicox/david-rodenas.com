@@ -155,6 +155,7 @@ describe("a blueprint on the display of a starship", () => {
     expect(element.querySelector<HTMLElement>(".lc-next")).not.toBeNull();
     module("n")?.click();
     const offered = () => [...element.querySelectorAll<HTMLButtonElement>(".lc-next button")];
+    expect(offered()[0]?.textContent, "keeping some rows first").toBe("Keep some years…");
     expect(offered().map((pad) => pad.textContent)).toContain("Trend of nights");
     offered().find((pad) => pad.textContent === "Trend of nights")?.click();
     expect(modules()).toEqual(["n", "trend"]);
@@ -333,6 +334,17 @@ describe("a blueprint on the display of a starship", () => {
     element.querySelector<HTMLElement>('.wb-menu [data-kind="bars"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(modules()).toEqual(["n", "bars"]);
     expect(module("bars")?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("finds a kind in ADD's menu by the word a reader looks for it by, as the canvas's menu does: filter, for Keep rows", () => {
+    const { element, key, modules } = display("n = nights");
+    key("add").click();
+    const search = element.querySelector(".wb-menu input") as HTMLInputElement;
+    search.value = "filter";
+    search.dispatchEvent(new Event("input"));
+    expect(element.querySelector(".wb-menu [role=option]")?.getAttribute("data-kind")).toBe("keep");
+    press(search, "Enter");
+    expect(modules()).toEqual(["n", "keep"]);
   });
 
   it("shows the blueprint as text, and is the blueprint written there once it is applied", () => {

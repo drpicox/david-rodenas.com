@@ -369,7 +369,13 @@ the workbench opens on the first, or on the one the address names, and offers
 the rest in its Examples menu, keeping the reader's changes to each apart.
 What could come next after a node (`suggestionsFor`) and what an output gives
 (`peekOf`) are read off its result in node, where they are tested; the
-workbench only offers them — under the canvas, and beside an output's name. A
+workbench only offers them — under the canvas, and beside an output's name.
+After a table, what comes first is keeping some of its rows — of each key
+that holds more than one value, every row at first, so that nothing changes
+until a value is chosen — since that is what a reader looks for first. A
+kind is found in the menu, at either bench, through one search (`kindsFor`),
+by its title and by the words its own file says a reader may look for it by
+(`NodeKind.words`: filter, for Keep rows; chart, for Bars). A
 kind on trial (`NodeKind.flag`) runs for everyone and is offered only to a
 reader with its flag on, which the composition hands the workbench. The
 pictures are markup, the same at build time and in the browser, keyed so

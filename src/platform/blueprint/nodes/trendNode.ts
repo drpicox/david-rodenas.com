@@ -19,6 +19,7 @@ export const trendNode: NodeKind = {
   role: "statistic",
   shelf: "Statistics",
   summary: "Which way a column goes along another, most often the years: the slope of the line fitted through it, a step and ten steps of x.",
+  words: ["slope", "change", "rise", "regression", "decade"],
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "x", label: "along", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },

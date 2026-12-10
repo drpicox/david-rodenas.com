@@ -10,6 +10,7 @@ export const topNode: NodeKind = {
   role: "step",
   shelf: "Tables",
   summary: "The rows with the most of a column, or the least, as many as asked: of the whole table, or of each group of rows that share a column.",
+  words: ["most", "largest", "highest", "biggest", "best", "rank", "least", "lowest", "smallest"],
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "by", label: "by", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },

@@ -10,6 +10,7 @@ export const histogramNode: NodeKind = {
   role: "statistic",
   shelf: "Statistics",
   summary: "How a column's values are spread: its range cut into bins with round edges, and how many values fall in each.",
+  words: ["distribution", "frequency", "spread"],
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "column", label: "column", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },

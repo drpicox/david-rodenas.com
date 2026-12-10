@@ -23,10 +23,11 @@ picture.
   on the left of another, of the same colour: a table into a table, a number
   into a number. While one is dragged, the pins it fits are lit.
 - **Choose a node**, and what could come next is offered under the canvas,
-  read off what it gives: a picture of it, the years measured whole, the
-  season taken out, a join with another source standing apart. A click adds
-  it to its right, where nothing else stands, wired and written, and offers
-  what could come after that.
+  read off what it gives: first, keeping some of its years, months or
+  stations, which keeps them all until you choose; then a picture of it, the
+  years measured whole, the season taken out, a join with another source
+  standing apart. A click adds it to its right, where nothing else stands,
+  wired and written, and offers what could come after that.
 - **Press an output's name** to look at what it gives: a table's first rows,
   and what its columns are. A wire says what it carries when pointed at.
 - **Drag from a pin** to wire it. Let go on another pin to join them, or in
@@ -34,7 +35,8 @@ picture.
   wire was let go, though never to the left of what feeds it nor to the right
   of what it feeds, and on no other node.
 - **Double-click** the canvas, or press the space bar, to add any node; with
-  fingers, tap **＋ Node**.
+  fingers, tap **＋ Node**. Type what it is called, or what it does in your
+  own words: filter finds Keep rows, chart the pictures, average Group.
 - **Drag a node by its title** to move it, and the canvas to move about;
   **Ctrl and the wheel** zoom. Shift and a drag choose several; Delete takes
   them away, and Ctrl+Z brings them back.
@@ -325,7 +327,9 @@ a step of the browser's history, so that Back, or a phone's gesture for it,
 gives the page back as it gives back any page. A feature of the
 site brings the nodes about its own data, as it brings its pages and its
 tools; the frame brings the dials, the steps, the statistics and the pictures
-every blueprint has.
+every blueprint has. Each kind of node, wherever it comes from, says beside
+its title the words a reader may look for it by, filter for Keep rows, and
+the menu looks for those too.
 
 How the site itself is built, and the rules it is held to, is
 [another page](/projects/architecture/).

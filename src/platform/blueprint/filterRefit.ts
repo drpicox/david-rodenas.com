@@ -1,4 +1,5 @@
 import { keptRows } from "./keptRows";
+import { lowestOf } from "./lowestOf";
 import type { Refit } from "./NodeKind";
 import { ROW_TESTS } from "./ROW_TESTS";
 import type { Column, Table } from "./Table";
@@ -81,14 +82,4 @@ function saidAs(column: string, test: string, value = ""): string {
   const ends = ROW_TESTS[test]?.asks === "two" ? value.split(/[\s,]+/).filter(Boolean) : [];
   if (ends.length === 1) return `${column} is from ${ends[0]} on`;
   return [column, ROW_TESTS[test]?.label ?? test, ends.length > 1 ? ends.slice(0, 2).join(" and ") : value].filter((word) => word !== "").join(" ");
-}
-
-/** The lowest number of a column, gone through once: a year of hours is more numbers than a call can be handed at once. */
-function lowestOf(table: Table, column: string): number | undefined {
-  let lowest: number | undefined;
-  for (const row of table.rows) {
-    const cell = row[column];
-    if (typeof cell === "number" && (lowest === undefined || cell < lowest)) lowest = cell;
-  }
-  return lowest;
 }

@@ -27,6 +27,7 @@ export const weatherDaysNode: NodeKind = {
   role: "source",
   shelf: "Weather",
   summary: "How many days of a kind each year at a weather station, or in one of the long series: torrid or tropical nights, hot days, frost, rain — the threshold moved if asked.",
+  words: ["temperature", "climate", "heat", "heatwave"],
   inputs: [
     { name: "station", label: "station", type: "text", initial: weatherStations[0]?.code ?? "WU", editor: weatherStationChoice },
     { name: "kind", label: "kind", type: "text", initial: weatherPresets[0]?.id ?? "torrid-nights", editor: { kind: "choice", choices: weatherPresets.map((preset) => ({ value: preset.id, label: preset.name })) } },

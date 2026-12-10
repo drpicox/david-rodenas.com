@@ -23,6 +23,7 @@ export const joinNode: NodeKind = {
   role: "step",
   shelf: "Tables",
   summary: "Two tables side by side, a row for each pair of rows that agree on the columns joined on: the same year and month in both.",
+  words: ["combine", "merge", "match", "lookup"],
   inputs: [
     { name: "left", label: "left", type: "table" },
     { name: "right", label: "right", type: "table" },

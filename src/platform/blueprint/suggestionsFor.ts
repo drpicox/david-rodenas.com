@@ -1,8 +1,9 @@
 import type { Blueprint, PinRef, PlacedNode } from "./Blueprint";
 import type { Evaluation } from "./Evaluation";
 import type { Kit } from "./kitOf";
+import { lowestOf } from "./lowestOf";
 import type { Literal, OutputPin } from "./NodeKind";
-import type { Table } from "./Table";
+import type { Column, Table } from "./Table";
 
 /** A next step offered after a node: a kind to add, wired from one of its outputs into an input of the new node, with its inputs written. */
 export interface Suggestion {
@@ -59,12 +60,43 @@ function joinsFor(table: Table, from: string, blueprint: Blueprint, id: string, 
     .map(({ suggestion }) => suggestion);
 }
 
+/** Columns named for where something came from or goes to — a stacked row's table, an arrow's two files, a bin's two ends — which no plural says some of. */
+const ENDS = new Set(["from", "to"]);
+
+/** A key's name as more than one of what it names, as a person says it: years, boxes, cities, days; a name that ends in s already is taken as saying so. */
+function pluralOf(name: string): string {
+  if (/s$/i.test(name)) return name;
+  if (/(?:x|z|ch|sh)$/i.test(name)) return `${name}es`;
+  if (/[^aeiou]y$/i.test(name)) return `${name.slice(0, -1)}ies`;
+  return `${name}s`;
+}
+
+/** Whether a column holds more than one value: of one that holds a single value, there is nothing to keep some of. */
+function varies(table: Table, column: string): boolean {
+  const first = table.rows[0]?.[column];
+  return table.rows.some((row) => row[column] !== first);
+}
+
+/**
+ * A filter of a key that keeps every row as it is added, so that it changes
+ * nothing until a value is chosen from the column's own: of numbers, at
+ * least the lowest there is, which says where they start and which the
+ * reader then raises; of words, one of them, asked for, to choose.
+ */
+function keepingEvery(table: Table, column: Column): Record<string, Literal> {
+  const lowest = column.kind === "number" ? lowestOf(table, column.name) : undefined;
+  return lowest === undefined ? { column: column.name, is: "equals" } : { column: column.name, is: "at-least", value: String(lowest) };
+}
+
 /**
  * What is likely to come after a table, read off its columns — which say
  * which row a row is, which hold what was measured — and off the tables
- * beside it. A table standing apart from another is there to be joined to
- * it, and a table made of two sources to be crossed: how a measure of one
- * goes with a measure of the other comes first.
+ * beside it. Keeping some of its rows comes first, as a spreadsheet offers a
+ * filter on every column: it is what the readers who tried the blueprints
+ * looked for after a table, and were not offered. Then a table standing
+ * apart from another is there to be joined to it, and a table made of two
+ * sources to be crossed: how a measure of one goes with a measure of the
+ * other.
  */
 function afterTable(table: Table, from: string, blueprint: Blueprint, node: PlacedNode, kit: Kit, evaluation: Evaluation): Suggestion[] {
   const offer = (label: string, kind: string, values: Record<string, Literal>): Suggestion[] => (kit.kinds.has(kind) ? [{ label, kind, from, into: "table", values }] : []);
@@ -82,6 +114,11 @@ function afterTable(table: Table, from: string, blueprint: Blueprint, node: Plac
   const whole = named("whole") !== undefined;
 
   const filters = whole && table.rows.some((row) => row["whole"] === "no") ? offer("Only what was measured whole", "keep", { column: "whole", is: "equals", value: "yes" }) : [];
+  // Some of each key that holds more than one value; but nothing of a statistic's table, which says something of the rows and is not rows to keep some of, and after a filter not the column it keeps some of, whose value is chosen on it.
+  const result = evaluation.get(node.id);
+  const keptBy = node.kind === "keep" && result?.state === "done" ? result.settled["column"] : undefined;
+  const kept = kit.kinds.get(node.kind)?.role === "statistic" ? [] : keys.filter((column) => column.name !== keptBy && !ENDS.has(column.name) && varies(table, column.name));
+  const keeps = kept.flatMap((column) => offer(`Keep some ${pluralOf(column.name)}…`, "keep", keepingEvery(table, column)));
   const [first, second] = numericKeys;
   const split = textKeys[0];
   const x = numericKeys.includes("month") ? "month" : first;
@@ -116,8 +153,8 @@ function afterTable(table: Table, from: string, blueprint: Blueprint, node: Plac
     ...(m && table.rows.length >= 30 ? offer(`Histogram of ${m}`, "histogram", { column: m }) : []),
     ...offer("Show the table", "show-table", {}),
   ];
-  // A second source standing apart on the canvas is there to be joined: that comes before anything done to this one alone.
-  return crossed ? [...filters, ...crossings, ...seasons, ...joins, ...pictures, ...trends, ...groups, ...more] : [...filters, ...joins, ...pictures, ...trends, ...groups, ...seasons, ...crossings, ...more];
+  // After keeping some of its rows, a second source standing apart on the canvas is there to be joined: that comes before anything else done to this one alone.
+  return crossed ? [...filters, ...keeps, ...crossings, ...seasons, ...joins, ...pictures, ...trends, ...groups, ...more] : [...filters, ...keeps, ...joins, ...pictures, ...trends, ...groups, ...seasons, ...crossings, ...more];
 }
 
 /** The order the kinds that take something are offered in: what it looks like first, then what it measures, then what can be made of it. */
@@ -136,10 +173,11 @@ function takers(output: OutputPin, kit: Kit): Suggestion[] {
 /**
  * What is likely to come after a node, offered as next steps a click adds,
  * already wired and written: what a reader would have to know the nodes to
- * find. After a table, read off its columns — the years measured whole, the
- * bars of a year, a heat map of months, the mean of each hour, the season
- * taken out, a join with a table beside it; after a number, the number on
- * the board; after anything else, the kinds that take it.
+ * find. After a table, read off its columns — some of its years, months or
+ * stations kept, the years measured whole, the bars of a year, a heat map of
+ * months, the mean of each hour, the season taken out, a join with a table
+ * beside it; after a number, the number on the board; after anything else,
+ * the kinds that take it.
  */
 export function suggestionsFor(blueprint: Blueprint, id: string, kit: Kit, evaluation: Evaluation): readonly Suggestion[] {
   const node = blueprint.nodes.find((each) => each.id === id);

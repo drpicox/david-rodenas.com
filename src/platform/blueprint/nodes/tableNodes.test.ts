@@ -247,10 +247,20 @@ describe("two tables stacked", () => {
 });
 
 describe("your own numbers", () => {
-  it("reads a table pasted as text, its first line the names, numbers as numbers", () => {
+  it("reads a table pasted as text, its first line the names, numbers as numbers, and its years as what says which row a row is", () => {
     const table = out(yourDataNode, { text: "year, rain\n2023, 410.5\n2024, 389" });
-    expect(table.columns).toEqual([{ name: "year", kind: "number" }, { name: "rain", kind: "number" }]);
+    expect(table.columns).toEqual([{ name: "year", kind: "number", key: true }, { name: "rain", kind: "number" }]);
     expect(table.rows).toEqual([{ year: 2023, rain: 410.5 }, { year: 2024, rain: 389 }]);
+  });
+
+  /** Whatever the column of years is called, which a reader writes in their own language; what was measured in them is the rest. */
+  it("takes for the years only the first column whose every value is a whole year, whatever it is called", () => {
+    const keys = (text: string) => out(yourDataNode, { text }).columns.filter((column) => column.key).map((column) => column.name);
+    expect(keys("city;any;visitors\nGirona;2023;1500\nLleida;2024;1800")).toEqual(["any"]);
+    expect(keys("month, rain\n1, 40\n2, 35")).toEqual([]);
+    expect(keys("year, rain\n2023, 410.5\n, 389")).toEqual([]);
+    expect(keys("year, rain\n2023.5, 410.5\n2024, 389")).toEqual([]);
+    expect(keys("year")).toEqual([]);
   });
 
   it("takes semicolons or tabs between values, and a comma for a decimal point then", () => {

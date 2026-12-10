@@ -2,35 +2,10 @@ import { describe, expect, it } from "vitest";
 import { aKit } from "../blueprint/aKit";
 import { NODE } from "../blueprint/NODE";
 import { nodeShapeOf } from "../blueprint/nodeShapeOf";
-import { kindsFor } from "./kindsFor";
 import { linkCodeOf } from "./linkCodeOf";
 import { pinAt } from "./pinAt";
 import { sceneOf } from "./sceneOf";
 import { textOfLinkCode } from "./textOfLinkCode";
-
-describe("the kinds of node the menu offers", () => {
-  it("are those with every word typed, titles beginning with them first", () => {
-    const names = (query: string) => kindsFor(aKit, query).map((offer) => offer.kind.name);
-    expect(names("scat")).toEqual(["scatter"]);
-    expect(names("line")[0]).toBe("lines");
-    expect(names("the season")).toEqual(["season"]);
-  });
-
-  it("are, for a wire being dragged out of an output, only those it could go into, with the pin it would", () => {
-    const offers = kindsFor(aKit, "", { type: "table", side: "output" });
-    expect(offers.find((offer) => offer.kind.name === "join")?.pin).toBe("left");
-    expect(offers.some((offer) => offer.kind.name === "readout")).toBe(false);
-    expect(offers.some((offer) => offer.kind.name === "nights")).toBe(false);
-    expect(kindsFor(aKit, "", { type: "number", side: "output" }).some((offer) => offer.kind.name === "dial")).toBe(false);
-  });
-
-  it("are, for a wire being dragged out of an input, only those whose output could feed it", () => {
-    const offers = kindsFor(aKit, "", { type: "number", side: "input" });
-    expect(offers.map((offer) => [offer.kind.name, offer.pin])).toContainEqual(["dial", "value"]);
-    expect(offers.map((offer) => [offer.kind.name, offer.pin])).toContainEqual(["correlation", "r"]);
-    expect(offers.some((offer) => offer.kind.name === "keep")).toBe(false);
-  });
-});
 
 describe("the pin under a point", () => {
   const scene = sceneOf({ nodes: [{ id: "n", kind: "nights", x: 100, y: 100, values: {} }], wires: [] }, aKit);

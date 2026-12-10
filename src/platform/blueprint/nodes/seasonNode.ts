@@ -16,6 +16,7 @@ export const seasonNode: NodeKind = {
   role: "step",
   shelf: "Tables",
   summary: "Each value less the mean of its month, so what is left is how unusual it was for the time of year.",
+  words: ["usual", "seasonal", "anomaly", "normal"],
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "column", label: "column", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true }, hint: "left empty, every column of what was measured" },

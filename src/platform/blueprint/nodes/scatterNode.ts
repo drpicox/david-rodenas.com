@@ -19,6 +19,7 @@ export const scatterNode: NodeKind = {
   role: "paint",
   shelf: "Paint",
   summary: "Two columns against each other, a dot a row, with the line fitted through them: what goes with what.",
+  words: ["chart", "graph", "picture", "plot", "dots"],
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "x", label: "x", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },

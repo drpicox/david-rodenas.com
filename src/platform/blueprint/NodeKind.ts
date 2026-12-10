@@ -108,6 +108,12 @@ export interface NodeKind {
   /** One line on what it does, for the menu and for whoever points at it. */
   readonly summary: string;
   /**
+   * What else a reader may look for it by, where its title is not what they
+   * would type: what a spreadsheet, or everyday speech, calls what it does —
+   * filter, for Keep rows; chart, for Bars. Each one word, in lower case.
+   */
+  readonly words?: readonly string[];
+  /**
    * A kind on trial: offered in the menu, and among what could come next,
    * only while this flag is on. It runs either way, so a blueprint that
    * names it works for every reader.

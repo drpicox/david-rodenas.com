@@ -19,6 +19,7 @@ export const keepFilesNode: NodeKind = {
   role: "step",
   shelf: "This site",
   summary: "Only the files whose column is as asked — changed ten times or more, of one group, needed by many — kept as a graph, to measure and draw.",
+  words: ["filter", "where", "select"],
   inputs: [
     { name: "graph", label: "graph", type: "graph" },
     { name: "column", label: "column", type: "text", optional: true, editor: { kind: "column", of: "graph" } },

@@ -522,8 +522,8 @@ describe("a blueprint worked on in the page", () => {
     press(element.querySelector('.wb-node[data-node="n"] .wb-head')!, { clientX: 20, clientY: 10 });
     release(canvas, { clientX: 20, clientY: 10 });
     const offered = () => [...element.querySelectorAll<HTMLButtonElement>(".wb-next button")];
-    expect(offered().map((button) => button.textContent)).toEqual(["Bars of nights, year by year", "Trend of nights", "Summary of nights", "The ten with the most nights", "Show the table"]);
-    offered()[1]?.click();
+    expect(offered().map((button) => button.textContent)).toEqual(["Keep some years…", "Bars of nights, year by year", "Trend of nights", "Summary of nights", "The ten with the most nights", "Show the table"]);
+    offered()[2]?.click();
     expect([...element.querySelectorAll(".wb-node")].map((node) => node.getAttribute("data-node"))).toEqual(["n", "trend"]);
     expect(element.querySelectorAll(".wb-wire").length).toBe(1);
     expect(status(element), "named as the canvas names it, and what it is wired from").toBe("Trend added, wired from Nights.");
@@ -535,6 +535,29 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-board .bp-readout")).not.toBeNull();
     expect(offered()).toEqual([]);
     expect(element.querySelector(".wb-next")?.textContent, "the row stays, under the canvas, saying so, of the node as the canvas names it").toBe("Next:nothing is offered after Number.");
+  });
+
+  it("offers first to keep some of the rows of a table, which, taken, keeps every one of them until a value is chosen", async () => {
+    const { element } = bench("n = nights @ 0 0");
+    await settle();
+    const canvas = element.querySelector(".wb-canvas")!;
+    press(element.querySelector('.wb-node[data-node="n"] .wb-head')!, { clientX: 20, clientY: 10 });
+    release(canvas, { clientX: 20, clientY: 10 });
+    element.querySelector<HTMLButtonElement>(".wb-next button")?.click();
+    expect(status(element)).toBe("Keep rows added, wired from Nights.");
+    await settle();
+    expect(element.querySelector('.wb-node[data-node="keep"] .wb-foot')?.textContent).toBe("5 of 5 rows");
+  });
+
+  it("finds a kind in the menu ＋ Node opens by the word a reader looks for it by: filter, for Keep rows", () => {
+    const { element } = bench("n = nights @ 0 0");
+    (element.querySelector(".wb-add") as HTMLButtonElement).click();
+    const search = element.querySelector(".wb-menu input") as HTMLInputElement;
+    search.value = "filter";
+    search.dispatchEvent(new Event("input"));
+    expect(element.querySelector(".wb-menu [role=option]")?.getAttribute("data-kind")).toBe("keep");
+    key(search, "Enter");
+    expect(element.querySelector('.wb-node[data-node="keep"]')).not.toBeNull();
   });
 
   it("offers a kind on trial only while its flag is on, and runs it either way", async () => {

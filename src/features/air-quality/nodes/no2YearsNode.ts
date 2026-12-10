@@ -14,6 +14,7 @@ export const no2YearsNode: NodeKind = {
   role: "source",
   shelf: "Air",
   summary: "A measuring point year by year: the mean NO2 of every hour measured, and the share of the year that was.",
+  words: ["pollution", "air", "nitrogen", "dioxide"],
   inputs: [
     { name: "station", label: "measuring point", type: "text", initial: no2Stations[0]?.code ?? "08019004", editor: no2StationChoice },
     { name: "days", label: "days", type: "text", initial: "all", editor: no2DaysChoice },

@@ -16,6 +16,7 @@ export const barsNode: NodeKind = {
   role: "paint",
   shelf: "Paint",
   summary: "A bar a row, as tall as a column: the nights of each year, the files of each box.",
+  words: ["chart", "graph", "picture", "plot"],
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "x", label: "x", type: "text", optional: true, editor: { kind: "column", of: "table" } },

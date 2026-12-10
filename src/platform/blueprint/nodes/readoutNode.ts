@@ -9,6 +9,7 @@ export const readoutNode: NodeKind = {
   role: "paint",
   shelf: "Paint",
   summary: "One number on the board, large: a correlation, a trend, a count.",
+  words: ["figure", "answer", "result"],
   inputs: [
     { name: "value", label: "value", type: "number" },
     { name: "unit", label: "unit", type: "text", optional: true, editor: { kind: "text" } },

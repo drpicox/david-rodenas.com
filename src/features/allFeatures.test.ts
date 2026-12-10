@@ -7,6 +7,7 @@ import { parseBlueprint } from "../platform/blueprint/parseBlueprint";
 import { printBlueprint } from "../platform/blueprint/printBlueprint";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { siteCommands } from "../platform/shell/commands/siteCommands";
+import { kindsFor } from "../platform/workbench/kindsFor";
 import { allFeatures } from "./allFeatures";
 
 /** What the list of features is: each one once, and nothing in it that would take another's place. */
@@ -111,5 +112,21 @@ describe("the kinds of node a blueprint on the site can name", () => {
       }),
     );
     expect(strays).toEqual([]);
+  });
+
+  it("are looked for, besides by their titles, by words of their own, where they have some: each one word, in lower case, said once", () => {
+    const strays = site().kinds.flatMap((kind) => {
+      if (kind.words === undefined) return [];
+      if (kind.words.length === 0) return [`${kind.name}: no words`];
+      return kind.words.filter((word, at) => !/^[\p{Ll}\p{Nd}]+$/u.test(word) || kind.words?.indexOf(word) !== at).map((word) => `${kind.name}: ${word}`);
+    });
+    expect(strays).toEqual([]);
+  });
+
+  /** What the readers who tried the blueprints typed into the menu, and found nothing under, or not first. */
+  it("are found first, on the site, by the words a newcomer looks for them by: a filter, a chart, an average, the pollution, the temperature", () => {
+    const { kit } = site();
+    const first = (query: string) => kindsFor(kit, query)[0]?.kind.name;
+    expect(["filter", "chart", "average", "pollution", "temperature"].map(first)).toEqual(["keep", "bars", "group", "no2-months", "weather-months"]);
   });
 });

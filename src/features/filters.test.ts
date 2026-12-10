@@ -77,6 +77,25 @@ describe("a filter of the page of blueprints, worked on with the site's own data
     expect([valuesOf(open, "only"), valuesOf(open, "which")]).toEqual([{ column: "season", is: "equals" }, { value: "summer" }]);
   });
 
+  /**
+   * Marta's and Jordi's way into the same task: they looked for a filter
+   * among what could come next, after the filter of the months measured whole
+   * and after A year a row, and were offered heat maps and correlations.
+   */
+  it("is offered first among what could come next, after the months measured whole and after A year a row, as some of the years kept: added, it keeps every year until one is chosen from the list of them", async () => {
+    const open = opened("One season, year by year");
+    await settle();
+    expect([open.nextFor("whole")[0]?.label, open.nextFor("years")[0]?.label]).toEqual(["Keep some years…", "Keep some years…"]);
+    const added = open.follow("years", open.nextFor("years")[0]!, { x: 0, y: 0 });
+    await settle();
+    const years = open.evaluation.get("years");
+    const count = years?.state === "done" ? (years.outputs["table"] as { rows: unknown[] }).rows.length : 0;
+    expect([keptOf(footOf(open, added)), everyNodeAnswers(open)]).toEqual([{ kept: count, of: count, asks: false }, true]);
+    const value = open.editorsOf(open.now.nodes.find((node) => node.id === added)!).get("value");
+    const listed = value?.kind === "choice" ? value.choices.map((choice) => Number(choice.value)) : [];
+    expect([count > 10, listed[0], listed.length]).toEqual([true, 2007, count]);
+  });
+
   it("keeps every row of a stretch given a test that asks for one value, until one is chosen, rather than none: five years of the lockdown's April, at least from 2017 to 2021", async () => {
     const open = opened("What the lockdown did to the evening");
     await settle();

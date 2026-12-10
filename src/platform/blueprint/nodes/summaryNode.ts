@@ -20,6 +20,7 @@ export const summaryNode: NodeKind = {
   role: "statistic",
   shelf: "Statistics",
   summary: "A column in a few figures: the mean, the median, the lowest and highest, the standard deviation, and how many.",
+  words: ["average", "mean", "median", "minimum", "maximum", "statistics"],
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "column", label: "column", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },

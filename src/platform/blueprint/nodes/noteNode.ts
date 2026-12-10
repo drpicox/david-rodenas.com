@@ -7,6 +7,7 @@ export const noteNode: NodeKind = {
   role: "note",
   shelf: "Notes",
   summary: "Words on the canvas, for whoever reads the blueprint next.",
+  words: ["comment", "annotation", "label"],
   inputs: [{ name: "text", label: "", type: "text", initial: "", editor: { kind: "text", lines: 4 } }],
   outputs: [],
   run: () => ({ said: "" }),

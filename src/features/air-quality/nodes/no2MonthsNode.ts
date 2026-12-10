@@ -23,6 +23,7 @@ export const no2MonthsNode: NodeKind = {
   role: "source",
   shelf: "Air",
   summary: "A measuring point of the Generalitat month by month: the mean NO2 of the month's hours, and how much of the month was measured.",
+  words: ["pollution", "air", "nitrogen", "dioxide"],
   inputs: [
     { name: "station", label: "measuring point", type: "text", initial: no2Stations[0]?.code ?? "08019004", editor: no2StationChoice },
     { name: "days", label: "days", type: "text", initial: "all", editor: no2DaysChoice },
