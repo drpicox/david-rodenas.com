@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { aKit } from "./aKit";
 import type { Blueprint } from "./Blueprint";
 import { dialsOf } from "./dialsOf";
+import { evaluateBlueprint } from "./evaluateBlueprint";
 import { parseBlueprint } from "./parseBlueprint";
 
 describe("the dials on a blueprint's board", () => {
@@ -15,6 +16,23 @@ describe("the dials on a blueprint's board", () => {
     const [where, since] = dialsOf(blueprint, aKit, () => "");
     expect(since).toMatchObject({ label: "from", value: 2010, editor: { kind: "number", min: 1990, max: 2030 }, said: "2010", targets: [{ node: "nights", pin: "from" }] });
     expect(where).toMatchObject({ label: "Where", value: "X4", said: "el Raval" });
+  });
+
+  it("are sliders when wired into a filter that compares numbers, however few the numbers are, where a filter's own value would be a list of them", () => {
+    const filtered = parseBlueprint(["since = dial value: 2001", "n = nights", "k = keep table: n column: year is: at-least value: since"].join("\n"), aKit).blueprint;
+    const evaluation = evaluateBlueprint(filtered, aKit, { read: () => "" });
+    expect(dialsOf(filtered, aKit, () => "", evaluation)[0]?.editor).toEqual({ kind: "number", min: 2000, max: 2004, step: 1 });
+  });
+
+  it("are words when wired into a node of a kind there is none of, as a blueprint kept from before the kind went has", () => {
+    const gone: Blueprint = {
+      nodes: [
+        { id: "d", kind: "dial", x: 0, y: 0, values: { value: 3 } },
+        { id: "x", kind: "gone", x: 300, y: 0, values: {} },
+      ],
+      wires: [{ from: { node: "d", pin: "value" }, to: { node: "x", pin: "n" } }],
+    };
+    expect(dialsOf(gone, aKit, () => "")[0]).toMatchObject({ label: "dial", editor: { kind: "text" }, said: "3" });
   });
 
   it("are words when wired into nothing", () => {

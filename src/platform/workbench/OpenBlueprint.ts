@@ -186,9 +186,17 @@ export class OpenBlueprint {
     this.changed();
   }
 
-  /** A value written on an input, or rubbed out; while the hand that writes it has not let go, its edits are one step. */
+  /**
+   * A value written on an input, or rubbed out; while the hand that writes
+   * it has not let go, its edits are one step. What the node's kind writes
+   * again because of it is written in the same step, which Undo takes back
+   * whole, and said, so that nothing it asked before goes without a word.
+   */
   write(id: string, pin: string, value: Literal | undefined, done: boolean): void {
-    this.edit(withValue(this.history.now, id, pin, value), done ? undefined : `${id}\u0000${pin}`);
+    const written = withValue(this.history.now, id, pin, value);
+    const refit = this.refitted(written, id, pin);
+    this.edit(refit?.blueprint ?? written, done ? undefined : `${id}\u0000${pin}`);
+    if (refit) this.tell(refit.said);
   }
 
   /** A node of a kind added, standing where the bench says, with nothing wired into it — or with one input fed from an output there is, which is what a wire let go of in empty space asks for. What it is called. */
@@ -249,6 +257,26 @@ export class OpenBlueprint {
   /** Whether a kind is offered to be added: every kind, but one on trial while its flag is off. */
   offers(kind: NodeKind | undefined): boolean {
     return kind !== undefined && (kind.flag === undefined || this.setting.isOn?.(kind.flag) === true);
+  }
+
+  /**
+   * The other inputs of a node written again because one was, as its kind
+   * says (`NodeKind.refit`), handed what the node was handed when it last
+   * ran: a filter given another column, set to keep every row of it. Said by
+   * the node's title, with what it does now and asked before, in its kind's
+   * words. None, where a wire feeds any of them: what a dial holds is the
+   * dial's to say.
+   */
+  private refitted(written: Blueprint, id: string, pin: string): { readonly blueprint: Blueprint; readonly said: string } | null {
+    const node = written.nodes.find((each) => each.id === id);
+    const kind = node && this.setting.kit.kinds.get(node.kind);
+    const result = this.evaluation.get(id);
+    const refit = node && kind?.refit?.(pin, node.values, result?.state === "done" || result?.state === "failed" ? result.inputs : {});
+    if (!node || !kind || !refit) return null;
+    const refits = Object.keys(refit.values);
+    if (written.wires.some((wire) => wire.to.node === id && refits.includes(wire.to.pin))) return null;
+    const blueprint = Object.entries(refit.values).reduce((each, [name, value]) => withValue(each, id, name, value), written);
+    return { blueprint, said: workbenchSaid.refit(node.title ?? kind.title, refit.now, refit.was) };
   }
 
   private changed(): void {

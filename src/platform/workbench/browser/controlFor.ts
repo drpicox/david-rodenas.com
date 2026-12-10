@@ -22,12 +22,49 @@ export interface ControlOptions {
 
 /**
  * The control that sets one input, as its editor says: a list for a choice,
- * a box for yes or no, a field for words, and for a number a field — or, on
- * the board, a slider where its range is known, with the value said beside
- * it. Left empty, an input the node may choose for itself says what it chose.
+ * two for a stretch, a box for yes or no, a field for words, and for a number
+ * a field — or, on the board, a slider where its range is known, with the
+ * value said beside it. Left empty, an input the node may choose for itself
+ * says what it chose. What the data says of what it can be — where a
+ * column's numbers run — is said to whoever points at it.
  */
 export function controlFor(editor: Resolved, value: Literal | undefined, options: ControlOptions): Control {
+  const control = made(editor, value, options);
+  if (editor.hint) control.element.title = editor.hint;
+  return control;
+}
+
+/**
+ * Two lists of the same values, from one to the other, the stretch they
+ * hold written as the two with a space between, as a filter reads it. An end
+ * not written stands at the first, or the last, of the list, which keeps the
+ * same rows; and the ends are written in the order the list has them, so a
+ * stretch chosen backwards is still the stretch, and not one that holds
+ * nothing.
+ */
+function spanFor(editor: Extract<Resolved, { kind: "span" }>, value: Literal | undefined, { changed, label }: ControlOptions): Control {
+  const values = editor.choices.map((choice) => choice.value);
+  const list = (end: string) => el("select", { "aria-label": `${label}, ${end}` }, ...editor.choices.map((choice) => el("option", { value: choice.value }, choice.label)));
+  const [from, to] = [list("from"), list("to")];
+  const show = (shown: Literal | undefined) => {
+    const [low, high] = String(shown ?? "").split(/[\s,]+/).filter(Boolean);
+    from.value = low ?? values[0] ?? "";
+    to.value = high ?? values.at(-1) ?? "";
+  };
+  const told = () => {
+    const ends = [from.value, to.value].sort((a, b) => values.indexOf(a) - values.indexOf(b));
+    show(ends.join(" "));
+    changed(ends.join(" "), true);
+  };
+  from.addEventListener("change", told);
+  to.addEventListener("change", told);
+  show(value);
+  return { element: el("span", { class: "wb-span" }, from, el("span", { class: "wb-span-to" }, "to"), to), show };
+}
+
+function made(editor: Resolved, value: Literal | undefined, options: ControlOptions): Control {
   const { changed, label } = options;
+  if (editor.kind === "span") return spanFor(editor, value, options);
   if (editor.kind === "choice") {
     const auto = options.optional ? [el("option", { value: "" }, options.settled ? `auto: ${options.settled}` : "auto")] : [];
     const select = el("select", { "aria-label": label }, ...auto, ...editor.choices.map((choice) => el("option", { value: choice.value }, choice.label)));

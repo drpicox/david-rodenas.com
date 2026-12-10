@@ -19,8 +19,8 @@ export interface Dial {
 /**
  * The dials of a blueprint, as the board shows them, in the order the
  * blueprint's text has them. A dial is turned the way the first input it is
- * wired into is written: a slider for a range, a list for a choice; it is
- * called what it is titled, or else what that input is called.
+ * wired into is written on the board: a slider for a range, a list for a
+ * choice; it is called what it is titled, or else what that input is called.
  */
 export function dialsOf(blueprint: Blueprint, kit: Kit, read: (path: string) => string, evaluation?: Evaluation): Dial[] {
   const byId = new Map(blueprint.nodes.map((node) => [node.id, node]));
@@ -31,7 +31,7 @@ export function dialsOf(blueprint: Blueprint, kit: Kit, read: (path: string) => 
       const first = targets[0];
       const target = first && byId.get(first.node);
       const pin = target && kit.kinds.get(target.kind)?.inputs.find((input) => input.name === first.pin);
-      const editor: Resolved = target && pin ? resolvedEditor(target, pin, kit, read, evaluation) : { kind: "text" };
+      const editor: Resolved = target && pin ? resolvedEditor(target, pin, kit, read, evaluation, "board") : { kind: "text" };
       const value = node.values["value"] ?? 0;
       return { node: node.id, label: node.title ?? pin?.label ?? "dial", value, editor, said: saidBy(editor, value), targets };
     });

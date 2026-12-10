@@ -1,3 +1,5 @@
+import { filterRefit } from "../filterRefit";
+import { keptRows } from "../keptRows";
 import type { NodeKind } from "../NodeKind";
 import { pickColumn } from "../pickColumn";
 import { ROW_TESTS } from "../ROW_TESTS";
@@ -20,10 +22,11 @@ export const keepNode: NodeKind = {
   run: (inputs) => {
     const table = inputs["table"] as Table;
     const column = pickColumn(table, inputs["column"] as string | undefined, "column");
-    const test = ROW_TESTS[String(inputs["is"])];
-    if (!test) throw new Error(`is: there is no test ${String(inputs["is"])}: there are ${Object.keys(ROW_TESTS).join(", ")}`);
-    const value = String(inputs["value"] ?? "");
-    const rows = table.rows.filter((row) => test.test(row[column.name], value));
-    return { outputs: { table: { ...table, rows } }, said: `${rows.length} of ${table.rows.length} rows`, settled: { column: column.name } };
+    const { rows, asked } = keptRows(table.rows, column.name, inputs["is"], inputs["value"]);
+    return { outputs: { table: { ...table, rows } }, said: `${rows.length} of ${table.rows.length} rows${asked ? "" : " · choose a value"}`, settled: { column: column.name } };
+  },
+  refit: (pin, values, handed) => {
+    const table = handed["table"] as Table | undefined;
+    return pin === "column" && table ? filterRefit(table, handed, values["column"], (name) => pickColumn(table, name, "column")) : undefined;
   },
 };

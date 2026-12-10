@@ -20,6 +20,29 @@ describe("the control that sets one input", () => {
     expect(told.splice(0)).toEqual([["tn", true], [undefined, true]]);
   });
 
+  it("is two lists for a stretch of values, an end not written standing at the first or the last, and writes the two ends in the order the list has them", () => {
+    const years = { kind: "span" as const, choices: ["2007", "2008", "2009", "2010"].map((value) => ({ value, label: value })) };
+    const control = controlFor(years, "2008", { style: "inline", label: "value", changed });
+    const [from, to] = [...control.element.querySelectorAll("select")] as HTMLSelectElement[];
+    expect([from?.value, to?.value, from?.getAttribute("aria-label"), to?.getAttribute("aria-label")]).toEqual(["2008", "2010", "value, from", "value, to"]);
+    to!.value = "2009";
+    to!.dispatchEvent(new Event("change"));
+    from!.value = "2010";
+    from!.dispatchEvent(new Event("change"));
+    expect(told.splice(0)).toEqual([["2008 2009", true], ["2009 2010", true]]);
+    expect([from?.value, to?.value], "a stretch chosen backwards, shown the right way round").toEqual(["2009", "2010"]);
+    control.show("2007 2008");
+    expect([from?.value, to?.value]).toEqual(["2007", "2008"]);
+  });
+
+  it("says, to whoever points at it, what the data says of what it can be: where its numbers run", () => {
+    const hint = "the years here run from 2007 to 2025";
+    expect(controlFor({ kind: "choice", choices: [{ value: "2007", label: "2007" }], hint }, "2007", { style: "inline", label: "value", changed }).element.title).toBe(hint);
+    expect(controlFor({ kind: "number", min: 1780, max: 2025, hint }, 1800, { style: "inline", label: "value", changed }).element.title).toBe(hint);
+    expect(controlFor({ kind: "span", choices: [{ value: "2007", label: "2007" }], hint }, "", { style: "inline", label: "value", changed }).element.title).toBe(hint);
+    expect(controlFor({ kind: "text" }, "", { style: "inline", label: "value", changed }).element.hasAttribute("title")).toBe(false);
+  });
+
   it("is a box for yes or no", () => {
     const control = controlFor({ kind: "flag" }, true, { style: "inline", label: "fit", changed });
     const box = control.element as HTMLInputElement;

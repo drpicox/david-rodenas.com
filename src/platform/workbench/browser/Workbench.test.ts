@@ -123,6 +123,19 @@ describe("a blueprint worked on in the page", () => {
     expect(kept.at(-1)).toContain("n = nights from: 2010");
   });
 
+  it("keeps every row of a filter given another column on the canvas, offers the column's own values to choose from, and says what it asked before", async () => {
+    const { element } = bench('t = your-data text: "year, whole\\n2008, yes\\n2007, yes\\n2009, no"\nwhole = keep "Only the whole years" table: t column: whole is: equals value: yes');
+    await settle();
+    const control = (name: string) => element.querySelector<HTMLSelectElement>(`.wb-node[data-node="whole"] select[aria-label="${name}"]`)!;
+    control("column").value = "year";
+    control("column").dispatchEvent(new Event("change"));
+    expect(status(element)).toBe("Only the whole years now keeps every row: year is at least 2007. It was whole equals yes; Undo brings it back.");
+    await settle();
+    expect(element.querySelector('.wb-node[data-node="whole"] .wb-foot')?.textContent).toBe("3 of 3 rows");
+    expect([control("is").value, control("value").value, [...control("value").options].map((option) => option.value), control("value").title]).toEqual(["at-least", "2007", ["2007", "2008", "2009"], "the values of year here run from 2007 to 2009"]);
+    expect(status(element), "once it has run").toContain("It was whole equals yes");
+  });
+
   it("wires an output into an input by dragging from one pin to the other", async () => {
     const { element } = bench("n = nights @ 0 0\nbars @ 400 0");
     const canvas = element.querySelector(".wb-canvas")!;

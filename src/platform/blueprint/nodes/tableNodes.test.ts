@@ -74,9 +74,59 @@ describe("keeping some rows", () => {
     expect(tx(out(keepNode, { table: heat, column: "tx", is: "between", value: "16 30" }))).toEqual([30, 16]);
   });
 
+  it("keeps every row while it asks for a value and none is chosen, and says to choose one, where keeping none would look as if the data had gone", () => {
+    const result = ran(keepNode, { table: heat, column: "month", is: "equals", value: "" });
+    expect([tx(result.outputs?.["table"] as Table), result.said]).toEqual([[14, 30, 16, 32], "4 of 4 rows · choose a value"]);
+    expect(ran(keepNode, { table: heat, column: "tx", is: "at-least", value: " " }).said).toBe("4 of 4 rows · choose a value");
+    expect(ran(keepNode, { table: heat, column: "tn", is: "has-a-value", value: "" }).said, "a test that asks for no value").toBe("3 of 4 rows");
+  });
+
   it("says each test as a reader would read it", () => {
     expect(Object.values(ROW_TESTS).map((test) => test.label)).toEqual(["equals", "differs from", "is below", "is at most", "is above", "is at least", "is between", "is one of", "contains", "has a value", "is empty"]);
     expect(ROW_TESTS["between"]?.test("b", "a c")).toBe(true);
+  });
+});
+
+describe("a filter given another column", () => {
+  const months: Table = {
+    columns: [
+      { name: "year", kind: "number", key: true },
+      { name: "whole", kind: "text" },
+      { name: "tn", kind: "number", unit: "°C" },
+    ],
+    rows: [
+      { year: 2008, whole: "yes", tn: 21 },
+      { year: 2007, whole: "yes", tn: 20 },
+      { year: 2009, whole: "no", tn: 22 },
+    ],
+  };
+  const asked = { table: months, column: "whole", is: "equals", value: "yes" };
+  /** The filter's column written anew, and its other inputs as its kind writes them again, run on the table. */
+  const given = (column: string, handed: Record<string, unknown> = asked) => {
+    const values = { column, is: String(handed["is"]), value: String(handed["value"]) };
+    return { ...values, ...keepNode.refit?.("column", values, handed)?.values };
+  };
+
+  it("keeps every row of a column of numbers: at least the lowest of them, which a reader then raises", () => {
+    expect(given("year")).toEqual({ column: "year", is: "at-least", value: "2007" });
+    expect(ran(keepNode, { table: months, ...given("year") }).said).toBe("3 of 3 rows");
+  });
+
+  it("keeps every row of a column of words that has a value, the value it asked for rubbed out", () => {
+    expect(given("whole", { ...asked, column: "tn", is: "above", value: "20" })).toEqual({ column: "whole", is: "has-a-value", value: undefined });
+  });
+
+  it("says what it asked before, and asks now, as a reader reads it", () => {
+    expect(keepNode.refit?.("column", { column: "year", is: "equals", value: "yes" }, asked)).toMatchObject({ was: "whole equals yes", now: "keeps every row: year is at least 2007" });
+  });
+
+  it("is left as it is where it asked nothing yet, which keeps every row already, or the column is the one it had", () => {
+    expect(keepNode.refit?.("column", { column: "year", is: "equals" }, { ...asked, value: "" })).toBeUndefined();
+    expect(keepNode.refit?.("column", { column: "year", is: "has-a-value" }, { ...asked, is: "has-a-value" })).toBeUndefined();
+    expect(keepNode.refit?.("column", { column: "whole", is: "equals", value: "yes" }, asked)).toBeUndefined();
+    expect(keepNode.refit?.("value", { column: "whole", is: "equals", value: "no" }, asked), "another input written").toBeUndefined();
+    expect(keepNode.refit?.("value", { column: "year", is: "equals", value: "2008" }, asked), "a value written for a column given since it last ran").toBeUndefined();
+    expect(keepNode.refit?.("column", { column: "year", is: "equals", value: "yes" }, {}), "a filter that has not run").toBeUndefined();
   });
 });
 

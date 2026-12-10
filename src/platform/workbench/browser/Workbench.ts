@@ -20,7 +20,6 @@ import { withNode } from "../../blueprint/withNode";
 import { withoutNodes } from "../../blueprint/withoutNodes";
 import { withoutWires } from "../../blueprint/withoutWires";
 import { withTitle } from "../../blueprint/withTitle";
-import { withValue } from "../../blueprint/withValue";
 import { withWire } from "../../blueprint/withWire";
 import type { Bench, BenchSetting } from "../../plugin/Bench";
 import { Camera } from "../Camera";
@@ -444,9 +443,10 @@ export class Workbench implements Bench {
 
   // ---- what hands do to the blueprint
 
+  /** A value written on an input, by the blueprint open here, which writes too what the node's kind writes again because of it, and says so. */
   private write(id: string, pin: string, value: Literal | undefined, done: boolean): void {
-    const next = withValue(this.work.now, id, pin, value);
-    this.edit(next, done ? undefined : `${id}\u0000${pin}`);
+    this.preview = null;
+    this.work.write(id, pin, value, done);
   }
 
   /** An input put on the board: a dial wired into it, standing to its left, holding what the input holds now. */

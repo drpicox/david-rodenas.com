@@ -410,6 +410,15 @@
   width: 72px;
 }
 
+/* A stretch, from one value to another: two lists with the word between them. */
+.app .wb-span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  color: var(--dim);
+}
+
 .app .wb-edit input[type="text"] {
   width: 110px;
 }

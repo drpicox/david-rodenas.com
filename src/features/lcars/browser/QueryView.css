@@ -111,6 +111,18 @@
   min-width: 0;
 }
 
+/* A stretch's two lists, each wide enough to show its value: where the row is too narrow for both, the second goes under the first. */
+.app .lcars .lc-take dd .wb-span {
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.4rem;
+  min-width: 0;
+}
+
+.app .lcars .lc-take dd .wb-span select {
+  flex: 1 0 5.5em;
+}
+
 .app .lcars .lc-take dd textarea {
   flex: 1;
   min-height: 4.5rem;

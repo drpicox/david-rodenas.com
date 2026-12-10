@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "./aKit";
 import type { PlacedNode } from "./Blueprint";
+import type { Evaluation } from "./Evaluation";
 import { evaluateBlueprint } from "./evaluateBlueprint";
 import { resolvedEditor } from "./resolvedEditor";
 import { saidBy } from "./saidBy";
+import type { Table } from "./Table";
 
 const read = () => "";
 const nights: PlacedNode = { id: "n", kind: "nights", x: 0, y: 0, values: {} };
@@ -46,17 +48,54 @@ describe("the value a filter asks for", () => {
     const evaluation = evaluateBlueprint({ nodes: [seasons, keep], wires: [{ from: { node: "s", pin: "table" }, to: { node: "k", pin: "table" } }] }, aKit, { read });
     return resolvedEditor(keep, pinOf("keep", "value"), aKit, read, evaluation);
   };
+  /** A filter handed a row a year, from one year to another, as the months of a station are once a row a year. */
+  const yearly = (first: number, last: number): Table => ({
+    columns: [
+      { name: "year", kind: "number", key: true },
+      { name: "tn", kind: "number", unit: "°C" },
+    ],
+    rows: Array.from({ length: last - first + 1 }, (_, at) => ({ year: first + at, tn: 20 + at / 10 })),
+  });
+  const onYears = (values: PlacedNode["values"], table: Table, at?: "node" | "board") => {
+    const keep = keepWith({ column: "year", ...values });
+    const handed: Evaluation = new Map([["k", { state: "done", inputs: { table }, outputs: {}, settled: {}, said: "", key: [] }]]);
+    return resolvedEditor(keep, pinOf("keep", "value"), aKit, read, handed, at);
+  };
+  const listed = (...values: string[]) => values.map((value) => ({ value, label: value }));
+  const nineteen = Array.from({ length: 19 }, (_, at) => String(2007 + at));
 
   it("is one of the column's own values, where one is asked for", () => {
     expect(filtered({ column: "season", is: "equals" })).toEqual({ kind: "choice", choices: [{ value: "summer", label: "summer" }, { value: "winter", label: "winter" }] });
   });
 
-  it("is a number in the column's range, where numbers are compared", () => {
-    expect(filtered({ column: "month", is: "at-least" })).toEqual({ kind: "number", min: 1, max: 9, step: 1 });
+  it("is one of the column's own values where a number is compared with one, saying where they run: the years there are, and no year before them", () => {
+    expect(onYears({ is: "at-least" }, yearly(2007, 2025))).toEqual({ kind: "choice", choices: listed(...nineteen), hint: "the years here run from 2007 to 2025" });
+    expect(onYears({ is: "at-most" }, yearly(2007, 2025))).toMatchObject({ kind: "choice", hint: "the years here run from 2007 to 2025" });
   });
 
-  it("is words where more than one value is asked for, or the column is not known yet", () => {
-    expect(filtered({ column: "month", is: "between" })).toEqual({ kind: "text" });
+  it("is two of the column's own values, a stretch from the one to the other, where it asks for the rows between two", () => {
+    expect(onYears({ is: "between" }, yearly(2007, 2025))).toEqual({ kind: "span", choices: listed(...nineteen), hint: "the years here run from 2007 to 2025" });
+  });
+
+  it("keeps among them what is written there, in its place, even a value the column has not got", () => {
+    expect(onYears({ is: "at-least", value: "2000" }, yearly(2007, 2009))).toMatchObject({ choices: listed("2000", "2007", "2008", "2009") });
+    expect(onYears({ is: "between", value: "2008 2030" }, yearly(2007, 2009))).toMatchObject({ choices: listed("2007", "2008", "2009", "2030") });
+  });
+
+  it("is a number in the column's range where there are too many values to list, saying where they run, and what in", () => {
+    expect(onYears({ is: "at-least" }, yearly(1960, 2025))).toEqual({ kind: "number", min: 1960, max: 2025, step: 1, hint: "the years here run from 1960 to 2025" });
+    const tn = resolvedEditor(keepWith({ column: "tn", is: "above" }), pinOf("keep", "value"), aKit, read, new Map([["k", { state: "done", inputs: { table: yearly(1960, 2025) }, outputs: {}, settled: {}, said: "", key: [] }]]));
+    expect(tn).toMatchObject({ kind: "number", min: 20, max: 27, hint: "the values of tn here run from 20 to 26.5 °C" });
+  });
+
+  it("is, on the board, a number in the column's range wherever numbers are compared, however few, so that a dial that is a slider stays one", () => {
+    expect(onYears({ is: "at-least" }, yearly(2007, 2025), "board")).toEqual({ kind: "number", min: 2007, max: 2025, step: 1 });
+    expect(onYears({ is: "between" }, yearly(2007, 2025), "board")).toEqual({ kind: "text" });
+  });
+
+  it("is words where several values are asked for, or some words, or the column is not known yet", () => {
+    expect(filtered({ column: "month", is: "one-of" }).kind).toBe("text");
+    expect(filtered({ column: "season", is: "contains" }).kind).toBe("text");
     expect(resolvedEditor(keepWith({ column: "season" }), pinOf("keep", "value"), aKit, read)).toEqual({ kind: "text" });
   });
 });
@@ -67,5 +106,11 @@ describe("a value, as the editor that sets it says it", () => {
     expect(saidBy({ kind: "number", show: (value) => `day ${value}` }, 3)).toBe("day 3");
     expect(saidBy({ kind: "number" }, 0.4213)).toBe("0.421");
     expect(saidBy({ kind: "flag" }, true)).toBe("yes");
+  });
+
+  it("says a stretch from its one end to the other, or from the one end given on", () => {
+    const years = { kind: "span" as const, choices: [{ value: "2015", label: "2015" }, { value: "2025", label: "2025" }] };
+    expect(saidBy(years, "2015 2025")).toBe("2015 to 2025");
+    expect(saidBy(years, "2015")).toBe("from 2015");
   });
 });

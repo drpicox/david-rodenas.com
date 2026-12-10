@@ -68,6 +68,15 @@ export interface Ran {
   readonly said?: string;
 }
 
+/** Inputs of a node written again because another was: what to write on each — nothing, to rub one out — and what the node asked before, and does now, in its own words. */
+export interface Refit {
+  readonly values: Readonly<Record<string, Literal | undefined>>;
+  /** What it asked before: whole equals yes. */
+  readonly was: string;
+  /** What it does now: keeps every row: year is at least 2007. */
+  readonly now: string;
+}
+
 /** What a node is handed besides its inputs: the files the site serves, by the path the browser asks for them at. */
 export interface RunContext {
   read(path: string): string;
@@ -102,4 +111,17 @@ export interface NodeKind {
   readonly outputs: readonly OutputPin[];
   /** Handed every input, settled; throws, in words, what it could not do. */
   run(inputs: Readonly<Record<string, unknown>>, context: RunContext): Ran;
+  /**
+   * Its other inputs, written again when one is written by hand, where they
+   * make sense only with it: a filter given another column starts by keeping
+   * every row of it, rather than asking of the new column what it asked of
+   * the old one and keeping none. Handed the input written, every value
+   * written on the node with the new one among them, and what the node was
+   * handed when it last ran, which is nothing where it has not. Gives what
+   * to write on each input it refits, and what the node asked before and
+   * does now, in its own words; or nothing, where nothing else changes. The
+   * kind says it, so that whichever bench the hand is at writes it, and says
+   * it, and none has to know the kind.
+   */
+  refit?(pin: string, values: Readonly<Record<string, Literal>>, handed: Readonly<Record<string, unknown>>): Refit | undefined;
 }

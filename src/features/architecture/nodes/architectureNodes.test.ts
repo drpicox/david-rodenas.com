@@ -146,6 +146,17 @@ describe("steps on a graph", () => {
     expect(pathsIn(run(keepFilesNode, { graph: graphOf(), column: "box", is: "equals", value: "features/x" }).outputs?.["graph"] as CodeGraph)).toEqual(["features/x/X.ts"]);
   });
 
+  it("keeps every file while it asks for a value and none is chosen, and, given another column, starts by keeping every file again", () => {
+    const measured = run(measureNode, { graph: graphOf(), what: "reach" }).outputs?.["graph"] as CodeGraph;
+    expect(run(keepFilesNode, { graph: measured, column: "reach", is: "at-least", value: "" }).said).toBe("4 of 4 files · choose a value");
+    const asked = { column: "reach", is: "at-least", value: "2" };
+    const refit = keepFilesNode.refit?.("column", { ...asked, column: "lines" }, { graph: measured, ...asked });
+    expect(refit?.values["is"]).toBe("at-least");
+    expect(run(keepFilesNode, { graph: measured, ...asked, column: "lines", ...refit?.values }).said).toBe("4 of 4 files");
+    const chosen = { is: "equals", value: "platform/a" };
+    expect(keepFilesNode.refit?.("column", { ...chosen, column: "box" }, { graph: measured, ...chosen }), "given the column it had chosen for itself, the first that is not a file's name").toBeUndefined();
+  });
+
   it("keeps a file and what is around it, along the arrows asked for", () => {
     const around = run(aroundNode, { graph: graphOf(), file: "B.ts", steps: 1, way: "needed" });
     expect(pathsIn(around.outputs?.["graph"] as CodeGraph)).toEqual(["platform/a/B.ts", "features/x/X.ts", "features/y/Y.ts"]);

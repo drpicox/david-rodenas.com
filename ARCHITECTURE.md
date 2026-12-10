@@ -393,11 +393,17 @@ left of the input it turns, then down or up to the nearest place where it
 stands on no other (`freeSpot`); and how far the view moves to bring it in
 sight, no further than it has to (`Camera`). What was just done is told to
 the blueprint open (`OpenBlueprint.tell`), by either bench, and kept until
-the next edit, so a run that ends a moment later does not wipe it; the line
-along the top of the canvas says that, or what a hand is in the middle of,
-and apart from it what is under the pointer (`statusOf`), in words kept in
-one phrasebook (`workbenchSaid`) that the help and the pins' titles read
-too. A feature can bring another behind a
+the next edit, so a run that ends a moment later does not wipe it. A value
+written by hand is written through it too (`OpenBlueprint.write`), with
+whatever the node's kind writes again because of it (`NodeKind.refit`): a
+filter given another column keeps every row that holds a value of it — at
+least its lowest number, or anything at all of words — and what it asked
+before is told, so no bench knows what a filter is; one whose value a dial
+holds is left as it is, the dial's to turn. The line along the top of the
+canvas says what was told, or what a hand is in the middle of, and apart
+from it what is under the pointer (`statusOf`), in words kept in one
+phrasebook (`workbenchSaid`) that the help and the pins' titles read too. A
+feature can bring another behind a
 flag (`Feature.benches`, chosen by `benchOf` each time a place is filled):
 `lcars` lays the same blueprint out as a schematic on a grid (`schematicOf`:
 the tidying's columns, a row for every module and for every conduit that

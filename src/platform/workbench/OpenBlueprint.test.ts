@@ -185,6 +185,32 @@ describe("a blueprint open at a bench", () => {
     expect(open.tellings, "told twice, and run").toBe(at + 4);
   });
 
+  describe("a filter given another column by hand, at whichever bench", () => {
+    const MONTHS = 't = your-data text: "year, whole\\n2008, yes\\n2007, yes\\n2009, no"\nwhole = keep "Only the whole years" table: t column: whole is: equals value: yes';
+
+    it("writes its test and value again to keep every row of the new column, says what it asked before, and Undo takes all of it back in one step", async () => {
+      const { open } = opened(MONTHS);
+      open.wake();
+      await settle();
+      open.write("whole", "column", "year", true);
+      expect(open.now.nodes[1]?.values).toEqual({ column: "year", is: "at-least", value: "2007" });
+      expect(open.notice).toBe("Only the whole years now keeps every row: year is at least 2007. It was whole equals yes; Undo brings it back.");
+      await settle();
+      expect(open.evaluation.get("whole")).toMatchObject({ state: "done", said: "3 of 3 rows" });
+      expect(open.notice, "once it has run").toContain("It was whole equals yes");
+      open.undo();
+      expect(open.now.nodes[1]?.values).toEqual({ column: "whole", is: "equals", value: "yes" });
+    });
+
+    it("leaves a filter whose value a dial holds to the dial", async () => {
+      const { open } = opened(`${MONTHS.replace("value: yes", "value: which")}\nwhich = dial value: yes`);
+      open.wake();
+      await settle();
+      open.write("whole", "column", "year", true);
+      expect([open.now.nodes[1]?.values, open.notice]).toEqual([{ column: "year", is: "equals" }, ""]);
+    });
+  });
+
   it("takes a blueprint an agent wrote as an edit that can be undone", () => {
     const { open } = opened("n = nights");
     open.ask("x = nights\nbars table: x");

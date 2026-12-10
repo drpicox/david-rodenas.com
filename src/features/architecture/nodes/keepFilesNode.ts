@@ -1,3 +1,5 @@
+import { filterRefit } from "../../../platform/blueprint/filterRefit";
+import { keptRows } from "../../../platform/blueprint/keptRows";
 import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import { pickColumn } from "../../../platform/blueprint/pickColumn";
 import { ROW_TESTS } from "../../../platform/blueprint/ROW_TESTS";
@@ -28,12 +30,16 @@ export const keepFilesNode: NodeKind = {
     const graph = inputs["graph"] as CodeGraph;
     const table = graphTableOf(graph);
     const column = pickColumn(table, inputs["column"] as string | undefined, "column", { measured: true });
-    const test = ROW_TESTS[String(inputs["is"])];
-    if (!test) throw new Error(`is: there is no test ${String(inputs["is"])}: there are ${Object.keys(ROW_TESTS).join(", ")}`);
-    const value = String(inputs["value"] ?? "");
+    const { rows, asked } = keptRows(table.rows, column.name, inputs["is"], inputs["value"]);
     const key = table.columns[0]?.name ?? "file";
     const idOf = new Map(graph.snapshot.modules.map((module) => [module.path, module.id]));
-    const keep = new Set(table.rows.filter((row) => test.test(row[column.name], value)).flatMap((row) => idOf.get(String(row[key])) ?? []));
-    return { outputs: { graph: subgraphOf(graph, keep) }, said: `${keep.size} of ${graph.snapshot.modules.length} ${graph.of}`, settled: { column: column.name } };
+    const keep = new Set(rows.flatMap((row) => idOf.get(String(row[key])) ?? []));
+    return { outputs: { graph: subgraphOf(graph, keep) }, said: `${keep.size} of ${graph.snapshot.modules.length} ${graph.of}${asked ? "" : " · choose a value"}`, settled: { column: column.name } };
+  },
+  refit: (pin, values, handed) => {
+    const graph = handed["graph"] as CodeGraph | undefined;
+    if (pin !== "column" || !graph) return undefined;
+    const table = graphTableOf(graph);
+    return filterRefit(table, handed, values["column"], (name) => pickColumn(table, name, "column", { measured: true }));
   },
 };

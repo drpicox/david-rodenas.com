@@ -131,6 +131,18 @@ describe("a blueprint on the display of a starship", () => {
     expect(module("n")?.querySelector(".lc-told")?.textContent).toBe("from2010");
   });
 
+  it("keeps every row of a filter given another column at the query, as the workbench does, and says what it asked before", async () => {
+    const { element, module, status } = display('t = your-data text: "year, whole\\n2008, yes\\n2007, yes\\n2009, no"\nwhole = keep "Only the whole years" table: t column: whole is: equals value: yes');
+    await settle();
+    module("whole")?.click();
+    const column = element.querySelector('.lc-take[data-pin="column"] select') as HTMLSelectElement;
+    column.value = "year";
+    column.dispatchEvent(new Event("change"));
+    expect(status()).toBe("Only the whole years now keeps every row: year is at least 2007. It was whole equals yes; Undo brings it back.");
+    await settle();
+    expect(element.querySelector(".lc-query-said")?.textContent).toBe("3 of 3 rows");
+  });
+
   it("offers what could come after the module chosen, and adds it wired when pressed, chosen in turn", async () => {
     const { element, module, modules, status } = display("n = nights");
     await settle();

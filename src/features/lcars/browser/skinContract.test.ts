@@ -77,7 +77,8 @@ const kit = kitOf([...aKit.kinds.values(), fetched], [...aKit.types.values()]);
 /**
  * A dial a slider turns, a table, a column that says what it is, a picture, a table and a figure painted, two
  * series and their legend, a fitted line, a table with more rows than it shows, a number with its unit and what
- * it is, a picture waiting for a file, and a picture with nothing to paint.
+ * it is, a picture waiting for a file, a picture with nothing to paint, and a filter that keeps a stretch of years,
+ * written as two lists.
  */
 const EVERYTHING: Example = {
   title: "Everything",
@@ -95,6 +96,7 @@ const EVERYTHING: Example = {
     "w = fetched",
     'readout "Waiting" value: w',
     'bars "Nothing yet"',
+    'k = keep "Some years" table: n column: year is: between value: "2001 2003"',
   ].join("\n"),
 };
 const BARS: Example = { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" };
@@ -130,6 +132,7 @@ async function shown(): Promise<{ met: Set<string>; properties: Set<string> }> {
   };
   look();
   press('.lc-module[data-node="f"]');
+  press('.lc-module[data-node="k"]');
   press('button[title^="Add a"]');
   key("ArrowDown");
   key("Escape");
