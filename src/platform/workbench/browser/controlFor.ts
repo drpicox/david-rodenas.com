@@ -64,6 +64,33 @@ function spanFor(editor: Extract<Resolved, { kind: "span" }>, value: Literal | u
   return { element: el("span", { class: "wb-span" }, from, el("span", { class: "wb-span-to" }, "to"), to), show };
 }
 
+/** Whether what is about to be put into a field, or was, comes from elsewhere whole: a paste, or something dropped. */
+function pasting(event: Event): boolean {
+  return ((event as InputEvent).inputType ?? "").startsWith("insertFrom");
+}
+
+/**
+ * Hears a hand write into a field, and tells what it holds each time, and
+ * whether the hand let go: when it leaves the field, and, in a box of
+ * several lines, at each line it ends and around each paste. What is typed
+ * on a line is one thing done, which Undo takes back, and a paste another —
+ * where a table typed by hand, all of it one thing until the box was left,
+ * went whole at a Ctrl+Z meant for its last letter, and the next letter
+ * typed took away the Redo that would have brought it back.
+ */
+function hear(field: HTMLInputElement | HTMLTextAreaElement, several: boolean, tell: (done: boolean) => void): void {
+  // Whether what was typed since the hand last let go is told, a step still open, which a paste is not to join.
+  let typing = false;
+  const told = (done: boolean) => {
+    typing = !done;
+    tell(done);
+  };
+  const ended = (event: Event) => ["insertLineBreak", "insertParagraph"].includes((event as InputEvent).inputType) || pasting(event);
+  if (several) field.addEventListener("beforeinput", (event) => typing && pasting(event) && told(true));
+  field.addEventListener("input", (event) => told(several && ended(event)));
+  field.addEventListener("change", () => told(true));
+}
+
 /**
  * A box a whole table is pasted into, over the one it holds, which is there
  * to be replaced: chosen whole the first time it is reached, so that a paste
@@ -100,11 +127,10 @@ function pastedFor(lines: number, value: Literal | undefined, { changed, label, 
     clear.disabled = box.value === "";
     changed(box.value, done);
   };
-  box.addEventListener("input", () => tell(false));
-  box.addEventListener("change", () => tell(true));
+  hear(box, true, tell);
   clear.addEventListener("click", () => {
     box.value = "";
-    // The keyboard in the box before the blueprint changes: a control a hand is in is never built again under it.
+    // The keyboard in the box before the blueprint changes: a field a hand is typing in is not built again under it.
     box.focus();
     tell(true);
   });
@@ -215,8 +241,7 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
   if (editor.kind === "text" && editor.pasted) return pastedFor(editor.lines ?? 5, value, options);
   const lines = editor.kind === "text" ? (editor.lines ?? 1) : 1;
   const field = lines > 1 ? el("textarea", { rows: lines, spellcheck: false, "aria-label": label }) : el("input", { type: "text", spellcheck: false, placeholder: options.settled ?? "", "aria-label": label });
-  field.addEventListener("input", () => changed(field.value === "" && options.optional ? undefined : field.value, false));
-  field.addEventListener("change", () => changed(field.value === "" && options.optional ? undefined : field.value, true));
+  hear(field, lines > 1, (done) => changed(field.value === "" && options.optional ? undefined : field.value, done));
   const show = (shown: Literal | undefined) => {
     const written = shown === undefined ? "" : String(shown);
     // Written again under a hand typing, the same words would put the caret at their end; other words are what Undo brought back.

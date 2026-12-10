@@ -129,6 +129,58 @@ describe("the control that sets one input", () => {
     }
   });
 
+  /** Words put into a field as a browser tells it: what it holds after, and what was done — a letter typed, a line ended, a paste. */
+  const put = (field: HTMLInputElement | HTMLTextAreaElement, value: string, inputType: string) => {
+    if (inputType.startsWith("insertFrom")) field.dispatchEvent(new InputEvent("beforeinput", { inputType, bubbles: true, cancelable: true }));
+    field.value = value;
+    field.dispatchEvent(new InputEvent("input", { inputType, bubbles: true }));
+  };
+
+  it("lets go, in a box of several lines, at each line ended and around each paste: what is typed on a line is one thing done, which Undo takes back, and a paste another, so that typing a table by hand is never all taken back at once", () => {
+    for (const editor of [{ kind: "text" as const, lines: 4 }, { kind: "text" as const, lines: 5, pasted: true }]) {
+      const control = controlFor(editor, "", { style: "inline", label: "text", changed });
+      const box = control.element.querySelector("textarea") ?? (control.element as HTMLTextAreaElement);
+      document.body.append(control.element);
+      put(box, "a", "insertText");
+      put(box, "a\n", "insertLineBreak");
+      put(box, "a\nb", "insertText");
+      put(box, "a\nb1\n2", "insertFromPaste");
+      expect(told.splice(0), editor.pasted ? "pasted" : "lines").toEqual([
+        ["a", false],
+        ["a\n", true],
+        ["a\nb", false],
+        ["a\nb", true],
+        ["a\nb1\n2", true],
+      ]);
+      put(box, "x", "insertFromPaste");
+      expect(told.splice(0), "a paste with nothing typed since the last").toEqual([["x", true]]);
+      control.element.remove();
+      const fresh = controlFor(editor, "", { style: "inline", label: "text", changed }).element;
+      put(fresh.querySelector("textarea") ?? (fresh as HTMLTextAreaElement), "y", "insertFromPaste");
+      expect(told.splice(0), "a paste before anything was typed").toEqual([["y", true]]);
+    }
+    const one = controlFor({ kind: "text" }, "", { style: "inline", label: "on", changed }).element as HTMLInputElement;
+    put(one, "year", "insertFromPaste");
+    put(one, "year month", "insertText");
+    expect(told.splice(0), "a field of one line is let go of when it is left").toEqual([
+      ["year", false],
+      ["year month", false],
+    ]);
+  });
+
+  it("tells, of a field for words an input may be left without, that it is left without once it is emptied, so that the node reads what it would of itself; and of one it may not, that it holds no words", () => {
+    const optional = controlFor({ kind: "text" }, "year", { style: "inline", optional: true, settled: "month", label: "on", changed }).element as HTMLInputElement;
+    put(optional, "years", "insertText");
+    put(optional, "", "deleteContentBackward");
+    const needed = controlFor({ kind: "text" }, "year", { style: "inline", label: "on", changed }).element as HTMLInputElement;
+    put(needed, "", "deleteContentBackward");
+    expect(told.splice(0)).toEqual([
+      ["years", false],
+      [undefined, false],
+      ["", false],
+    ]);
+  });
+
   it("is a field for words, or a box of several lines when its editor asks for them", () => {
     const one = controlFor({ kind: "text" }, "year month", { style: "inline", label: "on", changed });
     expect((one.element as HTMLInputElement).value).toBe("year month");

@@ -408,7 +408,10 @@ last — the same nodes where they stood, written and wired as they were
 (`sameBlueprint`), and the same beside them, where the display put its
 modules — which is no step; and what a hand does to one input until it lets
 go, a year typed into a field and the field left, a dial dragged, is one, so
-that no Undo takes back something that changed nothing. Each of the
+that no Undo takes back something that changed nothing. In a box of several
+lines a hand lets go at each line it ends and around each paste
+(`controlFor`), so that a table typed by hand is taken back a line at a
+time, not all at once. Each of the
 page's examples keeps its own steps for as long as the page is open, so
 that one opened again is stepped back through as it was left. Ctrl+Z in a
 field is the bench's Undo too (`keyCommandOf`), and the control a hand is

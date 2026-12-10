@@ -43,8 +43,9 @@ picture.
   them away, and Ctrl+Z brings them back.
 - **Undo**, or Ctrl+Z, takes back the last thing done, never something
   that changed nothing: a year typed into a field is one thing, taken back
-  whole, even with the keyboard still in the field. **Redo**, or
-  Ctrl+Shift+Z, does it again.
+  whole, even with the keyboard still in the field; in a box of several
+  lines, the table of Your own, each line typed is one, and each paste.
+  **Redo**, or Ctrl+Shift+Z, does it again.
 - **◉**, beside a value, puts it on the board as a dial. The title of every
   picture on the board finds its node.
 - **The line along the top of the canvas** says what was just done, or why

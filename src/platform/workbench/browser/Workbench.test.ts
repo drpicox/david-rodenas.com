@@ -482,6 +482,32 @@ describe("a blueprint worked on in the page", () => {
       expect([field.value, can(element, "Undo")]).toEqual(["year, value\n2021, 3\n2022, 5", false]);
     });
 
+    it("takes back, with Ctrl+Z in a box of several lines, the line being typed and no more: a table typed by hand into Your own's keeps its lines, whatever is typed after", async () => {
+      const { element } = bench('mine = your-data text: "year, value\\n2021, 3\\n2022, 5" @ 0 0\nbars "Your numbers" table: mine @ 400 0');
+      await settle();
+      const field = element.querySelector<HTMLTextAreaElement>('.wb-node[data-node="mine"] textarea')!;
+      /** What a hand types, a letter at a time, as a browser tells each: a line ended is a line break. */
+      const typeIn = (words: string) => {
+        for (const letter of words) {
+          field.value += letter;
+          field.dispatchEvent(new InputEvent("input", { inputType: letter === "\n" ? "insertLineBreak" : "insertText", bubbles: true }));
+        }
+      };
+      field.focus();
+      field.value = "";
+      typeIn("year, value\n2019, 11\n2020, 12\n2021, 13\n2022, 1x");
+      await settle();
+      expect(taken(field, "z", { ctrlKey: true })).toBe(true);
+      await settle();
+      expect([field.value, document.activeElement === field, can(element, "Redo")], "the line being typed taken back").toEqual(["year, value\n2019, 11\n2020, 12\n2021, 13\n", true, true]);
+      typeIn("2022, 14");
+      await settle();
+      expect(field.value, "typed after it").toBe("year, value\n2019, 11\n2020, 12\n2021, 13\n2022, 14");
+      taken(field, "z", { ctrlKey: true });
+      taken(field, "z", { ctrlKey: true });
+      expect(field.value, "and a line at a time before it").toBe("year, value\n2019, 11\n2020, 12\n");
+    });
+
     it("takes back what was typed with Ctrl+Z in the field itself, which keeps the keyboard and shows what it held; Ctrl+Shift+Z there brings it back", async () => {
       const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
       await settle();

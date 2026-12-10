@@ -30,7 +30,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     ["Double-click, or the space bar,", `to add any ${node.one}: type what it is called, or what it does in your own words — filter, chart, average.`],
     [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; Ctrl and the wheel zoom; F fits it all; on the whole window, as much of it as can be read, from where its data comes in, or around what is chosen.`],
     ["Shift and drag", "chooses several; Delete takes them away, Ctrl+D copies them, Ctrl+Z undoes."],
-    ["Undo, or Ctrl+Z,", "takes back the last thing done, and all that was typed into a field at once, Ctrl+Z in the field too; Redo, or Ctrl+Shift+Z, does it again."],
+    ["Undo, or Ctrl+Z,", "takes back the last thing done, Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste; Redo, or Ctrl+Shift+Z, does it again."],
     [`Alt and a click on ${pin.a}`, `lets go of its ${wire.many}; so does dragging ${wire.a} off its ${input.one} into empty space.`],
     ["◉ beside a value", `puts it ${board.on} as ${dial.a}; ▶ on ${dial.a} plays it.`],
     ["Double-click a title", `to rename the ${node.one}; a picture's title ${board.on} finds its ${node.one}.`],

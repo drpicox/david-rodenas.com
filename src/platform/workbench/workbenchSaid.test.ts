@@ -74,9 +74,9 @@ describe("what the workbench says", () => {
     expect(help.get("Escape")).toMatch(/A browser that keeps Escape to itself gives its full screen back first\.$/);
   });
 
-  it("in its help, that Undo takes back all that was typed into a field at once, and that Ctrl+Z does so in the field itself", () => {
+  it("in its help, that Undo takes back all that was typed into a field at once, or a line at a time and a paste at a time in a box of several lines, and that Ctrl+Z does so in the field itself", () => {
     const help = new Map<string, string>(workbenchSaid.help);
-    expect(help.get("Undo, or Ctrl+Z,")).toMatch(/all that was typed into a field at once, Ctrl\+Z in the field too/);
+    expect(help.get("Undo, or Ctrl+Z,")).toMatch(/Ctrl\+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste;/);
   });
 
   it("in its help, that what is typed into the text is kept when it is put away, until it is applied or thrown away", () => {

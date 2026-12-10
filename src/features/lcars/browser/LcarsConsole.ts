@@ -48,7 +48,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["Next", "offers what could come after the module chosen: a press adds it, wired and written."],
   ["Dial", "beside a value puts it on the board; a dial is turned there, or where it is chosen."],
   ["Add", "adds a module of any kind; Remove, or Delete, takes the one chosen away; Undo, or Ctrl+Z, brings it back."],
-  ["Undo, or Ctrl+Z,", "takes back the last thing done, and all that was typed into a field at once, Ctrl+Z in the field too; Redo, or Ctrl+Shift+Z, does it again."],
+  ["Undo, or Ctrl+Z,", "takes back the last thing done, Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste; Redo, or Ctrl+Shift+Z, does it again."],
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
   ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
   ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field of the module asked, then the module chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first."],
