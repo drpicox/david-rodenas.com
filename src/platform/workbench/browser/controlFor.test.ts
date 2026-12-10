@@ -36,7 +36,7 @@ describe("the control that sets one input", () => {
   });
 
   it("says, to whoever points at it, what the data says of what it can be: where its numbers run", () => {
-    const hint = "the years here run from 2007 to 2025";
+    const hint = "from 2007 to 2025, the values of year here";
     expect(controlFor({ kind: "choice", choices: [{ value: "2007", label: "2007" }], hint }, "2007", { style: "inline", label: "value", changed }).element.title).toBe(hint);
     expect(controlFor({ kind: "number", min: 1780, max: 2025, hint }, 1800, { style: "inline", label: "value", changed }).element.title).toBe(hint);
     expect(controlFor({ kind: "span", choices: [{ value: "2007", label: "2007" }], hint }, "", { style: "inline", label: "value", changed }).element.title).toBe(hint);
@@ -75,6 +75,14 @@ describe("the control that sets one input", () => {
     play.click();
     expect(told.splice(0)).toEqual([[0, false]]);
     control.element.remove();
+  });
+
+  it("shows, in a field for a number left empty, where its numbers run, which a finger cannot point at to be told: what the node chooses, where it chooses one, comes first", () => {
+    const field = (editor: Parameters<typeof controlFor>[0], settled?: string) => controlFor(editor, undefined, { style: "inline", label: "value", changed, ...(settled !== undefined && { settled }) }).element as HTMLInputElement;
+    expect(field({ kind: "number", min: 2007, max: 2025, step: 1 }, "").placeholder).toBe("2007 to 2025");
+    expect(field({ kind: "number", min: -10, max: 22 }).placeholder).toBe("−10 to 22");
+    expect(field({ kind: "number", min: 1990, max: 2030 }, "2000").placeholder).toBe("2000");
+    expect(field({ kind: "number" }).placeholder).toBe("");
   });
 
   it("is a field for a number elsewhere, empty meaning the node chooses", () => {

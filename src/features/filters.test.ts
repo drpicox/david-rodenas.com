@@ -26,11 +26,12 @@ const footOf = (open: OpenBlueprint, id: string) => {
   return result?.state === "done" ? result.said : result?.state;
 };
 const everyNodeAnswers = (open: OpenBlueprint) => [...open.evaluation.values()].every((result) => result.state === "done");
-/** The rows a filter kept, and of how many, as its foot says them: 57 of 57 rows. */
+/** The rows a filter kept, and of how many, as its foot says them: 57 of 57 rows; and whether it asks for a value yet. */
 const keptOf = (said: string | undefined) => {
-  const [, kept = "", of = ""] = /^(\d+) of (\d+) rows$/.exec(said ?? "") ?? [];
-  return { kept: Number(kept), of: Number(of) };
+  const [, kept = "", of = "", asks = ""] = /^(\d+) of (\d+) rows( · choose a value)?$/.exec(said ?? "") ?? [];
+  return { kept: Number(kept), of: Number(of), asks: asks !== "" };
 };
+const valuesOf = (open: OpenBlueprint, id: string) => open.now.nodes.find((node) => node.id === id)?.values;
 
 /**
  * Pere's way through the fourth task of the study of the blueprints: in One
@@ -46,7 +47,7 @@ describe("a filter of the page of blueprints, worked on with the site's own data
     const open = opened("One season, year by year");
     await settle();
     open.write("whole", "column", "year", true);
-    expect(open.notice).toBe("Only the months measured whole now keeps every row: year is at least 2007. It was whole equals yes; Undo brings it back.");
+    expect(open.notice).toBe("Before: whole equals yes. Now: year is at least 2007, keeping every row. Undo brings it back.");
     await settle();
     const all = keptOf(footOf(open, "whole"));
     const trend = footOf(open, "trend");
@@ -55,10 +56,35 @@ describe("a filter of the page of blueprints, worked on with the site's own data
     const years = value?.kind === "choice" ? value.choices.map((choice) => Number(choice.value)) : [];
     expect(years.slice(0, 2)).toEqual([2007, 2008]);
     expect(years).toEqual(years.map((_, at) => 2007 + at));
-    expect(value?.hint).toBe(`the years here run from 2007 to ${years.at(-1)}`);
+    expect(value?.hint).toBe(`from 2007 to ${years.at(-1)}, the values of year here`);
     open.write("whole", "value", "2015", true);
     await settle();
     const some = keptOf(footOf(open, "whole"));
     expect([some.of === all.of && some.kept > 0 && some.kept < all.kept, everyNodeAnswers(open), footOf(open, "trend") !== trend]).toEqual([true, true, true]);
+  });
+
+  it("keeps every row of the filter a dial turns, given another column, setting the dial to the first month there is, which then slides along the months", async () => {
+    const open = opened("One season, year by year");
+    await settle();
+    open.write("only", "column", "month", true);
+    expect([valuesOf(open, "only"), valuesOf(open, "which")]).toEqual([{ column: "month", is: "at-least" }, { value: "1" }]);
+    expect(open.notice).toBe("Before: season equals summer. Now: month is at least 1, keeping every row; Season set to 1. Undo brings it back.");
+    await settle();
+    const only = keptOf(footOf(open, "only"));
+    expect([only.of > 0 && only.kept === only.of, everyNodeAnswers(open)]).toEqual([true, true]);
+    expect(open.dials()[0]).toMatchObject({ label: "Season", editor: { kind: "number", min: 1, max: 12, step: 1 } });
+    open.undo();
+    expect([valuesOf(open, "only"), valuesOf(open, "which")]).toEqual([{ column: "season", is: "equals" }, { value: "summer" }]);
+  });
+
+  it("keeps every row of a stretch given a test that asks for one value, until one is chosen, rather than none: five years of the lockdown's April, at least from 2017 to 2021", async () => {
+    const open = opened("What the lockdown did to the evening");
+    await settle();
+    open.write("some", "is", "at-least", true);
+    expect(valuesOf(open, "some")).toEqual({ column: "year", is: "at-least" });
+    expect(open.notice).toBe("Before: year is between 2017 and 2021. Now: keeping every row until a value is chosen, as no row's year is at least 2017 2021. Undo brings it back.");
+    await settle();
+    const some = keptOf(footOf(open, "some"));
+    expect([some.of > 0 && some.kept === some.of && some.asks, everyNodeAnswers(open)]).toEqual([true, true]);
   });
 });

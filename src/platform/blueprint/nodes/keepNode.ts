@@ -27,6 +27,6 @@ export const keepNode: NodeKind = {
   },
   refit: (pin, values, handed) => {
     const table = handed["table"] as Table | undefined;
-    return pin === "column" && table ? filterRefit(table, handed, values["column"], (name) => pickColumn(table, name, "column")) : undefined;
+    return table ? filterRefit(table, pin, values, handed, (name) => pickColumn(table, name, "column")) : undefined;
   },
 };

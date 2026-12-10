@@ -1030,7 +1030,14 @@ export class Workbench implements Bench {
     this.chosenWire = null;
   }
 
-  /** What is under the pointer on the canvas, said beside what was done: what flows along a pin or a wire, or what a node does; nothing, over the menu or empty space. */
+  /** What the data says an input under the pointer can be, by its label or its control: where a filter's numbers run, which a title says only to whoever waits for it, and browser zoom does not enlarge. */
+  private inputSaid(element: Element | null, node: string, placed: PlacedNode): string | null {
+    const name = element?.closest(".wb-row.wb-in")?.querySelector<HTMLElement>(".wb-pin")?.dataset["pin"];
+    const hint = name ? this.work.editorsOf(placed).get(name)?.hint : undefined;
+    return name && hint ? workbenchSaid.canBe(this.scene.declared(node, name, "input")?.label ?? name, hint) : null;
+  }
+
+  /** What is under the pointer on the canvas, said beside what was done: what flows along a pin or a wire, or what a node does, or what an input pointed at can be; nothing, over the menu or empty space. */
   private hovered(target: EventTarget | null): void {
     const element = target as Element | null;
     const hit = element?.closest<SVGElement>(".wb-wire-hit")?.dataset["to"];
@@ -1044,7 +1051,7 @@ export class Workbench implements Bench {
     const placed = node ? this.work.now.nodes.find((each) => each.id === node) : undefined;
     const kind = placed && this.setting.kit.kinds.get(placed.kind);
     if (!node || !kind) return this.signs.point(null);
-    if (!pin) return this.signs.point(workbenchSaid.node(kind.title, kind.summary));
+    if (!pin) return this.signs.point(this.inputSaid(element, node, placed) ?? workbenchSaid.node(kind.title, kind.summary));
     const name = pin.dataset["pin"] ?? "";
     const result = this.work.evaluation.get(node);
     const side = pin.dataset["side"] === "output" ? "output" : "input";

@@ -41,8 +41,18 @@ export const workbenchSaid = {
   notWired: (why: string) => `Not wired: ${why}.`,
   takenAway: (what: readonly string[]) => (what.length === 1 ? `${what[0]} taken away, with its wires. Undo brings it back.` : `${what.length} nodes taken away, with their wires. Undo brings them back.`),
   unwired: (input: string) => `The wire into ${input} taken away. Undo brings it back.`,
-  /** A node's other inputs written again because one was, as its kind says: what it does now, and what it asked before, which would otherwise go without a word, both in the kind's words. */
-  refit: (node: string, now: string, was: string) => `${node} now ${now}. It was ${was}; Undo brings it back.`,
+  /**
+   * A node's other inputs written again because one was, as its kind says,
+   * in its words: what it asked before, which would otherwise go without a
+   * word, then what it does now, and any dial set to match. What it asked
+   * comes first, since the line of a phone holds some fifty letters of it,
+   * with no title under a finger to read the rest in.
+   */
+  refit: (was: string, now: string, dials: readonly string[] = []) => `Before: ${was}. Now: ${now}${dials.length > 0 ? `; ${and(dials)}` : ""}. Undo brings it back.`,
+  /** A dial set to match an input it turns: to a value, or to nothing. */
+  dialSet: (dial: string, value: string) => (value === "" ? `${dial} cleared` : `${dial} set to ${value}`),
+  /** A node's other inputs not written again, because one of them comes from a node the hand did not touch: a dial that turns other inputs too, which would move with it, or a node no hand turns. */
+  leftAsking: (node: string, from: string, dial: boolean) => (dial ? `${node} still asks for what ${from} gives, which turns other inputs too: turn it, or Undo.` : `${node} still asks for what ${from} gives: Undo brings it back.`),
   /** The wires out of an output taken away, which may be several: an output feeds as many inputs as are wired to it. */
   unwiredOut: (output: string, count: number) => (count === 1 ? `The wire out of ${output} taken away. Undo brings it back.` : `${count} wires out of ${output} taken away. Undo brings them back.`),
   linkCopied: "A link to this blueprint, as it is now, is copied: whoever opens it sees it so.",
@@ -60,6 +70,8 @@ export const workbenchSaid = {
   /** What an output looked at is: over its first rows. */
   gives: (node: string, output: string) => `${node} gives ${output}`,
   node: (title: string, summary: string) => `${title}: ${summary}`,
+  /** What the data says an input can be: where a filter's numbers run. */
+  canBe: (input: string, hint: string) => `${input}: ${hint}.`,
   /** A pin: its name, what flows along it — and what flows now, once the blueprint has run — what dragging it does, and how its input is written. */
   pin: ({ name, type, flowing, side, hint }: { readonly name: string; readonly type: string; readonly flowing?: string; readonly side: "input" | "output"; readonly hint?: string }) =>
     `${name}, ${type}${flowing ? `: ${flowing}` : ""}. ${side === "output" ? "Drag it to an input, or into empty space for what comes next." : "Drag a wire into it, or out of it for what could feed it."}${hint ? ` ${sentence(hint)}` : ""}`,

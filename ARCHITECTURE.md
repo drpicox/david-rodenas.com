@@ -397,14 +397,20 @@ the next edit, so a run that ends a moment later does not wipe it. A value
 written by hand is written through it too (`OpenBlueprint.write`), with
 whatever the node's kind writes again because of it (`NodeKind.refit`): a
 filter given another column keeps every row that holds a value of it — at
-least its lowest number, or anything at all of words — and what it asked
-before is told, so no bench knows what a filter is; one whose value a dial
-holds is left as it is, the dial's to turn. The line along the top of the
-canvas says what was told, or what a hand is in the middle of, and apart
-from it what is under the pointer (`statusOf`), in words kept in one
-phrasebook (`workbenchSaid`) that the help and the pins' titles read too. A
-feature can bring another behind a
-flag (`Feature.benches`, chosen by `benchOf` each time a place is filled):
+least its lowest number, or anything at all of words — and one given a test
+its value keeps no row under lets the value go, keeping every row until
+another is chosen; what it asked before is told, so no bench knows what a
+filter is. A dial that turns such an input, and nothing else, is set with
+it; where the input comes from a dial that turns others too, or from a node
+no hand turns, nothing is written again, and that is told instead. What the
+filters and the bench agree on, which no import says, `filterContract.test.ts`
+holds, and `keepFilesContract.test.ts` of the filter of a source's files,
+which asks what the filter of rows asks. The line
+along the top of the canvas says what was told, or what a hand is in the
+middle of, and apart from it what is under the pointer (`statusOf`), in
+words kept in one phrasebook (`workbenchSaid`) that the help and the pins'
+titles read too. A feature can bring another behind a flag
+(`Feature.benches`, chosen by `benchOf` each time a place is filled):
 `lcars` lays the same blueprint out as a schematic on a grid (`schematicOf`:
 the tidying's columns, a row for every module and for every conduit that
 only passes a column — the row a hand put it on, for a module it moved —

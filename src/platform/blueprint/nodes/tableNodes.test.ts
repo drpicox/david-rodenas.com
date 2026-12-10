@@ -117,7 +117,15 @@ describe("a filter given another column", () => {
   });
 
   it("says what it asked before, and asks now, as a reader reads it", () => {
-    expect(keepNode.refit?.("column", { column: "year", is: "equals", value: "yes" }, asked)).toMatchObject({ was: "whole equals yes", now: "keeps every row: year is at least 2007" });
+    expect(keepNode.refit?.("column", { column: "year", is: "equals", value: "yes" }, asked)).toMatchObject({ was: "whole equals yes", now: "year is at least 2007, keeping every row" });
+  });
+
+  it("lets its value go, given a test under which it keeps no row, and keeps every row until another is chosen", () => {
+    const fromTheFirst = { table: months, column: "year", is: "at-least", value: "2007" };
+    const values = { column: "year", is: "below", value: "2007" };
+    const refit = keepNode.refit?.("is", values, fromTheFirst);
+    expect(refit).toMatchObject({ values: { value: undefined }, was: "year is at least 2007" });
+    expect(ran(keepNode, { table: months, ...values, ...refit?.values }).said).toBe("3 of 3 rows · choose a value");
   });
 
   it("is left as it is where it asked nothing yet, which keeps every row already, or the column is the one it had", () => {

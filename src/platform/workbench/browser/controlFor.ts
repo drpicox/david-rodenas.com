@@ -1,5 +1,6 @@
 import { el } from "../../browser/el";
 import type { Literal } from "../../blueprint/NodeKind";
+import { numberSaid } from "../../blueprint/numberSaid";
 import type { Resolved } from "../../blueprint/resolvedEditor";
 
 /** A control for one value, and how to show it a value it did not set itself. */
@@ -38,7 +39,8 @@ export function controlFor(editor: Resolved, value: Literal | undefined, options
  * Two lists of the same values, from one to the other, the stretch they
  * hold written as the two with a space between, as a filter reads it. An end
  * not written stands at the first, or the last, of the list, which keeps the
- * same rows; and the ends are written in the order the list has them, so a
+ * same rows; and the ends are written in the order the list has them — the
+ * order the filter compares them in, which its editor gives it — so a
  * stretch chosen backwards is still the stretch, and not one that holds
  * nothing.
  */
@@ -136,7 +138,9 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
     return { element: el("span", { class: "wb-slider" }, play, slider, said), show };
   }
   if (editor.kind === "number") {
-    const field = el("input", { type: "number", step: editor.step ?? "any", min: editor.min, max: editor.max, placeholder: options.settled ?? "", "aria-label": label });
+    // Left empty, it says what the node chooses there, or else where its numbers run: a finger cannot point at it to be told.
+    const runs = editor.min !== undefined && editor.max !== undefined ? `${numberSaid(editor.min)} to ${numberSaid(editor.max)}` : "";
+    const field = el("input", { type: "number", step: editor.step ?? "any", min: editor.min, max: editor.max, placeholder: options.settled || runs, "aria-label": label });
     field.addEventListener("input", () => {
       if (field.value === "" || Number.isFinite(field.valueAsNumber)) changed(field.value === "" ? undefined : field.valueAsNumber, false);
     });

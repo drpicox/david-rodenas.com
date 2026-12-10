@@ -262,21 +262,44 @@ export class OpenBlueprint {
   /**
    * The other inputs of a node written again because one was, as its kind
    * says (`NodeKind.refit`), handed what the node was handed when it last
-   * ran: a filter given another column, set to keep every row of it. Said by
-   * the node's title, with what it does now and asked before, in its kind's
-   * words. None, where a wire feeds any of them: what a dial holds is the
-   * dial's to say.
+   * ran: a filter given another column, set to keep every row of it. An
+   * input a dial turns, and nothing else, is written on the dial — what the
+   * input starts with, where nothing is to be written on it, since a dial
+   * always holds something — and the dial is said to be set: it moves on the
+   * board too. Said in the kind's words, what it asked before first. None is
+   * written where any of them comes from another node: a dial that turns
+   * other inputs too, which would move with it, or a node no hand turns; and
+   * that is said instead, so that what the node now asks is no surprise.
    */
   private refitted(written: Blueprint, id: string, pin: string): { readonly blueprint: Blueprint; readonly said: string } | null {
+    const { kit } = this.setting;
     const node = written.nodes.find((each) => each.id === id);
-    const kind = node && this.setting.kit.kinds.get(node.kind);
+    const kind = node && kit.kinds.get(node.kind);
+    if (!node || !kind?.refit) return null;
+    const into = written.wires.filter((wire) => wire.to.node === id);
+    // A value written before a wire was drawn into its input stays under the wire, and no run reads it: nor does the kind.
+    const own = Object.fromEntries(Object.entries(node.values).filter(([name]) => !into.some((wire) => wire.to.pin === name)));
     const result = this.evaluation.get(id);
-    const refit = node && kind?.refit?.(pin, node.values, result?.state === "done" || result?.state === "failed" ? result.inputs : {});
-    if (!node || !kind || !refit) return null;
-    const refits = Object.keys(refit.values);
-    if (written.wires.some((wire) => wire.to.node === id && refits.includes(wire.to.pin))) return null;
-    const blueprint = Object.entries(refit.values).reduce((each, [name, value]) => withValue(each, id, name, value), written);
-    return { blueprint, said: workbenchSaid.refit(node.title ?? kind.title, refit.now, refit.was) };
+    const refit = kind.refit(pin, own, result?.state === "done" || result?.state === "failed" ? result.inputs : {});
+    if (!refit) return null;
+    const title = (each: PlacedNode) => each.title ?? kit.kinds.get(each.kind)?.title ?? each.kind;
+    let blueprint = written;
+    const dials: string[] = [];
+    for (const [name, value] of Object.entries(refit.values)) {
+      const wire = into.find((each) => each.to.pin === name);
+      if (!wire) {
+        blueprint = withValue(blueprint, id, name, value);
+        continue;
+      }
+      const from = written.nodes.find((each) => each.id === wire.from.node);
+      const dial = from !== undefined && kit.kinds.get(from.kind)?.role === "dial";
+      const alone = written.wires.every((each) => each.from.node !== wire.from.node || (each.to.node === id && each.to.pin === name));
+      if (!from || !dial || !alone) return { blueprint: written, said: workbenchSaid.leftAsking(title(node), from ? title(from) : wire.from.node, dial) };
+      const held = value ?? kind.inputs.find((input) => input.name === name)?.initial;
+      blueprint = withValue(blueprint, from.id, "value", held);
+      dials.push(workbenchSaid.dialSet(title(from), held === undefined ? "" : String(held)));
+    }
+    return { blueprint, said: workbenchSaid.refit(refit.was, refit.now, dials) };
   }
 
   private changed(): void {

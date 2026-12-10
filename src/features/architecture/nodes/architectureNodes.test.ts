@@ -155,6 +155,9 @@ describe("steps on a graph", () => {
     expect(run(keepFilesNode, { graph: measured, ...asked, column: "lines", ...refit?.values }).said).toBe("4 of 4 files");
     const chosen = { is: "equals", value: "platform/a" };
     expect(keepFilesNode.refit?.("column", { ...chosen, column: "box" }, { graph: measured, ...chosen }), "given the column it had chosen for itself, the first that is not a file's name").toBeUndefined();
+    const most = { column: "needed", is: "at-least", value: "3" };
+    const fewer = keepFilesNode.refit?.("is", { ...most, is: "above" }, { graph: measured, ...most });
+    expect(run(keepFilesNode, { graph: measured, ...most, is: "above", ...fewer?.values }).said, "given a test under which its value keeps none").toBe("4 of 4 files · choose a value");
   });
 
   it("keeps a file and what is around it, along the arrows asked for", () => {

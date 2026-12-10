@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../blueprint/aKit";
+import { coreNodes } from "../blueprint/coreNodes";
+import { coreTypes } from "../blueprint/coreTypes";
 import type { Example } from "../blueprint/examplesOf";
+import { kitOf } from "../blueprint/kitOf";
+import type { NodeKind } from "../blueprint/NodeKind";
 import { Pending } from "../blueprint/Pending";
+import { withWire } from "../blueprint/withWire";
 import type { BenchSetting } from "../plugin/Bench";
 import { OpenBlueprint } from "./OpenBlueprint";
 
@@ -185,29 +190,82 @@ describe("a blueprint open at a bench", () => {
     expect(open.tellings, "told twice, and run").toBe(at + 4);
   });
 
-  describe("a filter given another column by hand, at whichever bench", () => {
+  describe("a filter given another column, or another test, by hand, at whichever bench", () => {
     const MONTHS = 't = your-data text: "year, whole\\n2008, yes\\n2007, yes\\n2009, no"\nwhole = keep "Only the whole years" table: t column: whole is: equals value: yes';
+    /** The filter, its value turned by a dial on the board, which turns whatever else is wired from it too. */
+    const dialled = (more = "") => opened(`${MONTHS.replace("value: yes", "value: which")}\nwhich = dial "Whole" value: yes${more}`).open;
+    const valuesOf = (open: OpenBlueprint, id: string) => open.now.nodes.find((node) => node.id === id)?.values;
+    const ran = async (open: OpenBlueprint) => {
+      open.wake();
+      await settle();
+      return open;
+    };
 
     it("writes its test and value again to keep every row of the new column, says what it asked before, and Undo takes all of it back in one step", async () => {
-      const { open } = opened(MONTHS);
-      open.wake();
-      await settle();
+      const open = await ran(opened(MONTHS).open);
       open.write("whole", "column", "year", true);
-      expect(open.now.nodes[1]?.values).toEqual({ column: "year", is: "at-least", value: "2007" });
-      expect(open.notice).toBe("Only the whole years now keeps every row: year is at least 2007. It was whole equals yes; Undo brings it back.");
+      expect(valuesOf(open, "whole")).toEqual({ column: "year", is: "at-least", value: "2007" });
+      expect(open.notice).toBe("Before: whole equals yes. Now: year is at least 2007, keeping every row. Undo brings it back.");
       await settle();
       expect(open.evaluation.get("whole")).toMatchObject({ state: "done", said: "3 of 3 rows" });
-      expect(open.notice, "once it has run").toContain("It was whole equals yes");
+      expect(open.notice, "once it has run").toContain("Before: whole equals yes.");
       open.undo();
-      expect(open.now.nodes[1]?.values).toEqual({ column: "whole", is: "equals", value: "yes" });
+      expect(valuesOf(open, "whole")).toEqual({ column: "whole", is: "equals", value: "yes" });
     });
 
-    it("leaves a filter whose value a dial holds to the dial", async () => {
-      const { open } = opened(`${MONTHS.replace("value: yes", "value: which")}\nwhich = dial value: yes`);
-      open.wake();
-      await settle();
+    it("sets the dial that turns its value, and nothing else, to keep every row with it, and says so; Undo takes back both in one step", async () => {
+      const open = await ran(dialled());
       open.write("whole", "column", "year", true);
-      expect([open.now.nodes[1]?.values, open.notice]).toEqual([{ column: "year", is: "equals" }, ""]);
+      expect([valuesOf(open, "whole"), valuesOf(open, "which")]).toEqual([{ column: "year", is: "at-least" }, { value: "2007" }]);
+      expect(open.notice).toBe("Before: whole equals yes. Now: year is at least 2007, keeping every row; Whole set to 2007. Undo brings it back.");
+      await settle();
+      expect(open.evaluation.get("whole")).toMatchObject({ state: "done", said: "3 of 3 rows" });
+      expect(open.dials()[0]?.editor).toMatchObject({ kind: "number", min: 2007, max: 2009 });
+      open.undo();
+      expect([valuesOf(open, "whole"), valuesOf(open, "which")]).toEqual([{ column: "whole", is: "equals" }, { value: "yes" }]);
+    });
+
+    it("sets a dial that turns its value to what the value starts with, where the filter is to ask for none", async () => {
+      const open = await ran(opened(`${MONTHS.replace("column: whole is: equals value: yes", "column: year is: at-least value: which")}\nwhich = dial "From" value: 2008`).open);
+      open.write("whole", "column", "whole", true);
+      expect([valuesOf(open, "whole"), valuesOf(open, "which")]).toEqual([{ column: "whole", is: "has-a-value" }, { value: "" }]);
+      expect(open.notice).toBe("Before: year is at least 2008. Now: whole has a value, keeping every row; From cleared. Undo brings it back.");
+    });
+
+    it("leaves a filter whose value comes from a dial that turns other inputs too, and says so, rather than turn the others with it", async () => {
+      const open = await ran(dialled('\nother = keep "The others" table: t column: whole is: equals value: which'));
+      open.write("whole", "column", "year", true);
+      expect([valuesOf(open, "whole"), valuesOf(open, "which")]).toEqual([{ column: "year", is: "equals" }, { value: "yes" }]);
+      expect(open.notice).toBe("Only the whole years still asks for what Whole gives, which turns other inputs too: turn it, or Undo.");
+    });
+
+    it("leaves a filter whose value comes from a node no hand turns, and says so", async () => {
+      const word: NodeKind = { name: "word", title: "A word", role: "source", shelf: "Test", summary: "a word, made up for a test", inputs: [], outputs: [{ name: "word", label: "word", type: "text" }], run: () => ({ outputs: { word: "yes" } }) };
+      const open = await ran(opened(`${MONTHS.replace("value: yes", "value: said.word")}\nsaid = word`, { kit: kitOf([...coreNodes, word], coreTypes) }).open);
+      open.write("whole", "column", "year", true);
+      expect(valuesOf(open, "whole")).toEqual({ column: "year", is: "equals" });
+      expect(open.notice).toBe("Only the whole years still asks for what A word gives: Undo brings it back.");
+    });
+
+    it("lets its value go, given a test under which it keeps no row, and keeps every row until another is chosen; a test that keeps some keeps it", async () => {
+      const open = await ran(opened(MONTHS.replace("column: whole is: equals value: yes", "column: year is: at-least value: 2007")).open);
+      open.write("whole", "is", "below", true);
+      expect(valuesOf(open, "whole")).toEqual({ column: "year", is: "below" });
+      expect(open.notice).toBe("Before: year is at least 2007. Now: keeping every row until a value is chosen, as no row's year is below 2007. Undo brings it back.");
+      await settle();
+      expect(open.evaluation.get("whole")).toMatchObject({ state: "done", said: "3 of 3 rows · choose a value" });
+      open.undo();
+      open.write("whole", "is", "at-most", true);
+      expect([valuesOf(open, "whole"), open.notice]).toEqual([{ column: "year", is: "at-most", value: "2007" }, ""]);
+    });
+
+    it("reads its value from the dial wired into it, not from what was written there before the wire, which no run reads", async () => {
+      const open = await ran(opened(`${MONTHS.replace("column: whole is: equals value: yes", "column: year is: at-least value: 2007")}\nwhich = dial "From" value: 2015`).open);
+      open.edit(withWire(open.now, { from: { node: "which", pin: "value" }, to: { node: "whole", pin: "value" } }));
+      open.write("whole", "is", "below", true);
+      expect([valuesOf(open, "which"), open.notice]).toEqual([{ value: 2015 }, ""]);
+      await settle();
+      expect(open.evaluation.get("whole")).toMatchObject({ state: "done", said: "3 of 3 rows" });
     });
   });
 

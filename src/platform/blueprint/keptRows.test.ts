@@ -26,6 +26,12 @@ describe("the rows a filter keeps", () => {
     expect(years(keptRows(rows, "year", "between", "2007, 2008"))).toEqual([2007, 2008]);
   });
 
+  it("are, between two values written the higher first, those between them still, as whoever wrote them meant", () => {
+    expect(years(keptRows(rows, "year", "between", "2009 2008"))).toEqual([2008, 2009]);
+    expect(years(keptRows([{ year: 1, tn: 21.25 }, { year: 2, tn: 21.5 }, { year: 3, tn: -3 }], "tn", "between", "21.5 -10"))).toEqual([1, 2, 3]);
+    expect(years(keptRows(rows, "whole", "between", "yes no")), "words, as a dictionary has them").toEqual([2007, 2008]);
+  });
+
   it("are refused, in words that say the tests there are, for a test there is none of", () => {
     expect(() => keptRows(rows, "year", "near", "2008")).toThrow("is: there is no test near: there are equals, differs, below");
   });

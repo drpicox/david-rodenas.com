@@ -68,12 +68,18 @@ export interface Ran {
   readonly said?: string;
 }
 
-/** Inputs of a node written again because another was: what to write on each — nothing, to rub one out — and what the node asked before, and does now, in its own words. */
+/**
+ * Inputs of a node written again because another was: what to write on each
+ * — nothing, to rub one out — and what the node asked before, and does now,
+ * in its own words. An input a dial turns, and nothing else, is written on
+ * the dial; where nothing is to be written, the dial holds what the input
+ * starts with.
+ */
 export interface Refit {
   readonly values: Readonly<Record<string, Literal | undefined>>;
   /** What it asked before: whole equals yes. */
   readonly was: string;
-  /** What it does now: keeps every row: year is at least 2007. */
+  /** What it does now: year is at least 2007, keeping every row. */
   readonly now: string;
 }
 
@@ -115,13 +121,14 @@ export interface NodeKind {
    * Its other inputs, written again when one is written by hand, where they
    * make sense only with it: a filter given another column starts by keeping
    * every row of it, rather than asking of the new column what it asked of
-   * the old one and keeping none. Handed the input written, every value
-   * written on the node with the new one among them, and what the node was
-   * handed when it last ran, which is nothing where it has not. Gives what
-   * to write on each input it refits, and what the node asked before and
-   * does now, in its own words; or nothing, where nothing else changes. The
-   * kind says it, so that whichever bench the hand is at writes it, and says
-   * it, and none has to know the kind.
+   * the old one and keeping none; given a test its value keeps no row under,
+   * it lets the value go. Handed the input written, every value written on
+   * the node with the new one among them — not one a wire brings — and what
+   * the node was handed when it last ran, which is nothing where it has not.
+   * Gives what to write on each input it refits, and what the node asked
+   * before and does now, in its own words; or nothing, where nothing else
+   * changes. The kind says it, so that whichever bench the hand is at writes
+   * it, and says it, and none has to know the kind.
    */
   refit?(pin: string, values: Readonly<Record<string, Literal>>, handed: Readonly<Record<string, unknown>>): Refit | undefined;
 }

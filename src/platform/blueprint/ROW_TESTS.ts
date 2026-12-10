@@ -34,10 +34,13 @@ export const ROW_TESTS: Readonly<
   between: {
     label: "is between",
     asks: "two",
-    // An end not written yet bounds nothing: between 2015 and nothing yet is from 2015 on, not no year at all.
+    // An end not written yet bounds nothing: between 2015 and nothing yet is from 2015 on, not no year at all. Two ends are a stretch whichever is written first: 2021 2017 are the years from 2017 to 2021, as whoever wrote them meant, and not none.
     test: (cell, value) => {
-      const [low = "", high = ""] = listed(value);
-      return held(cell) && (low === "" || compared(cell, low) >= 0) && (high === "" || compared(cell, high) <= 0);
+      if (!held(cell)) return false;
+      const [one = "", other = ""] = listed(value);
+      const from = (end: string) => end === "" || compared(cell, end) >= 0;
+      const to = (end: string) => end === "" || compared(cell, end) <= 0;
+      return (from(one) && to(other)) || (other !== "" && from(other) && to(one));
     },
   },
   "one-of": { label: "is one of", asks: "several", test: (cell, value) => held(cell) && listed(value).some((each) => same(cell, each)) },

@@ -38,8 +38,8 @@ export const keepFilesNode: NodeKind = {
   },
   refit: (pin, values, handed) => {
     const graph = handed["graph"] as CodeGraph | undefined;
-    if (pin !== "column" || !graph) return undefined;
+    if (!graph) return undefined;
     const table = graphTableOf(graph);
-    return filterRefit(table, handed, values["column"], (name) => pickColumn(table, name, "column", { measured: true }));
+    return filterRefit(table, pin, values, handed, (name) => pickColumn(table, name, "column", { measured: true }));
   },
 };

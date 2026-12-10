@@ -148,11 +148,34 @@ describe("a blueprint worked on in the page", () => {
     const control = (name: string) => element.querySelector<HTMLSelectElement>(`.wb-node[data-node="whole"] select[aria-label="${name}"]`)!;
     control("column").value = "year";
     control("column").dispatchEvent(new Event("change"));
-    expect(status(element)).toBe("Only the whole years now keeps every row: year is at least 2007. It was whole equals yes; Undo brings it back.");
+    expect(status(element)).toBe("Before: whole equals yes. Now: year is at least 2007, keeping every row. Undo brings it back.");
     await settle();
     expect(element.querySelector('.wb-node[data-node="whole"] .wb-foot')?.textContent).toBe("3 of 3 rows");
-    expect([control("is").value, control("value").value, [...control("value").options].map((option) => option.value), control("value").title]).toEqual(["at-least", "2007", ["2007", "2008", "2009"], "the values of year here run from 2007 to 2009"]);
-    expect(status(element), "once it has run").toContain("It was whole equals yes");
+    expect([control("is").value, control("value").value, [...control("value").options].map((option) => option.value), control("value").title]).toEqual(["at-least", "2007", ["2007", "2008", "2009"], "from 2007 to 2009, the values of year here"]);
+    expect(status(element), "once it has run").toContain("Before: whole equals yes.");
+  });
+
+  it("keeps the rows between the two ends of a stretch chosen on the canvas, below zero as above it, whichever end is chosen first", async () => {
+    const { element } = bench('t = your-data text: "change\\n5\\n-3\\n0\\n-10\\n12"\nsome = keep table: t column: change is: between');
+    await settle();
+    const [from, to] = [...element.querySelectorAll<HTMLSelectElement>('.wb-node[data-node="some"] .wb-span select')];
+    expect([...(from?.options ?? [])].map((option) => option.textContent)).toEqual(["−10", "−3", "0", "5", "12"]);
+    to!.value = "-3";
+    to!.dispatchEvent(new Event("change"));
+    from!.value = "-10";
+    from!.dispatchEvent(new Event("change"));
+    await settle();
+    expect(element.querySelector('.wb-node[data-node="some"] .wb-foot')?.textContent).toBe("2 of 5 rows");
+  });
+
+  it("says where a filter's numbers run, on the line along the top, to whoever points at its value, as the value's title says it", async () => {
+    const { element } = bench('t = your-data text: "year\\n2008\\n2007\\n2009"\nsome = keep table: t column: year is: at-least value: 2008');
+    await settle();
+    const value = element.querySelector('.wb-node[data-node="some"] select[aria-label="value"]')!;
+    value.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(element.querySelector(".wb-pointed")?.textContent).toBe("value: from 2007 to 2009, the values of year here.");
+    element.querySelector('.wb-node[data-node="some"] select[aria-label="is"]')?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(element.querySelector(".wb-pointed")?.textContent, "an input whose data says nothing more").toBe(`Keep rows: ${aKit.kinds.get("keep")?.summary}`);
   });
 
   it("wires an output into an input by dragging from one pin to the other", async () => {

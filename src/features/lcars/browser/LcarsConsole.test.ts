@@ -144,7 +144,7 @@ describe("a blueprint on the display of a starship", () => {
     const column = element.querySelector('.lc-take[data-pin="column"] select') as HTMLSelectElement;
     column.value = "year";
     column.dispatchEvent(new Event("change"));
-    expect(status()).toBe("Only the whole years now keeps every row: year is at least 2007. It was whole equals yes; Undo brings it back.");
+    expect(status()).toBe("Before: whole equals yes. Now: year is at least 2007, keeping every row. Undo brings it back.");
     await settle();
     expect(element.querySelector(".lc-query-said")?.textContent).toBe("3 of 3 rows");
   });
