@@ -194,6 +194,46 @@ describe("the display's look, and the frame it restyles", () => {
     expect(["padding", "padding-block", "padding-bottom"].filter((padding) => sets(line, padding)), "space kept above and below it as a border of the glass's black, which nothing clipped is drawn in").toEqual([]);
   });
 
+  /**
+   * What the review of the step that goes into the chain found at the
+   * display: a module ringed in dashes, with the keyboard on it, showed its
+   * dashes and not the keyboard's ring, the two rules weighing the same and
+   * the dashes' coming later, so that a reader of the keyboard lost where it
+   * was.
+   */
+  it("rings a module the keyboard is on with the keyboard's own ring, one ringed in dashes as it changes no answer too, and in dashes again once the keyboard leaves it", async () => {
+    const sheet = document.createElement("style");
+    sheet.textContent = display;
+    document.head.append(sheet);
+    const page = document.createElement("div");
+    page.className = "app";
+    const aside: Example = { title: "Aside", slug: "aside", about: "", text: "n = nights\nbars table: n\nkeep table: n" };
+    const bench = new LcarsConsole({ kit, files: new FilesInBrowser(async () => ""), examples: [aside], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+    benches.push(bench);
+    page.append(bench.element);
+    document.body.replaceChildren(page);
+    bench.wake();
+    await settle();
+    const keep = document.querySelector<HTMLElement>('.lc-module[data-node="keep"]')!;
+    // Worked out anew each time: jsdom keeps the style it worked out until the page changes, and the keyboard moving is no change to it.
+    const ring = () => {
+      document.body.append("");
+      document.body.lastChild?.remove();
+      return getComputedStyle(keep).outline;
+    };
+    try {
+      expect([keep.classList.contains("no-answer"), ring()], "ringed in dashes").toEqual([true, expect.stringContaining("dashed")]);
+      // Tab brought the keyboard there: pressed where it was, and the keyboard moved on.
+      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+      keep.focus();
+      expect([keep.matches(":focus-visible"), ring()], "the keyboard on it").toEqual([true, of(".app .lcars :focus-visible")["outline"]]);
+      keep.blur();
+      expect(ring(), "the keyboard gone").toContain("dashed");
+    } finally {
+      sheet.remove();
+    }
+  });
+
   it("gives again every colour the blueprints give what flows and what a node is for, and none they no longer give, since its glass is black whatever the page's paper", () => {
     const given = setIn(read(BLUEPRINTS), "--bp-");
     const givenAgain = setIn(display, "--bp-");

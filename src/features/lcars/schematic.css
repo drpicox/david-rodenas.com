@@ -351,8 +351,8 @@
   color: var(--lc-alert);
 }
 
-/* A module on the way to no answer of the board, which nothing done to it changes: ringed in dashes, as the canvas rings a node. */
-.app .lc-module.no-answer {
+/* A module on the way to no answer of the board, which nothing done to it changes: ringed in dashes, as the canvas rings a node; with the keyboard on it, by the keyboard's ring, which these would hide, coming later in the cascade. */
+.app .lc-module.no-answer:not(:focus-visible) {
   outline: 2px dashed color-mix(in srgb, var(--role) 70%, transparent);
   outline-offset: 4px;
 }
