@@ -11,6 +11,8 @@ export interface Done {
   readonly said: string;
   /** How the figures it gave that are changes are read, by output, to be handed on with them. */
   readonly changes?: Readonly<Record<string, Change>>;
+  /** What the values it was handed meant, as it took them, by input, where it said. */
+  readonly means?: Readonly<Record<string, string>>;
   /** What it ran on, to know whether it has to run again. */
   readonly key: readonly unknown[];
 }

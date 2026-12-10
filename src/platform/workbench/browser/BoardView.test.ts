@@ -54,6 +54,21 @@ describe("the board beside the canvas", () => {
     expect([about?.textContent, about?.hasAttribute("hidden")], "nothing, where it is told nothing").toEqual(["", true]);
   });
 
+  /** A screen reader on the list heard only Kind of day, torrid nights: what a torrid night is stood under it, tied to nothing. */
+  it("describes a dial's control by what it says under it, and by nothing where it says nothing", () => {
+    const view = board();
+    view.show([{ ...station, about: "in the city's north" }], []);
+    const control = () => view.element.querySelector(".wb-dial select");
+    const about = view.element.querySelector(".wb-dial-about");
+    const describing = (field: Element | null | undefined) => view.element.querySelector(`[id="${field?.getAttribute("aria-describedby") ?? ""}"]`);
+    expect(describing(control())).toBe(about);
+    view.show([station], []);
+    expect(control()?.hasAttribute("aria-describedby")).toBe(false);
+    view.show([{ ...station, about: "in the city's north" }, { ...station, node: "other", about: "by the sea" }], []);
+    const [first, second] = [...view.element.querySelectorAll(".wb-dial select")].map((each) => describing(each)?.textContent);
+    expect([first, second], "each by its own").toEqual(["in the city's north", "by the sea"]);
+  });
+
   it("lets a dial be given a name of its own, written where it stands", () => {
     const view = board();
     view.show([station], []);

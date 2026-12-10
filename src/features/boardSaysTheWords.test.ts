@@ -66,6 +66,15 @@ describe("the board of Nights that do not cool, read without opening anything", 
     expect(kind()).toMatchObject({ said: "frost days", about: "the daily minimum below 0 °C" });
   });
 
+  it("says under the dial of the kind of day what its node counts once its threshold is moved, not what the kind counts by itself", async () => {
+    const open = await opened("Nights that do not cool");
+    open.write("days", "threshold", 22, true);
+    await settle();
+    expect(open.dials().find((dial) => dial.label === "Kind of day")).toMatchObject({ said: "torrid nights", about: "the daily minimum at least 22 °C" });
+    const days = (given(open, "days", "table") as { columns: { name: string; about?: string }[] }).columns.find((column) => column.name === "days");
+    expect(days?.about, "as the days it counted say").toBe("torrid nights: the daily minimum at least 22 °C");
+  });
+
   it("offers on the dial of the station no choice that would stand every station's years on one another in one row of bars", async () => {
     const open = await opened("Nights that do not cool");
     const station = open.dials().find((dial) => dial.label === "Station");

@@ -330,3 +330,26 @@ describe("how a figure is read, handed on along its wire", () => {
     expect(runs).toEqual(["reading"]);
   });
 });
+
+/**
+ * Torrid nights, counted with the threshold moved to 22, are no longer the
+ * daily minimum at least 25 °C that the list of kinds says they are: only
+ * the node that counted them knows what it took them to be.
+ */
+describe("what a node says the values it was handed meant", () => {
+  it("is kept with what it gave, for whatever shows one of them to say it so, and nothing where it says nothing", () => {
+    const meaning: NodeKind = {
+      name: "meaning",
+      title: "Meaning",
+      role: "source",
+      shelf: "Test",
+      summary: "says what it took its kind to be",
+      inputs: [{ name: "kind", label: "kind", type: "text", initial: "hot" }],
+      outputs: [{ name: "n", label: "n", type: "number" }],
+      run: ({ kind }) => ({ outputs: { n: 1 }, ...(kind === "hot" && { means: { kind: "at least 22" } }) }),
+    };
+    const ran = (kind: string) => done(evaluateBlueprint({ nodes: [node("m", "meaning", { kind })], wires: [] }, kitOf([meaning], coreTypes), files({})).get("m"));
+    expect(ran("hot")?.means).toEqual({ kind: "at least 22" });
+    expect(ran("cold")).not.toHaveProperty("means");
+  });
+});

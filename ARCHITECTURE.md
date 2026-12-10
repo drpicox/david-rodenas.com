@@ -453,7 +453,11 @@ decade (`wayOf`), and a count, or a correlation, as it always did. A
 choice may say what it is where its name does not (`Choice.about`, the
 kinds of day saying what each counts, `dayKindSaid`), and a dial that
 chooses it says so under it, on both benches' board and in the still
-(`dialsOf`): torrid nights, the daily minimum at least 25 °C. A choice
+(`dialsOf`): torrid nights, the daily minimum at least 25 °C; and a node
+may say what it took a value it was handed to mean, where more than the
+value decides it (`Ran.means`: the days of a kind, their threshold moved
+to 22, at least 22 °C), which the dial says in place of the list's line,
+from the last run that took that very value. A choice
 that pools many series in one table, side by side, says so
 (`Choice.pools`: every station, every measuring point, every point of the
 sea), and a picture of one series says it is one (`NodeKind.oneSeries`:

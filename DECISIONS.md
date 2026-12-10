@@ -130,10 +130,16 @@ phone. A dial says under it what the value chosen is, where the list it is
 chosen from says: the daily minimum at least 25 °C, under torrid nights,
 and below 0 °C under frost days once it is turned to them. It is the list's
 to say, a line on each of its values, since a dial knows only the input it
-turns; the kinds of day say it in the same words as the column of days they
-give, from one place, so that the dial and the table cannot disagree. It
-says the kind's own threshold: where a node moves it, its foot and its
-column say where to.
+turns; and the node's, where more than the value decides it. Once the
+threshold of Days of a kind was moved to 22, the dial still said a torrid
+night's own 25 °C while the bars beside it counted nights of at least 22:
+so a node says, each time it runs, what it took a value it was handed to
+mean, and the days of a kind say what they counted, threshold and all, in
+the words of their column of days, from one place, which the dial says in
+place of the list's line. So the dial and the table cannot disagree: while
+the node waits for a file, the dial says what it last took the value to
+mean; only before it has run with the value at all does it say the list's.
+A screen reader hears the line with the control it stands under.
 
 The dial of the station offered every station, and every long series, and
 either stood the years of every station on one another in one row of

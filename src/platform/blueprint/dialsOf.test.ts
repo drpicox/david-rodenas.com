@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "./aKit";
 import type { Blueprint } from "./Blueprint";
+import { coreNodes } from "./coreNodes";
+import { coreTypes } from "./coreTypes";
 import { dialsOf } from "./dialsOf";
+import type { Evaluation } from "./Evaluation";
 import { evaluateBlueprint } from "./evaluateBlueprint";
+import { kitOf } from "./kitOf";
+import type { NodeKind } from "./NodeKind";
 import { parseBlueprint } from "./parseBlueprint";
 
 describe("the dials on a blueprint's board", () => {
@@ -55,6 +60,35 @@ describe("the dials on a blueprint's board", () => {
     expect(dialsOf(blueprint, aKit, () => "")[1], "a dial that is no choice").not.toHaveProperty("about");
   });
 
+  /** Turned to torrid nights with the threshold moved to 22, the first example's dial said the daily minimum at least 25 °C, while its bars counted nights of at least 22. */
+  it("say under them what the value chosen means as the node they turn took it, where it says, rather than what the list says of the value alone", () => {
+    const counted: NodeKind = {
+      name: "counted",
+      title: "Counted",
+      role: "source",
+      shelf: "Test",
+      summary: "days of a kind, the threshold moved if asked",
+      inputs: [
+        { name: "kind", label: "kind", type: "text", initial: "hot", editor: { kind: "choice", choices: [{ value: "hot", label: "hot days", about: "at least 25" }, { value: "cold", label: "cold days", about: "below 0" }] } },
+        { name: "threshold", label: "threshold", type: "number", optional: true },
+      ],
+      outputs: [{ name: "n", label: "n", type: "number" }],
+      run: ({ kind, threshold }) => ({ outputs: { n: 1 }, ...(threshold !== undefined && { means: { kind: `${kind === "hot" ? "at least" : "below"} ${String(threshold)}` } }) }),
+    };
+    const kit = kitOf([...coreNodes, counted], coreTypes);
+    const { blueprint } = parseBlueprint(['kind = dial "Kind of day" value: hot', "c = counted kind: kind threshold: 22"].join("\n"), kit);
+    const ran = evaluateBlueprint(blueprint, kit, { read: () => "" });
+    expect(dialsOf(blueprint, kit, () => "", ran)[0]).toMatchObject({ said: "hot days", about: "at least 22" });
+    expect(dialsOf(blueprint, kit, () => "")[0], "before it has run").toMatchObject({ about: "at least 25" });
+    const unmoved = parseBlueprint(['kind = dial "Kind of day" value: hot', "c = counted kind: kind"].join("\n"), kit).blueprint;
+    expect(dialsOf(unmoved, kit, () => "", evaluateBlueprint(unmoved, kit, { read: () => "" }))[0], "where the node says nothing of it").toMatchObject({ about: "at least 25" });
+    const last = ran.get("c");
+    const waiting: Evaluation = new Map([...ran, ["c", { state: "waiting", path: "/data/station.json", ...(last?.state === "done" && { was: last }) }]]);
+    expect(dialsOf(blueprint, kit, () => "", waiting)[0], "while it waits for a file, as it last took the value").toMatchObject({ about: "at least 22" });
+    const turned = parseBlueprint(['kind = dial "Kind of day" value: cold', "c = counted kind: kind threshold: 22"].join("\n"), kit).blueprint;
+    expect(dialsOf(turned, kit, () => "", waiting)[0], "turned while it waits, which it never took").toMatchObject({ said: "cold days", about: "below 0" });
+  });
+
   /** Turned to every station, the first example's bars stood every station's years on one another, a jumble no reader could read. */
   it("leave out of their list what pools many series at once, where what they turn is drawn as one series; but never what they are set to", () => {
     const kinds = new Map([...aKit.kinds].map(([name, kind]) => [name, name === "nights" ? { ...kind, inputs: kind.inputs.map((pin) => (pin.name === "place" ? { ...pin, editor: { kind: "choice" as const, choices: [{ value: "WU", label: "Badalona" }, { value: "X4", label: "el Raval" }, { value: "all", label: "every place", pools: true }] } } : pin)) } : kind]));
@@ -66,6 +100,7 @@ describe("the dials on a blueprint's board", () => {
     expect(offered(["where = dial value: X4", "n = nights place: where", "k = keep table: n", 'bars "Nights" table: k'])).toEqual(["Badalona", "el Raval"]);
     expect(offered(["where = dial value: X4", "n = nights place: where", "scatter table: n"]), "a scatter draws every place's dots apart").toEqual(["Badalona", "el Raval", "every place"]);
     expect(offered(["where = dial value: all", "n = nights place: where", 'bars "Nights" table: n'])).toEqual(["Badalona", "el Raval", "every place"]);
+    expect(offered(["where = dial value: X4", "a = nights place: where", "b = nights place: where", "scatter table: a", 'bars "Nights" table: b']), "wired into two, the second drawn as bars").toEqual(["Badalona", "el Raval"]);
   });
 
   it("are none, on a blueprint without one", () => {

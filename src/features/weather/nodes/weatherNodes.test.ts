@@ -163,6 +163,20 @@ describe("the days of a kind, year by year", () => {
     expect(tableOf(weatherDaysNode, { station: "WU", kind: "frost-days" }).columns.find((column) => column.name === "days")?.about).toBe(`frost days: ${dial?.about}`);
     expect(renderBoard(blueprint, kit, evaluation, read)).toContain(`<dt>Kind of day</dt><dd>frost days</dd><dd class="about">${dial?.about}</dd>`);
   });
+
+  /** With the threshold moved to 22, the dial still said a torrid night's own 25 °C, while the bars beside it counted nights of at least 22. */
+  it("is said under a dial that chooses it as the node counted it, where its threshold is moved, on the board and in the still, in the words its days are said in", () => {
+    const kit = kitOf([...coreNodes, weatherDaysNode], coreTypes);
+    const { blueprint } = parseBlueprint(['kind = dial "Kind of day" value: torrid-nights', "days = weather-days station: WU kind: kind threshold: 22", 'bars "Days a year" table: days'].join("\n"), kit);
+    const { read } = reading(files(false));
+    const evaluation = evaluateBlueprint(blueprint, kit, { read });
+    const [dial] = dialsOf(blueprint, kit, read, evaluation);
+    expect(dial).toMatchObject({ said: "torrid nights", about: "the daily minimum at least 22 °C" });
+    const ran = evaluation.get("days");
+    const table = (ran?.state === "done" ? ran.outputs["table"] : undefined) as Table | undefined;
+    expect(table?.columns.find((column) => column.name === "days")?.about).toBe(`torrid nights: ${dial?.about}`);
+    expect(renderBoard(blueprint, kit, evaluation, read)).toContain(`<dt>Kind of day</dt><dd>torrid nights</dd><dd class="about">the daily minimum at least 22 °C</dd>`);
+  });
 });
 
 describe("the weather stations themselves", () => {

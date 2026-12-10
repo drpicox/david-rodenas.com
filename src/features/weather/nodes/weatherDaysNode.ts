@@ -55,6 +55,7 @@ export const weatherDaysNode: NodeKind = {
       { name: "measured", kind: "number", about: "the days measured in the months asked" },
       { name: "whole", kind: "text", about: "yes when nearly every day was measured, and the year is over" },
     ];
-    return { outputs: { table: { columns, rows, credits: [credit] } satisfies Table }, said: `${preset.name}: ${variable.name} ${preset.atLeast ? "≥" : "<"} ${threshold} ${variable.unit}` };
+    // What the kind it counted is, threshold and all, for a dial that chooses it to say: the list can say only the kind's own.
+    return { outputs: { table: { columns, rows, credits: [credit] } satisfies Table }, said: `${preset.name}: ${variable.name} ${preset.atLeast ? "≥" : "<"} ${threshold} ${variable.unit}`, means: { kind: dayKindSaid(preset, threshold) } };
   },
 };

@@ -169,7 +169,7 @@ export function evaluateBlueprint(blueprint: Blueprint, kit: Kit, context: RunCo
     try {
       // Its own, since what each node is told of its figures is its own; the files are everyone's.
       const ran = kind.run(inputs, { read: (path) => context.read(path), changeOf: (input) => changes[input] });
-      results.set(node.id, { state: "done", inputs, outputs: ran.outputs ?? {}, painting: ran.painting, settled: ran.settled ?? {}, said: saidOf(kind, ran, kit), ...(ran.changes && { changes: ran.changes }), key });
+      results.set(node.id, { state: "done", inputs, outputs: ran.outputs ?? {}, painting: ran.painting, settled: ran.settled ?? {}, said: saidOf(kind, ran, kit), ...(ran.changes && { changes: ran.changes }), ...(ran.means && { means: ran.means }), key });
     } catch (error) {
       const unanswered: NodeResult = error instanceof Pending ? { state: "waiting", path: error.path } : { state: "failed", inputs, message: error instanceof Error ? error.message : String(error), key };
       results.set(node.id, keeping(unanswered, was(node.id)));

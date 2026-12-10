@@ -9,6 +9,9 @@ import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
 import { InputRow } from "./InputRow";
 import { morphInto } from "./morphInto";
 
+/** How many lines under a dial have been made, so that each is named apart from every other on the page, for its control to be described by. */
+let made = 0;
+
 /** What the board asks of whoever holds the blueprint. */
 export interface BoardHands {
   turn(node: string, value: Literal, done: boolean): void;
@@ -171,7 +174,8 @@ export class BoardView {
         });
         // The control stands in the dial as if it were one of its own children: the cell is the row's, and lays nothing out.
         const input = new InputRow(el("span", { class: "wb-dial-control" }));
-        const about = el("p", { class: "wb-dial-about" });
+        made += 1;
+        const about = el("p", { class: "wb-dial-about", id: `wb-dial-about-${made}` });
         kept = { element: el("div", { class: "wb-dial", "data-node": dial.node }, el("span", { class: "wb-dial-head" }, name, rename), input.element, about), name, rename, input, about };
         this.controls.set(dial.node, kept);
       }
@@ -181,6 +185,10 @@ export class BoardView {
       if (kept.name.getAttribute("contenteditable") !== "true") kept.name.textContent = dial.label;
       kept.rename.setAttribute("aria-label", `Rename ${dial.label}`);
       kept.input.show({ editor: dial.editor, value: dial.value, options: { style: "dial", label: dial.label, changed: (value, done) => value !== undefined && this.hands.turn(dial.node, value, done) } });
+      // What the value chosen is is heard with the control, by whoever cannot see it stand under it.
+      for (const field of kept.input.element.querySelectorAll("select, input, textarea"))
+        if (dial.about === undefined) field.removeAttribute("aria-describedby");
+        else field.setAttribute("aria-describedby", kept.about.id);
       if (this.dials.children[at] !== kept.element) this.dials.insertBefore(kept.element, this.dials.children[at] ?? null);
     });
   }

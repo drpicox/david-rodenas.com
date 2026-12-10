@@ -40,6 +40,10 @@ describe("the rows the steps before a picture left out of what it shows", () => 
     expect(left(["n = nights", 'b = bars "Nights" table: n'], "b")).toBeUndefined();
   });
 
+  it("are named once of a step whose rows come to the picture along two ways", () => {
+    expect(left(["n = nights", 'some = keep "From 2001" table: n column: year is: at-least value: 2001', "a = keep table: some column: year is: at-least value: 2000", "b = keep table: some column: year is: below value: 2010", "j = join left: a right: b", 'p = bars "Nights" table: j y: nights'], "p")).toBe("2000 left out by From 2001");
+  });
+
   it("are named of the steps its rows come through, not of one that only hands a step a number it was worked out with", () => {
     expect(left(["n = nights", 'a = keep "From 2001" table: n column: year is: at-least value: 2001', "s = summary table: a column: nights", 't = top "The most nights" table: n by: nights count: s.count', 'b = bars "Nights" table: t'], "b")).toBe("2000 left out by The most nights");
   });

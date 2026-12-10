@@ -92,6 +92,14 @@ export interface Ran {
   readonly said?: string;
   /** Of the figures it gives that are changes, by output, how each is read, for whatever shows one to say it so. */
   readonly changes?: Readonly<Record<string, Change>>;
+  /**
+   * What the value an input was handed means, by input, as this run took it,
+   * where more than the list it was chosen from decides that: torrid nights,
+   * counted with the threshold moved to 22, are the daily minimum at least
+   * 22 °C. A dial that turns the input says it under it, in place of what
+   * the list says of the value alone.
+   */
+  readonly means?: Readonly<Record<string, string>>;
 }
 
 /**

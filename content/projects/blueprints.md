@@ -143,7 +143,8 @@ order of the years, none missing between them, since over any others it
 would not be straight; and a number handed one of its
 figures says it with its sign, what it is for and which way it goes: more
 each decade, or less. A dial of the board says under it what the value
-chosen is, where its name does not: what a kind of day counts; and offers
+chosen is, where its name does not: what a kind of day counts, at the
+threshold its node counts by; and offers
 every station at once only where what it turns is not drawn as bars or a
 single line, which would stand every station's years on one another. Under
 a picture, the board names the few rows a step before it left out of what
