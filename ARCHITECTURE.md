@@ -488,8 +488,9 @@ long, and a Clear under it; a paste that does not read names the first line
 that cannot be a row, by its number, as it reads, and why: too few values
 or too many, or a line of names standing where a row should, as where a
 range is pasted after another.
-`platform/blueprint` needs nothing but the escaping of markup, so the
-features' nodes, the plugin and the workbench can all need it; the workbench
+`platform/blueprint` needs nothing but the escaping of markup and the slug a
+heading is linked by, so the features' nodes, the plugin and the workbench
+can all need it; the workbench
 is needed by the composition, and by a feature that brings a bench of its own.
 
 A bench is what a page's blueprint is worked on at (`plugin/Bench`), and
