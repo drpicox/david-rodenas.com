@@ -9,6 +9,7 @@ import { suggest } from "../suggest";
 import { typedLines } from "../typedLines";
 import { carriedLine } from "../../browser/carriedLine";
 import { el } from "../../browser/el";
+import { isCovered } from "../../browser/isCovered";
 
 export interface Terminal {
   /** Runs a line as if it had been typed, echo and all, and says what was answered. */
@@ -217,12 +218,14 @@ export function mountTerminal(site: Site, route: string, options: TerminalOption
 
   // Start typing anywhere and the letters land in the prompt, as in a terminal: anywhere a key is nobody else's.
   // One already answered is answered, and one pressed on a bench is the bench's, whether it answers it or not:
-  // the space bar there asks for a node, and the name typed next is the node's, not a command.
+  // the space bar there asks for a node, and the name typed next is the node's, not a command. Nor does the
+  // prompt take a letter while something else stands over it, as a bench on the whole window does: what is
+  // typed would go in unseen, and the next Enter would run it.
   window.addEventListener("keydown", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     const typing = target?.matches("input, textarea, select, [contenteditable]") ?? false;
     const plain = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
-    if (typing || !plain || event.defaultPrevented || target?.closest("[data-bench]")) return;
+    if (typing || !plain || event.defaultPrevented || target?.closest("[data-bench]") || isCovered(input, section)) return;
     input.focus({ preventScroll: false });
   });
 

@@ -82,4 +82,11 @@ describe("searching the site from the header", () => {
     expect(press("/", below()).defaultPrevented).toBe(false);
     expect(searching()).toBe(false);
   });
+
+  it("leaves / alone when it is held with ⌘, Ctrl or Alt: a shortcut of the browser's or the system's, or another character", () => {
+    for (const held of ["metaKey", "ctrlKey", "altKey"]) {
+      expect(press("/", document.body, { [held]: true }).defaultPrevented, held).toBe(false);
+      expect(searching(), held).toBe(false);
+    }
+  });
 });

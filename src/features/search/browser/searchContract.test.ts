@@ -14,8 +14,9 @@ import { searchSite } from "./searchSite";
  * whether it answers it or not: its root says it is one, with `data-bench`.
  * No import joins the two, and when they disagreed, / pressed on a blueprint
  * worked full screen opened the search behind it, unseen, and Enter there
- * took the reader off the page. This is that agreement, where breaking it
- * fails.
+ * took the reader off the page — and so did / pressed anywhere while the
+ * bench stood over the whole window. This is that agreement, where breaking
+ * it fails.
  */
 const { press } = searchKeys;
 let stop = () => {};
@@ -54,5 +55,21 @@ describe("the search that / opens anywhere, and a bench that keeps the keys pres
     const { searching } = page();
     press("/", document.body);
     expect(searching()).toBe(true);
+  });
+
+  it("leaves / alone while a bench stands over the whole window, the search's own key at the end of the prompt under it: the search would open unseen", () => {
+    const { bench, searching } = page();
+    const key = document.querySelector(".terminal .search-key");
+    if (!key) throw new Error("no key at the end of the prompt");
+    try {
+      document.elementFromPoint = () => bench;
+      press("/", document.body);
+      expect(searching(), "under the bench").toBe(false);
+      document.elementFromPoint = () => key;
+      press("/", document.body);
+      expect(searching(), "in sight").toBe(true);
+    } finally {
+      Reflect.deleteProperty(document, "elementFromPoint");
+    }
   });
 });

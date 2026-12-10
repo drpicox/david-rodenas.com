@@ -1,4 +1,5 @@
 import { el } from "../../../platform/browser/el";
+import { isCovered } from "../../../platform/browser/isCovered";
 import type { Site } from "../../../platform/content/Site";
 import { chooser } from "./chooser";
 import { isTyping } from "./isTyping";
@@ -73,10 +74,11 @@ export function mountSearch(site: Site): () => void {
   };
   // Heard before anything under it hears the key, so it cannot wait to see whether a bench answered it: a key pressed on a
   // bench is the bench's, as the prompt below holds too. On a blueprint worked full screen, the search would open behind
-  // it, unseen, and Enter there would take the reader off the page.
+  // it, unseen, and Enter there would take the reader off the page — as it would for / pressed anywhere while the bench
+  // stands over the whole window, which the search's own key at the end of the prompt, always in sight, is then under.
   const onABench = (event: KeyboardEvent) => event.target instanceof Element && event.target.closest("[data-bench]") !== null;
   const onKey = (event: KeyboardEvent) => {
-    if (event.key !== "/" || isTyping(event) || event.metaKey || event.ctrlKey || event.altKey || onABench(event)) return;
+    if (event.key !== "/" || isTyping(event) || event.metaKey || event.ctrlKey || event.altKey || onABench(event) || isCovered(key)) return;
     // Taken before the terminal's own listener, which would only type it at the prompt.
     event.preventDefault();
     event.stopImmediatePropagation();

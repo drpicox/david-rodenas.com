@@ -389,7 +389,9 @@ them, which no import states and `benchContract.test.ts` holds of both. A
 key pressed on a bench is the bench's: its root carries `data-bench`, and
 the site's prompt, which takes a letter typed anywhere, leaves alone a key
 pressed there, as it does any key already answered, and so does the search
-that `/` opens anywhere (`searchContract.test.ts`); on the workbench's
+that `/` opens anywhere (`searchContract.test.ts`) — and neither takes a key
+while a bench stands over the whole window, the prompt under it, where what
+was typed would go in unseen (`isCovered`); on the workbench's
 canvas, what a key means is decided once (`keyCommandOf`), and Tab, never
 taken, moves on. The keyboard, once on a bench, stays on it: a menu, a
 panel or a question put away gives it back to what had it (`keyboardBack`),
