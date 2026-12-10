@@ -53,3 +53,8 @@
   margin: 0;
   font-weight: 600;
 }
+
+.app .bp-dial dd.about {
+  font-weight: normal;
+  color: var(--dim);
+}

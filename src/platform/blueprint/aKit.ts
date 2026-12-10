@@ -13,7 +13,7 @@ const nightsNode: NodeKind = {
   summary: "the nights of each year, made up for a test",
   inputs: [
     { name: "from", label: "from", type: "number", initial: 2000, editor: { kind: "number", min: 1990, max: 2030, step: 1 } },
-    { name: "place", label: "place", type: "text", initial: "WU", editor: { kind: "choice", choices: [{ value: "WU", label: "Badalona" }, { value: "X4", label: "el Raval" }] } },
+    { name: "place", label: "place", type: "text", initial: "WU", editor: { kind: "choice", choices: [{ value: "WU", label: "Badalona" }, { value: "X4", label: "el Raval", about: "a station in the old town" }] } },
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: ({ from }) => {

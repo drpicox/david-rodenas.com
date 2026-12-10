@@ -98,7 +98,7 @@ const fetched: NodeKind = {
 };
 const kit = kitOf([...aKit.kinds.values(), fetched], [...aKit.types.values()]);
 /**
- * A dial a slider turns, a table, a column that says what it is, a picture, a table and a figure painted, two
+ * A dial a slider turns, a dial a list turns that says what its value is, a table, a column that says what it is, a picture, a table and a figure painted, two
  * series and their legend, a fitted line, a table with more rows than it shows, a number with its unit and what
  * it is, a change with which way it goes, a picture waiting for a file, a picture with nothing to paint, and a filter that keeps a stretch of years,
  * written as two lists; and a number painted, kept while the file it is drawn from is asked for anew.
@@ -109,7 +109,8 @@ const EVERYTHING: Example = {
   about: "Every picture the display restyles.",
   text: [
     'from = dial "From" value: 2000',
-    "n = nights from: from",
+    'where = dial "Where" value: X4',
+    "n = nights from: from place: where",
     'f = formula table: n name: twice formula: "nights * 2"',
     'bars "Nights a year" table: n',
     'show-table "The nights" table: f rows: 2',

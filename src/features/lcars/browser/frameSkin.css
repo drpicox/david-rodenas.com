@@ -15,6 +15,8 @@
   display: grid;
   flex: 1 1 15rem;
   grid-template-columns: minmax(5rem, auto) minmax(0, 1fr);
+  /* A pad as tall as its own row, where a dial beside it says what its value is on a row more. */
+  align-content: start;
   gap: 0.2rem;
   max-width: 30rem;
   color: #000;
@@ -30,6 +32,14 @@
   border-radius: 999px 0 0 999px;
   background: var(--lc-gold);
   white-space: nowrap;
+}
+
+/* What the value chosen is, under the pad and the list both, in the display's quiet colour. */
+.app .lcars .wb-dial-about {
+  grid-column: 1 / -1;
+  padding: 0 0 0 1rem;
+  color: var(--lc-peach);
+  font-size: 0.8rem;
 }
 
 /* A dial is named where it is chosen on the schematic's text; the little pencil is one more thing than a pad needs. */

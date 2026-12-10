@@ -57,6 +57,15 @@ describe("the board of Nights that do not cool, read without opening anything", 
     expect(painting?.caption).toContain(`, and the straight line fitted from ${line.from} to ${line.to}, ${lineSaid(line, "days")}`);
   });
 
+  it("says under the dial of the kind of day what the kind chosen is: what a torrid night is, and what a frost day is once it is turned to one", async () => {
+    const open = await opened("Nights that do not cool");
+    const kind = () => open.dials().find((dial) => dial.label === "Kind of day");
+    expect(kind()).toMatchObject({ said: "torrid nights", about: "the daily minimum at least 25 °C" });
+    open.write(kind()?.node ?? "", "value", "frost-days", true);
+    await settle();
+    expect(kind()).toMatchObject({ said: "frost days", about: "the daily minimum below 0 °C" });
+  });
+
   it("says its change each decade with its sign, and in words which way it goes: more such nights each decade, or fewer", async () => {
     const open = await opened("Nights that do not cool");
     const perTen = given(open, "trend", "per-ten") as number;

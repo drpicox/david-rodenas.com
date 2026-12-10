@@ -5,6 +5,8 @@ export type Literal = number | string | boolean;
 export interface Choice {
   readonly value: string;
   readonly label: string;
+  /** What it is, in a line, where its name does not say: said under a dial that chooses it. The daily minimum at least 25 °C. */
+  readonly about?: string;
 }
 
 /**

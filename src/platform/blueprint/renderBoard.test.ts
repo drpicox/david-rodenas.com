@@ -13,8 +13,9 @@ const board = (text: string) => {
 describe("a blueprint's board, before any script", () => {
   const html = board(['where = dial "Place" value: X4 @ 0 0', "n = nights place: where @ 300 0", 'bars "Nights a year" table: n @ 600 200', 'readout "Too few" @ 600 0'].join("\n"));
 
-  it("says what each dial is set to", () => {
-    expect(html).toContain('<dl class="bp-dials"><div class="bp-dial"><dt>Place</dt><dd>el Raval</dd></div></dl>');
+  it("says what each dial is set to, and what that is, where the list it is chosen from says", () => {
+    expect(html).toContain('<dl class="bp-dials"><div class="bp-dial"><dt>Place</dt><dd>el Raval</dd><dd class="about">a station in the old town</dd></div></dl>');
+    expect(board(['where = dial "Place" value: WU', "n = nights place: where"].join("\n"))).toContain('<div class="bp-dial"><dt>Place</dt><dd>Badalona</dd></div>');
   });
 
   it("shows every picture under its node's title, over its caption and whose numbers it shows, in the order the text has them", () => {

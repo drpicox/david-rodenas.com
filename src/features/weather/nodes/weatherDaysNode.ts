@@ -1,5 +1,6 @@
 import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import type { Column, Table } from "../../../platform/blueprint/Table";
+import { dayKindSaid } from "../dayKindSaid";
 import { daysPerYear } from "../daysPerYear";
 import { weatherPresets } from "../weatherPresets";
 import { weatherStations } from "../weatherStations";
@@ -30,7 +31,7 @@ export const weatherDaysNode: NodeKind = {
   words: ["temperature", "climate", "heat", "heatwave"],
   inputs: [
     { name: "station", label: "station", type: "text", initial: weatherStations[0]?.code ?? "WU", editor: weatherStationChoice },
-    { name: "kind", label: "kind", type: "text", initial: weatherPresets[0]?.id ?? "torrid-nights", editor: { kind: "choice", choices: weatherPresets.map((preset) => ({ value: preset.id, label: preset.name })) } },
+    { name: "kind", label: "kind", type: "text", initial: weatherPresets[0]?.id ?? "torrid-nights", editor: { kind: "choice", choices: weatherPresets.map((preset) => ({ value: preset.id, label: preset.name, about: dayKindSaid(preset) })) } },
     { name: "threshold", label: "threshold", type: "number", optional: true, editor: { kind: "number", min: -20, max: 60, step: 0.5 }, hint: "moves the kind's own: °C, mm or mm/h" },
     { name: "months", label: "months", type: "text", optional: true, hint: "the months to count in, January being 1, as: 6 7 8; every month when left empty" },
   ],
@@ -49,7 +50,7 @@ export const weatherDaysNode: NodeKind = {
     const columns: Column[] = [
       ...(every ? [{ name: "station", kind: "text" as const, key: true }] : []),
       { name: "year", kind: "number", key: true },
-      { name: "days", kind: "number", about: `${preset.name}: the ${variable.name} ${preset.atLeast ? "at least" : "below"} ${threshold} ${variable.unit}` },
+      { name: "days", kind: "number", about: `${preset.name}: ${dayKindSaid(preset, threshold)}` },
       { name: "measured", kind: "number", about: "the days measured in the months asked" },
       { name: "whole", kind: "text", about: "yes when nearly every day was measured, and the year is over" },
     ];

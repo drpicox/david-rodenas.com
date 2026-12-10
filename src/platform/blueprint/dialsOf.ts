@@ -12,6 +12,8 @@ export interface Dial {
   readonly value: Literal;
   readonly editor: Resolved;
   readonly said: string;
+  /** What the value chosen is, where the list it is chosen from says: the daily minimum at least 25 °C, under torrid nights. */
+  readonly about?: string;
   /** The inputs it is wired into. */
   readonly targets: readonly PinRef[];
 }
@@ -21,7 +23,9 @@ export interface Dial {
  * blueprint's text has them. A dial is turned the way the first input it is
  * wired into is written on the board: a slider for a range, a list for a
  * choice; it is called what it is titled, or else what that input is called,
- * or else what the kit calls a dial.
+ * or else what the kit calls a dial; and says what the value chosen is,
+ * where the list says, so that a reader is not left to guess what torrid
+ * nights are from their name.
  */
 export function dialsOf(blueprint: Blueprint, kit: Kit, read: (path: string) => string, evaluation?: Evaluation): Dial[] {
   const byId = new Map(blueprint.nodes.map((node) => [node.id, node]));
@@ -34,6 +38,7 @@ export function dialsOf(blueprint: Blueprint, kit: Kit, read: (path: string) => 
       const pin = target && kit.kinds.get(target.kind)?.inputs.find((input) => input.name === first.pin);
       const editor: Resolved = target && pin ? resolvedEditor(target, pin, kit, read, evaluation, "board") : { kind: "text" };
       const value = node.values["value"] ?? 0;
-      return { node: node.id, label: node.title ?? pin?.label ?? kit.kinds.get(node.kind)?.title.toLowerCase() ?? "dial", value, editor, said: saidBy(editor, value), targets };
+      const about = editor.kind === "choice" ? editor.choices.find((choice) => choice.value === String(value))?.about : undefined;
+      return { node: node.id, label: node.title ?? pin?.label ?? kit.kinds.get(node.kind)?.title.toLowerCase() ?? "dial", value, editor, said: saidBy(editor, value), ...(about && { about }), targets };
     });
 }

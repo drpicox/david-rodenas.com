@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { coreNodes } from "../../../platform/blueprint/coreNodes";
 import { coreTypes } from "../../../platform/blueprint/coreTypes";
+import { dialsOf } from "../../../platform/blueprint/dialsOf";
+import { evaluateBlueprint } from "../../../platform/blueprint/evaluateBlueprint";
 import { kitOf } from "../../../platform/blueprint/kitOf";
+import { parseBlueprint } from "../../../platform/blueprint/parseBlueprint";
+import { renderBoard } from "../../../platform/blueprint/renderBoard";
 import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import { Pending } from "../../../platform/blueprint/Pending";
 import type { Table } from "../../../platform/blueprint/Table";
@@ -132,6 +137,30 @@ describe("the days of a kind, year by year", () => {
 
   it("says what it counted, in words", () => {
     expect(weatherDaysNode.run({ station: "WU", kind: "frost-days" }, reading(files(false))).said).toBe("frost days: daily minimum < 0 °C");
+  });
+
+  /** Marta, reading the first example off its board, could not tell what a torrid night is: it was said only at the foot of a node, cut off. */
+  it("offers each kind with what it is, to be said under a dial that chooses it, as its days say what they count", () => {
+    const editor = weatherDaysNode.inputs.find((pin) => pin.name === "kind")?.editor;
+    const kind = typeof editor === "function" ? editor(() => "") : editor;
+    const choices = kind?.kind === "choice" ? kind.choices : [];
+    expect(choices.slice(0, 2)).toEqual([
+      { value: "torrid-nights", label: "torrid nights", about: "the daily minimum at least 25 °C" },
+      { value: "tropical-nights", label: "tropical nights", about: "the daily minimum at least 20 °C" },
+    ]);
+    const days = (inputs: Record<string, unknown>) => tableOf(weatherDaysNode, { station: "WU", ...inputs }).columns.find((column) => column.name === "days")?.about;
+    expect([days({ kind: "torrid-nights" }), days({ kind: "torrid-nights", threshold: 22 })]).toEqual(["torrid nights: the daily minimum at least 25 °C", "torrid nights: the daily minimum at least 22 °C"]);
+  });
+
+  it("is said under a dial that chooses it, on the board and in the still, in the words its days are said in", () => {
+    const kit = kitOf([...coreNodes, weatherDaysNode], coreTypes);
+    const { blueprint } = parseBlueprint(['kind = dial "Kind of day" value: frost-days', "days = weather-days station: WU kind: kind", 'bars "Days a year" table: days'].join("\n"), kit);
+    const { read } = reading(files(false));
+    const evaluation = evaluateBlueprint(blueprint, kit, { read });
+    const [dial] = dialsOf(blueprint, kit, read, evaluation);
+    expect(dial).toMatchObject({ said: "frost days", about: "the daily minimum below 0 °C" });
+    expect(tableOf(weatherDaysNode, { station: "WU", kind: "frost-days" }).columns.find((column) => column.name === "days")?.about).toBe(`frost days: ${dial?.about}`);
+    expect(renderBoard(blueprint, kit, evaluation, read)).toContain(`<dt>Kind of day</dt><dd>frost days</dd><dd class="about">${dial?.about}</dd>`);
   });
 });
 

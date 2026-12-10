@@ -433,7 +433,11 @@ decade, from `changesAlong`); the run hands that on with the figure, to
 whatever a wire brings it to as it is (`RunContext.changeOf`), and runs a
 node again where it changed, so that a number on the board says a trend's
 change with its sign and which way it goes, +5.65 days a decade, more each
-decade (`wayOf`), and a count, or a correlation, as it always did.
+decade (`wayOf`), and a count, or a correlation, as it always did. A
+choice may say what it is where its name does not (`Choice.about`, the
+kinds of day saying what each counts, `dayKindSaid`), and a dial that
+chooses it says so under it, on both benches' board and in the still
+(`dialsOf`): torrid nights, the daily minimum at least 25 °C.
 A node held back is held back by the first node back along its wires that
 is not held back itself (`evaluateBlueprint`), and its foot names that one
 by the title a reader knows it by, never the name the text gives it: it

@@ -44,6 +44,17 @@ describe("the dials on a blueprint's board", () => {
     expect(dialsOf(blueprint, { ...aKit, kinds }, () => "")[2]).toMatchObject({ label: "setting", said: "hello" });
   });
 
+  it("say under them what the value chosen is, where the list it is chosen from says", () => {
+    const told = (value: string) => {
+      const kinds = new Map([...aKit.kinds].map(([name, kind]) => [name, name === "nights" ? { ...kind, inputs: kind.inputs.map((pin) => (pin.name === "place" ? { ...pin, editor: { kind: "choice" as const, choices: [{ value: "WU", label: "Badalona" }, { value: "X4", label: "el Raval", about: "in the old town" }] } } : pin)) } : kind]));
+      const { blueprint: chosen } = parseBlueprint([`where = dial value: ${value}`, "nights place: where"].join("\n"), aKit);
+      return dialsOf(chosen, { ...aKit, kinds }, () => "")[0];
+    };
+    expect(told("X4")).toMatchObject({ said: "el Raval", about: "in the old town" });
+    expect(told("WU"), "a value its list says nothing more of").not.toHaveProperty("about");
+    expect(dialsOf(blueprint, aKit, () => "")[1], "a dial that is no choice").not.toHaveProperty("about");
+  });
+
   it("are none, on a blueprint without one", () => {
     const empty: Blueprint = { nodes: [], wires: [] };
     expect(dialsOf(empty, aKit, () => "")).toEqual([]);

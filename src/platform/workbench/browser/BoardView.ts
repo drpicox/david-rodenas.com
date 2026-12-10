@@ -42,8 +42,8 @@ export class BoardView {
   private readonly dials = el("div", { class: "wb-dials" });
   private readonly cards = el("div", { class: "wb-cards" });
   private readonly empty: HTMLElement;
-  /** Each dial, by the node it is: its name, the pen that renames it, and the row it is turned in. */
-  private readonly controls = new Map<string, { element: HTMLElement; name: HTMLElement; rename: HTMLElement; input: InputRow }>();
+  /** Each dial, by the node it is: its name, the pen that renames it, the row it is turned in, and what the value chosen is. */
+  private readonly controls = new Map<string, { element: HTMLElement; name: HTMLElement; rename: HTMLElement; input: InputRow; about: HTMLElement }>();
 
   /**
    * @param phrases the words it says: the canvas's, or those the bench is told
@@ -170,9 +170,12 @@ export class BoardView {
         });
         // The control stands in the dial as if it were one of its own children: the cell is the row's, and lays nothing out.
         const input = new InputRow(el("span", { class: "wb-dial-control" }));
-        kept = { element: el("div", { class: "wb-dial", "data-node": dial.node }, el("span", { class: "wb-dial-head" }, name, rename), input.element), name, rename, input };
+        const about = el("p", { class: "wb-dial-about" });
+        kept = { element: el("div", { class: "wb-dial", "data-node": dial.node }, el("span", { class: "wb-dial-head" }, name, rename), input.element, about), name, rename, input, about };
         this.controls.set(dial.node, kept);
       }
+      kept.about.textContent = dial.about ?? "";
+      kept.about.hidden = dial.about === undefined;
       // A name being written where it stands is the hand's until it lets go.
       if (kept.name.getAttribute("contenteditable") !== "true") kept.name.textContent = dial.label;
       kept.rename.setAttribute("aria-label", `Rename ${dial.label}`);

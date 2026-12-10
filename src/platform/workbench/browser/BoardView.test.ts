@@ -42,6 +42,18 @@ describe("the board beside the canvas", () => {
     expect(turned.splice(0)).toEqual([["where", "X4", true]]);
   });
 
+  it("says under a dial what the value chosen is, where it is told, and changes it where it stands as the dial is turned", () => {
+    const view = board();
+    view.show([{ ...station, about: "in the city's north" }], []);
+    const about = view.element.querySelector(".wb-dial-about");
+    expect([about?.textContent, about?.hasAttribute("hidden")]).toEqual(["in the city's north", false]);
+    view.show([{ ...station, value: "X4", said: "el Raval", about: "in the old town" }], []);
+    expect(view.element.querySelector(".wb-dial-about")).toBe(about);
+    expect(about?.textContent).toBe("in the old town");
+    view.show([station], []);
+    expect([about?.textContent, about?.hasAttribute("hidden")], "nothing, where it is told nothing").toEqual(["", true]);
+  });
+
   it("lets a dial be given a name of its own, written where it stands", () => {
     const view = board();
     view.show([station], []);

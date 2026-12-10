@@ -864,6 +864,12 @@
   display: contents;
 }
 
+/* What the value chosen is, under it: the definition a name like torrid nights leaves a reader to guess. */
+.app .wb-dial-about {
+  margin: 0;
+  line-height: 1.35;
+}
+
 .app .wb-dial select,
 .app .wb-dial input[type="text"],
 .app .wb-dial input[type="number"] {

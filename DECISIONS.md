@@ -47,6 +47,16 @@ brings the figure as it was given, since one made into another type on
 its way is no longer that figure. A count, a mean or a correlation is no
 change, and is said without a sign, as before.
 
+What a torrid night is was said only at the foot of a node, cut off on a
+phone. A dial says under it what the value chosen is, where the list it is
+chosen from says: the daily minimum at least 25 °C, under torrid nights,
+and below 0 °C under frost days once it is turned to them. It is the list's
+to say, a line on each of its values, since a dial knows only the input it
+turns; the kinds of day say it in the same words as the column of days they
+give, from one place, so that the dial and the table cannot disagree. It
+says the kind's own threshold: where a node moves it, its foot and its
+column say where to.
+
 ### How is this worked out?, under every picture of the board (10 December 2026)
 In the study of the blueprints, the third task asked which node works out
 the change each decade, and every reader, at both benches, was taken to the

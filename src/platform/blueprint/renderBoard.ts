@@ -7,7 +7,7 @@ import { type Markup, tag } from "./tag";
 
 /**
  * A blueprint's board, as the page has it before any script: its dials, each
- * saying what it is set to, then every picture its paint nodes made, in the
+ * saying what it is set to, and what that is where its list says, then every picture its paint nodes made, in the
  * order the blueprint's text has them, each under its node's title and over its
  * caption and whose numbers it shows. A picture that could not be made says
  * why, where it would have been: held back by a step before it, which one,
@@ -42,6 +42,6 @@ export function renderBoard(blueprint: Blueprint, kit: Kit, evaluation: Evaluati
       (painting.credits ?? []).length > 0 ? tag("p", { class: "bp-credits" }, `Source: ${(painting.credits ?? []).join(" ")}`) : null,
     );
   });
-  const dialed = dials.length > 0 ? tag("dl", { class: "bp-dials" }, dials.map((dial) => tag("div", { class: "bp-dial" }, tag("dt", {}, dial.label), tag("dd", {}, dial.said)))) : null;
+  const dialed = dials.length > 0 ? tag("dl", { class: "bp-dials" }, dials.map((dial) => tag("div", { class: "bp-dial" }, tag("dt", {}, dial.label), tag("dd", {}, dial.said), dial.about ? tag("dd", { class: "about" }, dial.about) : null))) : null;
   return tag("div", { class: "bp-board" }, dialed, cards).html;
 }
