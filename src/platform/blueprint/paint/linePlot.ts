@@ -2,6 +2,7 @@ import { numberSaid } from "../numberSaid";
 import { type Markup, tag } from "../tag";
 import { fitLine } from "./fitLine";
 import { legendOf } from "./legendOf";
+import { PLOT } from "./PLOT";
 import { plotFrame } from "./plotFrame";
 import { plotSvg } from "./plotSvg";
 import { scaleOf } from "./scaleOf";
@@ -29,7 +30,7 @@ const round = (value: number) => Math.round(value * 10) / 10;
  */
 export function linePlot({ series, x, y, unit, line: fitted }: Lines): Markup {
   const all = [...series.flatMap((line) => line.points), ...(fitted ? [fitted.from, fitted.to] : [])];
-  const frame = plotFrame({ label: x, scale: scaleOf(all.map(([px]) => px)) }, { label: unit ? `${y} (${unit})` : y, scale: scaleOf(all.map(([, py]) => py)) });
+  const frame = plotFrame({ label: x, scale: scaleOf(all.map(([px]) => px)) }, { label: unit ? `${y} (${unit})` : y, scale: scaleOf(all.map(([, py]) => py), { room: fitted ? PLOT.said.room : 0 }) });
   const marks = series.map((line, index) => {
     const steps = line.points.slice(1).map(([px], at) => px - (line.points[at]?.[0] ?? px));
     const usual = steps.length > 0 ? [...steps].sort((a, b) => a - b)[Math.floor(steps.length / 2)] ?? 0 : 0;

@@ -64,6 +64,31 @@ describe("the words of a straight line over the bars", () => {
   });
 });
 
+describe("bars far from zero", () => {
+  it("still stand on it, or they would lie about the size of what they show", () => {
+    const html = barPlot({ categories: ["2023", "2024", "2025"], values: [20, 22, 24], x: "year", y: "days" }).html;
+    expect(/<text class="tick y"[^>]*>([^<]+)<\/text>/.exec(html)?.[1]).toBe("0");
+    const tallest = Number(/<rect class="bar" data-key="bar:2025" x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/.exec(html)?.[1]);
+    const lowest = Number(/<rect class="bar" data-key="bar:2023" x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/.exec(html)?.[1]);
+    expect(lowest / tallest).toBeCloseTo(20 / 24, 2);
+  });
+});
+
+describe("a picture with a straight line over its bars", () => {
+  /** The tallest bar at a round number was drawn at the very top of the frame, leaving the line's words nowhere to stand but across it. */
+  it("keeps a line of its words free over the tallest of them", () => {
+    const fitted = barPlot({ categories: ["2022", "2023", "2024", "2025"], values: [1, 2, 3, 10], x: "year", y: "days", line: { at: [1, 2, 3, 4], said: "+30 days a decade" } }).html;
+    const tallest = Number(/<rect class="bar" data-key="bar:2025" x="[^"]+" y="([^"]+)"/.exec(fitted)?.[1]);
+    expect(tallest - PLOT.pad.top).toBeGreaterThanOrEqual(PLOT.said.away + PLOT.said.line);
+    expect(Number(/<text class="fit-said"[^>]* y="([^"]+)"/.exec(fitted)?.[1])).toBeLessThan(tallest);
+  });
+
+  it("does not, without one", () => {
+    const plain = barPlot({ categories: ["2022", "2023", "2024", "2025"], values: [1, 2, 3, 10], x: "year", y: "days" }).html;
+    expect(Number(/<rect class="bar" data-key="bar:2025" x="[^"]+" y="([^"]+)"/.exec(plain)?.[1])).toBe(PLOT.pad.top);
+  });
+});
+
 describe("a straight line that rises above the bars", () => {
   const fitted = barPlot({ categories: ["2024", "2025"], values: [10, 20], x: "year", y: "days", line: { at: [15, 40], said: "+250 days a decade" } }).html;
 

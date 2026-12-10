@@ -21,15 +21,19 @@ const tidy = (value: number) => Number(value.toPrecision(12));
  * The axis for some values: from a round number below the lowest to one
  * above the highest, ticked at round steps, about five of them. Bars start
  * at zero, or they lie about the size of what they show; a line through the
- * years need not.
+ * years need not. Where words are to stand over the values, it keeps free
+ * above the highest the share of it asked for, less than the whole, going
+ * on a round step at a time until it has.
  */
-export function scaleOf(values: readonly number[], { zero = false, count = 5 }: { readonly zero?: boolean; readonly count?: number } = {}): Scale {
+export function scaleOf(values: readonly number[], { zero = false, count = 5, room = 0 }: { readonly zero?: boolean; readonly count?: number; readonly room?: number } = {}): Scale {
   const finite = values.filter(Number.isFinite);
   let [lowest, highest] = finite.length > 0 ? [Math.min(...finite), Math.max(...finite)] : [0, 1];
   if (zero) [lowest, highest] = [Math.min(0, lowest), Math.max(0, highest)];
   if (lowest === highest) [lowest, highest] = lowest === 0 ? [0, 1] : [lowest - Math.abs(lowest) / 2, highest + Math.abs(highest) / 2];
   const step = niceStep(highest - lowest, count);
-  const [low, high] = [tidy(Math.floor(lowest / step) * step), tidy(Math.ceil(highest / step) * step)];
+  const low = tidy(Math.floor(lowest / step) * step);
+  // The share left above the highest is what the axis rises past it, over all it spans: high − highest ≥ room × (high − low).
+  const high = tidy(Math.ceil((highest - room * low) / (1 - room) / step) * step);
   const ticks: number[] = [];
   for (let tick = low; tick <= high + step / 2; tick += step) ticks.push(tidy(tick));
   return { low, high, ticks, at: (value) => (high > low ? (value - low) / (high - low) : 0.5) };

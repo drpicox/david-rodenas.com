@@ -30,4 +30,14 @@ describe("an axis for some values", () => {
     expect(scaleOf([7]).ticks.length).toBeGreaterThan(1);
     expect([scaleOf([]).low, scaleOf([]).high]).toEqual([0, 1]);
   });
+
+  /** The mean nights of a season ran to 23.97 °C, an axis to 24 drew the last of them at its very top, and the words of the line over them had nowhere to stand but across them. */
+  it("keeps free above the highest value the share of it asked for, going on a round step at a time", () => {
+    expect(scaleOf([20.9, 23.97]).high).toBe(24);
+    const roomy = scaleOf([20.9, 23.97], { room: 1 / 15 });
+    expect([roomy.high, roomy.ticks.at(-1)]).toEqual([25, 25]);
+    expect(1 - roomy.at(23.97)).toBeGreaterThanOrEqual(1 / 15);
+    expect(scaleOf([0, 14], { zero: true, room: 1 / 15 }).high, "as much as is asked, and no step more").toBe(15);
+    expect(scaleOf([0, 33], { zero: true, room: 1 / 15 }).high, "where the round number above leaves room already").toBe(40);
+  });
 });

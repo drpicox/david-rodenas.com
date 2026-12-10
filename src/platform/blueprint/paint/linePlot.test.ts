@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { linePlot } from "./linePlot";
+import { PLOT } from "./PLOT";
 
 describe("lines over a common x", () => {
   const html = linePlot({
@@ -58,5 +59,20 @@ describe("the words of a straight line over the lines", () => {
     const words = Number(/<text class="fit-said"[^>]* y="([^"]+)"/.exec(html)?.[1]);
     const last = Number([...html.matchAll(/<circle class="dot" cx="[^"]+" cy="([^"]+)"/g)].at(-1)?.[1]);
     expect(words).toBeLessThan(last);
+  });
+});
+
+describe("a picture with a straight line over its lines", () => {
+  /** The mean nights of a season ran to 23.97 °C, drawn at the very top of an axis to 24, and the words of the line stood across the points under them. */
+  it("keeps a line of its words free over the highest point, and stands them there", () => {
+    const html = linePlot({ series: [{ name: "tn", points: [[2000, 20], [2001, 21], [2002, 22], [2003, 30]] }], x: "year", y: "tn", line: { from: [2000, 20], to: [2003, 24], said: "+13.3 a decade" } }).html;
+    const highest = Math.min(...[...html.matchAll(/<circle class="dot" cx="[^"]+" cy="([^"]+)"/g)].map((match) => Number(match[1])));
+    expect(highest - PLOT.pad.top).toBeGreaterThanOrEqual(PLOT.said.away + PLOT.said.line);
+    expect(Number(/<text class="fit-said"[^>]* y="([^"]+)"/.exec(html)?.[1])).toBeLessThan(highest);
+  });
+
+  it("does not, without one", () => {
+    const html = linePlot({ series: [{ name: "tn", points: [[2000, 20], [2001, 21], [2002, 22], [2003, 30]] }], x: "year", y: "tn" }).html;
+    expect(Math.min(...[...html.matchAll(/<circle class="dot" cx="[^"]+" cy="([^"]+)"/g)].map((match) => Number(match[1])))).toBe(PLOT.pad.top);
   });
 });

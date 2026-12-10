@@ -11,11 +11,7 @@ export interface Mark {
 }
 
 const round = (value: number) => Math.round(value * 10) / 10;
-/** How far from what is under them the words stand, and how tall a line of them is. */
-const AWAY = 6;
-const LINE = 10;
-/** How wide a letter of them is drawn at the most: as a phone draws them, a picture a third of its size and its words bigger to make up for it. */
-const LETTER = 9;
+const { away: AWAY, line: LINE, letter: LETTER } = PLOT.said;
 const [TOP, BOTTOM] = [PLOT.pad.top, PLOT.height - PLOT.pad.bottom];
 
 /** Where between two points the line crosses a height: the point there. */

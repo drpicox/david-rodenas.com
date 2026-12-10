@@ -1,6 +1,7 @@
 import { numberSaid } from "../numberSaid";
 import { type Markup, tag } from "../tag";
 import { fitLine } from "./fitLine";
+import { PLOT } from "./PLOT";
 import { plotFrame } from "./plotFrame";
 import { plotSvg } from "./plotSvg";
 import { scaleOf } from "./scaleOf";
@@ -33,7 +34,7 @@ export function barPlot({ categories, values, faded = [], x, y, unit, line }: Ba
   // The axis holds the bars, and the line where it rises above them; below them it stops at the axis, which is not stretched to nights there cannot be.
   const floor = Math.min(0, ...measured);
   const above = (line?.at ?? []).filter((value): value is number => value !== null && value > floor);
-  const frame = plotFrame({ label: x, bands: categories }, { label: unit ? `${y} (${unit})` : y, scale: scaleOf([...measured, ...above], { zero: true }) });
+  const frame = plotFrame({ label: x, bands: categories }, { label: unit ? `${y} (${unit})` : y, scale: scaleOf([...measured, ...above], { zero: true, room: line ? PLOT.said.room : 0 }) });
   const width = (frame.band?.width ?? 0) * FILL;
   const bars = values.flatMap((value, index) => {
     if (value === null) return [];
