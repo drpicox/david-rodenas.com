@@ -47,9 +47,23 @@
   gap: 1em 1.4em;
 }
 
+/*
+ * The line, the canvas and the row of what comes next, one under the other.
+ * The line comes after the canvas in the page, and is put above it here: it
+ * is painted after the canvas, so over what scrolls under it, with no
+ * z-index. One would lift it over the site's prompt too, which stands at the
+ * foot of the window over whatever is there; and the menu and the panels a
+ * hand opens on the canvas, which have one, stay over both.
+ */
 .app .wb-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
+
+.app .wb-stage > .wb-signs { grid-row: 1; }
+.app .wb-stage > .wb-canvas { grid-row: 2; }
+.app .wb-stage > .wb-next { grid-row: 3; }
 
 /*
  * The line along the top of the canvas: on its left what was just done, or
@@ -62,7 +76,6 @@
 .app .wb-signs {
   position: sticky;
   top: 0;
-  z-index: 3;
   display: flex;
   gap: 1.2em;
   height: 1.9rem;
@@ -149,8 +162,6 @@
   position: relative;
   height: 28rem;
   overflow: hidden;
-  /* What stands on the canvas, its menu among it, stays under the line held along its top. */
-  isolation: isolate;
   border: 1px solid var(--rule);
   background-color: var(--sunken);
   background-image:
@@ -841,20 +852,13 @@
 }
 
 .app .workbench.full .wb-stage {
-  display: flex;
-  flex-direction: column;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   min-height: 0;
 }
 
 .app .workbench.full .wb-canvas {
-  flex: 1;
   height: auto;
   touch-action: none;
-}
-
-.app .workbench.full .wb-signs,
-.app .workbench.full .wb-next {
-  flex: none;
 }
 
 .app .workbench.full .wb-board {

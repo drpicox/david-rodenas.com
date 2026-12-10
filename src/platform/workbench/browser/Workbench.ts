@@ -150,8 +150,10 @@ export class Workbench implements Bench {
       button("?", "How to use it", () => this.toggleHelp(), "wb-help-button"),
       this.buttons.full,
     );
-    // Marked a bench, so the site's prompt, which takes a letter typed anywhere, leaves the keys pressed here to it.
-    this.element = el("div", { class: "workbench", "data-bench": "workbench" }, bar, this.about, el("div", { class: "wb-main" }, el("div", { class: "wb-stage" }, this.signs.element, this.canvas, this.next.element), this.board.element));
+    // Marked a bench, so the site's prompt, which takes a letter typed anywhere, leaves the keys pressed here to it. The line
+    // along the top of the canvas comes after it, though it is drawn above it: so it is painted over what scrolls under it
+    // with no z-index, which would lift it over the prompt as well, standing at the foot of the window over whatever is there.
+    this.element = el("div", { class: "workbench", "data-bench": "workbench" }, bar, this.about, el("div", { class: "wb-main" }, el("div", { class: "wb-stage" }, this.canvas, this.signs.element, this.next.element), this.board.element));
     // The stylesheet draws a node at the sizes a wire is drawn to: it is told them, so the two cannot drift apart.
     for (const [name, size] of Object.entries(NODE)) this.element.style.setProperty(`--bp-${name}`, `${size}px`);
 
