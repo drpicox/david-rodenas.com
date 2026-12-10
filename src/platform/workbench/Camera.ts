@@ -128,6 +128,20 @@ export class Camera {
     this.panBy(shiftFor(box.x * this.zoom + this.x, (box.x + box.width) * this.zoom + this.x, view.width, margin), shiftFor(box.y * this.zoom + this.y, (box.y + box.height) * this.zoom + this.y, view.height, margin));
   }
 
+  /**
+   * A box of the blueprint looked at to be read: in the middle of the view,
+   * from no further than `least` where it looked from further — on a phone
+   * the whole was fitted so far off that a title was three pixels tall —
+   * and otherwise as near as it was.
+   */
+  lookAt(box: Box, view: View, least: number): void {
+    if (this.zoom < least) {
+      this.zoom = least;
+      this.fitted = false;
+    }
+    this.centre({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, view);
+  }
+
   /** Looking at a point of the blueprint from the middle of the view, as near as it was. */
   centre(point: At, view: View): void {
     this.moveTo(view.width / 2 - point.x * this.zoom, view.height / 2 - point.y * this.zoom);

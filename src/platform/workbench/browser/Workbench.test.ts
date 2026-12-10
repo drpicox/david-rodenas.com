@@ -723,6 +723,69 @@ describe("a blueprint worked on in the page", () => {
     });
   });
 
+  /**
+   * Where the board takes a reader, the node that works a picture out or the
+   * step that holds one back, is to be read there: on a phone a blueprint in
+   * the page, or on the whole window, was fitted so far off that a node's
+   * title was 3 pixels tall, and Marta's third task ended on a node she
+   * could not read.
+   */
+  describe("where the board takes a reader", () => {
+    const fitted = (element: HTMLElement) => {
+      sized(element, 300, 200);
+      (element.querySelector('button[title^="Fit "]') as HTMLButtonElement).click();
+      expect(looking(element).zoom, "fitted as a phone fits it").toBeLessThan(LEGIBLE);
+    };
+    /** Where a node stands in the view: its middle, to a pixel, and how near it is looked at from. */
+    const standing = (element: HTMLElement, id: string, kind: string) => {
+      const view = element.querySelector<HTMLElement>(`.wb-node[data-node="${id}"]`)!;
+      const shape = nodeShapeOf(aKit.kinds.get(kind));
+      const { x, y, zoom } = looking(element);
+      return [zoom, Math.round(x + (Number.parseFloat(view.style.left) + shape.width / 2) * zoom), Math.round(y + (Number.parseFloat(view.style.top) + shape.height / 2) * zoom)];
+    };
+
+    it("looks at the node that works a picture out as near as its title can be read, in the middle of the view", async () => {
+      const { element } = bench('n = nights @ 0 0\nbars "Nights a year" table: n @ 400 0\nt = trend table: n y: nights @ 400 300\nreadout "Each decade" value: t.per-ten @ 800 300');
+      await settle();
+      fitted(element);
+      element.querySelector<HTMLButtonElement>('.bp-card[data-key="card:readout"] .wb-how')!.click();
+      expect(standing(element, "t", "trend")).toEqual([LEGIBLE, 150, 100]);
+    });
+
+    it("looks at the step that holds a picture back as near as its title can be read, in the middle of the view", async () => {
+      const { element } = bench('n = nights @ 0 0\nsome = keep table: n column: year is: at-least value: 2004 @ 300 0\nfit = trend table: some y: nights @ 600 0\nreadout "Each decade" value: fit.per-ten @ 900 0');
+      await settle();
+      fitted(element);
+      element.querySelector<HTMLButtonElement>(".bp-problem button")!.click();
+      expect(element.querySelector(".wb-node.selected")?.getAttribute("data-node")).toBe("fit");
+      expect(standing(element, "fit", "trend")).toEqual([LEGIBLE, 150, 100]);
+    });
+
+    it("stays as near as it is where the canvas is looked at nearer than that", async () => {
+      const { element } = bench('n = nights @ 0 0\nt = trend table: n y: nights @ 400 300\nreadout "Each decade" value: t.per-ten @ 800 300');
+      await settle();
+      sized(element, 600, 400);
+      const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+      canvas.dispatchEvent(new WheelEvent("wheel", { deltaY: -400, ctrlKey: true, clientX: 300, clientY: 200, bubbles: true, cancelable: true }));
+      const near = looking(element).zoom;
+      expect(near).toBeGreaterThan(LEGIBLE);
+      element.querySelector<HTMLButtonElement>('.bp-card[data-key="card:readout"] .wb-how')!.click();
+      expect(standing(element, "t", "trend")).toEqual([near, 300, 200]);
+    });
+
+    it("brings the canvas into the window, gliding there only for a reader who did not ask for less motion", async () => {
+      const glides: (ScrollBehavior | undefined)[] = [];
+      for (const less of [false, true]) {
+        vi.stubGlobal("matchMedia", (query: string) => ({ matches: less && query === "(prefers-reduced-motion: reduce)", media: query }));
+        const { element } = bench('n = nights\nbars "Nights a year" table: n');
+        await settle();
+        element.querySelector<HTMLElement>(".wb-canvas")!.scrollIntoView = (how?: boolean | ScrollIntoViewOptions) => void glides.push(typeof how === "object" ? how.behavior : undefined);
+        element.querySelector<HTMLButtonElement>(".wb-how")!.click();
+      }
+      expect(glides).toEqual(["smooth", "auto"]);
+    });
+  });
+
   it("offers what could come after the chosen node; a click adds it, wired and written, and offers what could come after that", async () => {
     const { element } = bench("n = nights @ 0 0");
     await settle();

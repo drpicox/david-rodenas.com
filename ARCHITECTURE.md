@@ -487,7 +487,9 @@ node and pin is called there, for whatever names them; where a node
 added stands (`spotFor`) — a column to the right of what feeds it, or to the
 left of the input it turns, then down or up to the nearest place where it
 stands on no other (`freeSpot`); and how far the view moves to bring it in
-sight, no further than it has to (`Camera`). What was just done is told to
+sight, no further than it has to (`Camera`), and, for a node the board takes
+a reader to, how near it comes for its title to be read, never further than
+`LEGIBLE` (`Camera.lookAt`). What was just done is told to
 the blueprint open (`OpenBlueprint.tell`), by either bench, and kept until
 the next edit, so a run that ends a moment later does not wipe it. A value
 written by hand is written through it too (`OpenBlueprint.write`), with

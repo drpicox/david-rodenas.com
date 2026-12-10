@@ -140,6 +140,34 @@ describe("where the canvas looks", () => {
     });
   });
 
+  /** Where the board takes a reader, to the node that works a picture out or the step that holds one back: on a phone the whole was fitted so far off that a node's title was 3 pixels tall. */
+  describe("looking at a box to read it", () => {
+    const view = { width: 600, height: 400 };
+
+    it("comes as near as a title can be read, where it looked from further, and has the box in the middle of the view", () => {
+      const camera = new Camera(0, 0, 0.3);
+      camera.fitted = true;
+      camera.lookAt({ x: 1000, y: 500, width: 236, height: 120 }, view, LEGIBLE);
+      expect(camera.zoom).toBe(LEGIBLE);
+      expect(seenAt(camera, 300, 200)).toEqual({ x: 1118, y: 560 });
+      expect(camera.fitted, "no longer as Fit left it").toBe(false);
+    });
+
+    it("is no longer as Fit left it once it comes nearer, though the box stood in the middle of the view already", () => {
+      const camera = new Camera(300, 200, 0.3);
+      camera.fitted = true;
+      camera.lookAt({ x: -50, y: -50, width: 100, height: 100 }, view, LEGIBLE);
+      expect([camera.x, camera.y, camera.zoom, camera.fitted]).toEqual([300, 200, LEGIBLE, false]);
+    });
+
+    it("stays as near as it is, from there or nearer, the box in the middle of the view", () => {
+      const camera = new Camera(10, 20, 1.5);
+      camera.lookAt({ x: 100, y: 100, width: 200, height: 100 }, view, LEGIBLE);
+      expect(camera.zoom).toBe(1.5);
+      expect(camera.toWorld(300, 200)).toEqual({ x: 200, y: 150 });
+    });
+  });
+
   it("centres a point of the blueprint in the view, as near as it was", () => {
     const camera = new Camera(5, 5, 0.5);
     camera.centre({ x: 400, y: 200 }, { width: 600, height: 400 });

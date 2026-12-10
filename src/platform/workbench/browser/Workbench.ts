@@ -704,14 +704,19 @@ export class Workbench implements Bench {
     this.signs.point(kind.role === "dial" ? this.phrases.turns(node.title ?? this.phrases.bench.thisDial, into) : this.phrases.comesFrom(node.title ?? kind.title, kind.title));
   }
 
-  /** A node chosen and brought into the middle of the view, and the canvas into the window, where it may stand a screen above the board: where the board takes a reader. */
+  /**
+   * A node chosen and brought into the middle of the view, from where its
+   * title can be read, and the canvas into the window, where it may stand a
+   * screen above the board: where the board takes a reader. Without a glide
+   * for a reader who asked for less motion.
+   */
   private bringIn(id: string): boolean {
     const box = this.scene.around([id]);
     if (!box) return false;
     this.choose([id]);
-    this.camera.centre({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, this.canvas.getBoundingClientRect());
+    this.camera.lookAt(box, this.canvas.getBoundingClientRect(), LEGIBLE);
     this.applyCamera();
-    this.canvas.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    this.canvas.scrollIntoView?.({ block: "nearest", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     return true;
   }
 

@@ -37,6 +37,13 @@ the picture's own node, as pointing at the picture does. Two readers
 pressed the number itself, expecting it to answer; it does not yet, since a
 number is also read, chosen and copied, and the button says what it does.
 
+Where the board takes a reader, the node that works a picture out or the
+step that holds one back, it is looked at in the middle of the view from no
+further than its title can be read (`LEGIBLE`), and from as near as it was
+where that was nearer: on Marta's phone the canvas in the page was fitted at
+a quarter, and a title was three pixels tall. The canvas is brought into the
+window without a glide for a reader who asked for less motion.
+
 ### A table is chosen, never written by hand (10 December 2026)
 The LCARS display offered a field for every input nothing fed, a table's
 among them, and in the study of the blueprints Jordi typed into it the name
