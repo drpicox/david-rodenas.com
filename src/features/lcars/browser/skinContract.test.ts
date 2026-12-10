@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
 import type { Example } from "../../../platform/blueprint/examplesOf";
+import { kitOf } from "../../../platform/blueprint/kitOf";
+import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
 import { LcarsConsole } from "./LcarsConsole";
 
@@ -20,7 +22,7 @@ import { LcarsConsole } from "./LcarsConsole";
  * the stylesheets set as well would lose to the one on the element, unseen.
  */
 
-// In a page made by jsdom, import.meta.url is the page's address: the folders are found from this file's own.
+// Not from import.meta.url: in a page made by jsdom, Vite makes new URL(…, import.meta.url) an address on the page, which node's files refuse.
 const FEATURE = join(__dirname, "..");
 const BLUEPRINTS = join(__dirname, "../../../platform/blueprint/blueprint.css");
 
@@ -37,40 +39,81 @@ const display = sheetsIn(FEATURE).map(read).join("\n");
 
 const selectorsOf = (css: string) =>
   [...css.matchAll(/([^{};]+)\{/g)].map((found) => (found[1] ?? "").trim()).filter((selector) => !selector.startsWith("@") && !/^(from|to|[\d.]+%)$/.test(selector));
-/** The frame's classes a stylesheet's selectors name: the workbench's, wb-, and the blueprints', bp-. */
-const frameClassesOf = (css: string) => new Set(selectorsOf(css).flatMap((selector) => [...selector.matchAll(/\.((?:wb|bp)-[\w-]+)/g)].map((found) => found[1] ?? "")));
+/**
+ * What each rule of the display that names the frame's markup asks of it: the
+ * selector from the frame's first class on — the workbench's, wb-, or the
+ * blueprints', bp- — without what a reader does to it or what is drawn beside
+ * it (:hover, ::before), which no markup carries, nor what it tells apart
+ * (:not(), [aria-pressed]), which a rule may meet in a state not shown here.
+ */
+const FRAME_RULES = [
+  ...new Set(
+    selectorsOf(display)
+      .flatMap((list) => list.split(/,(?![^(]*\))/))
+      .flatMap((selector) => {
+        const bare = selector.replace(/\[[^\]]*\]/g, "").replace(/::?[\w-]+(?:\((?:[^()]|\([^()]*\))*\))?/g, "");
+        const from = bare.search(/\.(?:wb|bp)-/);
+        return from < 0 ? [] : [bare.slice(from).trim()];
+      }),
+  ),
+];
 const setIn = (css: string, prefix: string) => new Set([...css.matchAll(new RegExp(`(${prefix}[\\w-]+)\\s*:`, "g"))].map((found) => found[1] ?? ""));
 const readIn = (css: string, prefix: string) => new Set([...css.matchAll(new RegExp(`var\\(\\s*(${prefix}[\\w-]+)`, "g"))].map((found) => found[1] ?? ""));
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
-/** A dial a slider turns, a table, a column that says what it is, a picture, a table and a figure painted, and a picture with nothing to paint. */
+/** A number kept in a file that never comes, so that what is drawn from it waits. */
+const NEVER = "/data/never.txt";
+const fetched: NodeKind = {
+  name: "fetched",
+  title: "Fetched",
+  role: "source",
+  shelf: "Test",
+  summary: "a number kept in a file",
+  inputs: [],
+  outputs: [{ name: "value", label: "value", type: "number" }],
+  run: (_inputs, { read }) => ({ outputs: { value: Number(read(NEVER)) } }),
+};
+const kit = kitOf([...aKit.kinds.values(), fetched], [...aKit.types.values()]);
+/**
+ * A dial a slider turns, a table, a column that says what it is, a picture, a table and a figure painted, two
+ * series and their legend, a fitted line, a table with more rows than it shows, a number with its unit and what
+ * it is, a picture waiting for a file, and a picture with nothing to paint.
+ */
 const EVERYTHING: Example = {
   title: "Everything",
   slug: "everything",
-  about: "",
+  about: "Every picture the display restyles.",
   text: [
     'from = dial "From" value: 2000',
     "n = nights from: from",
     'f = formula table: n name: twice formula: "nights * 2"',
     'bars "Nights a year" table: n',
-    'show-table "The nights" table: f',
-    'readout "One" value: 1',
+    'show-table "The nights" table: f rows: 2',
+    'lines "Both" table: f x: "year" y: "nights" and: "twice"',
+    'scatter "Against twice" table: f',
+    'readout "One" value: 1 unit: "night" about: "the first"',
+    "w = fetched",
+    'readout "Waiting" value: w',
     'bars "Nothing yet"',
   ].join("\n"),
 };
 const BARS: Example = { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" };
 
-/** The display with a blueprint on it, opened as a reader opens it, and every class and property written on anything it showed on the way. */
-async function shown(): Promise<{ classes: Set<string>; properties: Set<string> }> {
-  const bench = new LcarsConsole({ kit: aKit, files: new FilesInBrowser(async () => ""), examples: [EVERYTHING, BARS], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+/** What a test has shown, to stop once it is done: a display keeps working, and listening to the window, until it is stopped. */
+const benches: LcarsConsole[] = [];
+/** The display with a blueprint on it, opened as a reader opens it, and every rule of the frame's it met and property written on anything it showed on the way. */
+async function shown(): Promise<{ met: Set<string>; properties: Set<string> }> {
+  const files = new FilesInBrowser((path) => (path === NEVER ? new Promise<string>(() => {}) : Promise.resolve("")));
+  const bench = new LcarsConsole({ kit, files, examples: [EVERYTHING, BARS], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+  benches.push(bench);
   document.body.replaceChildren(bench.element);
   bench.wake();
   await settle();
-  const classes = new Set<string>();
+  const met = new Set<string>();
   const properties = new Set<string>();
   const look = () => {
+    for (const rule of FRAME_RULES) if (document.querySelector(rule)) met.add(rule);
     for (const element of document.querySelectorAll<HTMLElement>("*")) {
-      for (const name of element.classList) classes.add(name);
       for (let at = 0; at < (element.style?.length ?? 0); at += 1) properties.add(element.style.item(at));
     }
   };
@@ -95,7 +138,7 @@ async function shown(): Promise<{ classes: Set<string>; properties: Set<string> 
   press('button[title^="The blueprint as text"]');
   key("Escape");
   press('button[title^="How"]');
-  return { classes, properties };
+  return { met, properties };
 }
 
 describe("the display's look, and the frame it restyles", () => {
@@ -105,21 +148,24 @@ describe("the display's look, and the frame it restyles", () => {
     Element.prototype.scrollIntoView ??= () => {};
   });
   afterEach(() => {
+    for (const bench of benches.splice(0)) bench.stop();
     document.body.replaceChildren();
     vi.restoreAllMocks();
   });
 
-  it("restyles only classes of the frame the display shows: on its board, in the menu of kinds, the page's blueprints, the text, the help, or a look at what a module gives", async () => {
-    const { classes } = await shown();
-    const restyled = [...frameClassesOf(display)];
-    expect(restyled.filter((name) => !classes.has(name)), "classes the display's stylesheets restyle and nothing shows").toEqual([]);
-    expect(restyled.length).toBeGreaterThan(20);
+  it("restyles only what the frame shows: each of its rules that names the frame's markup meets something on its board, in the menu of kinds, the page's blueprints, the text, the help, or a look at what a module gives", async () => {
+    const { met } = await shown();
+    expect(FRAME_RULES.filter((rule) => !met.has(rule)), "a rule of the display's restyles what the frame no longer writes: follow the frame's new name, or show here what writes it").toEqual([]);
+    expect(FRAME_RULES).toEqual(expect.arrayContaining([".wb-examples li button.current", ".bp-plot .legend text", ".bp-card.waiting .bp-problem"]));
   });
 
   it("gives again every colour the blueprints give what flows and what a node is for, and none they no longer give, since its glass is black whatever the page's paper", () => {
     const given = setIn(read(BLUEPRINTS), "--bp-");
     const givenAgain = setIn(display, "--bp-");
-    expect({ notGivenAgain: [...given].filter((name) => !givenAgain.has(name)), noLongerGiven: [...givenAgain].filter((name) => !given.has(name)) }).toEqual({ notGivenAgain: [], noLongerGiven: [] });
+    expect(
+      { notGivenAgain: [...given].filter((name) => !givenAgain.has(name)), noLongerGiven: [...givenAgain].filter((name) => !given.has(name)) },
+      "give the display's own value of each colour the blueprints give, in its stylesheets, and none they do not",
+    ).toEqual({ notGivenAgain: [], noLongerGiven: [] });
     expect(given.size).toBeGreaterThan(10);
   });
 
@@ -132,7 +178,7 @@ describe("the display's look, and the frame it restyles", () => {
       setByNothing: [...wanted].filter((name) => !bySheets.has(name) && !onTheDisplay.has(name)),
       // An inline property wins over any rule, so the stylesheets' own would never be seen.
       setTwice: [...onTheDisplay].filter((name) => bySheets.has(name)),
-    }).toEqual({ setByNothing: [], setTwice: [] });
+    }, "set each property the display reads once: in its stylesheets, or on the element by the console or the schematic").toEqual({ setByNothing: [], setTwice: [] });
     expect([...onTheDisplay]).toEqual(expect.arrayContaining(["--lc-pad", "--lc-step", "--lc-from"]));
   });
 });

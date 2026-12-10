@@ -74,9 +74,10 @@ writes, read from the classes each box spells out in its source, which is a
 reading and not a proof: classes a box only puts together from parts are
 not seen, and a word the frame says anywhere is taken for a class it may
 write, as `.planet.grown` shows, which stands with the world all the same.
-`skinContract.test.ts` holds
-that the LCARS display restyles only classes of the frame it shows, and
-gives again every colour the blueprints give.
+`skinContract.test.ts` holds that each rule of the LCARS display that
+names the frame's markup still meets something the frame shows, renamed
+classes, a legend's or the page's blueprint open now, included, and that
+it gives again every colour the blueprints give.
 
 ### Chrome is started one way, and a change is looked at in it (10 December 2026)
 A change a reader sees is looked at before it is committed, and the Chrome
