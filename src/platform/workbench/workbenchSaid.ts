@@ -30,7 +30,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     ],
     [
       `＋ on ${wire.a}`,
-      `puts ${node.a} in after what the ${wire.one} carries, offering only what takes that. It stands halfway along every ${wire.one} out of the ${node.one} chosen, along the ${wire.one} chosen and along ${wire.a} pointed at. A step that changes nothing yet, a filter keeping every row, goes into the chain, and whatever read what the ${wire.one} carries reads it; anything else stands beside it, ${wire.done} ${wire.from} the same place.`,
+      `puts ${node.a} in after what the ${wire.one} carries, offering only what takes that. It stands halfway along every ${wire.one} out of the ${node.one} chosen, along the ${wire.one} chosen and along ${wire.a} pointed at, but on none ${wire.outOf} ${dial.a}, which is ${wire.done} by hand ${wire.into} what it ${dial.does}. A step that changes nothing yet, a filter keeping every row, goes into the chain, and whatever read what the ${wire.one} carries reads it; anything else stands beside it, ${wire.done} ${wire.from} the same place.`,
     ],
     [`Press ${output.a}'s name`, "to look at what it gives: a table's first rows, and what its columns are."],
     [`Drag from ${pin.a}`, `to ${wire.verb} it: let go on another ${pin.one}, or in empty space to choose what comes next.`],
@@ -139,6 +139,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     choosingAfter: (title: string) => `Choose what comes after ${title}, typing to narrow it; Escape closes the menu.`,
     choosingNext: `Choose what comes next, typing to narrow it; Escape lets the ${wire.one} go.`,
     wireChosen: `${first(wire.a)} chosen: ＋ on it puts ${node.a} in after what it carries; Delete takes it away; or drag its end off the ${input.one} it goes into.`,
+    /** A wire chosen out of a dial, which a hand wires into what it turns: no ＋ stands on it, so none is spoken of. */
+    dialWireChosen: `${first(wire.a)} chosen: Delete takes it away; or drag its end off the ${input.one} it goes into.`,
 
     // ---- what is under the pointer
 

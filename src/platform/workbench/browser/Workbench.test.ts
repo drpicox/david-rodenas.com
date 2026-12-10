@@ -1138,6 +1138,14 @@ describe("a blueprint worked on in the page", () => {
       expect([plusesSaid(element), status(element)]).toEqual([["Put a node in after Nights, on the wire into Trend"], workbenchSaid.wireChosen]);
     });
 
+    /** What the review of the ＋ found: the wire of the Station dial chosen, the line said ＋ on it puts a node in, and no ＋ stood there. */
+    it("stands on no wire out of a dial, chosen, and the line then speaks of none", async () => {
+      const { element } = bench(CHAIN);
+      await settle();
+      chooseWire(element, "n\u0000place");
+      expect([plusesSaid(element), status(element)]).toEqual([[], workbenchSaid.dialWireChosen]);
+    });
+
     /**
      * What a finger did on a phone: a tap on a wire at its middle chose it, the
      * ＋ was drawn there under the finger before it lifted, and the click that
