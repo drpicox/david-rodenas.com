@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../platform/blueprint/aKit";
 import { nodeShapeOf } from "../../platform/blueprint/nodeShapeOf";
 import { blueprintKitOf } from "../../platform/plugin/blueprintKitOf";
@@ -76,101 +76,231 @@ function wordsOf_(root: Element): string[] {
   return [...named, ...shown].filter((words) => words.trim() !== "");
 }
 
-/** Everything the workbench on a page says, as a hand goes over it: opened, run, a node chosen, every pin pointed at, the menu, the panels, a value put on the board, wires drawn where they cannot go, Undo, a node taken away, a picture added with nothing to paint, the whole window. */
-async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [string, string])[]> {
-    const host = document.createElement("div");
-    host.className = "app";
-    host.dataset["app"] = "blueprint";
-    host.dataset["source"] = "## Nights\n# The nights of each year, and a picture of them.\nn = nights @ 0 0\nb = bars table: n @ 400 0\n\n## Alone\n# The nights alone.\nm = nights @ 0 0";
-    document.body.append(host);
-    mountWorkbench(aKit, isOn, () => undefined, () => wordsOf(allFeatures, isOn))(host);
-    const bench = host.querySelector<HTMLElement>(".workbench")!;
-    const canvas = bench.querySelector<HTMLElement>(".wb-canvas")!;
-    const heard: (readonly [string, string])[] = [];
-    const listen = (what: string) => heard.push(...wordsOf_(bench).map((words) => [what, words] as const));
-    const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
-    const Pointer = (window.PointerEvent ?? MouseEvent) as typeof MouseEvent;
-    const pointAt = (element: Element | null | undefined) => element?.dispatchEvent(new Event("pointerover", { bubbles: true }));
-    const click = (title: string) => bench.querySelector<HTMLElement>(`button[title^="${title}"]`)!.click();
-    const key = (name: string, extra: KeyboardEventInit = {}) => canvas.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...extra }));
-    const kindOf = (node: string) => plainKitOf(aKit).kinds.get(bench.querySelector(`.wb-node[data-node="${node}"]`)?.className.includes("wb-role-paint") ? "bars" : bench.querySelector(`.wb-node[data-node="${node}"]`)?.className.includes("wb-role-dial") ? "dial" : "nights");
-    const pinAt = (node: string, pin: string, side: "inputs" | "outputs") => {
-      const view = bench.querySelector<HTMLElement>(`.wb-node[data-node="${node}"]`)!;
-      const at = nodeShapeOf(kindOf(node))[side].get(pin)!;
-      return { clientX: Number.parseFloat(view.style.left) + at.x, clientY: Number.parseFloat(view.style.top) + at.y };
-    };
-    const drag = (from: [string, string, "inputs" | "outputs"], to: [string, string, "inputs" | "outputs"], extra: MouseEventInit = {}) => {
-      const [start, end] = [pinAt(...from), pinAt(...to)];
-      bench.querySelector(`.wb-node[data-node="${from[0]}"] .wb-pin[data-pin="${from[1]}"][data-side="${from[2].slice(0, -1)}"]`)!.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0, ...start, ...extra }));
-      canvas.dispatchEvent(new Pointer("pointermove", { bubbles: true, ...end }));
-      listen(`dragging ${from.join(".")} to ${to.join(".")}`);
-      canvas.dispatchEvent(new Pointer("pointerup", { bubbles: true, ...end }));
-      listen(`dropped ${from.join(".")} on ${to.join(".")}`);
-    };
-    const choose = (node: string) => {
-      const view = bench.querySelector<HTMLElement>(`.wb-node[data-node="${node}"]`)!;
-      const at = { clientX: Number.parseFloat(view.style.left) + 20, clientY: Number.parseFloat(view.style.top) + 10 };
-      view.querySelector(".wb-head")!.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0, ...at }));
-      canvas.dispatchEvent(new Pointer("pointerup", { bubbles: true, ...at }));
-    };
+/**
+ * The page's blueprints a hand goes over: one with a node of every sort the
+ * workbench speaks of — a source, a picture, a statistic that gives numbers,
+ * two filters one dial turns, a dial no one has named, a kind there is none
+ * of — and one that paints nothing.
+ */
+const SOURCE = [
+  "## Nights",
+  "# The nights of each year, and what is made of them.",
+  "n = nights @ 0 0",
+  "b = bars table: n @ 400 0",
+  "t = trend table: n @ 400 300",
+  'k = keep "Some years" table: n column: year is: at-least value: w @ 400 600',
+  'o = keep "The others" table: n column: year is: at-least value: w @ 400 900',
+  'w = dial "From" value: 2001 @ -400 600',
+  "v = dial value: 3 @ -400 900",
+  "u = weather @ 800 900",
+  "",
+  "## Alone",
+  "# The nights alone.",
+  "m = nights @ 0 0",
+].join("\n");
+/** The kind of each of its nodes, for where their pins are drawn; one added by hand is known by its role. */
+const KINDS: Readonly<Record<string, string>> = { n: "nights", b: "bars", t: "trend", k: "keep", o: "keep", w: "dial", v: "dial" };
+type End = readonly [node: string, pin: string, side: "inputs" | "outputs"];
+const Pointer = (window.PointerEvent ?? MouseEvent) as typeof MouseEvent;
+const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
 
-    listen("opened");
-    await settle();
-    listen("run");
-    choose("n");
-    listen("Nights chosen");
-    for (const pin of bench.querySelectorAll(".wb-pin, .wb-head")) {
-      pointAt(pin);
-      listen("pointed at");
-    }
-    bench.querySelector<HTMLElement>('.wb-node[data-node="n"] .wb-peek')!.click();
-    listen("its table looked at");
-    key("Escape");
-    click("Add a");
-    for (const _ of bench.querySelectorAll(".wb-menu [role=option]")) {
-      listen("the menu");
-      bench.querySelector(".wb-menu")!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
-    }
-    bench.querySelector(".wb-menu")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    for (const panel of ["Help", "The blueprint as text", "Open another"]) {
-      click(panel);
-      listen(panel);
-      click(panel);
-    }
-    bench.querySelector<HTMLElement>('.wb-node[data-node="n"] .wb-promote')!.click();
-    await settle();
-    listen("a value promoted");
-    for (const each of bench.querySelectorAll(".wb-dial, .bp-card")) {
-      pointAt(each);
-      listen("its answers pointed at");
-    }
-    const dial = [...bench.querySelectorAll<HTMLElement>(".wb-node.wb-role-dial")].map((view) => view.dataset["node"] ?? "")[0]!;
-    drag(["n", "table", "outputs"], ["n", "from", "inputs"]);
-    drag(["n", "table", "outputs"], [dial, "value", "inputs"]);
-    drag(["n", "table", "outputs"], ["b", "table", "inputs"], { altKey: true });
-    key("z", { ctrlKey: true });
-    listen("undone");
-    key("z", { ctrlKey: true, shiftKey: true });
-    listen("done again");
-    choose("b");
-    key("Delete");
-    listen("taken away");
-    click("Add a");
-    const search = bench.querySelector<HTMLInputElement>(".wb-menu input")!;
-    search.value = "chart";
-    search.dispatchEvent(new Event("input"));
-    search.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    await settle();
-    listen("a picture added with nothing to paint");
-    click("Full screen");
-    listen("the whole window");
-
-    return heard;
+/** A workbench on a page of those blueprints, in the words a flag asks for, and what it says, heard wherever a hand has been. */
+function mounted(isOn: (flag: string) => boolean) {
+  const host = document.createElement("div");
+  host.className = "app";
+  host.dataset["app"] = "blueprint";
+  host.dataset["source"] = SOURCE;
+  document.body.append(host);
+  mountWorkbench(aKit, isOn, () => undefined, () => wordsOf(allFeatures, isOn))(host);
+  const bench = host.querySelector<HTMLElement>(".workbench")!;
+  const heard: (readonly [string, string])[] = [];
+  const listen = (what: string) => heard.push(...wordsOf_(bench).map((words) => [what, words] as const));
+  return { bench, heard, listen };
 }
+
+/**
+ * Everything the workbench says, as a hand goes over it: opened, run, a node
+ * chosen and every pin pointed at, the menu, the panels, a value put on the
+ * board and the board pointed at, a number offered as what comes next and
+ * taken, a filter given another column its dial cannot follow, wires drawn
+ * where they cannot go, Undo, a node taken away, what a node with nothing to
+ * work on gives, a picture with nothing to paint, a wire drawn, chosen and
+ * taken away, a wire let go in empty space and what comes next taken,
+ * another example, which paints nothing, and the whole window.
+ */
+async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [string, string])[]> {
+  const { bench, heard, listen } = mounted(isOn);
+  const canvas = bench.querySelector<HTMLElement>(".wb-canvas")!;
+  const node = (id: string) => bench.querySelector<HTMLElement>(`.wb-node[data-node="${id}"]`)!;
+  const pointAt = (element: Element | null | undefined) => element?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+  const click = (title: string) => bench.querySelector<HTMLElement>(`button[title^="${title}"]`)!.click();
+  const key = (name: string, extra: KeyboardEventInit = {}) => canvas.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...extra }));
+  const inMenu = (name: string) => bench.querySelector(".wb-menu input")!.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true }));
+  /** Where a point of the blueprint is drawn on the canvas, as it is looked at now. */
+  const onScreen = (x: number, y: number) => {
+    const [dx = 0, dy = 0, zoom = 1] = (/translate\((-?[\d.e-]+)px, (-?[\d.e-]+)px\) scale\(([\d.e-]+)\)/.exec(bench.querySelector<HTMLElement>(".wb-world")!.style.transform) ?? []).slice(1).map(Number);
+    return { clientX: dx + x * zoom, clientY: dy + y * zoom };
+  };
+  const placed = (id: string, x: number, y: number) => onScreen(Number.parseFloat(node(id).style.left) + x, Number.parseFloat(node(id).style.top) + y);
+  const pinAt = ([id, pin, side]: End) => {
+    const at = nodeShapeOf(aKit.kinds.get(KINDS[id] ?? (node(id).className.includes("wb-role-paint") ? "bars" : "dial")))[side].get(pin)!;
+    return placed(id, at.x, at.y);
+  };
+  /** A wire drawn out of a pin, onto another or into empty space, heard while it is held and once it is let go. */
+  const drag = (from: End, to: End | "empty space", extra: MouseEventInit = {}) => {
+    const start = pinAt(from);
+    const end = to === "empty space" ? { clientX: start.clientX + 3000, clientY: start.clientY + 3000 } : pinAt(to);
+    const onto = to === "empty space" ? to : to.join(".");
+    node(from[0]).querySelector(`.wb-pin[data-pin="${from[1]}"][data-side="${from[2].slice(0, -1)}"]`)!.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0, ...start, ...extra }));
+    canvas.dispatchEvent(new Pointer("pointermove", { bubbles: true, ...end }));
+    listen(`dragging ${from.join(".")} to ${onto}`);
+    canvas.dispatchEvent(new Pointer("pointerup", { bubbles: true, ...end }));
+    listen(`dropped ${from.join(".")} on ${onto}`);
+  };
+  const choose = (id: string) => {
+    const at = placed(id, 20, 10);
+    node(id).querySelector(".wb-head")!.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0, ...at }));
+    canvas.dispatchEvent(new Pointer("pointerup", { bubbles: true, ...at }));
+  };
+  const wireInto = (id: string, pin: string) => [...bench.querySelectorAll<SVGElement>(".wb-wire-hit")].find((path) => path.dataset["to"] === `${id}\u0000${pin}`)!;
+
+  listen("opened");
+  await settle();
+  listen("run");
+  choose("n");
+  listen("Nights chosen");
+  for (const pin of bench.querySelectorAll(".wb-pin, .wb-head")) {
+    pointAt(pin);
+    listen("pointed at");
+  }
+  node("n").querySelector<HTMLElement>(".wb-peek")!.click();
+  listen("its table looked at");
+  key("Escape");
+  click("Add a");
+  for (const _ of bench.querySelectorAll(".wb-menu [role=option]")) {
+    listen("the menu");
+    bench.querySelector(".wb-menu")!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+  }
+  bench.querySelector(".wb-menu")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  for (const panel of ["Help", "The blueprint as text", "Open another"]) {
+    click(panel);
+    listen(panel);
+    click(panel);
+  }
+  node("n").querySelector<HTMLElement>(".wb-promote")!.click();
+  await settle();
+  listen("a value promoted");
+  for (const each of bench.querySelectorAll(".wb-dial, .bp-card")) {
+    pointAt(each);
+    listen("its answers pointed at");
+  }
+  choose("t");
+  listen("the trend chosen");
+  bench.querySelector<HTMLElement>(".wb-next button")!.click();
+  await settle();
+  listen("a number of it taken from what comes next");
+  const column = [...node("k").querySelectorAll(".wb-row.wb-in")].find((row) => row.querySelector('.wb-pin[data-pin="column"]'))!.querySelector("select")!;
+  column.value = "nights";
+  column.dispatchEvent(new Event("change", { bubbles: true }));
+  listen("a filter given another column");
+  drag(["n", "table", "outputs"], ["n", "from", "inputs"]);
+  drag(["n", "table", "outputs"], ["w", "value", "inputs"]);
+  drag(["n", "table", "outputs"], ["b", "table", "inputs"], { altKey: true });
+  key("z", { ctrlKey: true });
+  listen("undone");
+  key("z", { ctrlKey: true, shiftKey: true });
+  listen("done again");
+  choose("b");
+  key("Delete");
+  listen("taken away");
+  await settle();
+  node("t").querySelector<HTMLElement>(".wb-peek")!.click();
+  listen("what a node given nothing to work on gives looked at");
+  key("Escape");
+  click("Add a");
+  const search = bench.querySelector<HTMLInputElement>(".wb-menu input")!;
+  search.value = "chart";
+  search.dispatchEvent(new Event("input"));
+  inMenu("Enter");
+  await settle();
+  listen("a picture added with nothing to paint");
+  const lone = bench.querySelector<HTMLElement>(".wb-node.selected")!.dataset["node"]!;
+  drag(["n", "table", "outputs"], [lone, "table", "inputs"]);
+  pointAt(wireInto(lone, "table"));
+  listen("a wire pointed at");
+  wireInto(lone, "table").dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0 }));
+  canvas.dispatchEvent(new Pointer("pointerup", { bubbles: true, button: 0 }));
+  listen("a wire chosen");
+  key("Delete");
+  listen("the wire chosen taken away");
+  drag(["n", "table", "outputs"], "empty space");
+  inMenu("Enter");
+  await settle();
+  listen("what comes next taken");
+  click("Open another");
+  [...bench.querySelectorAll<HTMLElement>(".wb-examples button")].find((button) => button.querySelector("strong")?.textContent === "Alone")!.click();
+  await settle();
+  listen("another opened, which paints nothing");
+  click("Full screen");
+  listen("the whole window");
+
+  return heard;
+}
+
+/** What the workbench says to fingers, which scroll the page over a canvas in it: on the page, on an empty canvas, and on the whole window. */
+async function heardUnderFingers(isOn: (flag: string) => boolean): Promise<(readonly [string, string])[]> {
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
+  const { bench, heard, listen } = mounted(isOn);
+  listen("opened under fingers");
+  await settle();
+  bench.querySelector<HTMLElement>(".wb-work-on")!.click();
+  listen("worked on with fingers, on the whole window");
+  return heard;
+}
+
+/**
+ * Where the hands reach the workbench's sentences that name a part of a
+ * blueprint, and what is heard there, in plain words and in the canvas's:
+ * the walk is known to reach each, so that one said there in the canvas's
+ * words under the flag is heard.
+ */
+const REACHED: readonly { readonly at: string; readonly plain: string; readonly canvas: string }[] = [
+  { at: "opened", plain: "Drag a dot to connect it; drop a connection in empty space to add what comes next. Double-click the drawing to add a box.", canvas: "Drag a pin to wire it; drop a wire in empty space to add what comes next. Double-click the canvas to add a node." },
+  { at: "opened", plain: "There is no kind of box called weather.", canvas: "There is no kind of node called weather." },
+  { at: "run", plain: "there is no kind of box called weather", canvas: "there is no kind of node called weather" },
+  { at: "run", plain: "among the answers: 2001", canvas: "on the board: 2001" },
+  { at: "the menu", plain: "Choose a box, typing to narrow it; Escape closes the menu.", canvas: "Choose a node, typing to narrow it; Escape closes the menu." },
+  { at: "a value promoted", plain: "from is among the answers now, as a setting — and in the drawing, beside the box it sets.", canvas: "from is on the board now, as a dial — and on the canvas, beside the node it turns." },
+  { at: "its answers pointed at", plain: "This setting sets nothing yet: connect it to a setting. It is lit in the drawing.", canvas: "This dial turns nothing yet: wire it into an input. It is lit on the canvas." },
+  { at: "its answers pointed at", plain: "Bar chart comes from the Bar chart box lit in the drawing.", canvas: "Bars comes from the Bars node lit on the canvas." },
+  { at: "the trend chosen", plain: "Among the answers: for each ten", canvas: "On the board: for each ten" },
+  { at: "a number of it taken from what comes next", plain: "Number added, connected to Straight-line trend.", canvas: "Number added, wired from Trend." },
+  { at: "a filter given another column", plain: "Some years still asks for what From gives, which sets other settings too: set it, or Undo.", canvas: "Some years still asks for what From gives, which turns other inputs too: turn it, or Undo." },
+  { at: "dragging n.table.outputs to n.from.inputs", plain: "Not here: a box cannot feed itself.", canvas: "Not here: a node cannot feed itself." },
+  { at: "dropped n.table.outputs on n.from.inputs", plain: "Not connected: a box cannot feed itself.", canvas: "Not wired: a node cannot feed itself." },
+  { at: "dragging n.table.outputs to w.value.inputs", plain: "Not here: a Setting box is set by hand, and takes no connection.", canvas: "Not here: a dial is turned by hand, and takes no wire." },
+  { at: "dragging n.table.outputs to b.table.inputs", plain: "4 connections from table of Nights taken away. Undo brings them back.", canvas: "4 wires out of table of Nights taken away. Undo brings them back." },
+  { at: "taken away", plain: "Bar chart taken away, with its connections. Undo brings it back.", canvas: "Bars taken away, with its wires. Undo brings it back." },
+  { at: "what a node given nothing to work on gives looked at", plain: "connect or write: table", canvas: "wire or write: table" },
+  { at: "a picture added with nothing to paint", plain: "Connect a table to it.", canvas: "Wire a table into it." },
+  { at: "dragging n.table.outputs to bars.table.inputs", plain: "Let go to connect it to table of Bar chart.", canvas: "Let go to wire it into table of Bars." },
+  { at: "dropped n.table.outputs on bars.table.inputs", plain: "Connected: table of Nights to table of Bar chart.", canvas: "Wired: table of Nights into table of Bars." },
+  { at: "a wire chosen", plain: "A connection chosen: Delete takes it away; or drag its end off the setting it goes into.", canvas: "A wire chosen: Delete takes it away; or drag its end off the input it goes into." },
+  { at: "the wire chosen taken away", plain: "The connection to table of Bar chart taken away. Undo brings it back.", canvas: "The wire into table of Bars taken away. Undo brings it back." },
+  { at: "dragging n.table.outputs to empty space", plain: "Let go on a dot to connect it, or in empty space to choose what comes next.", canvas: "Let go on a pin to wire it, or in empty space to choose what comes next." },
+  { at: "dropped n.table.outputs on empty space", plain: "Choose what comes next, typing to narrow it; Escape lets the connection go.", canvas: "Choose what comes next, typing to narrow it; Escape lets the wire go." },
+  { at: "what comes next taken", plain: "Keep some rows added, connected to Nights.", canvas: "Keep rows added, wired from Nights." },
+  { at: "another opened, which paints nothing", plain: "The pictures a blueprint paints come here. Add a box from the shelf called Paint — Bar chart, Line chart, Scatter chart — and connect a table to it.", canvas: "The pictures a blueprint paints come here. Add a node from the shelf called Paint — Bars, Lines, Scatter — and wire a table into it." },
+  { at: "opened under fingers", plain: "An empty blueprint. Tap ＋ Box to add a box.", canvas: "An empty blueprint. Tap ＋ Node to add a node." },
+  { at: "worked on with fingers, on the whole window", plain: "Drag a dot to connect it, or into empty space for what comes next. Tap ＋ Box to add a box.", canvas: "Drag a pin to wire it, or into empty space for what comes next. Tap ＋ Node to add a node." },
+];
 
 afterEach(() => {
   document.body.replaceChildren();
   window.localStorage.clear();
+  // An example opened is named in the address, which the next bench would open.
+  window.history.replaceState(null, "", window.location.pathname);
+  vi.unstubAllGlobals();
 });
 
 describe("the blueprints in plain words", () => {
@@ -207,18 +337,14 @@ describe("the blueprints in plain words", () => {
   });
 
   it("are what the workbench says under the flag, wherever a hand goes on it; the blueprint's own text, and its examples, are the page's", async () => {
-    const heard = await heardAt(isOn);
+    const heard = [...(await heardAt(isOn)), ...(await heardUnderFingers(isOn))];
     expect([...new Set(heard.filter(([, words]) => jargonIn(words)).map(([what, words]) => `${what}: ${words}`))]).toEqual([]);
-    expect(heard).toContainEqual(["a picture added with nothing to paint", "Connect a table to it."]);
-    expect(heard).toContainEqual(["dragging n.table.outputs to n.from.inputs", "Not here: a box cannot feed itself."]);
-    expect(heard.map(([, words]) => words)).toContain("Not here: a Setting box is set by hand, and takes no connection.");
-    expect(heard.map(([, words]) => words)).toContain("Not connected: a box cannot feed itself.");
-    expect(heard).toContainEqual(["a value promoted", "from is among the answers now, as a setting — and in the drawing, beside the box it sets."]);
+    for (const { at, plain } of REACHED) expect(heard, at).toContainEqual([at, plain]);
   });
 
   it("are heard only under the flag: the same hands, without it, hear the canvas's own words where they are said", async () => {
-    const heard = await heardAt(() => false);
+    const heard = [...(await heardAt(() => false)), ...(await heardUnderFingers(() => false))];
     for (const word of ["node", "pin", "wire", "canvas", "dial", "board", "input", "output"]) expect(heard.some(([, words]) => new RegExp(`\\b${word}s?\\b`, "i").test(words)), word).toBe(true);
-    expect(heard.map(([, words]) => words)).toContain("Not here: a node cannot feed itself.");
+    for (const { at, canvas } of REACHED) expect(heard, at).toContainEqual([at, canvas]);
   });
 });

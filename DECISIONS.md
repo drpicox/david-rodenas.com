@@ -40,14 +40,19 @@ the LCARS display, which keeps its own words.
 A test of the feature holds that nothing the workbench says in plain words
 uses node, pin, wire, canvas, dial, board, readout, output or input: every
 sentence of the phrasebook, each way it has of saying something given a
-sample there, so that one added without a sample fails; every kind and
-type of the site's kit; and the workbench itself, mounted under the flag and
-walked by hand — a run, a node chosen and every pin pointed at, the menu,
-the panels, a value put on the board, wires drawn where they cannot go,
-Undo, a node taken away, a picture with nothing to paint, the whole window —
-while the same walk without the flag hears every one of those words, so the
-walk is known to reach where they are said. The rocket's "on board" is a
-ship's.
+sample there, so that one added without a sample fails; every kind and type
+of the site's kit; and the workbench itself, mounted under the flag and
+walked by hand, with a mouse and with fingers — a run, a node chosen and
+every pin pointed at, the menu, the panels, a value put on the board and the
+board pointed at, a number offered as what comes next and taken, a filter
+given another column its dial cannot follow, wires drawn where they cannot
+go, drawn, chosen and taken away, a wire let go in empty space, Undo, a node
+taken away, a picture with nothing to paint, an example that paints nothing,
+the whole window. Each place where it says something that names a part of a
+blueprint is listed with what is heard there, in plain words and, by the
+same walk without the flag, in the canvas's, so the walk is known to reach
+it: a sentence said there in the canvas's words under the flag, or handed
+the canvas's words, is heard. The rocket's "on board" is a ship's.
 
 ### The stylesheets stand beside what they style, and one list names them (10 December 2026)
 The site's look was one file, `src/styles.css`, 8,872 lines that belonged to
