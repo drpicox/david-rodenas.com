@@ -440,9 +440,10 @@ back where they were, the keyboard on what took them there. So are the
 promises to the page around them, which no import states and
 `benchContract.test.ts` holds of both. Escape lets go of one thing at a
 time, in one order on both — a menu or a panel, a drag, the keyboard in a
-field, what is chosen — each bench saying what it held (`dismiss`); then
-the browser's own full screen, where it was taken; and, with nothing left,
-gives the page back. A panel opens over either one at a
+field of what is worked on, given back to it, what is chosen — each bench
+saying what it held (`dismiss`); then the browser's own full screen, where
+it was taken, which a browser that keeps Escape to itself gives back first;
+and, with nothing left, gives the page back. A panel opens over either one at a
 time, and closes by Escape, by its ✕, or by its button again. A
 key pressed on a bench is the bench's: its root carries `data-bench`, and
 the site's prompt, which takes a letter typed anywhere, leaves alone a key

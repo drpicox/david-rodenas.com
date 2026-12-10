@@ -55,7 +55,7 @@ const SVG = "http://www.w3.org/2000/svg";
 /** How wide the menu is with its words beside its list, and how wide a canvas has to be to have room for it. */
 const MENU = { narrow: 280, side: 580 };
 /** What Fit does, said where it is: the whole blueprint in the page; on the whole window, no further than its titles can be read, so the whole of a big one is not seen there. */
-const FIT = { page: "Fit: bring the whole blueprint into view (F)", focused: "Fit: bring as much of the blueprint into view as can be read (F)" };
+const FIT = { page: "Fit the whole blueprint into view (F)", focused: "Fit as much of the blueprint into view as can be read (F)" };
 /** How long the wheel rests, in milliseconds, before its next turn is a train of its own: a hand's turns, and the glide after them, come far closer. */
 const WHEEL_TRAIN = 200;
 
@@ -156,13 +156,13 @@ export class Workbench implements Bench {
     this.buttons = {
       undo: button("Undo", "Undo (Ctrl+Z)", () => this.step("undo")),
       redo: button("Redo", "Redo (Ctrl+Shift+Z)", () => this.step("redo")),
-      reset: button("Reset", "Go back to the blueprint as the page wrote it", () => this.reset()),
+      reset: button("Reset", "Reset the blueprint to what the page wrote", () => this.reset()),
       fit: button("Fit", FIT.page, () => this.fit()),
-      full: button("Full screen", "Work on it on the whole window (Esc gives the page back)", () => this.focus.enter(this.buttons.full), "wb-full-button"),
+      full: button("Full screen", "Full screen: work on it on the whole window (Esc gives the page back)", () => this.focus.enter(this.buttons.full), "wb-full-button"),
       back: button("← Back to the page", "Back to the page (Esc)", () => this.focus.leave(), "wb-back"),
       browserFull: button("⤢", "Hide the browser's own frame too", () => this.focus.toggleBrowserFull(), "wb-browser-full"),
     };
-    const examples = setting.examples.length > 1 ? [button("Examples", "Open another of the page's blueprints here", () => this.toggleExamples(), "wb-examples-button")] : [];
+    const examples = setting.examples.length > 1 ? [button("Examples", "Open another of the page's examples here", () => this.toggleExamples(), "wb-examples-button")] : [];
     // Under fingers, which scroll the page over a canvas in it, the canvas is worked on on the whole window: the way there is over it.
     const workOn = button("Work on it", "Work on it on the whole window, with your fingers", () => this.focus.enter(workOn), "wb-work-on");
     const bar = el(
@@ -173,12 +173,12 @@ export class Workbench implements Bench {
       button("＋ Node", "Add a node (space bar)", () => this.openMenu(null, undefined), "wb-add"),
       this.buttons.undo,
       this.buttons.redo,
-      button("Tidy", "Lay the nodes out again, as the data flows", () => this.tidy()),
+      button("Tidy", "Tidy the nodes, laid out again as the data flows", () => this.tidy()),
       this.buttons.fit,
       button("Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
       button("Link", "Copy a link to the blueprint as it is now", () => void this.share()),
       this.buttons.reset,
-      button("?", "How to use it", () => this.toggleHelp(), "wb-help-button"),
+      button("?", "Help: how to use it", () => this.toggleHelp(), "wb-help-button"),
       this.buttons.browserFull,
       this.buttons.full,
     );

@@ -56,6 +56,8 @@ describe("what the workbench says", () => {
     expect(help.get("Full screen")).toMatch(/whole window.*← Back to the page, Escape or the browser's Back/);
     expect(help.get("Drag a node by its title")).toMatch(/F fits it all; on the whole window, as much of it as can be read/);
     expect(help.get("Escape")).toMatch(/one thing at a time: a menu or a panel, then a drag, then the keyboard in a node's field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window/);
+    // A browser that keeps Escape to itself, as all but Chrome's kin do, takes its full screen back on the first.
+    expect(help.get("Escape")).toMatch(/A browser that keeps Escape to itself gives its full screen back first\.$/);
   });
 
   it("of what could come next: that nothing is chosen, or nothing comes after what is", () => {

@@ -48,7 +48,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["Add", "adds a module of any kind; Remove, or Delete, takes the one chosen away; Undo, or Ctrl+Z, brings it back."],
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
   ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
-  ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field of the module asked, then the module chosen, then the browser's full screen ⤢ took, and last the whole window."],
+  ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field of the module asked, then the module chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first."],
   ["Text", "is the blueprint as it is written, for whatever the pads do not reach. The workbench is a flag away: flags lcars off."],
 ];
 
@@ -163,15 +163,15 @@ export class LcarsConsole implements Bench {
       return made;
     };
     this.keys = {
-      examples: key("examples", "Examples", "Open another of the page's blueprints here", () => this.toggleExamples()),
+      examples: key("examples", "Examples", "Open another of the page's examples here", () => this.toggleExamples()),
       undo: key("undo", "Undo", "Undo (Ctrl+Z)", () => this.work.undo()),
       redo: key("redo", "Redo", "Redo (Ctrl+Shift+Z)", () => this.work.redo()),
-      reset: key("reset", "Reset", "Go back to the blueprint as the page wrote it", () => this.work.reset()),
-      tidy: key("tidy", "Tidy", "Hand the layout back to the display: every module where it would stand of itself", () => this.arrange(NOWHERE, "Tidied: the layout is the display's again.")),
-      flow: key("flow", "Flow", "What flows along the conduits, seen flowing: pressed, it rests", () => this.toggleFlow()),
-      full: key("full", "Full display", "Give the display the whole window (Esc gives the page back)", () => this.focus.enter(this.keys.full)),
+      reset: key("reset", "Reset", "Reset the blueprint to what the page wrote", () => this.work.reset()),
+      tidy: key("tidy", "Tidy", "Tidy: hand the layout back to the display, every module where it would stand of itself", () => this.arrange(NOWHERE, "Tidied: the layout is the display's again.")),
+      flow: key("flow", "Flow", "The flow along the conduits, seen flowing: pressed, it rests", () => this.toggleFlow()),
+      full: key("full", "Full display", "Full display: give the display the whole window (Esc gives the page back)", () => this.focus.enter(this.keys.full)),
       back: key("back", "← Back to the page", "Back to the page (Esc)", () => this.focus.leave()),
-      browserFull: key("browser-full", "⤢ Whole screen", "Hide the browser's own frame too", () => this.focus.toggleBrowserFull()),
+      browserFull: key("browser-full", "⤢ Whole screen", "Whole screen: hide the browser's own frame too", () => this.focus.toggleBrowserFull()),
     };
     const several = setting.examples.length > 1;
     const flip = (name: string, label: string, title: string, by: number) => {
@@ -192,7 +192,7 @@ export class LcarsConsole implements Bench {
       this.keys.tidy,
       key("text", "Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
       key("link", "Link", "Copy a link to the blueprint as it is now", () => void this.share()),
-      key("help", "Help", "How this display is worked", () => this.toggleHelp()),
+      key("help", "Help", "Help: how this display is worked", () => this.toggleHelp()),
       this.keys.flow,
       this.keys.browserFull,
       this.keys.full,
@@ -370,6 +370,7 @@ export class LcarsConsole implements Bench {
     const at = examples.indexOf(this.work.example);
     this.title.textContent = title || "Blueprint";
     this.about.textContent = about;
+    this.about.title = about;
     this.about.hidden = !about;
     this.count.textContent = examples.length > 1 && at >= 0 ? `Blueprint ${at + 1} of ${examples.length}` : "Blueprint";
     const code = this.keys.examples.querySelector(".lc-key-code");

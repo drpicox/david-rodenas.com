@@ -594,7 +594,7 @@ describe("a blueprint worked on in the page", () => {
     const { element, kept } = bench("n = nights @ 0 0", {}, { "": "n = nights from: 2015 @ 0 0\nbars table: n @ 400 0" });
     expect(element.querySelectorAll(".wb-node").length).toBe(2);
     expect(element.querySelector(".wb-status")?.textContent).toContain("As you left it");
-    (element.querySelector('button[title^="Go back"]') as HTMLButtonElement).click();
+    (element.querySelector('button[title^="Reset"]') as HTMLButtonElement).click();
     expect(element.querySelectorAll(".wb-node").length).toBe(1);
     expect(kept.at(-1)).toBeNull();
   });
@@ -658,7 +658,7 @@ describe("a blueprint worked on in the page", () => {
     from.value = "2010";
     from.dispatchEvent(new Event("change"));
     expect(kept.at(-1)).toContain("m = nights from: 2010");
-    (element.querySelector('button[title^="Go back"]') as HTMLButtonElement).click();
+    (element.querySelector('button[title^="Reset"]') as HTMLButtonElement).click();
     expect([...element.querySelectorAll(".wb-node")].map((node) => node.getAttribute("data-node"))).toEqual(["m", "bars"]);
     expect(kept.at(-1)).toBeNull();
   });
@@ -873,13 +873,13 @@ describe("the whole window, to work on it", () => {
     const { element } = bench([NIGHTS]);
     const fit = [...element.querySelectorAll<HTMLButtonElement>(".wb-bar button")].find((button) => button.textContent === "Fit")!;
     const said = () => [fit.title, fit.getAttribute("aria-label")];
-    expect(said(), "in the page").toEqual(["Fit: bring the whole blueprint into view (F)", "Fit: bring the whole blueprint into view (F)"]);
+    expect(said(), "in the page").toEqual(["Fit the whole blueprint into view (F)", "Fit the whole blueprint into view (F)"]);
     element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
-    expect(said(), "on the whole window").toEqual(["Fit: bring as much of the blueprint into view as can be read (F)", "Fit: bring as much of the blueprint into view as can be read (F)"]);
+    expect(said(), "on the whole window").toEqual(["Fit as much of the blueprint into view as can be read (F)", "Fit as much of the blueprint into view as can be read (F)"]);
     const back = travelled();
     element.querySelector<HTMLButtonElement>(".wb-back")?.click();
     await back;
-    expect(fit.title, "in the page again").toBe("Fit: bring the whole blueprint into view (F)");
+    expect(fit.title, "in the page again").toBe("Fit the whole blueprint into view (F)");
   });
 
   it("fits no further than its titles can be read there: a blueprint too wide to be seen whole from there is seen from where its data comes in; in the page, it is seen whole", () => {
@@ -1257,7 +1257,7 @@ describe("the keyboard anywhere on the bench", () => {
   it("answers the canvas's keys pressed on its bar, where a press on a button left the keyboard: Delete takes the chosen node away, Ctrl+Z brings it back, A opens the menu of kinds", () => {
     const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
     chosen(element, "bars");
-    const tidy = element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Lay the nodes out"]')!;
+    const tidy = element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Tidy"]')!;
     tidy.focus();
     tidy.click();
     expect(taken(tidy, "Delete")).toBe(true);
@@ -1274,7 +1274,7 @@ describe("the keyboard anywhere on the bench", () => {
     full.focus();
     full.click();
     chosen(element, "bars");
-    const fit = element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Fit:"]')!;
+    const fit = element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Fit "]')!;
     fit.focus();
     key(fit, "Escape");
     expect([element.querySelector(".wb-node.selected"), element.classList.contains("full")]).toEqual([null, true]);
@@ -1329,7 +1329,7 @@ describe("the keyboard anywhere on the bench", () => {
 
   it("still lets the space bar press the button the keyboard is on, and leaves the keys typed on its board's dials to them", () => {
     const { element } = bench('place = dial "Station" value: X4 @ 0 0\nn = nights place: place @ 300 0');
-    const fit = element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Fit:"]')!;
+    const fit = element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Fit "]')!;
     expect(taken(fit, " ")).toBe(false);
     expect(element.querySelector(".wb-menu")).toBeNull();
     const dial = element.querySelector<HTMLElement>(".wb-board select, .wb-board input");

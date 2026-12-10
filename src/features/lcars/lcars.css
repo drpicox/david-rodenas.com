@@ -27,8 +27,21 @@
   min-height: 0;
 }
 
+/* The pads scroll where the window is too short to hold them all, a phone turned on its side or a laptop's: none is out of reach. */
 .app .lcars.full .lc-side {
-  overflow: hidden;
+  overflow-y: auto;
+  scrollbar-color: var(--lc-bell) #000;
+  scrollbar-width: thin;
+}
+
+/* On a short window, what the blueprint is about takes two lines, the rest where the pointer rests: the room is the pads' and the schematic's. */
+@media (max-height: 45rem) {
+  .app .lcars.full .lc-about {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
 }
 
 /* The display holds the keyboard there only so that a press on what holds none of its own does not hand it to the page under it: it draws no ring. */

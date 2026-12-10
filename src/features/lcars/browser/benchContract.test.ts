@@ -77,7 +77,7 @@ describe("what the page counts on of a bench, whichever it is", () => {
       pressed('button[title^="The blueprint as text"]');
       key("Escape");
       expect(onTheBench(), "after Escape in the text").toBe(true);
-      pressed('button[title^="How"]');
+      pressed('button[title^="Help"]');
       pressed("[role=dialog] .wb-help-close");
       expect(onTheBench(), "once the help is closed").toBe(true);
     });
@@ -94,7 +94,7 @@ describe("what the page counts on of a bench, whichever it is", () => {
       expect(prompt.closest("[inert]"), "the prompt, out of reach").not.toBeNull();
       expect(buttons()[0]?.title).toBe("Back to the page (Esc)");
       expect(buttons()).not.toContain(full);
-      bench.element.querySelector<HTMLButtonElement>('button[title^="How"]')?.click();
+      bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]')?.click();
       const key = () => document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
       key();
       expect([bench.element.querySelector("[role=dialog]"), bench.element.getAttribute("role")], "the help let go of, the window kept").toEqual([null, "dialog"]);
@@ -102,6 +102,29 @@ describe("what the page counts on of a bench, whichever it is", () => {
       key();
       await back;
       expect([bench.element.hasAttribute("role"), prompt.closest("[inert]"), document.title, document.activeElement === full]).toEqual([false, null, title, true]);
+      bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} names every button it shows words on by those words, in the page and on the whole window, so that a reader who speaks to the page, or hears it, can press it by what it says`, async () => {
+      const { bench } = onAPage(make, [NIGHTS, { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" }]);
+      bench.wake();
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      const words = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      // What a button shows, without what it hides from a reader who hears it: the numbers on a key of the display.
+      const shown = (button: HTMLButtonElement) => {
+        const seen = button.cloneNode(true) as HTMLElement;
+        for (const hidden of seen.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
+        return words(seen.textContent ?? "");
+      };
+      const unnamed = () =>
+        [...bench.element.querySelectorAll<HTMLButtonElement>("button")]
+          .filter((button) => shown(button) !== "")
+          .filter((button) => !` ${words(button.getAttribute("aria-label") ?? button.textContent ?? "")} `.includes(` ${shown(button)} `))
+          .map((button) => `${shown(button)} named ${JSON.stringify(button.getAttribute("aria-label"))}`);
+      const inPage = unnamed();
+      bench.element.querySelector<HTMLButtonElement>(".wb-full-button, .lc-key-full")?.click();
+      expect([...new Set([...inPage, ...unnamed()])]).toEqual([]);
       bench.stop();
     });
 
@@ -133,7 +156,7 @@ describe("what the page counts on of a bench, whichever it is", () => {
       };
       expect(await leftAfter(() => pressed("Add a")), "left").toBe(false);
       expect(bench.element.querySelector(".wb-menu"), "the menu").toBeNull();
-      await leftAfter(() => pressed("How"));
+      await leftAfter(() => pressed("Help"));
       expect(bench.element.querySelector("[role=dialog]"), "the help").toBeNull();
       await leftAfter(() => {
         pressed("The blueprint as text");
@@ -148,7 +171,7 @@ describe("what the page counts on of a bench, whichever it is", () => {
       const { bench } = onAPage(make, [NIGHTS, { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" }]);
       const panels = () => [...bench.element.querySelectorAll("[role=dialog]")].map((panel) => panel.getAttribute("aria-label"));
       const pressed = (title: string) => bench.element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)!.click();
-      for (const title of ["Open another", "The blueprint as text", "How"]) {
+      for (const title of ["Open another", "The blueprint as text", "Help"]) {
         pressed(title);
         expect(panels(), `${title}, open`).toHaveLength(1);
         pressed(title);
@@ -161,7 +184,7 @@ describe("what the page counts on of a bench, whichever it is", () => {
         expect(panels(), `${title}, Escape in it`).toEqual([]);
       }
       pressed("Open another");
-      pressed("How");
+      pressed("Help");
       expect(panels(), "one in place of the other").toHaveLength(1);
       bench.stop();
     });

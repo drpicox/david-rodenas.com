@@ -61,7 +61,8 @@ picture.
   the browser's Back gives the page back, where you were: Escape lets go of
   one thing at a time first — a menu or a panel, a drag, what is chosen.
   Where the browser can, **⤢** hides its own frame too, and Escape gives
-  that back first.
+  that back before the whole window, or first of all in a browser that
+  keeps Escape to itself.
 
 Everything runs here, in your browser, on the files this site serves, and
 your changes to each example are kept in this browser until you reset them.

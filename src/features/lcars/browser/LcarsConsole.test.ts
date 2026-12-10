@@ -75,10 +75,10 @@ describe("a blueprint on the display of a starship", () => {
     expect([...element.querySelectorAll(".lc-lights i")].map((light) => light.className)).toEqual(["done", "done", "done"]);
   });
 
-  it("is headed by what the example open is called and is about, and by which of the page's it is", () => {
+  it("is headed by what the example open is called and is about, said whole where the pointer rests, where a short window cuts it, and by which of the page's it is", () => {
     const { element, key } = display([anExample("n = nights", "Hot nights", "The nights alone."), anExample("m = nights", "Bars")]);
     expect(element.querySelector(".lc-title")?.textContent).toBe("Hot nights");
-    expect(element.querySelector(".lc-about")?.textContent).toBe("The nights alone.");
+    expect([element.querySelector(".lc-about")?.textContent, element.querySelector<HTMLElement>(".lc-about")?.title]).toEqual(["The nights alone.", "The nights alone."]);
     expect(element.querySelector(".lc-count")?.textContent).toBe("Blueprint 1 of 2");
     expect(key("examples").querySelector(".lc-key-code")?.textContent).toBe("01-02");
   });

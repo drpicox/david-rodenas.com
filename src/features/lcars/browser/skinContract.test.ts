@@ -140,7 +140,7 @@ async function shown(): Promise<{ met: Set<string>; properties: Set<string> }> {
   key("Escape");
   press('button[title^="The blueprint as text"]');
   key("Escape");
-  press('button[title^="How"]');
+  press('button[title^="Help"]');
   return { met, properties };
 }
 
