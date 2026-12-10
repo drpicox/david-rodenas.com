@@ -348,6 +348,23 @@ gives five: two walks over the whole workbench took six and seven seconds on
 the runner, and five of the ten deploys of the day this was written failed
 on them, while nobody heard.
 
+So an agent that pushes is told how its deploy went, by a hook of Claude
+Code that watches it in the background (`after-push.mjs`), where watching
+one had been something to remember. It runs after any git command, and ends
+at once unless the command pushed to main. It asks the site when it last
+changed every twenty seconds, which costs nothing, and GitHub, whose answers
+are counted, only when that moves, or every four minutes, since a deploy
+that fails, or publishes nothing new, moves nothing; and it reads only a
+later time as a change, since an edge of the cache in front of the site may
+say an earlier one for ten minutes. It wakes the agent when the deploy
+failed, was cancelled with no later push to publish what it pushed, has not
+landed fifteen minutes after the push, or could not be watched; a deploy
+that gave way to a later push's, which publishes it too, is left to whoever
+pushed that. When it landed, the agent hears so on its next turn. Claude
+Code's documentation says that a hook run with `asyncRewake` wakes the
+agent when it ends with code 2, even while the session is idle, and that
+such a hook keeps its time limit, so it is given twenty minutes.
+
 ### Chrome is started one way, and a change is looked at in it (10 December 2026)
 A change a reader sees is looked at before it is committed, and the Chrome
 extension cannot show it: its tab is hidden, so timers crawl,

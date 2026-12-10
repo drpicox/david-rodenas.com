@@ -39,7 +39,9 @@ traced, write the weaker sentence.
   they pass, in a few minutes and never more than thirty; then, in a job
   of its own, what `shape-report`, `unrun` and `mutate` say, into the summary
   of its run, to be read and never failing it, and stopped by the reports of
-  a later push once that one is published
+  a later push once that one is published. After an agent's push, a hook
+  watches it, and wakes the agent when it fails or has not landed in fifteen
+  minutes (see the agent's harness)
 - `npm run data` — fetch any finished year of open data that `public/data/`
   does not hold yet, and the year still running into an uncommitted
   `running.json`; runs before every build, asks for a finished year only when
@@ -202,7 +204,7 @@ talk to each other.
   source stands — box arrows against stability, the deepest core, the tallest
   stack, the files with something to run that no test imports. None may get
   worse; one that gets better is written in, in the same commit.
-- **The agent's harness.** `.claude/settings.json` holds three Claude Code
+- **The agent's harness.** `.claude/settings.json` holds four Claude Code
   hooks, and `.githooks/` three of git's own. When a session starts
   (`.claude/hooks/session-start.mjs`), git is pointed at `.githooks`
   (`core.hooksPath`, in the repository's own config, where nothing sets it),
@@ -257,7 +259,14 @@ talk to each other.
   no `.githooks`, so nothing is checked from it, and the hook when a session
   starts says so. At the end of a turn the same red is held at most twice, and
   one prompt's turn at most three times, so holding it can never loop; when
-  that lets a red turn end, the person is told, with what was red.
+  that lets a red turn end, the person is told, with what was red. After a
+  git command that pushed to main (`after-push.mjs`, in the background), the
+  deploy of what it pushed is watched: the site, which says when it last
+  changed, every twenty seconds, and GitHub when that moves, or every four
+  minutes; the agent is woken when the deploy failed, was cancelled with no
+  later push to publish what it pushed, has not landed fifteen minutes after
+  the push, or could not be watched, and is told on its next turn when it
+  landed. While the session lasts, a deploy need not be watched by hand.
 - **Chrome is started one way:** by `tools/headlessChrome.mjs`, with
   `--disable-features=MacAppCodeSignClone`, closed by asking it
   (`Browser.close`) however the run ends — done, stopped by a signal even

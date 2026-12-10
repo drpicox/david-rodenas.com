@@ -21,6 +21,18 @@
             "timeout": 30
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(git *)",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/after-push.mjs\"",
+            "asyncRewake": true,
+            "timeout": 1200
+          }
+        ]
       }
     ],
     "Stop": [

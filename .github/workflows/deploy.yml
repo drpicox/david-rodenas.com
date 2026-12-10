@@ -107,8 +107,8 @@ jobs:
           overwrite: true
 
   # How the push went, in the run's summary: to be read, not to pass, so none of it fails the run. The reports of a later push, once that
-  # push is published, stop these where they are, since only the latest are read; the run they were part of is then shown cancelled,
-  # though what it built was published.
+  # push is published, stop these where they are, since only the latest are read; they are then shown cancelled, and the run they were
+  # part of may be too, though what it built was published. Whether it was is the deploy job's to say, which is what an agent's push watches.
   reports:
     needs: deploy
     runs-on: ubuntu-latest

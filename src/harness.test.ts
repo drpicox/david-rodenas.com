@@ -40,10 +40,41 @@ const filesRunBy = (command: string) =>
     .filter((line) => !line.trimStart().startsWith("#"))
     .flatMap((line) => [...line.matchAll(/(?:\$CLAUDE_PROJECT_DIR\/|^|\s)(\.claude\/[\w./-]+)/g)].map((found) => found[1] ?? ""));
 
-/** What Claude Code runs at each of its hooks, as `.claude/settings.json` says. */
-function claudeCommands(): string[] {
-  const settings = JSON.parse(readFileSync(join(ROOT, ".claude/settings.json"), "utf8")) as { hooks: Record<string, { hooks: { command: string }[] }[]> };
-  return Object.values(settings.hooks).flatMap((entries) => entries.flatMap((entry) => entry.hooks.map((hook) => hook.command)));
+/** A hook of Claude Code: at which of its events, after which tool and which use of it, what it runs, and how. */
+interface ClaudeHook {
+  readonly event: string;
+  readonly matcher?: string;
+  readonly if?: string;
+  readonly command: string;
+  readonly asyncRewake?: boolean;
+  readonly timeout?: number;
+}
+
+/** Every hook of Claude Code, as `.claude/settings.json` says. */
+function claudeHooks(): ClaudeHook[] {
+  const settings = JSON.parse(readFileSync(join(ROOT, ".claude/settings.json"), "utf8")) as { hooks: Record<string, { matcher?: string; hooks: Omit<ClaudeHook, "event" | "matcher">[] }[]> };
+  return Object.entries(settings.hooks).flatMap(([event, entries]) => entries.flatMap((entry) => entry.hooks.map((hook) => ({ event, matcher: entry.matcher, ...hook }))));
+}
+
+/** What Claude Code runs at each of its hooks. */
+const claudeCommands = () => claudeHooks().map((hook) => hook.command);
+
+/** The jobs of a workflow, each with the lines that make it but its comments, read by their indent, as GitHub reads them. */
+function jobsOf(workflow: string): Record<string, string> {
+  const jobs: Record<string, string[]> = {};
+  let inJobs = false;
+  let job: string[] | undefined;
+  for (const line of workflow.split("\n").filter((line) => !line.trimStart().startsWith("#"))) {
+    if (/^\S/.test(line)) {
+      inJobs = line.startsWith("jobs:");
+      job = undefined;
+      continue;
+    }
+    const named = inJobs ? /^ {2}([\w-]+):\s*$/.exec(line)?.[1] : undefined;
+    if (named) jobs[named] = job = [];
+    else job?.push(line);
+  }
+  return Object.fromEntries(Object.entries(jobs).map(([name, lines]) => [name, lines.join("\n")]));
 }
 
 /** The environment of a shell outside Claude Code, or inside it when it says so, with none of git's own variables: a check runs these tests inside git's hook. */
@@ -260,5 +291,41 @@ describe("the agent's harness", () => {
       unlinkSync(join(elsewhere, ".claude"));
       rmSync(elsewhere, { recursive: true, force: true });
     }
+  });
+
+  // Claude Code stops a hook that may wake the agent once its time is up, and says nothing of it: the deploy would be watched no more, unseen.
+  it("watches the deploy after a git command, in the background, where it may wake the agent, for longer than the fifteen minutes it gives a deploy", () => {
+    const watching = claudeHooks().filter((hook) => hook.command.includes(".claude/hooks/after-push.mjs"));
+    expect(watching.map(({ event, matcher, asyncRewake }) => ({ event, matcher, asyncRewake }))).toEqual([{ event: "PostToolUse", matcher: "Bash", asyncRewake: true }]);
+    expect(watching[0]?.if).toBe("Bash(git *)");
+    expect((watching[0]?.timeout ?? 0) * 1_000).toBeGreaterThan(16 * 60_000);
+  });
+
+  it("ends at once, and quietly, after a git command that sent nothing to main", () => {
+    const after = (command: string, said: string) => spawnSync(process.execPath, [join(HOOKS, "after-push.mjs")], { cwd: ROOT, env: shellOf(undefined), input: JSON.stringify({ cwd: ROOT, session_id: "harness", tool_name: "Bash", tool_input: { command }, tool_response: { stdout: "", stderr: said } }), encoding: "utf8", timeout: 10_000 });
+    for (const [command, said] of [
+      ["git status", "On branch main"],
+      ["git push origin HEAD:topic", "To https://github.com/drpicox/david-rodenas.com.git\n   27adc52..384e269  HEAD -> topic"],
+      ["git push --dry-run origin HEAD:main", "To https://github.com/drpicox/david-rodenas.com.git\n   27adc52..384e269  HEAD -> main"],
+    ] as const) {
+      const { status, stdout, stderr } = after(command, said);
+      expect({ command, status, said: `${stdout}${stderr}` }).toEqual({ command, status: 0, said: "" });
+    }
+  });
+
+  // The hook after a push asks GitHub for the check of the job that publishes the site, which GitHub names after it: no import says which job that is.
+  it("watches the job of the deploy that publishes the site, which runs none of the reports and has a limit of time; the reports come after it, and a later push's stop them", () => {
+    const jobs = jobsOf(readFileSync(join(ROOT, ".github/workflows/deploy.yml"), "utf8"));
+    const watched = /const JOB = "([\w-]+)"/.exec(readFileSync(join(HOOKS, "after-push.mjs"), "utf8"))?.[1];
+    expect(Object.keys(jobs).filter((job) => jobs[job]?.includes("Replace it with the build"))).toEqual([watched]);
+    const deploy = jobs[watched ?? ""] ?? "";
+    expect(deploy).toMatch(/^ {4}timeout-minutes: \d+$/m);
+    expect(deploy).not.toMatch(/shape-report|unrun|mutate/);
+    const reports = Object.values(jobs).filter((job) => job.includes("tools/mutate.mjs"));
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toMatch(new RegExp(`^ {4}needs: ${watched}$`, "m"));
+    expect(reports[0]).toMatch(/^ {4}timeout-minutes: \d+$/m);
+    expect(reports[0]).toMatch(/^ {6}cancel-in-progress: true$/m);
+    for (const report of ["shape-report", "unrun"]) expect(reports[0]).toContain(`tools/${report}.mjs`);
   });
 });
