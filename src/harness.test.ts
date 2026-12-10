@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -16,6 +16,13 @@ function loadedByTheHooks(): string[] {
   return readdirSync(HOOKS)
     .filter((name) => name.endsWith(".mjs"))
     .flatMap((name) => [...readFileSync(join(HOOKS, name), "utf8").matchAll(/["'](\.\.\/\.\.\/src\/[^"']+\.ts)["']/g)].map((found) => resolve(HOOKS, found[1] ?? "")));
+}
+
+/** The files beside it each hook imports, statically or not, as it names them: `./x.mjs`. */
+function importsBeside(): { hook: string; file: string }[] {
+  return readdirSync(HOOKS)
+    .filter((name) => name.endsWith(".mjs"))
+    .flatMap((hook) => [...readFileSync(join(HOOKS, hook), "utf8").matchAll(/(?:from\s*|import\(\s*)["'](\.\/[^"']+)["']/g)].map((found) => ({ hook, file: found[1] ?? "" })));
 }
 
 /** Loads each file it is given, in a plain node of its own as a hook is, and says which could not be loaded, and why. */
@@ -83,7 +90,7 @@ function repositoryReadingCommits(dir: string) {
 /** What the check of a tree on a commit found, and where; with the checks it puts the tree through handed in, each given the folder to read, to say what is red there, or nothing. */
 type CheckTree = (root: string, made: { on: string; tree: string }, checks?: (folder: string) => Promise<string | null>) => Promise<{ place: string; red: string | null }>;
 /** The check, as the hooks load it. */
-const checkTreeOf = async () => ((await import(pathToFileURL(join(HOOKS, "green.mjs")).href)) as { checkTree: CheckTree }).checkTree;
+const checkTreeOf = async () => ((await import(pathToFileURL(join(HOOKS, "checkTree.mjs")).href)) as { checkTree: CheckTree }).checkTree;
 
 /**
  * Checks that say a tree is red where its a.txt says so, and that, the first
@@ -117,6 +124,26 @@ describe("the agent's harness", () => {
     const failed: unknown = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", LOAD, ...loaded], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
     expect(loaded.length).toBeGreaterThan(0);
     expect(failed).toEqual([]);
+  });
+
+  // A hook that cannot load what it imports fails, or, as the hook after an edit, says nothing: either way, unseen.
+  it("imports, in every hook, files beside it that are there", () => {
+    const imports = importsBeside();
+    expect(imports.length).toBeGreaterThan(0);
+    expect(imports.filter(({ file }) => !existsSync(join(HOOKS, file)))).toEqual([]);
+  });
+
+  it("ends quietly at every hook of Claude Code where there is nothing to check, having loaded all it imports", () => {
+    const nowhere = mkdtempSync(join(tmpdir(), "harness-"));
+    const env = Object.fromEntries(Object.entries(shellOf(undefined)).filter(([name]) => name !== "CLAUDE_PROJECT_DIR"));
+    try {
+      const ran = claudeCommands()
+        .flatMap(filesRunBy)
+        .map((file) => ({ file, ...spawnSync(process.execPath, [join(ROOT, file)], { cwd: nowhere, env, input: JSON.stringify({ cwd: nowhere, session_id: "harness" }), encoding: "utf8" }) }));
+      expect(ran.map(({ file, status, stderr }) => ({ file, status, stderr }))).toEqual(ran.map(({ file }) => ({ file, status: 0, stderr: "" })));
+    } finally {
+      rmSync(nowhere, { recursive: true, force: true });
+    }
   });
 
   // A hook whose file is not there fails, and Claude Code lets a failed hook go by: the check it was would be gone unseen.
@@ -213,7 +240,9 @@ describe("the agent's harness", () => {
 
   // David's own commits and pushes, from his terminal or any other program, are his: the checks are for an agent of Claude Code, which sets CLAUDECODE=1.
   it("does nothing at a commit or a push made outside Claude Code, and refuses one inside it whose check cannot even start", () => {
+    // A folder that is no repository, where git's hooks find the files they hand over to, as at the top of a checkout: no check can start there.
     const elsewhere = mkdtempSync(join(tmpdir(), "harness-"));
+    symlinkSync(join(ROOT, ".claude"), join(elsewhere, ".claude"), "dir");
     const pushed = `refs/heads/main ${"1".repeat(40)} refs/heads/main ${"0".repeat(40)}\n`;
     const run = (hook: string, claudeCode: string | undefined) => spawnSync(join(GIT_HOOKS, hook), ["origin", "https://example.invalid/site.git"], { cwd: elsewhere, env: shellOf(claudeCode), input: pushed, encoding: "utf8" });
     try {
@@ -222,9 +251,13 @@ describe("the agent's harness", () => {
           const { status, stdout, stderr } = run(hook, outside);
           expect({ hook, outside, status, said: `${stdout}${stderr}` }).toEqual({ hook, outside, status: 0, said: "" });
         }
-        expect(run(hook, "1").status, `${hook}, inside Claude Code, where its check is not there`).not.toBe(0);
+        const inside = run(hook, "1");
+        expect(inside.status, `${hook}, inside Claude Code, where its check cannot start`).not.toBe(0);
+        expect(inside.stderr, `${hook} says why, and does not crash`).toMatch(/^Not (committed|pushed): /);
       }
     } finally {
+      // The link first, alone, so that taking the folder away can never reach into the hooks it links to.
+      unlinkSync(join(elsewhere, ".claude"));
       rmSync(elsewhere, { recursive: true, force: true });
     }
   });

@@ -1,6 +1,6 @@
 import { committingOf } from "./committingOf.mjs";
-import { whyOf } from "./git.mjs";
-import { checkTree } from "./green.mjs";
+import { checkTree } from "./checkTree.mjs";
+import { whyOf } from "./whyOf.mjs";
 
 /**
  * Git's own hook before a commit, and before a merge makes its commit, as

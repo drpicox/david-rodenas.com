@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { statSync, writeFileSync } from "node:fs";
 import { notesPlanOf } from "../../src/features/architecture/notesPlanOf.ts";
-import { textOf } from "./files.mjs";
-import { gitIn } from "./git.mjs";
+import { gitIn } from "./gitIn.mjs";
+import { textOf } from "./textOf.mjs";
 
 const mtimeOf = (file) => statSync(file, { throwIfNoEntry: false })?.mtimeMs;
 

@@ -1,6 +1,6 @@
 import { realpathSync } from "node:fs";
 import { hookRootOf } from "../../src/features/architecture/hookRootOf.ts";
-import { gitIn } from "./git.mjs";
+import { gitIn } from "./gitIn.mjs";
 
 /** Where a folder stands in git, as it really is, through any link: the top of its checkout and the repository its checkouts share; or nothing, for a folder in no repository, or not there. */
 function checkoutOf(dir) {

@@ -1,11 +1,15 @@
 import { spawn } from "node:child_process";
-import { copyFileSync, existsSync, mkdtempSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
+import { existsSync, mkdtempSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { checkPlanOf } from "../../src/features/architecture/checkPlanOf.ts";
-import { greenTreesOf } from "../../src/features/architecture/greenTreesOf.ts";
-import { jsonOf, textOf, writeWhole } from "./files.mjs";
-import { gitIn, whyOf, withoutGit } from "./git.mjs";
+import { gitIn } from "./gitIn.mjs";
+import { placesOf } from "./placesOf.mjs";
+import { rememberedOf } from "./rememberedOf.mjs";
+import { whyOf } from "./whyOf.mjs";
+import { withoutGit } from "./withoutGit.mjs";
+import { workingTreeOf } from "./workingTreeOf.mjs";
+import { writeWhole } from "./writeWhole.mjs";
 
 /**
  * How long each step may take, in seconds, before it counts as red. The type
@@ -24,45 +28,6 @@ const linesOf = (text, saying, count) =>
     .filter((line) => saying.test(line) && !/^\s+at /.test(line))
     .slice(0, count)
     .join("\n") || text.trim().split("\n").slice(-count).join("\n");
-
-/**
- * Where the check keeps what it knows. The trees found green and the last
- * red go beside the repository every checkout shares, since a tree is the
- * same tree in whichever it is checked out; the history and the notes, which
- * are of one checkout's work, go in that checkout's own part of `.git`.
- */
-export function placesOf(root) {
-  const [gitDir, shared, history, notes] = gitIn(root)("rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir", "--git-path", "claude-history.json", "--git-path", "claude-notes.json").split("\n");
-  return { gitDir, history, notes, green: join(shared, "claude-green"), red: join(shared, "claude-red.json") };
-}
-
-/** What the checks remember: the trees found green, each on the commit it was checked on, and the last tree found red, with the commit it was checked on and what was red. */
-export function rememberedOf(places) {
-  const red = jsonOf(places.red);
-  return { green: greenTreesOf(textOf(places.green)), red: ["on", "tree", "red"].every((key) => typeof red?.[key] === "string") ? red : undefined };
-}
-
-/**
- * The tree of the working tree: what `git add -A` would commit, everything
- * not ignored in it, hashed by git through an index of its own — a copy of
- * the checkout's, so only what changed is read again — and the real index
- * left as it was, though a commit under way holds it. Git reads the files and
- * leaves a folder that is another checkout alone, where reading every
- * untracked path as a file once crashed the check. What git cannot add — a
- * repository inside with no commit yet — it says why, and so does this.
- */
-export function workingTreeOf(root) {
-  const git = gitIn(root);
-  const [real, index] = git("rev-parse", "--path-format=absolute", "--git-path", "index", "--git-path", `claude-index.${process.pid}-${Date.now()}`).split("\n");
-  try {
-    if (existsSync(real)) copyFileSync(real, index);
-    const env = { ...withoutGit(), GIT_INDEX_FILE: index };
-    gitIn(root, env)("add", "-A");
-    return gitIn(root, env)("write-tree");
-  } finally {
-    rmSync(index, { force: true });
-  }
-}
 
 /** The working tree's tree, or none when it cannot be read: a tree is then checked in a copy, which needs nothing of the folder. */
 function workingTreeOrNone(root) {

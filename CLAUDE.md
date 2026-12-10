@@ -196,7 +196,7 @@ talk to each other.
   reads what they made; they act only for an agent of Claude Code, which sets
   `CLAUDECODE=1`, so David's own commits are left alone — and a turn cannot
   end while what it leaves uncommitted is red (`stop-when-green.mjs`). All ask
-  `green.mjs` of a tree on the commit it is made on, since the history's
+  `checkTree.mjs` of a tree on the commit it is made on, since the history's
   checks count what changed since that commit, and the same files can be green
   after one line of commits and red after another: the tree git is committing
   (`commit -a` and `commit <paths>` included; `committingOf.mjs`) on HEAD, or,

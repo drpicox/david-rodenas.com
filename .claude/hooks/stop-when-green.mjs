@@ -1,10 +1,15 @@
 import { readFileSync, rmSync } from "node:fs";
 import { stopHeldOf } from "../../src/features/architecture/stopHeldOf.ts";
 import { turnEndedRedSaid } from "../../src/features/architecture/turnEndedRedSaid.ts";
-import { jsonOf, writeWhole } from "./files.mjs";
-import { gitIn, whyOf } from "./git.mjs";
-import { checkTree, placesOf, rememberedOf, workingTreeOf } from "./green.mjs";
+import { checkTree } from "./checkTree.mjs";
+import { gitIn } from "./gitIn.mjs";
+import { jsonOf } from "./jsonOf.mjs";
+import { placesOf } from "./placesOf.mjs";
+import { rememberedOf } from "./rememberedOf.mjs";
 import { rootOf } from "./rootOf.mjs";
+import { whyOf } from "./whyOf.mjs";
+import { workingTreeOf } from "./workingTreeOf.mjs";
+import { writeWhole } from "./writeWhole.mjs";
 
 /**
  * A Claude Code hook, when the agent is about to end its turn. If anything is

@@ -1,7 +1,8 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { pushedTipsOf } from "../../src/features/architecture/pushedTipsOf.ts";
-import { gitIn, whyOf } from "./git.mjs";
-import { checkTree } from "./green.mjs";
+import { checkTree } from "./checkTree.mjs";
+import { gitIn } from "./gitIn.mjs";
+import { whyOf } from "./whyOf.mjs";
 
 /**
  * Git's own hook before a push, as `.githooks/pre-push` runs it for an agent

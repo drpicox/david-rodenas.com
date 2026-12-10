@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { amendsOf } from "../../src/features/architecture/amendsOf.ts";
-import { gitIn } from "./git.mjs";
+import { gitIn } from "./gitIn.mjs";
 
 /** A process's command line, as ps shows it; none, when it cannot be read. */
 function commandLineOf(pid) {

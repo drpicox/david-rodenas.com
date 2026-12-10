@@ -57,14 +57,16 @@ async function testedOf(src, path) {
 
 try {
   const input = JSON.parse(readFileSync(0, "utf8") || "{}");
-  const [{ sourcePathOf }, { rulesNoteOf }, { onceToEachAgent }, { compactionsIn }, { rootOf }, { notesOf }, { jsonOf, textOf, writeWhole }] = await Promise.all([
+  const [{ sourcePathOf }, { rulesNoteOf }, { onceToEachAgent }, { compactionsIn }, { rootOf }, { notesOf }, { jsonOf }, { textOf }, { writeWhole }] = await Promise.all([
     import("../../src/features/architecture/sourcePathOf.ts"),
     import("../../src/features/architecture/rulesNoteOf.ts"),
     import("../../src/features/architecture/onceToEachAgent.ts"),
     import("../../src/features/architecture/compactionsIn.ts"),
     import("./rootOf.mjs"),
-    import("./notes.mjs"),
-    import("./files.mjs"),
+    import("./notesOf.mjs"),
+    import("./jsonOf.mjs"),
+    import("./textOf.mjs"),
+    import("./writeWhole.mjs"),
   ]);
   const root = rootOf(input);
   const path = root && sourcePathOf(root, input.tool_input?.file_path ?? "", real);

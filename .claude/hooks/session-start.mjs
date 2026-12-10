@@ -3,10 +3,13 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { portHolderSaid } from "../../src/features/architecture/portHolderSaid.ts";
 import { workingTreeSaid } from "../../src/features/architecture/workingTreeSaid.ts";
-import { gitIn, whyOf } from "./git.mjs";
-import { placesOf, rememberedOf, workingTreeOf } from "./green.mjs";
-import { notesOf } from "./notes.mjs";
+import { gitIn } from "./gitIn.mjs";
+import { notesOf } from "./notesOf.mjs";
+import { placesOf } from "./placesOf.mjs";
+import { rememberedOf } from "./rememberedOf.mjs";
 import { rootOf } from "./rootOf.mjs";
+import { whyOf } from "./whyOf.mjs";
+import { workingTreeOf } from "./workingTreeOf.mjs";
 
 /** The port this repository's dev server is kept on: another project's sat on vite's own, 5173. */
 const PORT = 5180;
