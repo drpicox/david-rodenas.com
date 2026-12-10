@@ -1,11 +1,13 @@
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
+import { existsSync, mkdtempSync, renameSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { checkPlanOf } from "../../src/features/architecture/checkPlanOf.ts";
 import { gitIn } from "./gitIn.mjs";
+import { nodeModulesOf } from "./nodeModulesOf.mjs";
 import { placesOf } from "./placesOf.mjs";
 import { rememberedOf } from "./rememberedOf.mjs";
+import { takenAway } from "./takenAway.mjs";
 import { whyOf } from "./whyOf.mjs";
 import { withoutGit } from "./withoutGit.mjs";
 import { workingTreeOf } from "./workingTreeOf.mjs";
@@ -38,12 +40,6 @@ function workingTreeOrNone(root) {
   }
 }
 
-/** The node_modules the checkout's tools come from: its own, or, for a worktree inside the project that has none, the first above it, as node itself would find it. */
-function nodeModulesOf(root) {
-  for (let dir = root; dirname(dir) !== dir; dir = dirname(dir)) if (existsSync(join(dir, "node_modules", ".bin"))) return realpathSync(join(dir, "node_modules"));
-  return join(root, "node_modules");
-}
-
 /**
  * A copy of a tree alone, in a folder of its own outside the checkout, with
  * the checkout's node_modules linked into it: the files a commit or a push
@@ -60,23 +56,9 @@ function copyOf(root, tree) {
     symlinkSync(nodeModulesOf(root), join(copy, "node_modules"), "dir");
     return { dir, copy };
   } catch (error) {
-    removed(dir);
+    takenAway(dir, join(dir, "tree"));
     throw error;
   }
-}
-
-/**
- * A copy taken away: the link to node_modules unlinked first, so that
- * removing the rest can never reach into what it links to. Only unlinked:
- * asked to remove a link to a folder, node follows it, and refuses.
- */
-function removed(dir) {
-  try {
-    unlinkSync(join(dir, "tree", "node_modules"));
-  } catch (error) {
-    if (error?.code !== "ENOENT") throw error;
-  }
-  rmSync(dir, { recursive: true, force: true });
 }
 
 /** The groups of the steps under way. */
@@ -197,7 +179,7 @@ async function inACopy(root, tree, check) {
   try {
     return await check(copy);
   } finally {
-    removed(dir);
+    takenAway(dir, copy);
   }
 }
 

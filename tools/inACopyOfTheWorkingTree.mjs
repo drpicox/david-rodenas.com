@@ -1,7 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, realpathSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
+import { constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, symlinkSync } from "node:fs";
 import { constants as os, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+// The copy is made as the checks before a commit make theirs, with the same node_modules linked in, and taken away the same way.
+import { nodeModulesOf } from "../.claude/hooks/nodeModulesOf.mjs";
+import { takenAway } from "../.claude/hooks/takenAway.mjs";
+import { withoutGit } from "../.claude/hooks/withoutGit.mjs";
 
 /** How a run is stopped: from a terminal, by whatever started it, by a terminal closed. */
 const STOPS = ["SIGINT", "SIGTERM", "SIGHUP"];
@@ -13,15 +17,8 @@ const STOPS = ["SIGINT", "SIGTERM", "SIGHUP"];
  * read another index.
  */
 function filesOf(root) {
-  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
-  const listed = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root, env, encoding: "utf8", maxBuffer: 1 << 26 });
+  const listed = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root, env: withoutGit(), encoding: "utf8", maxBuffer: 1 << 26 });
   return [...new Set(listed.split("\0").filter(Boolean))];
-}
-
-/** The node_modules the checkout's tools come from: its own, or, for a worktree inside the project that has none, the first above it, as node itself would find it. */
-function nodeModulesOf(root) {
-  for (let dir = root; dirname(dir) !== dir; dir = dirname(dir)) if (existsSync(join(dir, "node_modules", ".bin"))) return realpathSync(join(dir, "node_modules"));
-  return join(root, "node_modules");
 }
 
 function copied(root, copy) {
@@ -39,19 +36,6 @@ function copied(root, copy) {
     else if (found.isFile()) copyFileSync(join(root, file), join(copy, file), constants.COPYFILE_FICLONE);
   }
   symlinkSync(nodeModulesOf(root), join(copy, "node_modules"), "dir");
-}
-
-/**
- * A copy taken away: the link to node_modules unlinked first, so that
- * removing the rest can never reach into what it links to.
- */
-function takenAway(copy) {
-  try {
-    unlinkSync(join(copy, "node_modules"));
-  } catch (error) {
-    if (error?.code !== "ENOENT") throw error;
-  }
-  rmSync(copy, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }
 
 /**
