@@ -41,8 +41,9 @@ jobs:
           cache: npm
 
       - run: npm ci
-      # The tests, counting the lines each one runs, for the architecture page to show.
-      - run: npm run coverage
+      # The tests, counting the lines each one runs, for the architecture page to show. Each has thirty seconds, where a desk gives it five:
+      # counting slows them, and this runner is slower than a desk, so that a walk over the whole workbench, two seconds at a desk, took seven here.
+      - run: npm run coverage -- --testTimeout=30000
       # Every commit that changed the source, read into the history the architecture page plays, so it is always the commit being published.
       - run: node tools/architecture-history.mjs
       # With the history as it now is, what keeps changing together with nothing joining it must be held by a test.
