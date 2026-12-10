@@ -56,12 +56,22 @@ describe("the content", () => {
     expect(unnamed).toEqual([]);
   });
 
-  // The header prints the root, so a directory there is a word every reader meets on every page: DECISIONS.md says a new one needs a reason written there, as a dependency does.
-  it("names every directory at the top of the site in DECISIONS.md, where the reason for it is written", () => {
+  /**
+   * The header prints the root, in the author's order, so a directory there is
+   * a word every reader meets on every page: DECISIONS.md says a new one needs
+   * a reason written there, as a dependency does, and writes each with its
+   * place, `book/` 10 to `talks/` 70. A directory it names only as gone, as
+   * `kata/` went to `teaching/` and `work/` came out the same day it went up,
+   * has no place written, so put back it is refused, not taken as decided.
+   */
+  it("names every directory at the top of the site in DECISIONS.md with its place in the header, where the reason for it is written", () => {
     const decided = readFileSync(DECISIONS, "utf8");
-    const top = readdirSync(CONTENT, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => `${entry.name}/`);
+    const top = readdirSync(CONTENT, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => ({ name: entry.name, order: site.at(`/${entry.name}/`)?.order }));
+    const placed = ({ name, order }: { name: string; order: number | undefined }) => new RegExp(`\`${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/\`\\**,?\\s+${order}\\b`).test(decided);
     expect(top.length).toBeGreaterThan(1);
-    expect(top.filter((directory) => !decided.includes(`\`${directory}\``))).toEqual([]);
+    expect(top.filter((directory) => !placed(directory)).map(({ name, order }) => `${name}/, ${order}`)).toEqual([]);
   });
 });
 

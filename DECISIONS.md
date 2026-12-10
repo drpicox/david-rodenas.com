@@ -833,9 +833,9 @@ ground as well.
 ### The first published version says three things, and keeps what was alive
 The book, the essays, and what the mark in the header is. The five platforms
 and the method underneath them came out: written as a list, they read as a CV,
-and this is not a CV. Brought back once, a page each under `work/`, they went
-again the same day, for the same reason (see *The site is personal, not a
-CV*).
+and this is not a CV. Pages of case studies from industry went up once under
+`work/`, with a line on the home, and came out the same day, for the same
+reason (see *The site is personal, not a CV*).
 
 What the 2025 site had that existed nowhere else stays: the Bowling Game Kata
 with its slides, and the two simulators, rewritten without React or a chart
@@ -865,7 +865,8 @@ needs a reason written here**, as a dependency does. `kata/` went to
 leaving its old address behind as a redirect (`was:`). `content.test.ts`
 refuses two pages in a directory with the same order, and a directory page
 that does not name every page it holds; and a directory at the top that is
-not named here.
+not named here with its place, as each is above: one named only as gone, as
+`kata/` is, has none.
 
 **`craft/`, 35** (2026-09-27): how David works, as a manifesto — in the code,
 with others and behind it — each line where it runs on this site or with the
