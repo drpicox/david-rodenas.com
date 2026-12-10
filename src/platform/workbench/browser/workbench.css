@@ -527,6 +527,42 @@
   font-size: 12px;
 }
 
+/* A box a table is pasted into, and under it, at its end, what clears it: at a node, a module or a dial, the box as wide as it would stand alone. */
+.app .wb-pasted {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-self: stretch;
+  gap: 2px;
+  min-width: 0;
+}
+
+.app .wb-pasted textarea {
+  flex: 1;
+  min-width: 0;
+}
+
+.app .wb-pasted .wb-clear {
+  flex: none;
+  align-self: flex-end;
+}
+
+/* At a node, as small as its other fields. */
+.app .wb-edit .wb-clear {
+  height: 17px;
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 1;
+  border-radius: 4px;
+}
+
+.app .wb-edit .wb-clear:disabled {
+  opacity: 0.4;
+  cursor: default;
+  background: none;
+  color: var(--accent);
+}
+
 .app .wb-node .wb-promote {
   border: none;
   padding: 0 2px;

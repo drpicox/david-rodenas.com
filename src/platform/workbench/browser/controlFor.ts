@@ -64,6 +64,60 @@ function spanFor(editor: Extract<Resolved, { kind: "span" }>, value: Literal | u
   return { element: el("span", { class: "wb-span" }, from, el("span", { class: "wb-span-to" }, "to"), to), show };
 }
 
+/**
+ * A box a whole table is pasted into, over the one it holds, which is there
+ * to be replaced: chosen whole the first time it is reached, so that a paste
+ * takes its place — reached by a press too, where a browser would leave the
+ * caret where the press let go, unless the hand drew a choice of its own —
+ * and cleared at a press, the keyboard left in it for the paste. Empty, it
+ * holds nothing, which is what it tells; where nothing is written, it shows
+ * what the node reads there, which it would otherwise read unseen. A table
+ * is no prose: none of its words is marked as misspelt.
+ */
+function pastedFor(lines: number, value: Literal | undefined, { changed, label, settled }: ControlOptions): Control {
+  const box = el("textarea", { rows: lines, spellcheck: "false", "aria-label": label });
+  const clear = el("button", { type: "button", class: "wb-clear", title: "Empty it, to paste your own in its place", "aria-label": `Clear ${label}` }, "Clear");
+  const whole = () => box.setSelectionRange(0, box.value.length);
+  // Whether the box was ever reached; and whether the press now on it began before it was, the one a browser ends by putting the caret where it let go.
+  let [reached, reaching] = [false, false];
+  box.addEventListener("mousedown", () => {
+    reaching = !reached;
+  });
+  box.addEventListener("focus", () => {
+    if (reached) return;
+    reached = true;
+    whole();
+  });
+  box.addEventListener("mouseup", (event) => {
+    const first = reaching;
+    reaching = false;
+    const drawn = box.selectionStart !== box.selectionEnd && box.selectionEnd - box.selectionStart < box.value.length;
+    if (!first || drawn) return;
+    event.preventDefault();
+    whole();
+  });
+  const tell = (done: boolean) => {
+    clear.disabled = box.value === "";
+    changed(box.value, done);
+  };
+  box.addEventListener("input", () => tell(false));
+  box.addEventListener("change", () => tell(true));
+  clear.addEventListener("click", () => {
+    box.value = "";
+    // The keyboard in the box before the blueprint changes: a control a hand is in is never built again under it.
+    box.focus();
+    tell(true);
+  });
+  const show = (shown: Literal | undefined) => {
+    const written = shown === undefined ? (settled ?? "") : String(shown);
+    // As in any field for words: the same words written again under a hand typing would put the caret at their end.
+    if (box.value !== written) box.value = written;
+    clear.disabled = box.value === "";
+  };
+  show(value);
+  return { element: el("span", { class: "wb-pasted" }, box, clear), show };
+}
+
 function made(editor: Resolved, value: Literal | undefined, options: ControlOptions): Control {
   const { changed, label } = options;
   if (editor.kind === "span") return spanFor(editor, value, options);
@@ -158,6 +212,7 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
     show(value);
     return { element: field, show };
   }
+  if (editor.kind === "text" && editor.pasted) return pastedFor(editor.lines ?? 5, value, options);
   const lines = editor.kind === "text" ? (editor.lines ?? 1) : 1;
   const field = lines > 1 ? el("textarea", { rows: lines, spellcheck: false, "aria-label": label }) : el("input", { type: "text", spellcheck: false, placeholder: options.settled ?? "", "aria-label": label });
   field.addEventListener("input", () => changed(field.value === "" && options.optional ? undefined : field.value, false));

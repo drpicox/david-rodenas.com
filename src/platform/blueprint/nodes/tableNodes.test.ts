@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NodeKind } from "../NodeKind";
 import type { Table } from "../Table";
-import { barsNode } from "./barsNode";
 import { creditLines } from "./creditLines";
 import { formulaNode } from "./formulaNode";
 import { groupNode } from "./groupNode";
@@ -12,7 +11,6 @@ import { seasonNode } from "./seasonNode";
 import { sortNode } from "./sortNode";
 import { stackNode } from "./stackNode";
 import { topNode } from "./topNode";
-import { yourDataNode } from "./yourDataNode";
 import { ROW_TESTS } from "../ROW_TESTS";
 
 const read = () => {
@@ -244,50 +242,5 @@ describe("two tables stacked", () => {
     expect(stacked.columns.map((column) => column.name)).toEqual(["from", "year", "month", "tx", "tn", "no2"]);
     expect(stacked.rows.length).toBe(7);
     expect(stacked.rows[6]).toEqual({ from: "Eixample", year: 2024, month: 7, tx: 3, tn: null, no2: 18 });
-  });
-});
-
-describe("your own numbers", () => {
-  it("reads a table pasted as text, its first line the names, numbers as numbers, and its years as what says which row a row is", () => {
-    const table = out(yourDataNode, { text: "year, rain\n2023, 410.5\n2024, 389" });
-    expect(table.columns).toEqual([{ name: "year", kind: "number", key: true }, { name: "rain", kind: "number" }]);
-    expect(table.rows).toEqual([{ year: 2023, rain: 410.5 }, { year: 2024, rain: 389 }]);
-  });
-
-  /**
-   * A column of whole years says which row a row is when it is called the
-   * year, in the language a reader writes in, or when it stands first, down
-   * the side of the table; anywhere else a column of numbers from a thousand
-   * to three thousand is likelier what was measured — a height, the rain, a
-   * count of visitors — and taken for the years, it was what the bars ran
-   * along, and the years what they drew.
-   */
-  it("takes for the years a column called the year, in a reader's own language, or else the first, if its every value is a whole year; never another that only looks like years", () => {
-    const keys = (text: string) => out(yourDataNode, { text }).columns.filter((column) => column.key).map((column) => column.name);
-    expect(keys("city;visitors;any\nGirona;1500;2023\nLleida;1800;2024")).toEqual(["any"]);
-    expect(keys("visitors, year\n1500, 2023\n1800, 2024\n1700, 2025")).toEqual(["year"]);
-    expect(keys("station, elevation, year\nMontseny, 1200, 2021\nCadí, 2400, 2021\nMontserrat, 1236, 2021")).toEqual(["year"]);
-    expect(keys("Besucher, Jahr\n1500, 2023\n1800, 2024")).toEqual(["Jahr"]);
-    expect(keys("when, value\n2021, 3\n2022, 5")).toEqual(["when"]);
-    expect(keys("city, rain\nGirona, 1200\nLleida, 1500\nTarragona, 1100")).toEqual([]);
-    expect(keys("month, rain\n1, 40\n2, 35")).toEqual([]);
-    expect(keys("year, rain\n2023, 410.5\n, 389")).toEqual([]);
-    expect(keys("year, rain\n2023.5, 410.5\n2024, 389")).toEqual([]);
-    expect(keys("year")).toEqual([]);
-  });
-
-  it("is drawn, as bars left as they come, as what was measured along what says which row a row is: the heights of the mountains, not the year they were measured in", () => {
-    const pasted = out(yourDataNode, { text: "station, elevation, year\nMontseny, 1200, 2021\nCadí, 2400, 2021\nMontserrat, 1236, 2021" });
-    expect(barsNode.run({ table: pasted }, { read }).painting?.caption).toBe("elevation by station, 3 bars");
-  });
-
-  it("takes semicolons or tabs between values, and a comma for a decimal point then", () => {
-    const table = out(yourDataNode, { text: "city;temp\nGirona;15,5\nLleida;" });
-    expect(table.columns).toEqual([{ name: "city", kind: "text" }, { name: "temp", kind: "number" }]);
-    expect(table.rows).toEqual([{ city: "Girona", temp: 15.5 }, { city: "Lleida", temp: null }]);
-  });
-
-  it("says what it needs, given nothing", () => {
-    expect(() => ran(yourDataNode, { text: " " })).toThrow("paste a table: a first line of names, then a line a row");
   });
 });

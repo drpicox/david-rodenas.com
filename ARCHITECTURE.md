@@ -385,6 +385,15 @@ kind on trial (`NodeKind.flag`) runs for everyone and is offered only to a
 reader with its flag on, which the composition hands the workbench. The
 pictures are markup, the same at build time and in the browser, keyed so
 that the browser can change them in place and a bar that grows is seen to.
+What the board shows, at either bench, is read off a run in node too
+(`cardsOf`): for each node that paints, its picture, or why there is none —
+and where a node before it failed, however far back, that node by its title
+and why, where it said it was fetching a file no one was bringing. A field
+its kind says a reader pastes into (`Editor.pasted`, the table of Your
+numbers) is chosen whole the first time it is reached, so that a paste
+takes the place of what it holds, and has a Clear under it; a paste that
+does not read names the first line that cannot be a row, by its number and
+as it reads.
 `platform/blueprint` needs nothing but the escaping of markup, so the
 features' nodes, the plugin and the workbench can all need it; the workbench
 is needed by the composition, and by a feature that brings a bench of its own.

@@ -318,7 +318,7 @@ readout "Years on board" value: trip.trip-on-board-years
 readout "Years at home" value: trip.trip-at-home-years
 
 ## Your own
-# A table of your own, pasted into the node — a first line of names, then a line a row; from a spreadsheet it comes with tabs, which are read too — and a picture of it. Wire it to anything else here: join it to a station's years, or set it beside the NO2.
+# A table of your own, pasted over the one in the node — a first line of names, then a line a row, as a spreadsheet copies it too — and a picture of it. Wire it to anything else here: join it to a station's years, or set it beside the NO2.
 mine = your-data text: "year, value\n2021, 3\n2022, 5\n2023, 4\n2024, 8\n2025, 7"
 bars "Your numbers" table: mine
 ```

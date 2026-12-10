@@ -22,7 +22,15 @@ export type Editor =
    * its range, where a test compares numbers; words, where it asks for more.
    */
   | { readonly kind: "values"; readonly of: string; readonly column: string; readonly test: string }
-  | { readonly kind: "text"; readonly lines?: number }
+  /**
+   * Words, on as many lines as it asks for. Pasted, it is written whole over
+   * what it holds, as a table copied from a spreadsheet is: what it holds
+   * is chosen whole the first time it is reached, so that a paste takes its
+   * place, it can be cleared at a press, and empty it holds nothing, which
+   * the node asks to be given, rather than what the input starts with,
+   * unseen.
+   */
+  | { readonly kind: "text"; readonly lines?: number; readonly pasted?: boolean }
   | { readonly kind: "flag" };
 
 /** What a node takes. */
