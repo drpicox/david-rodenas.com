@@ -110,6 +110,15 @@ describe("a measuring point's day, hour by hour", () => {
   it("is of one measuring point at a time", () => {
     expect(() => no2HoursNode.run({ station: "all", days: "all" }, reading(files(false)))).toThrow("the hours are of one measuring point at a time");
   });
+
+  /** Its list offered every measuring point, the dial of A working day, in NO2 with it, and choosing it was refused. */
+  it("offers every measuring point to choose from, one at a time, and not every one of them together, which it refuses", () => {
+    const station = no2HoursNode.inputs.find((input) => input.name === "station")?.editor;
+    const offered = typeof station === "object" && station.kind === "choice" ? station.choices.map((choice) => choice.value) : [];
+    const others = no2StationChoice.kind === "choice" ? no2StationChoice.choices : [];
+    expect(offered).toEqual(others.filter((choice) => !choice.pools).map((choice) => choice.value));
+    expect(offered.length).toBeGreaterThan(1);
+  });
 });
 
 describe("the measuring points themselves", () => {

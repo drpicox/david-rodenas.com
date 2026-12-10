@@ -467,7 +467,9 @@ that pools many series in one table, side by side, says so
 sea), and a picture of one series says it is one (`NodeKind.oneSeries`:
 bars, and lines unless they are split); a dial whose node is drawn, however
 far along its wires, as one series (`reachesOneSeries`) leaves those choices
-out of its list, unless one is what it is set to, and a picture of one series
+out of its list, unless one is what it is set to; a node that can only refuse
+one offers none (`no2-hours`, whose hours are of one measuring point at a
+time); and a picture of one series
 handed a table where an x comes more than once is refused in words, naming
 what tells the rows apart (`comesAgain`): each year comes more than once:
 choose one station. Under a picture, the board and the still name the few

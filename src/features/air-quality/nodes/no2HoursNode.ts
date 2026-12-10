@@ -6,8 +6,10 @@ import { no2Grid } from "../no2Grid";
 import type { No2Selection } from "../No2Selection";
 import { no2Stations } from "../no2Stations";
 import { no2DaysChoice } from "./no2DaysChoice";
-import { no2StationChoice } from "./no2StationChoice";
 import { no2StationsRead } from "./no2StationsRead";
+
+/** The hours are of one measuring point at a time, so every one of them together, which the other steps of the NO2 offer, is not offered here: chosen, it could only be refused. */
+const ONE_STATION = { kind: "choice", choices: no2Stations.map((station) => ({ value: station.code, label: station.name })) } as const;
 
 /**
  * A measuring point's day, hour by hour and month by month, over the years
@@ -25,7 +27,7 @@ export const no2HoursNode: NodeKind = {
   words: ["pollution", "air", "nitrogen", "dioxide"],
   sentence: "Take the NO2 of {days} at {station}, hour by hour in each month[, from {from}][, until {to}], the years {years}",
   inputs: [
-    { name: "station", label: "measuring point", type: "text", initial: no2Stations[0]?.code ?? "08019004", editor: no2StationChoice },
+    { name: "station", label: "measuring point", type: "text", initial: no2Stations[0]?.code ?? "08019004", editor: ONE_STATION },
     { name: "from", label: "from", type: "number", optional: true, editor: { kind: "number", min: 1991, max: 2100, step: 1 } },
     { name: "to", label: "to", type: "number", optional: true, editor: { kind: "number", min: 1991, max: 2100, step: 1 } },
     { name: "days", label: "days", type: "text", initial: "all", editor: no2DaysChoice },
