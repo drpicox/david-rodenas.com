@@ -88,10 +88,16 @@ function heldBack(from: string, upstream: NodeResult | undefined): NodeResult {
   return { state: "blocked", by: from, ...(upstream?.state === "waiting" && { fetching: upstream.path }) };
 }
 
-/** What a node gave the last time it answered: in the run before, or, where that one could not answer it either, what it kept then. */
-function lastAnswer(result: NodeResult | undefined): Done | undefined {
+/**
+ * What a node gave the last time it answered, as the kind it is: in the run
+ * before, or, where that one could not answer it either, what it kept then.
+ * A node written again as another kind under the same name gave nothing as
+ * this one: the bars it drew are no last picture of the lines it draws now.
+ */
+function lastAnswer(result: NodeResult | undefined, kind: NodeKind | undefined): Done | undefined {
   if (result === undefined || result.state === "unknown") return undefined;
-  return result.state === "done" ? result : result.was;
+  const last = result.state === "done" ? result : result.was;
+  return last?.key[0] === kind ? last : undefined;
 }
 
 /** A node a run cannot answer anew, keeping the last answer there was, where there was one. */
@@ -133,7 +139,7 @@ export function evaluateBlueprint(blueprint: Blueprint, kit: Kit, context: RunCo
     kindOf: new Map(blueprint.nodes.map((node) => [node.id, kit.kinds.get(node.kind)])),
   };
   const { order, circled } = ordered(blueprint);
-  const was = (id: string) => lastAnswer(before?.get(id));
+  const was = (id: string) => lastAnswer(before?.get(id), surveyed.kindOf.get(id));
   for (const node of circled) results.set(node.id, keeping({ state: "failed", inputs: {}, message: "it waits on itself, round a circle of wires", key: [] }, was(node.id)));
   for (const node of order) {
     const kind = kit.kinds.get(node.kind);

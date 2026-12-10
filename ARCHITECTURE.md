@@ -416,7 +416,8 @@ was bringing; fetching only while a file is on its way, and nothing before
 the blueprint has run. A run that cannot answer a node anew keeps what it
 gave the last time one did (`NodeResult.was`, carried through every run
 that cannot answer it either, forgotten once it answers, never across
-examples, since opening one starts its runs afresh), so that the board
+examples, since opening one starts its runs afresh, nor across a node
+written again as another kind under the same name), so that the board
 keeps the last picture there was, greyed, under why: it does not blink out
 while a station's file comes or a filter leaves a trend one year. It greys a
 beat late, so that a run quick enough is not seen to, and a card has its

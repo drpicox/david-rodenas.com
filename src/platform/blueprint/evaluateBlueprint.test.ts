@@ -257,4 +257,16 @@ describe("a run that cannot answer a node anew", () => {
   it("keeps nothing of a node that never answered", () => {
     expect(evaluateBlueprint(chain(2), kit, files({}), evaluateBlueprint(chain(2), kit, files({}))).get("shown")).toEqual({ state: "blocked", by: "half" });
   });
+
+  /** A node written again as another kind under the same name, by the text or an agent, kept what the other kind gave: the bars of a picture now drawn as lines. */
+  it("keeps nothing a node gave as another kind, written again under the same name", () => {
+    const framed: NodeKind = { ...painter, name: "framed", title: "Framed", run: ({ value }) => ({ painting: { html: `<i>${String(value)}</i>` } }) };
+    const twoKit = kitOf([numbers, total, fragile, painter, framed], coreTypes);
+    const answered = evaluateBlueprint(chain(4), twoKit, files({}));
+    const failing = chain(2);
+    const rewritten: Blueprint = { ...failing, nodes: failing.nodes.map((each) => (each.id === "shown" ? { ...each, kind: "framed" } : each)) };
+    const run = evaluateBlueprint(rewritten, twoKit, files({}), answered);
+    expect(run.get("shown")).toEqual({ state: "blocked", by: "half" });
+    expect(run.get("half"), "a node of the kind it was").toMatchObject({ state: "failed", was: answered.get("half") });
+  });
 });
