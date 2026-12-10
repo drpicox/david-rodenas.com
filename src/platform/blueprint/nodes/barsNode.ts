@@ -20,6 +20,7 @@ export const barsNode: NodeKind = {
   summary: "A bar a row, as tall as a column: the nights of each year, the files of each box.",
   words: ["chart", "graph", "picture", "plot"],
   plain: { title: "Bar chart" },
+  sentence: "Draw a bar for each {x}, as tall as {y}[, faint unless {faded}][, with the fitted line from {line}]",
   oneSeries: {},
   inputs: [
     { name: "table", label: "table", type: "table" },

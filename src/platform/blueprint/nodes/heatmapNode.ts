@@ -19,6 +19,7 @@ export const heatmapNode: NodeKind = {
   shelf: "Paint",
   summary: "A grid, a column of cells for each value of x and a row for each of y, each as deep as a third column: the hour of the day against the month.",
   words: ["chart", "graph", "picture", "plot", "grid"],
+  sentence: "Draw a grid of cells, {x} across and {y} down, each as deep as {value}",
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "x", label: "across", type: "text", optional: true, editor: { kind: "column", of: "table" } },

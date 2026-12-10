@@ -20,6 +20,7 @@ export const seaDaysNode: NodeKind = {
   role: "source",
   shelf: "Sea",
   summary: "A year of the sea off a stretch of the coast, day by day, beside the normal for each day — the mean of the same day over the years asked — and how far above it.",
+  sentence: "Take the sea's temperature, day by day[ in {year}], beside its normal from {from} to {to}: {point}",
   inputs: [
     { name: "point", label: "off", type: "text", initial: "barcelona", editor: { kind: "choice", choices: seaPointChoice.kind === "choice" ? seaPointChoice.choices.filter((choice) => choice.value !== "all") : [] } },
     { name: "year", label: "the year", type: "number", optional: true, editor: { kind: "number", min: 1982, max: 2100, step: 1 }, hint: "the latest the site has when left empty" },

@@ -25,6 +25,7 @@ export const weatherMonthsNode: NodeKind = {
   shelf: "Weather",
   summary: "A weather station of the Meteocat, or one of its long series, month by month: the mean daily minimum and maximum, the rain, and the most rain in an hour.",
   words: ["temperature", "climate"],
+  sentence: "Take the weather at {station}, month by month",
   inputs: [{ name: "station", label: "station", type: "text", initial: weatherStations[0]?.code ?? "WU", editor: weatherStationChoice }],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs, { read }) => {

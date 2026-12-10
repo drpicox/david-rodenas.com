@@ -21,6 +21,7 @@ export const seaYearsNode: NodeKind = {
   role: "source",
   shelf: "Sea",
   summary: "The temperature of the sea off a stretch of the Catalan coast, year by year: the mean of its days, its warmest day, and the days at least as warm as asked.",
+  sentence: "Take the sea's temperature, year by year, and the days at {warm} or more: {point}",
   inputs: [
     { name: "point", label: "off", type: "text", initial: "barcelona", editor: seaPointChoice },
     { name: "warm", label: "warm from", type: "number", initial: 26, editor: { kind: "number", min: 10, max: 30, step: 0.5, show: (value) => `${numberSaid(value)} °C` } },

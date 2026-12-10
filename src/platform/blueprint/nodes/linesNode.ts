@@ -18,6 +18,7 @@ export const linesNode: NodeKind = {
   summary: "A line of one column along another — and of a second, given one — or a line for each value of a third: NO2 by year, a line a station.",
   words: ["chart", "graph", "picture", "plot"],
   plain: { title: "Line chart" },
+  sentence: "Draw a line of {y} along {x}[, and another of {and}][, one for each {split}][, with the fitted line from {line}]",
   oneSeries: { unless: "split" },
   inputs: [
     { name: "table", label: "table", type: "table" },

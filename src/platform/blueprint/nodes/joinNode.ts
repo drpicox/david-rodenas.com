@@ -25,6 +25,7 @@ export const joinNode: NodeKind = {
   summary: "Two tables side by side, a row for each pair of rows that agree on the columns joined on: the same year and month in both.",
   words: ["combine", "merge", "match", "lookup"],
   plain: { title: "Combine two tables" },
+  sentence: "Set the rows of {left} beside those of {right} that agree with them[ on {on}]",
   inputs: [
     { name: "left", label: "left", type: "table" },
     { name: "right", label: "right", type: "table" },

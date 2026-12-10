@@ -7,6 +7,41 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### Every kind of step says what it does, in a sentence (10 December 2026)
+Of the ways weighed, after the study of the blueprints, of making them
+trivial for anyone, as David asked, the two to be tried first both list a
+blueprint as steps, each a sentence whose words can be changed, rather than
+drawing it as boxes and wires. They come later, behind flags. What both
+need comes first, and stays useful if neither is kept: every kind of step
+says what it does in a sentence its own file writes (`NodeKind.sentence`),
+beside its title and its plain title, since whoever owns a kind knows what
+it does. A sentence says what the step does to the rows it is handed, not
+what its inputs are called: Keep the rows where {column} {is}[ {value}];
+Fit a straight line through {y} along {x}. A blank names one of the kind's
+own inputs, and is filled with what it holds; a part in brackets is said
+only where every input it names holds something, so that Keep the rows
+where year has a value says no value it does not ask for. The table the
+step before hands it goes unsaid, as the steps follow one another; another
+table it is handed is named by the step it comes from: Set the rows of
+Weather by month beside those of NO2 by month that agree with them on year
+month season. A kind that writes none is said by its title and its inputs'
+labels, as a program is, and a dial, which a bench of steps leaves on the
+board.
+
+Two tests hold them. One, beside the features, walks every kind of the
+site's kit and finds none naming an input it does not have, none leaving
+unsaid one its kind cannot do without, but its first where no hand writes
+it, and no part in brackets that names none. The other fills the sentence
+of every step of every blueprint the pages write with what the step holds
+once it has run — a choice by its name, a number as its picture says it,
+two ends of a stretch joined by and, a table by the step it comes from —
+and reads one plain sentence from each: a capital first, no brace or
+bracket left, no blank empty, no two spaces; and it finds a sentence of its
+own for every kind a page uses, but a program's and a dial's. The test of
+the plain words walks the sentences too, so that none says node, input or
+board. How a value is said lives in that test until a bench reads the
+sentences, which will take it.
+
 ### Undo says what it takes back, and whose the blueprint is (10 December 2026)
 In the study of the blueprints, getting back was where readers were least
 sure what had happened: a first Undo that changed nothing seen, Undo and

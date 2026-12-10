@@ -27,6 +27,7 @@ export const pictureNode: NodeKind = {
   role: "paint",
   shelf: "This site",
   summary: "The graph drawn in its boxes, or tangled, each ball as big as one column and coloured by another.",
+  sentence: "Draw the files {layout}[, each as big as {size}][, coloured by {colour}]",
   inputs: [
     { name: "graph", label: "graph", type: "graph" },
     { name: "size", label: "as big as", type: "text", optional: true, editor: { kind: "column", of: "graph", numeric: true } },

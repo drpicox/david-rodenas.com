@@ -5,6 +5,8 @@ import type { Kit } from "../platform/blueprint/kitOf";
 import type { InputPin, NodeKind } from "../platform/blueprint/NodeKind";
 import { parseBlueprint } from "../platform/blueprint/parseBlueprint";
 import { printBlueprint } from "../platform/blueprint/printBlueprint";
+import { type SentencePart, sentenceOf } from "../platform/blueprint/sentenceOf";
+import { sentenceTemplateOf } from "../platform/blueprint/sentenceTemplateOf";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { siteCommands } from "../platform/shell/commands/siteCommands";
 import { kindsFor } from "../platform/workbench/kindsFor";
@@ -108,6 +110,29 @@ describe("the kinds of node a blueprint on the site can name", () => {
     const strays = site().kinds.flatMap((kind) => (kind.shows === undefined || (kind.role === "paint" && kind.inputs.some((pin) => pin.name === kind.shows)) ? [] : [`${kind.name}: ${kind.shows}`]));
     expect(strays).toEqual([]);
     expect(site().kinds.filter((kind) => kind.shows !== undefined).map((kind) => kind.name)).toEqual(expect.arrayContaining(["readout", "show-table"]));
+  });
+
+  /**
+   * A bench that lists a blueprint as steps says each in a sentence, with a
+   * blank where an input of the step fills it, which a reader sets there: a
+   * blank of an input the kind has not would stand empty for good, and an
+   * input the kind has to be given that the sentence leaves out, a setting
+   * no reader of the steps could reach.
+   */
+  it("are each said in a sentence naming only inputs of their own, and leaving unsaid only what may be: what they do without, and the table the step before hands them, their first, which no hand writes", () => {
+    const { kit, kinds } = site();
+    const blanksOf = (parts: readonly SentencePart[]): string[] => parts.flatMap((part) => ("blank" in part ? [part.blank] : "run" in part ? blanksOf(part.run) : []));
+    const handed = (pin: InputPin, at: number) => at === 0 && kit.types.get(pin.type)?.writable !== true;
+    const strays = kinds.flatMap((kind) => {
+      const parts = sentenceOf(sentenceTemplateOf(kind, kit.types), {});
+      const named = blanksOf(parts);
+      return [
+        ...named.filter((name) => !kind.inputs.some((pin) => pin.name === name)).map((name) => `${kind.name}: {${name}}, which it does not take`),
+        ...kind.inputs.filter((pin, at) => !named.includes(pin.name) && pin.optional !== true && !handed(pin, at)).map((pin) => `${kind.name}: ${pin.name}, left unsaid`),
+        ...parts.filter((part) => "run" in part && blanksOf(part.run).length === 0).map(() => `${kind.name}: words in brackets, said for no input`),
+      ];
+    });
+    expect(strays).toEqual([]);
   });
 
   it("start an input that is one of a list at one of its choices, which the list then shows chosen", () => {

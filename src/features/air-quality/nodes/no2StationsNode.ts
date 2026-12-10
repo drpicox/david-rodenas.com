@@ -10,6 +10,7 @@ export const no2StationsNode: NodeKind = {
   shelf: "Air",
   summary: "The NO2 measuring points themselves: their code, name, and what the network says each measures — traffic, or the background — and where.",
   words: ["pollution", "air", "stations"],
+  sentence: "Take the list of the measuring points",
   inputs: [],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: () => {

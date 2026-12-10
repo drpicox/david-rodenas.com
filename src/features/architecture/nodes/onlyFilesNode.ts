@@ -17,6 +17,7 @@ export const onlyFilesNode: NodeKind = {
   shelf: "This site",
   summary: "Only the files whose path is as asked — words it contains, or a pattern with stars, as platform/* — or every file but those.",
   words: ["filter", "path", "folder", "exclude"],
+  sentence: "Keep {keep} files whose path matches {path}",
   inputs: [
     { name: "graph", label: "graph", type: "graph" },
     { name: "path", label: "path", type: "text", initial: "platform/", hint: "words the path contains, or a pattern with stars: features/*/browser/*" },

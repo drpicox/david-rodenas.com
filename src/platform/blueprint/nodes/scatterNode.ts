@@ -21,6 +21,7 @@ export const scatterNode: NodeKind = {
   summary: "Two columns against each other, a dot a row, with the line fitted through them: what goes with what.",
   words: ["chart", "graph", "picture", "plot", "dots"],
   plain: { title: "Scatter chart" },
+  sentence: "Draw a dot for each row, {y} against {x}[, coloured by {colour}][, named by {label}]; draw the line fitted through them: {fit}",
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "x", label: "x", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },

@@ -414,7 +414,19 @@ paints something. A kind is found
 in the menu, at either bench, through one search (`kindsFor`), by its title,
 its name, and the words its own file may say a reader would look for it by
 (`NodeKind.words`: filter, for Keep rows; chart, for Bars), those a word
-names whole before those a word only begins. A
+names whole before those a word only begins. Each says, too, what it does as
+a step, in a sentence its own file writes (`NodeKind.sentence`), for a bench
+that lists a blueprint as steps rather than drawing it: what it does to the
+rows it is handed, a blank where one of its inputs fills it, and a part in
+brackets said only where every input it names holds something — Keep the
+rows where {column} {is}[ {value}] — read into words, blanks and runs by
+`sentenceOf`, which imports nothing, and said by its title and its inputs'
+labels where it writes none (`sentenceTemplateOf`). A test beside the
+features holds that each names only inputs of its own and leaves unsaid
+only what its kind does without and its first where no hand writes it, as
+the table the step before hands it; another fills the sentence of every
+step of every blueprint the pages write, and reads one plain sentence from
+each. A
 kind on trial (`NodeKind.flag`) runs for everyone and is offered only to a
 reader with its flag on, which the composition hands the workbench. The
 pictures are markup, the same at build time and in the browser, keyed so

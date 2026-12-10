@@ -10,6 +10,7 @@ export const arrowsNode: NodeKind = {
   role: "step",
   shelf: "This site",
   summary: "A graph as the table of its arrows: what needs what, between which boxes, and whether all it needs is a type.",
+  sentence: "Turn the graph into a table, a row an arrow",
   inputs: [{ name: "graph", label: "graph", type: "graph" }],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs) => {

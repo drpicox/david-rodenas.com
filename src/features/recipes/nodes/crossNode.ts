@@ -26,6 +26,7 @@ export const crossNode: NodeKind = {
   flag: "recipes",
   summary: "Two tables in one node: joined on the keys they share, kept to what was measured whole, the season and the years taken out if asked, and a column of one against a column of the other — their correlation, and a scatter.",
   plain: { summary: "Two tables in one box: joined on the keys they share, kept to what was measured whole, the season and the years taken out if asked, and a column of one against a column of the other — their correlation, and a scatter." },
+  sentence: "Set the rows of {left} beside those of {right}, keep what was measured whole, take out {out}, and measure how nearly {x} and {y} go up and down together, drawing their dots",
   inputs: [
     { name: "left", label: "one", type: "table" },
     { name: "right", label: "the other", type: "table" },

@@ -9,6 +9,7 @@ export const weatherStationsNode: NodeKind = {
   role: "source",
   shelf: "Weather",
   summary: "The weather stations themselves, and the long series: their code, name, town, height above the sea, what is around them, and which kind of record each is.",
+  sentence: "Take the list of the weather stations and the long series",
   inputs: [],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: () => {

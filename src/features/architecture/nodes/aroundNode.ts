@@ -13,6 +13,7 @@ export const aroundNode: NodeKind = {
   role: "step",
   shelf: "This site",
   summary: "One file and the files around it, as many arrows out as asked: what it needs, what needs it, or both.",
+  sentence: "Keep {file} and the files around it, up to {steps} arrows away, along {way}",
   inputs: [
     { name: "graph", label: "graph", type: "graph" },
     { name: "file", label: "file", type: "text", initial: "Feature.ts", hint: "words its path contains: the first file that does" },

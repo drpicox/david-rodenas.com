@@ -10,6 +10,7 @@ export const stackNode: NodeKind = {
   shelf: "Tables",
   summary: "The rows of one table under the other's, with a column, from, that says which each came from.",
   words: ["append", "union", "concatenate"],
+  sentence: "Put the rows of {b} under those of {a}, with a column, from, that says {a-name} or {b-name}",
   inputs: [
     { name: "a", label: "first", type: "table" },
     { name: "b", label: "second", type: "table" },

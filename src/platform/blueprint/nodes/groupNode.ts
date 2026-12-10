@@ -26,6 +26,7 @@ export const groupNode: NodeKind = {
   summary: "One row a group of rows that share a column, with another column summed up: the mean of each year, the total of each month.",
   words: ["pivot", "sum", "total", "average", "mean", "median", "count", "per", "aggregate"],
   plain: { title: "Group rows" },
+  sentence: "Group the rows by {by}[ and {and}], with the {how}[ of {value}][, called {name}]",
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "by", label: "by", type: "text", optional: true, editor: { kind: "column", of: "table" } },

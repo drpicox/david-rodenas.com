@@ -19,6 +19,7 @@ export const correlationNode: NodeKind = {
   shelf: "Statistics",
   summary: "How nearly two columns rise and fall together, from −1 to 1, over the rows that have both: Pearson's r, or Spearman's, of the ranks.",
   words: ["relationship", "association"],
+  sentence: "Measure how nearly {x} and {y} go up and down together, by {of}",
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "x", label: "x", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },

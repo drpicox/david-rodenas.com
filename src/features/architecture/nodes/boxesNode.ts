@@ -15,6 +15,7 @@ export const boxesNode: NodeKind = {
   role: "step",
   shelf: "This site",
   summary: "Every file gathered into its box — a folder of the frame, or a feature — and the arrows between boxes, its files' measures added up.",
+  sentence: "Gather every file into its box: a folder of the frame, or a feature",
   inputs: [{ name: "graph", label: "graph", type: "graph" }],
   outputs: [{ name: "graph", label: "graph", type: "graph" }],
   run: (inputs) => {

@@ -123,6 +123,7 @@ export const yourDataNode: NodeKind = {
   shelf: "Tables",
   summary: "A table you paste as text, a first line of names, then a line a row: your own numbers, beside the site's.",
   words: ["paste", "import", "csv", "spreadsheet", "data"],
+  sentence: "Take your own table, pasted as text: {text}",
   inputs: [{ name: "text", label: "", type: "text", initial: "year, value\n2024, 1\n2025, 2", editor: { kind: "text", lines: 5, pasted: true } }],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs) => {

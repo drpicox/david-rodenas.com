@@ -14,6 +14,7 @@ export const keepNode: NodeKind = {
   summary: "Only the rows whose column is as asked: equal to a value, above or below it, between two, one of several, containing some words, holding something or nothing.",
   words: ["filter", "where", "only", "select", "exclude", "remove"],
   plain: { title: "Keep some rows" },
+  sentence: "Keep the rows where {column} {is}[ {value}]",
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "column", label: "column", type: "text", optional: true, editor: { kind: "column", of: "table" } },

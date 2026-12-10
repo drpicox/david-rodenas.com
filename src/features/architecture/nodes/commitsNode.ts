@@ -21,6 +21,7 @@ export const commitsNode: NodeKind = {
   role: "source",
   shelf: "This site",
   summary: "This site's history, a row a commit: when, what it said, how many files it changed, and the files, tests, lines and arrows after it.",
+  sentence: "Take this site's history, a row a commit",
   inputs: [],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (_inputs, { read }) => {

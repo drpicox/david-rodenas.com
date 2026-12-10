@@ -17,6 +17,7 @@ export const readoutNode: NodeKind = {
   summary: "One number on the board, large: a correlation, a trend, a count.",
   words: ["figure", "answer", "result"],
   plain: { summary: "One number among the answers, large: a correlation, a trend, a count." },
+  sentence: "Show {value}[ {unit}][, {about}]",
   shows: "value",
   inputs: [
     { name: "value", label: "value", type: "number" },

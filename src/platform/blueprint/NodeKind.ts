@@ -149,6 +149,17 @@ export interface NodeKind {
    */
   readonly plain?: { readonly title?: string; readonly shelf?: string; readonly summary?: string };
   /**
+   * The kind said as a step, in a sentence any reader follows, for a bench
+   * that lists a blueprint as steps rather than drawing it: what it does to
+   * the rows it is handed, with a blank where an input of its own fills it,
+   * as {column}, and a part in brackets said only where every input it
+   * names holds something — Keep the rows where {column} {is}[ {value}]. The
+   * table the step before hands it goes unsaid, as the steps follow one
+   * another; whatever else it has to be given is said. A kind without one
+   * is said by its title and its inputs' labels.
+   */
+  readonly sentence?: string;
+  /**
    * A kind on trial: offered in the menu, and among what could come next,
    * only while this flag is on. It runs either way, so a blueprint that
    * names it works for every reader.

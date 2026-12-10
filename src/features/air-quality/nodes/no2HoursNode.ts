@@ -23,6 +23,7 @@ export const no2HoursNode: NodeKind = {
   shelf: "Air",
   summary: "A measuring point's mean NO2 at each hour of the day, in each month, over the years asked for — together, or each year apart: the shape of a working day.",
   words: ["pollution", "air", "nitrogen", "dioxide"],
+  sentence: "Take the NO2 of {days} at {station}, hour by hour in each month[, from {from}][, until {to}], the years {years}",
   inputs: [
     { name: "station", label: "measuring point", type: "text", initial: no2Stations[0]?.code ?? "08019004", editor: no2StationChoice },
     { name: "from", label: "from", type: "number", optional: true, editor: { kind: "number", min: 1991, max: 2100, step: 1 } },

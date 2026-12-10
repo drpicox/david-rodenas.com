@@ -17,6 +17,7 @@ export const sortNode: NodeKind = {
   shelf: "Tables",
   summary: "The rows in the order of a column, rising or falling.",
   words: ["order", "arrange", "ascending", "descending"],
+  sentence: "Sort the rows by {by}, {order}",
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "by", label: "by", type: "text", optional: true, editor: { kind: "column", of: "table" } },

@@ -10,6 +10,7 @@ export const formulaNode: NodeKind = {
   shelf: "Tables",
   summary: "A new column worked out of the others, row by row, with + − × ÷ ^, brackets and a few functions: tx - tn, log(lines).",
   words: ["calculate", "compute", "difference", "ratio", "expression"],
+  sentence: "Add a column called {name}[, worked out as {formula}][, in {unit}]",
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "name", label: "new column", type: "text", initial: "result", editor: { kind: "text" } },

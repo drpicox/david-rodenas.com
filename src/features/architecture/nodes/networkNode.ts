@@ -25,6 +25,7 @@ export const networkNode: NodeKind = {
   role: "statistic",
   shelf: "This site",
   summary: "The graph in the figures network science reads any network by: files, arrows, density, clustering, mean path, small-world-ness, core, stack, modularity.",
+  sentence: "Measure the whole graph in the figures network science reads any network by",
   inputs: [{ name: "graph", label: "graph", type: "graph" }],
   outputs: [...FIGURES.map(([name, label]) => ({ name, label, type: "number" })), { name: "table", label: "as a table", type: "table" }],
   run: (inputs) => {

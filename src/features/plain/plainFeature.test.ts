@@ -405,7 +405,8 @@ describe("the blueprints in plain words", () => {
   it("call every kind of node and everything that flows the site has in words a reader knows", () => {
     const kit = plainKitOf(blueprintKitOf(allFeatures));
     const said = [
-      ...[...kit.kinds.values()].flatMap((kind) => [kind.title, kind.shelf, kind.summary, ...kind.inputs.flatMap((pin) => [pin.label, pin.hint ?? ""]), ...kind.outputs.map((pin) => pin.label)].map((words) => [kind.name, words] as const)),
+      // A sentence's blanks are filled with what a step holds, and only its own words are said as they are.
+      ...[...kit.kinds.values()].flatMap((kind) => [kind.title, kind.shelf, kind.summary, (kind.sentence ?? "").replace(/\{[^}]*\}/g, ""), ...kind.inputs.flatMap((pin) => [pin.label, pin.hint ?? ""]), ...kind.outputs.map((pin) => pin.label)].map((words) => [kind.name, words] as const)),
       ...[...kit.types.values()].map((type) => [type.name, type.label] as const),
     ];
     expect(said.filter(([, words]) => jargonIn(words)).map(([name, words]) => `${name}: ${words}`)).toEqual([]);

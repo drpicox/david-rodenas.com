@@ -1,0 +1,166 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
+import type { Blueprint, PlacedNode } from "../platform/blueprint/Blueprint";
+import { evaluateBlueprint } from "../platform/blueprint/evaluateBlueprint";
+import type { Evaluation } from "../platform/blueprint/Evaluation";
+import { examplesOf } from "../platform/blueprint/examplesOf";
+import type { InputPin } from "../platform/blueprint/NodeKind";
+import { numberSaid } from "../platform/blueprint/numberSaid";
+import { parseBlueprint } from "../platform/blueprint/parseBlueprint";
+import { resolvedEditor } from "../platform/blueprint/resolvedEditor";
+import { type SentencePart, sentenceOf } from "../platform/blueprint/sentenceOf";
+import { sentenceTemplateOf } from "../platform/blueprint/sentenceTemplateOf";
+import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
+import { allFeatures } from "./allFeatures";
+
+const ROOT = new URL("../..", import.meta.url).pathname;
+const read = (path: string) => readFileSync(join(ROOT, "public", path), "utf8");
+const kit = blueprintKitOf(allFeatures);
+
+/** Every page of the site, as its markdown. */
+function pagesIn(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return pagesIn(path);
+    return entry.name.endsWith(".md") ? [readFileSync(path, "utf8")] : [];
+  });
+}
+
+/** An example of a blueprint a page writes, and where each of its nodes stands once it has run. */
+interface Ran {
+  readonly title: string;
+  readonly blueprint: Blueprint;
+  readonly results: Evaluation;
+}
+
+/** Every example of every blueprint a page writes, run as the build runs it, on the files the site serves. */
+const everyExample = (): Ran[] =>
+  pagesIn(join(ROOT, "content"))
+    .flatMap((page) => [...page.matchAll(/^```::blueprint\n([\s\S]*?)^```/gm)].flatMap(([, source = ""]) => examplesOf(source)))
+    .map((example) => {
+      const { blueprint } = parseBlueprint(example.text, kit);
+      return { title: example.title, blueprint, results: evaluateBlueprint(blueprint, kit, { read }) };
+    });
+let examples: readonly Ran[] = [];
+
+/** A value as a reader reads it on a step: the name of a choice, the two ends of a stretch, a number as a picture says it, yes or no, words on one line. */
+function said(value: unknown, node: PlacedNode, pin: InputPin, results: Evaluation): string {
+  if (typeof value === "boolean") return value ? "yes" : "no";
+  const editor = resolvedEditor(node, pin, kit, read, results);
+  if (editor.kind === "choice") return editor.choices.find((choice) => choice.value === String(value))?.label ?? String(value);
+  if (editor.kind === "span") return String(value).trim().split(/\s+/).join(" and ");
+  if (typeof value === "number") return editor.kind === "number" && editor.show ? editor.show(value) : numberSaid(value);
+  return String(value).replace(/\s+/g, " ").trim();
+}
+
+/**
+ * What an input of a node holds once the blueprint has run, said: what it
+ * was handed, written or brought, or what it settled on itself; and, where
+ * a wire brings what no hand writes — a table, a line — the step it comes
+ * from, by the name a reader sees it by.
+ */
+function heldBy(node: PlacedNode, pin: InputPin, blueprint: Blueprint, results: Evaluation): string {
+  const wire = blueprint.wires.find((each) => each.to.node === node.id && each.to.pin === pin.name);
+  if (wire && kit.types.get(pin.type)?.writable !== true) {
+    const from = blueprint.nodes.find((each) => each.id === wire.from.node);
+    return from?.title ?? kit.kinds.get(from?.kind ?? "")?.title ?? wire.from.node;
+  }
+  const result = results.get(node.id);
+  const value = result?.state === "done" ? (result.inputs[pin.name] ?? result.settled[pin.name]) : undefined;
+  return value === undefined ? "" : said(value, node, pin, results);
+}
+
+/** The parts of a node's sentence, each blank filled with what its input holds. */
+function partsOf(node: PlacedNode, blueprint: Blueprint, results: Evaluation): SentencePart[] {
+  const kind = kit.kinds.get(node.kind);
+  if (!kind) throw new Error(`no kind ${node.kind}`);
+  return sentenceOf(sentenceTemplateOf(kind, kit.types), Object.fromEntries(kind.inputs.map((pin) => [pin.name, heldBy(node, pin, blueprint, results)])));
+}
+
+/** A sentence as it reads: its words, what each blank holds, and the parts in brackets that are said. */
+const textOf = (parts: readonly SentencePart[]): string => parts.map((part) => ("words" in part ? part.words : "blank" in part ? part.holds : part.said ? textOf(part.run) : "")).join("");
+
+/** The blanks a sentence says, in its brackets too where they are said. */
+const saidBlanksOf = (parts: readonly SentencePart[]): Extract<SentencePart, { blank: string }>[] =>
+  parts.flatMap((part) => ("blank" in part ? [part] : "run" in part && part.said ? saidBlanksOf(part.run) : []));
+
+/** Every step of an example, said, by its name in the blueprint's text. */
+function stepsOf(title: string): Record<string, string> {
+  const example = examples.find((each) => each.title === title);
+  if (!example) throw new Error(`no page writes a blueprint called ${title}`);
+  return Object.fromEntries(example.blueprint.nodes.map((node) => [node.id, textOf(partsOf(node, example.blueprint, example.results))]));
+}
+
+/**
+ * A bench that lists a blueprint as steps says each in its kind's sentence,
+ * every blank filled with what the step holds. Written once for a kind, a
+ * sentence is read with whatever any page writes: it has to read as a
+ * sentence with all of it.
+ */
+describe("the steps of every blueprint a page writes, each said in its kind's sentence", () => {
+  // Running every blueprint of the site is the build's own work: under the coverage the deploy counts, on a machine not this one, it takes longer than a test is given by default.
+  beforeAll(() => {
+    examples = everyExample();
+  }, 60_000);
+
+  it("read as plain sentences, every blank filled with what the step holds once it has run: a capital first, no brace or bracket left, no two spaces, no space before a stop or a comma, and nothing left blank", () => {
+    expect(examples.length).toBeGreaterThan(20);
+    const unread = examples.flatMap(({ title, blueprint, results }) =>
+      blueprint.nodes.flatMap((node) => {
+        const parts = partsOf(node, blueprint, results);
+        const text = textOf(parts);
+        const blank = saidBlanksOf(parts).some((part) => part.holds.trim() === "");
+        return /^\p{Lu}/u.test(text) && !/[{}[\]]|\s\s|\s[,.;:]|\s$/.test(text) && !blank ? [] : [`${title}, ${node.id}: ${text}`];
+      }),
+    );
+    expect(unread).toEqual([]);
+  });
+
+  it("are, wherever a page names a kind of step, a sentence written for it, rather than its title and labels: all but a dial's, which turns a step from the board, and a program's, which is its page's own", () => {
+    const programs = new Set(allFeatures.flatMap((feature) => feature.programs ?? []).map((program) => program.name));
+    const named = new Set(examples.flatMap(({ blueprint }) => blueprint.nodes.map((node) => node.kind)));
+    const unwritten = [...named].filter((name) => kit.kinds.get(name)?.sentence === undefined && kit.kinds.get(name)?.role !== "dial" && !programs.has(name));
+    expect(unwritten).toEqual([]);
+  });
+
+  // The figure is the data's, and moves when a year ends whole: the words around it are the sentence's.
+  it("say the first example's steps as a reader would: the nights counted, the whole years kept, the line fitted, the bars drawn and the change shown", () => {
+    expect(stepsOf("Nights that do not cool")).toMatchObject({
+      days: "Count the torrid nights each year at Badalona - Museu",
+      whole: "Keep the rows where whole equals yes",
+      trend: "Fit a straight line through days along year",
+      bars: "Draw a bar for each year, as tall as days, faint unless whole, with the fitted line from Trend",
+      readout: expect.stringMatching(/^Show −?\d+(\.\d+)? days, the change along the straight line fitted through the whole years$/),
+    });
+  });
+
+  it("say the steps a reader changed the method in, in One season: the season kept, a row made of each year, its mean night through it", () => {
+    expect(stepsOf("One season, year by year")).toMatchObject({
+      months: "Take the weather at Barcelona - el Raval, month by month",
+      only: "Keep the rows where season equals summer",
+      years: "Group the rows by year, with the mean of tn",
+      lines: "Draw a line of tn along year",
+    });
+  });
+
+  it("say what is set against what, in the heat and the NO2: two tables side by side, the season taken out, a correlation measured and the dots drawn", () => {
+    expect(stepsOf("Does the heat bring the NO2?")).toMatchObject({
+      air: "Take the NO2 of every day at Badalona, month by month",
+      both: "Set the rows of Weather by month beside those of NO2 by month that agree with them on year month season",
+      season: "Take from each value the mean of its month",
+      measured: "Measure how nearly tx and no2 go up and down together, by the values (Pearson)",
+      scatter: "Draw a dot for each row, no2 against tx; draw the line fitted through them: yes",
+    });
+  });
+
+  it("say the hours of the evening's rise as a reader would, in the lockdown's April: the month kept by the board's own, five years between two, the rise worked out", () => {
+    expect(stepsOf("What the lockdown did to the evening")).toMatchObject({
+      month: "Keep the rows where month equals 4",
+      some: "Keep the rows where year is between 2017 and 2021",
+      late: "Keep the rows where hour is between 19 and 22",
+      rise: "Add a column called rise, worked out as evening - afternoon, in µg/m³",
+      bars: "Draw a bar for each year, as tall as rise",
+    });
+  });
+});

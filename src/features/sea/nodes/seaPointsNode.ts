@@ -9,6 +9,7 @@ export const seaPointsNode: NodeKind = {
   role: "source",
   shelf: "Sea",
   summary: "The four cells of sea off the Catalan coast the site keeps, north to south: their names and where they are.",
+  sentence: "Take the list of the sea's points, north to south",
   inputs: [],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: () => ({

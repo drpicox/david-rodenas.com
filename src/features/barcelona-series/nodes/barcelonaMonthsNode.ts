@@ -11,6 +11,7 @@ export const barcelonaMonthsNode: NodeKind = {
   role: "source",
   shelf: "Barcelona",
   summary: "Barcelona month by month, from the Meteocat's long series: the mean temperature since 1780 and the rain since 1786, each month in its season.",
+  sentence: "Take Barcelona's mean temperature since 1780 and its rain since 1786, month by month",
   inputs: [],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (_inputs, { read }) => {

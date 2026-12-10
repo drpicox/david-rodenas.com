@@ -11,6 +11,7 @@ export const barcelonaRainNode: NodeKind = {
   role: "source",
   shelf: "Barcelona",
   summary: "Barcelona's rain year by year since 1786, from the Meteocat's long series: the total of each year's twelve months.",
+  sentence: "Take Barcelona's rain, year by year since 1786",
   inputs: [],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (_inputs, { read }) => {

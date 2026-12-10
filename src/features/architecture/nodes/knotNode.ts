@@ -14,6 +14,7 @@ export const knotNode: NodeKind = {
   role: "step",
   shelf: "This site",
   summary: "Only the files of a core at least as deep as asked — the deepest, left to it: the files that hold each other up (Seidman, 1983).",
+  sentence: "Keep only the files of the knot[, at least {depth} deep]",
   inputs: [
     { name: "graph", label: "graph", type: "graph" },
     { name: "depth", label: "at least", type: "number", optional: true, editor: { kind: "number", min: 1, max: 20, step: 1 } },

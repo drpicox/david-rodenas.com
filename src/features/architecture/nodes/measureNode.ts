@@ -55,6 +55,7 @@ export const measureNode: NodeKind = {
   role: "statistic",
   shelf: "This site",
   summary: "One more column for every file: PageRank, bridges, reach, core, stack, closeness, clustering, group — or how often and how lately it changed.",
+  sentence: "Measure each file by {what}",
   inputs: [
     { name: "graph", label: "graph", type: "graph" },
     { name: "what", label: "what", type: "text", initial: "pagerank", editor: { kind: "choice", choices: Object.entries(MEASURES).map(([value, measure]) => ({ value, label: measure.label })) } },

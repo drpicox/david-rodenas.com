@@ -22,6 +22,7 @@ export const seaMonthsNode: NodeKind = {
   role: "source",
   shelf: "Sea",
   summary: "The temperature of the sea's surface off a stretch of the Catalan coast, month by month: the mean of its days, the warmest and the coolest.",
+  sentence: "Take the sea's temperature, month by month: {point}",
   inputs: [{ name: "point", label: "off", type: "text", initial: "barcelona", editor: seaPointChoice }],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs, { read }) => {
