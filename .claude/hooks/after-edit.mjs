@@ -16,8 +16,11 @@ import { basename, dirname, join } from "node:path";
  * file they do not know yet, the agent is told the rules every file keeps,
  * and whether a test imports it yet — and, when writing them again failed,
  * what the history tool said, once to each agent for each file, since that
- * is news even of a file it heard the rules of. The checkout is the one the
- * agent works in, so a worktree's file is its own. What it decides is decided
+ * is news even of a file it heard the rules of. The checkout is the one that
+ * holds the file, when it is one of the project's, and else the one the agent
+ * works in, so a worktree's file is its own, even edited by its path from
+ * another checkout, as a subagent kept in the session's folder edits it. What
+ * it decides is decided
  * in src/features/architecture and tested there: here, only what it reads and
  * writes. Whatever goes wrong, it says nothing at all — a note that cannot be
  * written is no reason to trouble an edit, still less with a stack trace.

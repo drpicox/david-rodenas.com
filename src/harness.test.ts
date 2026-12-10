@@ -140,6 +140,19 @@ function checksWritingMeanwhile(root: string, write: (file: string, text: string
 }
 
 /**
+ * What the hook after an edit tells an agent, run as Claude Code runs it, in
+ * a session of its own, outside any project, for an edit to the file given:
+ * the note, or nothing. It must end well and say nothing on its error output.
+ */
+function afterEdit({ cwd, agent, file }: { cwd: string; agent?: string; file: string }): string {
+  const env = Object.fromEntries(Object.entries(shellOf(undefined)).filter(([name]) => name !== "CLAUDE_PROJECT_DIR"));
+  const input = JSON.stringify({ cwd, session_id: "harness", agent_id: agent, tool_name: "Edit", tool_input: { file_path: file } });
+  const { status, stdout, stderr } = spawnSync(process.execPath, [join(HOOKS, "after-edit.mjs")], { cwd, env, input, encoding: "utf8" });
+  expect({ status, stderr }).toEqual({ status: 0, stderr: "" });
+  return stdout ? (JSON.parse(stdout) as { hookSpecificOutput: { additionalContext: string } }).hookSpecificOutput.additionalContext : "";
+}
+
+/**
  * The hooks in `.claude/hooks` run in plain node, with nothing to build them.
  * Node strips the types from a file of the source, but does not find files as
  * the compiler does: it follows an import only to a file named whole, `.ts`
@@ -301,19 +314,32 @@ describe("the agent's harness", () => {
       mkdirSync(join(repo, "content"));
       write("content/page.md", "# A page\n");
       write("SOURCES.local.md", "# Where the material is\n");
-      const env = Object.fromEntries(Object.entries(shellOf(undefined)).filter(([name]) => name !== "CLAUDE_PROJECT_DIR"));
-      const edited = (file: string, agent?: string) => {
-        const { status, stdout, stderr } = spawnSync(process.execPath, [join(HOOKS, "after-edit.mjs")], { cwd: repo, env, input: JSON.stringify({ cwd: repo, session_id: "harness", agent_id: agent, tool_name: "Edit", tool_input: { file_path: join(repo, file) } }), encoding: "utf8" });
-        expect({ status, stderr }).toEqual({ status: 0, stderr: "" });
-        return stdout ? ((JSON.parse(stdout) as { hookSpecificOutput: { additionalContext: string } }).hookSpecificOutput.additionalContext) : "";
-      };
+      const edited = (file: string, agent?: string) => afterEdit({ cwd: repo, agent, file: join(repo, file) });
+      expect(edited("a.txt"), "said of a page of the site only").toBe("");
       const note = edited("content/page.md");
       expect(note).toMatch(/^content\/page\.md is a page of the site, and nothing goes on one that is not verified in SOURCES\.local\.md: read it first, at /);
       expect(note).toContain(`${join(repo, "SOURCES.local.md")} — its rule, and what must never be claimed`);
       expect(note).toContain("ask the claims reviewer (the claims-reviewer agent)");
       expect(edited("content/page.md"), "said once to an agent").toBe("");
       expect(edited("content/page.md", "a-subagent"), "said to each agent of the session").toBe(note);
-      expect(edited("a.txt"), "said of a page of the site only").toBe("");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // A subagent is kept in the session's folder, and works in a worktree by the paths of its files: the page it edits is the worktree's, and the sources stay with the repository.
+  it("tells an agent that edits a page of a worktree from another checkout, by its path, that it is a page, and where the sources are", () => {
+    const dir = mkdtempSync(join(tmpdir(), "harness-"));
+    try {
+      const { repo, git, write } = scratchRepository(dir);
+      write("SOURCES.local.md", "# Where the material is\n");
+      git("worktree", "add", "-q", "-b", "apart", join(dir, "apart"));
+      const apart = realpathSync(join(dir, "apart"));
+      mkdirSync(join(apart, "content"));
+      writeFileSync(join(apart, "content/page.md"), "# A page\n");
+      const note = afterEdit({ cwd: repo, agent: "a-subagent", file: join(apart, "content/page.md") });
+      expect(note).toMatch(/^content\/page\.md is a page of the site, and nothing goes on one that is not verified in SOURCES\.local\.md: read it first, at /);
+      expect(note).toContain(`${join(repo, "SOURCES.local.md")} — its rule, and what must never be claimed`);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

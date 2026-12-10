@@ -11,10 +11,15 @@ export interface Checkout {
  * began, would check the checkout the agent left. A folder of another
  * repository is not the project's to check, so the hook goes back to the
  * project; and with neither in a repository, there is nothing to check.
+ * After an edit, it is the checkout that holds the file, when that is one of
+ * the project's: a subagent is kept in the session's folder, and works in a
+ * worktree by the paths of its files.
  */
-export function hookRootOf(where: { readonly cwd?: string; readonly projectDir?: string }, checkoutOf: (dir: string) => Checkout | null): string | null {
+export function hookRootOf(where: { readonly editing?: string; readonly cwd?: string; readonly projectDir?: string }, checkoutOf: (dir: string) => Checkout | null): string | null {
   const here = where.cwd ? checkoutOf(where.cwd) : null;
   const project = where.projectDir ? checkoutOf(where.projectDir) : null;
-  if (here && (!project || here.repository === project.repository)) return here.top;
-  return project?.top ?? null;
+  const ours = here && (!project || here.repository === project.repository) ? here : project;
+  const holding = where.editing ? checkoutOf(where.editing) : null;
+  if (holding && holding.repository === ours?.repository) return holding.top;
+  return ours?.top ?? null;
 }

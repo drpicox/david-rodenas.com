@@ -1,4 +1,5 @@
 import { realpathSync } from "node:fs";
+import { dirname } from "node:path";
 import { hookRootOf } from "../../src/features/architecture/hookRootOf.ts";
 import { gitIn } from "./gitIn.mjs";
 
@@ -16,9 +17,12 @@ function checkoutOf(dir) {
  * The checkout a hook of Claude Code checks, from what the hook is handed:
  * the one the agent works in, as the cwd says, so that a worktree checks
  * itself — Claude Code keeps the project's folder where the session began —
- * or else the project's; none, when neither is in a repository
+ * or else the project's; none, when neither is in a repository. After an
+ * edit, the one that holds the file, when it is one of the project's, since
+ * an agent may edit a worktree's file from another checkout by its path
  * (`hookRootOf`).
  */
 export function rootOf(input) {
-  return hookRootOf({ cwd: input?.cwd || undefined, projectDir: process.env.CLAUDE_PROJECT_DIR || undefined }, checkoutOf);
+  const file = input?.tool_input?.file_path;
+  return hookRootOf({ editing: typeof file === "string" && file ? dirname(file) : undefined, cwd: input?.cwd || undefined, projectDir: process.env.CLAUDE_PROJECT_DIR || undefined }, checkoutOf);
 }
