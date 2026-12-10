@@ -67,6 +67,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     fromALink: "Opened as a link carried it. Reset goes back to the page's own.",
     opened: (title: string) => `Opened here: ${title}`,
     byAnAgent: "Written by an agent. Undo, or Reset, goes back.",
+    /** Of a blueprint an agent wrote that is the one open: nothing was done, and nothing is to be undone. */
+    byAnAgentTheSame: "Written by an agent as it already was: nothing changed.",
     backToThePage: "Back to the blueprint as the page wrote it.",
     undone: "Undone: Redo does it again.",
     redone: "Done again: Undo takes it back.",

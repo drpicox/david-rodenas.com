@@ -829,7 +829,7 @@ describe("a module moved by hand on the display of a starship", () => {
     await settle();
     const letGo = carry(module("bars"), Number.parseFloat(module("show-table")?.style.top ?? ""));
     expect(module("bars")?.classList.contains("moving")).toBe(true);
-    console.ask(FAN);
+    console.ask(`${FAN}\nm = nights`);
     expect(module("bars")?.classList.contains("moving")).toBe(false);
     letGo();
     expect(status()).toBe("Written by an agent. Undo, or Reset, goes back.");

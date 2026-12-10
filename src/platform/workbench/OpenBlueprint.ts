@@ -193,9 +193,14 @@ export class OpenBlueprint {
 
   /** A blueprint written by someone else — an agent — taken as an edit, so that Undo and Reset still work. */
   ask(text: string): void {
+    const before = this.history.now;
     this.history.push(this.laidOut(text));
-    this.say(this.phrases.byAnAgent);
-    this.changed();
+    // The blueprint as it was is no step, and saying Undo goes back would send a reader to take back something else.
+    if (this.history.now === before) this.tell(this.phrases.byAnAgentTheSame);
+    else {
+      this.say(this.phrases.byAnAgent);
+      this.changed();
+    }
     this.wake();
   }
 

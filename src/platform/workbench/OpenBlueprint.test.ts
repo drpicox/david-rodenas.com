@@ -389,6 +389,13 @@ describe("a blueprint open at a bench", () => {
     expect(ids(open)).toEqual(["n"]);
   });
 
+  it("takes a blueprint an agent wrote that is the one open as nothing done, and says so: no step for Undo, and no word of one", () => {
+    const { open } = opened("n = nights\nbars table: n");
+    open.tell("Nights added.");
+    open.ask("n = nights\nbars table: n");
+    expect([open.canUndo, open.notice]).toEqual([false, workbenchSaid.byAnAgentTheSame]);
+  });
+
   it("adds a node of a kind under a name no other has, where the bench says, and says what it is called", () => {
     const { open } = opened("nights");
     expect(open.add("nights", { x: 12, y: 34 })).toBe("nights-2");
