@@ -237,6 +237,14 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-pointed")?.textContent).toBe("table, a table: 5 rows · year, nights. Drag it to an input, or into empty space for what comes next.");
   });
 
+  it("says, of an input under the pointer whose kind says how it is written, that too, as a sentence of its own", () => {
+    const { element } = bench("bars @ 0 0");
+    element.querySelector('.wb-node[data-node="bars"] .wb-pin[data-pin="faded"]')?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    const hint = aKit.kinds.get("bars")?.inputs.find((pin) => pin.name === "faded")?.hint ?? "";
+    expect(hint, "the kind says how it is written").not.toBe("");
+    expect(element.querySelector(".wb-pointed")?.textContent).toBe(workbenchSaid.pin({ name: "faint unless", type: aKit.types.get("text")?.label ?? "", side: "input", hint }));
+  });
+
   it("keeps what the menu asks for while the pointer goes over the menu, and says what was added from it, wired from what", () => {
     const { element } = bench("n = nights @ 0 0");
     const canvas = element.querySelector(".wb-canvas")!;
@@ -263,6 +271,15 @@ describe("a blueprint worked on in the page", () => {
     const added = element.querySelector<HTMLElement>('.wb-node[data-node="scatter"]')!;
     expect(added.style.left).toBe("520px");
     expect(element.querySelectorAll(".wb-wire").length).toBe(1);
+  });
+
+  it("offers, for a wire pulled out of an input with none, what could feed it, and says the node chosen is wired into it", () => {
+    const { element } = bench("bars @ 400 0");
+    const canvas = element.querySelector(".wb-canvas")!;
+    press(element.querySelector('.wb-node[data-node="bars"] .wb-pin[data-side="input"][data-pin="table"]')!, pinPoint(element, "bars", "table", "inputs"));
+    release(canvas, { clientX: 100, clientY: 300 });
+    (element.querySelector('.wb-menu [data-kind="nights"]') as HTMLElement).click();
+    expect([element.querySelectorAll(".wb-wire").length, status(element)]).toEqual([1, "Nights added, wired into table of Bars."]);
   });
 
   it("lets go of a wire pulled off its input and dropped where nothing is chosen", () => {
@@ -407,10 +424,24 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-peek-panel")).toBeNull();
   });
 
-  it("says what flows along a wire, to whoever points at it", async () => {
+  it("says what flows along a wire, to whoever points at it: in its title, and on the right of the line along the top", async () => {
     const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
     await settle();
     expect(element.querySelector(".wb-wire-hit title")?.textContent).toBe("a table: 5 rows · year, nights");
+    element.querySelector(".wb-wire-hit")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(element.querySelector(".wb-pointed")?.textContent).toBe("a table: 5 rows · year, nights");
+  });
+
+  it("brings the node a picture of the board comes from into the middle of the view, its own box, when the picture's title is pressed, and chooses it", async () => {
+    const { element } = bench('n = nights @ 0 0\nbars "Nights a year" table: n @ 600 300');
+    await settle();
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    canvas.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 900, bottom: 600, width: 900, height: 600, toJSON: () => ({}) });
+    (element.querySelector(".wb-board .wb-find") as HTMLButtonElement).click();
+    const world = element.querySelector<HTMLElement>(".wb-world")!;
+    const bars = nodeShapeOf(aKit.kinds.get("bars"));
+    expect((/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(world.style.transform) ?? []).slice(1, 3).map(Number)).toEqual([450 - (600 + bars.width / 2), 300 - (300 + bars.height / 2)]);
+    expect([...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"))).toEqual(["bars"]);
   });
 
   it("offers what could come after the chosen node; a click adds it, wired and written, and offers what could come after that", async () => {
