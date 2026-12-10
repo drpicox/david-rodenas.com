@@ -130,9 +130,17 @@
   line-height: 1.15;
 }
 
-.app .lcars .wb-board .wb-find:hover {
-  color: #000;
-  text-decoration: underline;
+/* How a picture is worked out, asked at the foot of its bracket: a pad in the bracket's colour, as every button of the display is one. */
+.app .lcars .wb-board .wb-how {
+  --lc-key: var(--card);
+  margin: 0.7rem 0 0;
+}
+
+/* The picture whose way is lit on the schematic: its bracket white, while it is, and no ring of the canvas's round it. */
+.app .lcars .wb-board .bp-card.traced {
+  --card: var(--lc-white);
+  border-color: var(--card);
+  box-shadow: none;
 }
 
 .app .lcars .bp-plot text {

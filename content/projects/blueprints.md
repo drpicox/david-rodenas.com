@@ -57,11 +57,14 @@ picture.
   whole, even with the keyboard still in the field; in a box of several
   lines, the table of Your own, each line typed is one, and each paste.
   **Redo**, or Ctrl+Shift+Z, does it again.
-- **◉**, beside a value, puts it on the board as a dial. The title of every
-  picture on the board finds its node. A picture that cannot be painted
-  anew keeps the last one, greyed, under why: fetching its data, while a
-  station's file is on its way, or which step before it cannot run, and
-  why, with a button that finds that step.
+- **◉**, beside a value, puts it on the board as a dial. **How is this
+  worked out?**, under every picture on the board, chooses the node that
+  works it out — the trend, for the change each decade, not the number that
+  shows it — and lights what the picture stands on, back to where its data
+  comes in; the rest stands back until another node is chosen. A picture
+  that cannot be painted anew keeps the last one, greyed, under why:
+  fetching its data, while a station's file is on its way, or which step
+  before it cannot run, and why, with a button that finds that step.
 - **The line along the top of the canvas** says what was just done, or why
   it could not be — a node added, a wire refused, a filter set to keep
   every row when it is given another column, or a test its value keeps no

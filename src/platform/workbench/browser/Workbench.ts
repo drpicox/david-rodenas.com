@@ -6,6 +6,7 @@ import type { Example } from "../../blueprint/examplesOf";
 import { freshId } from "../../blueprint/freshId";
 import type { Kit } from "../../blueprint/kitOf";
 import { LEGIBLE } from "../../blueprint/LEGIBLE";
+import { lineageOf } from "../../blueprint/lineageOf";
 import { movedBy } from "../../blueprint/movedBy";
 import { NODE } from "../../blueprint/NODE";
 import type { Literal } from "../../blueprint/NodeKind";
@@ -17,6 +18,7 @@ import { tag } from "../../blueprint/tag";
 import { tidyBlueprint } from "../../blueprint/tidyBlueprint";
 import { wirePath } from "../../blueprint/wirePath";
 import { wireRefused } from "../../blueprint/wireRefused";
+import { workedOutBy } from "../../blueprint/workedOutBy";
 import { withNode } from "../../blueprint/withNode";
 import { withoutNodes } from "../../blueprint/withoutNodes";
 import { withoutWires } from "../../blueprint/withoutWires";
@@ -81,6 +83,8 @@ export class Workbench implements Bench {
   private readonly work: OpenBlueprint;
   private preview: Blueprint | null = null;
   private selection = new Set<string>();
+  /** The picture of the board asked how it is worked out, and the node that works it out, chosen: what the picture stands on is lit for as long as that node is the one chosen. */
+  private traced: { readonly picture: string; readonly by: string } | null = null;
   private chosenWire: Wire | null = null;
   private gesture: Gesture | null = null;
   /** When the wheel last turned on the bench, and whether that train of turns began over the canvas. */
@@ -162,6 +166,7 @@ export class Workbench implements Bench {
       {
         turn: (node, value, done) => this.write(node, "value", value, done),
         find: (node) => this.find(node),
+        trace: (picture) => this.trace(picture),
         point: (node, holds) => this.point(node, holds),
         rename: (node, title) => this.edit(withTitle(this.work.now, node, title)),
       },
@@ -417,6 +422,7 @@ export class Workbench implements Bench {
     const { kit } = this.setting;
     const dials = new Map(this.work.dials().map((dial) => [dial.node, dial]));
     const quiet = noAnswerOf(blueprint, kit);
+    const traced = this.tracing();
     const seen = new Set<string>();
     for (const node of blueprint.nodes) {
       seen.add(node.id);
@@ -450,16 +456,18 @@ export class Workbench implements Bench {
         ...(result?.state === "blocked" && { holder: this.scene.title(result.by) }),
         changesNoAnswer: quiet.has(node.id),
       });
+      view.element.classList.toggle("lineage", traced?.lit.has(node.id) === true);
     }
     for (const [id, view] of this.views)
       if (!seen.has(id)) {
         view.element.remove();
         this.views.delete(id);
       }
-    this.drawWires();
+    this.drawWires(traced?.lit);
     if (!this.gesture) this.offerNext();
-    if (this.work.ran || !this.work.still) this.board.show(this.work.dials(), this.work.cards());
+    if (this.work.ran || !this.work.still) this.board.show(this.work.dials(), this.work.cards(), traced?.picture);
     this.canvas.classList.toggle("blank", blueprint.nodes.length === 0);
+    this.canvas.classList.toggle("tracing", traced !== null);
     this.buttons.undo.disabled = !this.work.canUndo;
     this.buttons.redo.disabled = !this.work.canRedo;
     this.buttons.reset.disabled = !this.work.own;
@@ -467,14 +475,15 @@ export class Workbench implements Bench {
     if (keyboard) keyboardKept(this.element, this.canvas);
   }
 
-  private drawWires(): void {
+  /** @param lit what a picture asked how it is worked out stands on, while it is lit: the wires into it, which it stands on, are lit with it */
+  private drawWires(lit?: ReadonlySet<string>): void {
     const { kit } = this.setting;
     const paths: SVGElement[] = [];
     for (const { wire, from, to, type } of this.scene.wires) {
       const d = wirePath(from, to);
       const chosen = this.chosenWire?.to.node === wire.to.node && this.chosenWire.to.pin === wire.to.pin;
       const waiting = this.work.evaluation.get(wire.from.node)?.state !== "done";
-      paths.push(this.path(d, `wb-wire${chosen ? " chosen" : ""}${waiting ? " idle" : ""}`, kit.types.get(type)?.colour));
+      paths.push(this.path(d, `wb-wire${chosen ? " chosen" : ""}${waiting ? " idle" : ""}${lit?.has(wire.to.node) ? " lineage" : ""}`, kit.types.get(type)?.colour));
       const hit = this.path(d, "wb-wire-hit");
       hit.dataset["to"] = `${wire.to.node}\u0000${wire.to.pin}`;
       const said = this.carried(wire);
@@ -695,15 +704,50 @@ export class Workbench implements Bench {
     this.signs.point(kind.role === "dial" ? this.phrases.turns(node.title ?? this.phrases.bench.thisDial, into) : this.phrases.comesFrom(node.title ?? kind.title, kind.title));
   }
 
-  /** A node brought into the middle of the view and chosen: what a picture's title on the board does. */
-  private find(id: string): void {
+  /** A node chosen and brought into the middle of the view, and the canvas into the window, where it may stand a screen above the board: where the board takes a reader. */
+  private bringIn(id: string): boolean {
     const box = this.scene.around([id]);
-    if (!box) return;
+    if (!box) return false;
     this.choose([id]);
     this.camera.centre({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, this.canvas.getBoundingClientRect());
     this.applyCamera();
-    this.render();
     this.canvas.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    return true;
+  }
+
+  /** The step that holds a picture of the board back, which the board takes a reader to. */
+  private find(id: string): void {
+    if (this.bringIn(id)) this.render();
+  }
+
+  /**
+   * How a picture of the board is worked out, asked under it: the node that
+   * works it out chosen and brought in, and what the picture stands on lit
+   * while the rest stands back, for as long as that node is the one chosen
+   * — and said. The keyboard stays on the button, where the reader asked,
+   * under the picture.
+   */
+  private trace(picture: string): void {
+    const by = workedOutBy(this.work.now, this.setting.kit, picture);
+    if (!this.bringIn(by)) return;
+    this.traced = { picture, by };
+    this.work.tell(this.phrases.workedOut(this.scene.title(picture), by === picture ? null : this.scene.title(by)));
+  }
+
+  /**
+   * What the picture asked how it is worked out stands on, while the node
+   * that works it out is the one chosen and no wire is being drawn. Once it
+   * is not, the question is let go of: choosing that node again by hand
+   * does not ask it again.
+   */
+  private tracing(): { readonly picture: string; readonly lit: ReadonlySet<string> } | null {
+    const { traced } = this;
+    const lit = traced && this.selection.size === 1 && this.selection.has(traced.by) && this.gesture?.kind !== "wire" ? lineageOf(this.blueprint, traced.picture) : null;
+    if (!traced || !lit || lit.size === 0) {
+      this.traced = null;
+      return null;
+    }
+    return { picture: traced.picture, lit };
   }
 
   /** The menu of kinds, where asked: chosen, the node stands there, or as near as there is room, wired to the wire being dragged if one was. */

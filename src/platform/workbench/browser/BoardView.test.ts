@@ -12,11 +12,22 @@ import { BoardView } from "./BoardView";
 
 const turned: [string, Literal, boolean][] = [];
 const found: string[] = [];
+/** The pictures asked how they are worked out. */
+const traced: string[] = [];
 /** What the board pointed the bench to: a node, or none; and the way to a step, as the step and the picture it holds back. */
 const pointed: (string | null)[] = [];
 const renamed: [string, string][] = [];
-const board = () => new BoardView({ turn: (node, value, done) => turned.push([node, value, done]), find: (node) => found.push(node), point: (node, holds) => pointed.push(holds === undefined ? node : `${node}, which holds ${holds} back`), rename: (node, title) => renamed.push([node, title]) });
+const board = () =>
+  new BoardView({
+    turn: (node, value, done) => turned.push([node, value, done]),
+    find: (node) => found.push(node),
+    trace: (picture) => traced.push(picture),
+    point: (node, holds) => pointed.push(holds === undefined ? node : `${node}, which holds ${holds} back`), rename: (node, title) => renamed.push([node, title]),
+  });
 const station: Dial = { node: "where", label: "Station", value: "WU", editor: { kind: "choice", choices: [{ value: "WU", label: "Badalona" }, { value: "X4", label: "el Raval" }] }, said: "Badalona", targets: [] };
+/** A number painted, and a trend that cannot run, which holds it back. */
+const NUMBER = (value: number) => ({ html: `<div class="bp-readout"><span class="value">${value}</span></div>`, caption: "along the straight line" });
+const TREND = { node: "fit", title: "Trend", kind: "trend", result: { state: "failed" as const, inputs: {}, message: "a trend needs nights for at least two different years, and has only 2004", key: [] } };
 
 describe("the board beside the canvas", () => {
   it("has a control for each dial, which turns it", () => {
@@ -92,13 +103,44 @@ describe("the board beside the canvas", () => {
     document.body.replaceChildren();
   });
 
-  it("shows every picture under its node's title, which finds the node", () => {
+  it("shows every picture under its node's title, a title and nothing a reader would have to know to press", () => {
     const view = board();
     view.show([], [{ node: "b", title: "Nights a year", painting: { html: "<svg><rect data-key=\"bar:1\" height=\"3\"></rect></svg>", caption: "nights by year", credits: ["Meteocat."] } }]);
+    expect(view.element.querySelector("figcaption")?.textContent).toBe("Nights a year");
+    expect(view.element.querySelector("figcaption button"), "the title found the node, for whoever had read that it could").toBeNull();
     expect(view.element.querySelector(".bp-caption")?.textContent).toBe("nights by year");
     expect(view.element.querySelector(".bp-credits")?.textContent).toBe("Source: Meteocat.");
-    (view.element.querySelector("button.wb-find") as HTMLButtonElement).click();
-    expect(found.splice(0)).toEqual(["b"]);
+  });
+
+  /**
+   * What every reader who tried the blueprints was asked to find, and what
+   * the board's title, which they had to be told could be pressed, took them
+   * one wire short of: the node that works out what a picture shows.
+   */
+  it("asks under every picture, in words, how it is worked out, and says which picture to whoever hears it; whatever the picture says, and before the blueprint has run", () => {
+    const view = board();
+    view.show([], [{ node: "b", title: "Nights a year", painting: { html: "<svg></svg>" } }, { node: "r", title: "Each decade", was: NUMBER(20), held: TREND }, { node: "w", title: "Waiting", waiting: true }, { node: "x", title: "Not yet" }]);
+    const asked = [...view.element.querySelectorAll<HTMLButtonElement>(".bp-card > button.wb-how")];
+    expect(asked.map((button) => [button.textContent, button.getAttribute("aria-label")])).toEqual([
+      ["How is this worked out?", "Nights a year: how is this worked out?"],
+      ["How is this worked out?", "Each decade: how is this worked out?"],
+      ["How is this worked out?", "Waiting: how is this worked out?"],
+      ["How is this worked out?", "Not yet: how is this worked out?"],
+    ]);
+    asked[1]?.click();
+    expect([traced.splice(0), found.splice(0)]).toEqual([["r"], []]);
+  });
+
+  it("marks the picture asked how it is worked out, while the bench says it is, and no other", () => {
+    const view = board();
+    const cards = [
+      { node: "b", title: "Bars", painting: { html: "<svg></svg>" } },
+      { node: "r", title: "Each decade", painting: NUMBER(20) },
+    ];
+    view.show([], cards, "r");
+    expect([...view.element.querySelectorAll(".bp-card")].map((card) => card.className)).toEqual(["bp-card", "bp-card traced"]);
+    view.show([], cards);
+    expect([...view.element.querySelectorAll(".bp-card")].map((card) => card.className)).toEqual(["bp-card", "bp-card"]);
   });
 
   it("lights the node a dial or a picture comes from, while it is pointed at", () => {
@@ -128,11 +170,15 @@ describe("the board beside the canvas", () => {
     expect((view.element.querySelector(".wb-empty") as HTMLElement).hidden).toBe(true);
   });
 
-  it("says what it is, and how to get a picture, in the words it is told, and the pictures it is told of", () => {
-    const view = new BoardView({ turn: () => {}, find: () => {}, point: () => {}, rename: () => {} }, { ...workbenchSaid, board: { ...workbenchSaid.board, label: "The answers", empty: (pictures) => `Paint ${pictures.join(" or ")}.` } }, ["Bar chart", "Line chart"]);
+  it("says what it is, how to get a picture, and how one is worked out, in the words it is told, and the pictures it is told of", () => {
+    const told = { ...workbenchSaid, board: { ...workbenchSaid.board, label: "The answers", empty: (pictures: readonly string[]) => `Paint ${pictures.join(" or ")}.`, how: "Where does it come from?", howOf: (title: string) => `Where does ${title} come from?` } };
+    const view = new BoardView({ turn: () => {}, find: () => {}, trace: () => {}, point: () => {}, rename: () => {} }, told, ["Bar chart", "Line chart"]);
     view.show([], []);
     expect(view.element.getAttribute("aria-label")).toBe("The answers");
     expect(view.element.querySelector(".wb-empty")?.textContent).toBe("Paint Bar chart or Line chart.");
+    view.show([], [{ node: "b", title: "Bars", painting: { html: "<svg></svg>" } }]);
+    const how = view.element.querySelector(".wb-how");
+    expect([how?.textContent, how?.getAttribute("aria-label")]).toEqual(["Where does it come from?", "Where does Bars come from?"]);
   });
 });
 
@@ -145,9 +191,6 @@ describe("the board beside the canvas", () => {
  * met in the study of the blueprints.
  */
 describe("a picture the blueprint cannot paint anew", () => {
-  const NUMBER = (value: number) => ({ html: `<div class="bp-readout"><span class="value">${value}</span></div>`, caption: "along the straight line" });
-  const TREND = { node: "fit", title: "Trend", kind: "trend", result: { state: "failed" as const, inputs: {}, message: "a trend needs nights for at least two different years, and has only 2004", key: [] } };
-
   it("keeps the last one there was where it stood, greyed, under which step before it cannot run, and why, with a way to that step; and is drawn again in colour where it stands once it can be", () => {
     const view = board();
     view.show([], [{ node: "r", title: "Each decade", painting: NUMBER(20) }]);
@@ -214,7 +257,7 @@ describe("a picture the blueprint cannot paint anew", () => {
 
   it("says why in the words it is told: a step of a kind not known, the way to it, and a file on its way", () => {
     const told = { ...workbenchSaid, foot: { unknown: (kind: string) => `there is no kind of box called ${kind}` }, board: { ...workbenchSaid.board, fetching: "On its way…", heldBack: (title: string, why: string) => `${title} stops it: ${why}.`, find: (title: string) => `Go to ${title}` } };
-    const view = new BoardView({ turn: () => {}, find: () => {}, point: () => {}, rename: () => {} }, told);
+    const view = new BoardView({ turn: () => {}, find: () => {}, trace: () => {}, point: () => {}, rename: () => {} }, told);
     view.show([], [{ node: "b", title: "Bars", held: { node: "u", title: "weather", kind: "weather", result: { state: "unknown" } } }]);
     expect(view.element.querySelector(".bp-problem")?.textContent).toBe("weather stops it: there is no kind of box called weather. Go to weather");
     view.show([], [{ node: "b", title: "Bars", waiting: true }]);

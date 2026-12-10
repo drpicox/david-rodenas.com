@@ -1,9 +1,11 @@
 import type { Example } from "../../../platform/blueprint/examplesOf";
+import { lineageOf } from "../../../platform/blueprint/lineageOf";
 import { noAnswerOf } from "../../../platform/blueprint/noAnswerOf";
 import { withoutNodes } from "../../../platform/blueprint/withoutNodes";
 import { withoutWires } from "../../../platform/blueprint/withoutWires";
 import { withTitle } from "../../../platform/blueprint/withTitle";
 import { withWire } from "../../../platform/blueprint/withWire";
+import { workedOutBy } from "../../../platform/blueprint/workedOutBy";
 import { el } from "../../../platform/browser/el";
 import { keyboardKept } from "../../../platform/browser/keyboardKept";
 import type { Bench, BenchSetting } from "../../../platform/plugin/Bench";
@@ -56,6 +58,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["The line at the top", "says what was just done, or what to do next. Pressed where it is cut short, it shows the whole of it."],
   ["Drag the port at a module's end", "onto the module it should feed: the display finds the input that takes it, and asks where several could. Let go where nothing stands, it offers what could take it."],
   ["Drag the port a conduit arrives at", "to lift it: onto another module, or off into nothing, which takes it out."],
+  ["How is this worked out?", "under a picture of the board chooses the module that works it out, and lights the conduits the picture stands on; the rest stand back until another module is chosen."],
   ["Drag a module", "up or down its column to stand it on another row; with Alt, the arrows do it for the one chosen. Its column is the flow's to say. Tidy hands the layout back to the display."],
   ["Feed", "beside an output does the same pad by pad: the module pressed next is fed. Cut, beside an input, takes its conduit out."],
   ["Next", "offers what could come after the module chosen: a press puts it in after it, wired and written. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the flow: whatever read the module reads it, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, is fed beside it."],
@@ -120,6 +123,8 @@ export class LcarsConsole implements Bench {
   private chosen: string | null = null;
   /** The list a module added on its own is to be told what it reads in, to be brought into view again once that module has run: what it says then, above the list, moves the list down. */
   private reveal: { readonly node: string; readonly pin: string } | null = null;
+  /** The picture of the board asked how it is worked out, and the module that works it out, chosen: the conduits the picture stands on are lit for as long as that module is the one chosen. */
+  private traced: { readonly picture: string; readonly by: string } | null = null;
   private pointed: string | null = null;
   private closeMenu: (() => void) | null = null;
   /** The conduit a hand is running, while one is. */
@@ -176,6 +181,7 @@ export class LcarsConsole implements Bench {
     this.board = new BoardView({
       turn: (node, value, done) => this.work.write(node, "value", value, done),
       find: (node) => this.choose(node),
+      trace: (picture) => this.trace(picture),
       point: (node) => this.point(node),
       rename: (node, title) => this.work.edit(withTitle(this.work.now, node, title)),
     });
@@ -412,7 +418,7 @@ export class LcarsConsole implements Bench {
     this.drawSchematic();
     this.showQuery();
     if (this.reveal && work.evaluation.has(this.reveal.node)) this.revealList();
-    if (work.ran || !work.still) this.board.show(work.dials(), work.cards());
+    if (work.ran || !work.still) this.board.show(work.dials(), work.cards(), this.traced?.picture);
     this.keys.undo.disabled = !work.canUndo;
     this.keys.redo.disabled = !work.canRedo;
     this.keys.reset.disabled = !work.own;
@@ -431,7 +437,7 @@ export class LcarsConsole implements Bench {
     const { moving } = this;
     morphInto(
       this.schematic,
-      schematicMarkup({ blueprint, kit: this.setting.kit, evaluation, chosen: this.chosen, pointed: this.pointed, runs, set, read: this.setting.files.read, put: moving?.rows ?? this.put(), ...(joining && { joining }), ...(moving && { moving }) }),
+      schematicMarkup({ blueprint, kit: this.setting.kit, evaluation, chosen: this.chosen, pointed: this.pointed, lineage: this.tracing(), runs, set, read: this.setting.files.read, put: moving?.rows ?? this.put(), ...(joining && { joining }), ...(moving && { moving }) }),
     );
     this.schematic.classList.toggle("blank", blueprint.nodes.length === 0);
     this.counted.textContent = `${blueprint.nodes.length} ${blueprint.nodes.length === 1 ? "module" : "modules"} · ${blueprint.wires.length} ${blueprint.wires.length === 1 ? "conduit" : "conduits"}`;
@@ -487,7 +493,40 @@ export class LcarsConsole implements Bench {
   private choose(id: string | null): void {
     this.chosen = id;
     this.render();
-    if (id !== null) [...this.schematic.querySelectorAll<HTMLElement>("[data-node]")].find((module) => module.dataset["node"] === id)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    if (id !== null) this.inView(id);
+  }
+
+  /** A module brought into view, the schematic and the page moved no more than they have to. */
+  private inView(id: string): void {
+    [...this.schematic.querySelectorAll<HTMLElement>("[data-node]")].find((module) => module.dataset["node"] === id)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }
+
+  /**
+   * How a picture of the board is worked out, asked under it: the module
+   * that works it out chosen and brought into view, and the conduits the
+   * picture stands on lit, the display's way of lighting the part of the
+   * flow a module chosen stands in, while the rest stand back — and said.
+   */
+  private trace(picture: string): void {
+    const by = workedOutBy(this.work.now, this.setting.kit, picture);
+    if (!this.work.now.nodes.some((node) => node.id === by)) return;
+    this.traced = { picture, by };
+    this.chosen = by;
+    this.work.tell(`${this.titleOf(picture)} is ${by === picture ? "drawn by its own module" : `worked out by ${this.titleOf(by)}`}, lit with the conduits it stands on until another module is chosen.`);
+    this.inView(by);
+  }
+
+  /**
+   * What the picture asked how it is worked out stands on, while the module
+   * that works it out is the one chosen and no conduit is being run. Once it
+   * is not, the question is let go of: choosing that module again by hand
+   * does not ask it again.
+   */
+  private tracing(): ReadonlySet<string> | null {
+    const { traced } = this;
+    const lit = traced && traced.by === this.chosen && !this.running ? lineageOf(this.work.now, traced.picture) : null;
+    if (!lit || lit.size === 0) this.traced = null;
+    return this.traced && lit;
   }
 
   /** The module a dial or a picture of the board comes from, lit on the schematic while it is pointed at. */

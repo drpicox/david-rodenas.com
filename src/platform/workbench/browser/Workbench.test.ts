@@ -654,16 +654,73 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-pointed")?.textContent).toBe("a table: 5 rows · year, nights");
   });
 
-  it("brings the node a picture of the board comes from into the middle of the view, its own box, when the picture's title is pressed, and chooses it", async () => {
-    const { element } = bench('n = nights @ 0 0\nbars "Nights a year" table: n @ 600 300');
-    await settle();
-    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
-    canvas.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 900, bottom: 600, width: 900, height: 600, toJSON: () => ({}) });
-    (element.querySelector(".wb-board .wb-find") as HTMLButtonElement).click();
-    const world = element.querySelector<HTMLElement>(".wb-world")!;
-    const bars = nodeShapeOf(aKit.kinds.get("bars"));
-    expect((/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(world.style.transform) ?? []).slice(1, 3).map(Number)).toEqual([450 - (600 + bars.width / 2), 300 - (300 + bars.height / 2)]);
-    expect([...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"))).toEqual(["bars"]);
+  /**
+   * The third task of the study of the blueprints: find the node that works
+   * out the change each decade. The board's title, which every reader had to
+   * be told could be pressed, took them to the number, and they followed its
+   * wire back to the trend; on a phone the canvas was fitted so far off that
+   * neither could be read.
+   */
+  describe("How is this worked out?, asked under a picture of the board", () => {
+    const TRACED = 'n = nights @ 0 0\nbars "Nights a year" table: n @ 400 0\nt = trend table: n y: nights @ 400 300\nreadout "Each decade" value: t.per-ten @ 800 300';
+    const lit = (element: HTMLElement) => [...element.querySelectorAll<HTMLElement>(".wb-node.lineage")].map((node) => node.dataset["node"]);
+    const asked = (element: HTMLElement, picture: string) => element.querySelector<HTMLButtonElement>(`.bp-card[data-key="card:${picture}"] .wb-how`)!;
+
+    it("chooses the node that works out a number, the trend and not the number, in the middle of the view, and says so along the top", async () => {
+      const { element } = bench(TRACED);
+      await settle();
+      sized(element, 600, 400);
+      asked(element, "readout").click();
+      expect([...element.querySelectorAll<HTMLElement>(".wb-node.selected")].map((node) => node.dataset["node"])).toEqual(["t"]);
+      const { x, y, zoom } = looking(element);
+      const trend = nodeShapeOf(aKit.kinds.get("trend"));
+      expect([Math.round(x + (400 + trend.width / 2) * zoom), Math.round(y + (300 + trend.height / 2) * zoom)], "in the middle of the view").toEqual([300, 200]);
+      expect(status(element)).toBe("Each decade is worked out by Trend, lit with what it stands on until another node is chosen.");
+    });
+
+    it("lights what the picture stands on, on the canvas and on the board, while the rest stands back, for as long as the node it chose is the one chosen", async () => {
+      const { element } = bench(TRACED);
+      await settle();
+      asked(element, "readout").click();
+      const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+      expect([canvas.classList.contains("tracing"), lit(element)]).toEqual([true, ["n", "t", "readout"]]);
+      expect([...element.querySelectorAll(".wb-wire")].map((wire) => wire.classList.contains("lineage")), "the wire into the bars stands back").toEqual([false, true, true]);
+      expect([...element.querySelectorAll<HTMLElement>(".bp-card.traced")].map((card) => card.dataset["key"])).toEqual(["card:readout"]);
+      // Turning what it stands on keeps it lit, as the number changes.
+      (element.querySelector('.wb-node[data-node="n"] input') as HTMLInputElement).dispatchEvent(new Event("change", { bubbles: true }));
+      await settle();
+      expect(lit(element)).toEqual(["n", "t", "readout"]);
+      press(element.querySelector('.wb-node[data-node="bars"] .wb-head')!, { clientX: 420, clientY: 10 });
+      release(canvas, { clientX: 420, clientY: 10 });
+      expect([canvas.classList.contains("tracing"), lit(element), element.querySelector(".bp-card.traced")], "another chosen").toEqual([false, [], null]);
+    });
+
+    it("chooses a picture's own node where it draws what it shows, a chart from a table, and lights the table it is drawn from", async () => {
+      const { element } = bench(TRACED);
+      await settle();
+      asked(element, "bars").click();
+      expect([...element.querySelectorAll<HTMLElement>(".wb-node.selected")].map((node) => node.dataset["node"])).toEqual(["bars"]);
+      expect(lit(element)).toEqual(["n", "bars"]);
+      expect(status(element)).toBe("Nights a year is drawn by its own node, lit with what it stands on until another node is chosen.");
+    });
+
+    it("lets go of what it lit with what it chose, by Escape, by a wire drawn, or by another example opened", async () => {
+      const examples = [anExample(TRACED, "Traced"), anExample("m = nights\nbars table: m", "Other")];
+      const { element, workbench } = bench(examples);
+      await settle();
+      const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+      asked(element, "readout").click();
+      key(canvas, "Escape");
+      expect([canvas.classList.contains("tracing"), lit(element), element.querySelector(".wb-node.selected")]).toEqual([false, [], null]);
+      asked(element, "readout").click();
+      press(element.querySelector('.wb-node[data-node="n"] .wb-pin[data-side="output"]')!, pinPoint(element, "n", "table", "outputs"));
+      expect([canvas.classList.contains("tracing"), lit(element)], "a wire being drawn").toEqual([false, []]);
+      release(canvas, pinPoint(element, "n", "table", "outputs"));
+      asked(element, "readout").click();
+      workbench.open(examples[1]!);
+      await settle();
+      expect([canvas.classList.contains("tracing"), lit(element)]).toEqual([false, []]);
+    });
   });
 
   it("offers what could come after the chosen node; a click adds it, wired and written, and offers what could come after that", async () => {

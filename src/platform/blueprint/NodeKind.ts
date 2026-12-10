@@ -134,6 +134,14 @@ export interface NodeKind {
    * names it works for every reader.
    */
   readonly flag?: string;
+  /**
+   * The input whose value a picture shows as it is handed it — a number, a
+   * table, as it comes — so that what it shows is worked out by whatever
+   * feeds that input, not by the picture: where How is this worked out?,
+   * asked under it, takes a reader. A picture that draws what it is handed,
+   * a chart of a table, works out what it shows itself, and says nothing.
+   */
+  readonly shows?: string;
   readonly inputs: readonly InputPin[];
   readonly outputs: readonly OutputPin[];
   /** Handed every input, settled; throws, in words, what it could not do. */

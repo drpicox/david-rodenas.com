@@ -14,6 +14,8 @@ export interface BoardHands {
   turn(node: string, value: Literal, done: boolean): void;
   /** Bring a node into view on the canvas, and choose it. */
   find(node: string): void;
+  /** How a picture is worked out, asked under it: the node that works it out chosen and brought into view, and what the picture stands on lit. */
+  trace(picture: string): void;
   /**
    * Light, on the canvas, the node a dial or a picture of the board comes
    * from, or the step that holds a picture back, told apart by the picture
@@ -26,12 +28,12 @@ export interface BoardHands {
 
 /**
  * The board by the canvas: the dials, to turn without touching the
- * wiring, and every picture the blueprint paints, under its node's title —
- * a button that finds the node — drawn again in place as the blueprint
- * changes, so a bar that grows is seen growing. A picture the blueprint
- * cannot paint anew keeps the last one there was, greyed, under why, so
- * that the board does not blink out while a file comes or a step before it
- * cannot run.
+ * wiring, and every picture the blueprint paints, under its node's title,
+ * drawn again in place as the blueprint changes, so a bar that grows is
+ * seen growing, and over a button that asks how it is worked out. A picture
+ * the blueprint cannot paint anew keeps the last one there was, greyed,
+ * under why, so that the board does not blink out while a file comes or a
+ * step before it cannot run.
  */
 export class BoardView {
   readonly element: HTMLElement;
@@ -53,8 +55,9 @@ export class BoardView {
     this.empty = el("p", { class: "wb-empty" }, phrases.board.empty(pictures));
     this.element = el("aside", { class: "wb-board", "aria-label": phrases.board.label }, this.dials, this.cards, this.empty);
     this.cards.addEventListener("click", (event) => {
-      const button = (event.target as Element | null)?.closest<HTMLElement>("button[data-node]");
-      if (button?.dataset["node"]) this.hands.find(button.dataset["node"]);
+      const button = (event.target as Element | null)?.closest<HTMLElement>("button[data-trace], button[data-node]");
+      if (button?.dataset["trace"]) this.hands.trace(button.dataset["trace"]);
+      else if (button?.dataset["node"]) this.hands.find(button.dataset["node"]);
     });
     // Pointing at a dial or a picture lights the node it comes from, and at the way to the step that holds a picture back, that step: which is which, on the board and on the canvas.
     this.element.addEventListener("pointerover", (event) => {
@@ -72,29 +75,36 @@ export class BoardView {
     this.empty.hidden = true;
   }
 
-  show(dials: readonly Dial[], cards: readonly Card[]): void {
+  /** @param traced the picture the bench says a reader asked how it is worked out, while it does */
+  show(dials: readonly Dial[], cards: readonly Card[], traced: string | null = null): void {
     this.showDials(dials);
-    morphInto(this.cards, cards.map((card) => this.cardOf(card).html).join(""));
+    morphInto(this.cards, cards.map((card) => this.cardOf(card, card.node === traced).html).join(""));
     this.empty.hidden = cards.length > 0 || dials.length > 0;
   }
 
   /**
    * A picture, or why there is none, over the last one there was where there
-   * was one. Its parts stand in one order whatever it says, why first and
-   * empty where there is no why, so that a picture drawn again is changed
-   * where it stands, never made anew: bars greyed grow back into colour.
+   * was one, and under it, whatever it says, the way to the node that works
+   * it out: worded, where the title, which found the node, was pressed only
+   * by whoever had read that it could be, and took them to the number, one
+   * wire short of the trend that works it out. Its parts stand in one order
+   * whatever it says, why first and empty where there is no why, so that a
+   * picture drawn again is changed where it stands, never made anew: bars
+   * greyed grow back into colour.
    */
-  private cardOf(card: Card): Markup {
+  private cardOf(card: Card, traced: boolean): Markup {
     const shown = card.painting ?? card.was;
     const stands = card.painting ? "" : card.waiting ? " waiting" : " unpainted";
     return tag(
       "figure",
-      { class: `bp-card${stands}${card.painting === undefined && card.was ? " stale" : ""}`, "data-key": `card:${card.node}` },
-      tag("figcaption", {}, tag("button", { type: "button", class: "wb-find", "data-node": card.node, title: "Find it in the blueprint" }, card.title)),
+      { class: `bp-card${stands}${card.painting === undefined && card.was ? " stale" : ""}${traced ? " traced" : ""}`, "data-key": `card:${card.node}` },
+      tag("figcaption", {}, card.title),
       tag("p", { class: "bp-problem" }, this.whyOf(card)),
       shown ? tag("div", { class: "bp-painting" }, { html: shown.html }) : null,
       shown?.caption ? tag("p", { class: "bp-caption" }, shown.caption) : null,
       (shown?.credits ?? []).length > 0 ? tag("p", { class: "bp-credits" }, `Source: ${(shown?.credits ?? []).join(" ")}`) : null,
+      // Keyed, so that a picture that comes or goes before it never takes the button a hand, or the keyboard, is on.
+      tag("button", { type: "button", class: "wb-how", "data-key": "how", "data-trace": card.node, "aria-label": this.phrases.board.howOf(card.title) }, this.phrases.board.how),
     );
   }
 

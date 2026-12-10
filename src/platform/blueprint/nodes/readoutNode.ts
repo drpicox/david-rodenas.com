@@ -11,6 +11,7 @@ export const readoutNode: NodeKind = {
   summary: "One number on the board, large: a correlation, a trend, a count.",
   words: ["figure", "answer", "result"],
   plain: { summary: "One number among the answers, large: a correlation, a trend, a count." },
+  shows: "value",
   inputs: [
     { name: "value", label: "value", type: "number" },
     { name: "unit", label: "unit", type: "text", optional: true, editor: { kind: "text" } },

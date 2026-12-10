@@ -104,6 +104,12 @@ describe("the kinds of node a blueprint on the site can name", () => {
     expect(astray).toEqual([]);
   });
 
+  it("show as it is handed only what an input of their own takes, and only as a picture: How is this worked out? follows the wire into it", () => {
+    const strays = site().kinds.flatMap((kind) => (kind.shows === undefined || (kind.role === "paint" && kind.inputs.some((pin) => pin.name === kind.shows)) ? [] : [`${kind.name}: ${kind.shows}`]));
+    expect(strays).toEqual([]);
+    expect(site().kinds.filter((kind) => kind.shows !== undefined).map((kind) => kind.name)).toEqual(expect.arrayContaining(["readout", "show-table"]));
+  });
+
   it("start an input that is one of a list at one of its choices, which the list then shows chosen", () => {
     const strays = site().kinds.flatMap((kind) =>
       kind.inputs.flatMap((pin) => {

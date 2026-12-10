@@ -33,6 +33,8 @@ export interface SchematicShown {
   readonly chosen?: string | null;
   /** The module pointed at from elsewhere — its dial, its picture on the board — to be lit while it is. */
   readonly pointed?: string | null;
+  /** What a picture of the board stands on, while How is this worked out?, asked under it, lights its way: the conduits into these modules lit in place of those that touch the module chosen, and the rest standing back. */
+  readonly lineage?: ReadonlySet<string> | null;
   /** How many times each module has run here: one that runs again is seen to. */
   readonly runs?: ReadonlyMap<string, number>;
   /** What each dial is set to, as a reader would say it: a station by its name, not its code. */
@@ -64,7 +66,7 @@ export interface SchematicShown {
  * else. Markup, so that it is made the same wherever it is made, and drawn
  * again in place.
  */
-export function schematicMarkup({ blueprint, kit, evaluation, chosen = null, pointed = null, runs = new Map(), set = new Map(), read = () => "", joining, put, moving }: SchematicShown): string {
+export function schematicMarkup({ blueprint, kit, evaluation, chosen = null, pointed = null, lineage = null, runs = new Map(), set = new Map(), read = () => "", joining, put, moving }: SchematicShown): string {
   const faces = new Map(blueprint.nodes.map((node) => [node.id, faceOf(node, blueprint, kit, evaluation, read)]));
   const schematic = schematicOf(blueprint, new Map([...faces].map(([id, face]) => [id, { ins: face.ins.map((port) => port.pin), outs: face.outs.map((port) => port.pin), rows: face.rows.length }])), put);
   const placed = new Map(schematic.modules.map((module) => [module.id, module]));
@@ -81,7 +83,7 @@ export function schematicMarkup({ blueprint, kit, evaluation, chosen = null, poi
       "lc-conduit",
       evaluation.get(wire.from.node)?.state === "done" ? "" : "idle",
       ran(wire.from.node) ? `flow-${ran(wire.from.node)}` : "",
-      chosen !== null && (wire.from.node === chosen || wire.to.node === chosen) ? "near" : "",
+      (lineage ? lineage.has(wire.to.node) : chosen !== null && (wire.from.node === chosen || wire.to.node === chosen)) ? "near" : "",
       joining?.lifted?.node === wire.to.node && joining.lifted.pin === wire.to.pin ? "lifted" : "",
     ];
     return tag(
@@ -126,6 +128,7 @@ export function schematicMarkup({ blueprint, kit, evaluation, chosen = null, poi
       feeding.has(node.id) ? "" : "ends",
       node.id === chosen ? "chosen" : "",
       node.id === pointed ? "pointed" : "",
+      lineage && !lineage.has(node.id) ? "aside" : "",
       foot.trouble ? "trouble" : "",
       quiet.has(node.id) ? "no-answer" : "",
       result?.state === "waiting" ? "waiting" : "",

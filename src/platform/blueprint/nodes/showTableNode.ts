@@ -12,6 +12,7 @@ export const showTableNode: NodeKind = {
   summary: "A table on the board, as a table: its first rows, every column.",
   words: ["view", "list"],
   plain: { summary: "A table among the answers, as a table: its first rows, every column." },
+  shows: "table",
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "rows", label: "rows shown", type: "number", initial: 12, editor: { kind: "number", min: 1, max: 200, step: 1 } },

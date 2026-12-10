@@ -424,7 +424,16 @@ keeps the last picture there was, greyed, under why: it does not blink out
 while a station's file comes or a filter leaves a trend one year. It greys a
 beat late, so that a run quick enough is not seen to, and a card has its
 parts in one order whatever it says, so that the picture is changed where
-it stands and grows back into colour. A field
+it stands and grows back into colour. Under every picture, How is this
+worked out? chooses the node that works it out (`workedOutBy`): the one
+that feeds the input a picture shows as it is handed it, which its kind
+names (`NodeKind.shows`: a number's value, a table's table), so the trend
+for the change each decade; or the picture's own, for a chart, which draws
+what it shows itself. What the picture stands on (`lineageOf`: itself and
+every node a wire brings something from, however far back) is lit, with the
+wires into it, and the rest stands back, at either bench, for as long as
+that node is the one chosen; the title is a title, no longer a button. A
+field
 its kind says a reader pastes into (`Editor.pasted`, the table of Your
 numbers) is chosen whole whenever it is reached until a hand writes in it,
 so that a paste takes the place of what it holds, has a line a row however

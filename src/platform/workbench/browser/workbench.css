@@ -333,6 +333,40 @@
   }
 }
 
+/*
+ * How a picture is worked out, asked at its foot: words a reader sees can
+ * be pressed without being told, which the title, the way to its node
+ * before, was not. Never greyed with a picture kept from before: the way to
+ * what works it out is there all the while. As tall as a finger where a
+ * finger presses it.
+ */
+.app .wb-board .wb-how {
+  display: block;
+  margin: 0.6em 0 0;
+  font-size: 0.75rem;
+  text-align: start;
+}
+
+@media (pointer: coarse) {
+  .app .wb-board .wb-how {
+    min-height: 44px;
+  }
+}
+
+/* Filled only under a pointer that hovers: a finger's tap would leave it filled, as if it were still pressed. */
+@media (hover: none) {
+  .app .wb-board .wb-how:hover {
+    background: none;
+    color: var(--accent);
+  }
+}
+
+/* The picture whose way is lit on the canvas, while it is. */
+.app .wb-cards .bp-card.traced {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
 .app .wb-board .wb-empty {
   margin: 0 0 1em;
 }
@@ -747,16 +781,6 @@
   to {
     opacity: 0.4;
   }
-}
-
-.app .wb-board .wb-find {
-  all: unset;
-  cursor: pointer;
-}
-
-.app .wb-board .wb-find:hover {
-  color: var(--accent);
-  text-decoration: underline;
 }
 
 .app .wb-dials {
@@ -1250,6 +1274,15 @@ body.focus-mode {
 
 .app .wb-canvas.wiring .wb-node:not(:has(.wb-pin.fits, .wb-pin.held)) {
   opacity: 0.55;
+}
+
+/* While a picture's way is lit, what it does not stand on stands back: the way from where its data comes in to the picture, seen whole. */
+.app .wb-canvas.tracing .wb-node:not(.lineage) {
+  opacity: 0.3;
+}
+
+.app .wb-canvas.tracing .wb-wire:not(.lineage) {
+  opacity: 0.12;
 }
 
 /* A node's kind, beside a title of its own: "Station", a dial. */

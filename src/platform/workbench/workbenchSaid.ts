@@ -30,13 +30,17 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     ],
     [`Press ${output.a}'s name`, "to look at what it gives: a table's first rows, and what its columns are."],
     [`Drag from ${pin.a}`, `to ${wire.verb} it: let go on another ${pin.one}, or in empty space to choose what comes next.`],
+    [
+      "How is this worked out?",
+      `under a picture ${board.on} chooses the ${node.one} that works it out, and lights what it stands on ${canvas.on}; the rest stands back until another ${node.one} is chosen.`,
+    ],
     ["Double-click, or the space bar,", `to add any ${node.one}, which the space bar and ${add} put in after the one chosen, as what comes next is: type what it is called, or what it does in your own words — filter, chart, average.`],
     [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; Ctrl and the wheel zoom; F fits it all; on the whole window, as much of it as can be read, from where its data comes in, or around what is chosen.`],
     ["Shift and drag", "chooses several; Delete takes them away, Ctrl+D copies them, Ctrl+Z undoes."],
     ["Undo, or Ctrl+Z,", "takes back the last thing done, Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste; Redo, or Ctrl+Shift+Z, does it again."],
     [`Alt and a click on ${pin.a}`, `lets go of its ${wire.many}; so does dragging ${wire.a} off its ${input.one} into empty space.`],
     ["◉ beside a value", `puts it ${board.on} as ${dial.a}; ▶ on ${dial.a} plays it.`],
-    ["Double-click a title", `to rename the ${node.one}; a picture's title ${board.on} finds its ${node.one}.`],
+    ["Double-click a title", `to rename the ${node.one}.`],
     [`${first(node.a)} drawn dashed`, `changes no answer: what it gives goes to no picture ${board.on}, so nothing done to it changes one until it is ${wire.done} on the way to one.`],
     ["Text", "shows the blueprint as text, to read, to copy or to write by hand: what is typed there is kept, not applied, when it is put away by Escape or Close, until Apply writes it or Throw away lets it go. Apply writes nothing while a line cannot be read, and says which."],
     ["The line along the top", "says what was just done, or why it could not be, until the next thing is; and, on its right, what is under the pointer."],
@@ -81,6 +85,13 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       from.length > 0 ? `${what} added, ${wire.done} ${wire.from} ${and(from)}.` : into ? `${what} added, ${wire.done} ${wire.into} ${into}.` : `${what} added.`,
     /** A step put into the chain after a node: what it is, what it was put after, and whatever read that, which reads it now. */
     putAfter: (what: string, after: string, readers: readonly string[]) => `${what} put after ${after}: ${and(readers)} now ${readers.length === 1 ? "reads" : "read"} it.`,
+    /**
+     * How is this worked out?, asked under a picture of the board: the node
+     * that works it out, chosen — another, whose title is said, or its own,
+     * which draws it — and what the picture stands on, lit, until another is
+     * chosen.
+     */
+    workedOut: (picture: string, by: string | null) => `${picture} is ${by === null ? `drawn by its own ${node.one}` : `worked out by ${by}`}, lit with what it stands on until another ${node.one} is chosen.`,
     dialled: (name: string) => `${name} is ${board.on} now, as ${dial.a} — and ${canvas.on}, beside the ${node.one} it ${dial.does}.`,
     wired: (from: string, into: string) => `${first(wire.done)}: ${from} ${wire.into} ${into}.`,
     notWired: (why: string) => `Not ${wire.done}: ${why}.`,
@@ -190,6 +201,9 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       heldBack: (title: string, why: string) => (why === "" ? `Held back: ${title} cannot run` : `Held back: ${title} cannot run — ${why}`),
       /** The button that takes a reader to that step. */
       find: (title: string) => `Find ${title}`,
+      /** The button under every picture that takes a reader to the node that works it out; and its name, which says which picture it is under to whoever hears it. */
+      how: "How is this worked out?",
+      howOf: (title: string) => `${title}: how is this worked out?`,
       renameDial: `Give the ${dial.one} a name of its own`,
     },
     /** The menu a node is added from. */

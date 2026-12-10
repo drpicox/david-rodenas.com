@@ -366,6 +366,11 @@
   color: var(--lc-white);
 }
 
+/* While a picture's way is lit, the modules it does not stand on stand back, as the conduits it does not stand on do. */
+.app .lc-world.tracing .lc-module.aside {
+  opacity: 0.35;
+}
+
 /* A module that ran is lit for a moment, a column later the further along the flow: what a dial turned reaches is seen reaching it. */
 .app .lc-module.ran-0 .lc-pad {
   animation: lc-ran-a 0.6s ease-out calc(var(--lc-step) * 0.16s) 1;

@@ -145,6 +145,8 @@ async function shown(): Promise<{ met: Set<string>; properties: Set<string> }> {
     look();
   };
   look();
+  // How a picture is worked out, asked under it: its bracket lit while its way is.
+  press(".wb-board .wb-how");
   press('.lc-module[data-node="f"]');
   press('.lc-module[data-node="k"]');
   press('button[title^="Add a"]');

@@ -7,6 +7,36 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### How is this worked out?, under every picture of the board (10 December 2026)
+In the study of the blueprints, the third task asked which node works out
+the change each decade, and every reader, at both benches, was taken to the
+number on the board that only shows it, and had to follow its wire back to
+the trend: Marta in fourteen actions on her phone, the rest in two to four.
+The way there was the picture's title, a button no one could tell was one.
+David asked for the blueprints to be trivial for anyone. Now under every
+picture a button says it in words, How is this worked out?, as tall as a
+finger under one, and the title is a title.
+
+It chooses the node that works the picture out, not the picture's own: a
+number, or a table, shows what it is handed as it is handed it, so it is
+worked out by whatever feeds that input, which the kind names
+(`NodeKind.shows`); a chart draws what it shows itself, so for a chart it is
+its own. Following the wire once is enough for every picture on the page;
+a step that only passes the figure on would want following further, and
+none does yet.
+
+The node is brought into view and chosen, and what the picture stands on is
+lit — itself, every node a wire brings something from, however far back,
+and the wires between them — while the rest stands back, at the display the
+display's way: the conduits it stands on lit as a chosen module's are, the
+other modules dimmed, the picture's bracket white. It lasts while that node
+is the one chosen and no wire is being drawn, and is not asked again by
+choosing that node again by hand: another node chosen, Escape, a wire
+drawn or another example opened lets it go. Pointing at the button lights
+the picture's own node, as pointing at the picture does. Two readers
+pressed the number itself, expecting it to answer; it does not yet, since a
+number is also read, chosen and copied, and the button says what it does.
+
 ### A table is chosen, never written by hand (10 December 2026)
 The LCARS display offered a field for every input nothing fed, a table's
 among them, and in the study of the blueprints Jordi typed into it the name

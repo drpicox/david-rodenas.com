@@ -370,15 +370,56 @@ describe("a blueprint on the display of a starship", () => {
     expect(element.querySelector('.lc-take[data-pin="from"] .lc-from')?.textContent).toBe("from");
   });
 
-  it("lights the module a picture of the board comes from while it is pointed at, and chooses it when its title is pressed", async () => {
+  it("lights the module a picture of the board comes from while it is pointed at", async () => {
     const { element, module } = display(NIGHTS);
     await settle();
     element.querySelector(".wb-board .bp-card svg")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
     expect(module("bars")?.classList.contains("pointed")).toBe(true);
     element.querySelector(".wb-board")?.dispatchEvent(new Event("pointerleave"));
     expect(module("bars")?.classList.contains("pointed")).toBe(false);
-    (element.querySelector(".wb-board .wb-find") as HTMLButtonElement).click();
-    expect(module("bars")?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  /**
+   * The third task of the study of the blueprints, at the display: find the
+   * module that works out the change each decade. Pressing the picture's
+   * title chose the number, one conduit short of the trend.
+   */
+  describe("How is this worked out?, asked under a picture of the board", () => {
+    const TRACED = 'place = dial "Station" value: X4\nn = nights place: place\nbars "Nights a year" table: n\nt = trend table: n y: nights\nreadout "Each decade" value: t.per-ten';
+    const asked = (element: HTMLElement, picture: string) => element.querySelector<HTMLButtonElement>(`.bp-card[data-key="card:${picture}"] .wb-how`)!;
+    const near = (element: HTMLElement) => [...element.querySelectorAll<HTMLElement>(".lc-conduit.near")].map((conduit) => conduit.dataset["key"]?.split(":")[1]).sort();
+    const aside = (element: HTMLElement) => [...element.querySelectorAll<HTMLElement>(".lc-module.aside")].map((module) => module.dataset["node"]);
+
+    it("chooses the module that works the figure out, the trend and not the number, lights the conduits the figure stands on while the rest stand back, and says so", async () => {
+      const { element, module, status } = display(TRACED);
+      await settle();
+      asked(element, "readout").click();
+      expect(module("t")?.getAttribute("aria-pressed")).toBe("true");
+      expect(near(element), "the conduit into the bars not among them").toEqual(["n.place", "readout.value", "t.table"]);
+      expect(aside(element)).toEqual(["bars"]);
+      expect([...element.querySelectorAll<HTMLElement>(".bp-card.traced")].map((card) => card.dataset["key"])).toEqual(["card:readout"]);
+      expect(status()).toBe("Each decade is worked out by Trend, lit with the conduits it stands on until another module is chosen.");
+    });
+
+    it("chooses a picture's own module where it draws what it shows, a chart from a table", async () => {
+      const { element, module, status } = display(TRACED);
+      await settle();
+      asked(element, "bars").click();
+      expect(module("bars")?.getAttribute("aria-pressed")).toBe("true");
+      expect([near(element), aside(element)]).toEqual([["bars.table", "n.place"], ["t", "readout"]]);
+      expect(status()).toBe("Nights a year is drawn by its own module, lit with the conduits it stands on until another module is chosen.");
+    });
+
+    it("lets go of what it lit once another module is chosen, and lights then only what touches it, as the display does", async () => {
+      const { element, module } = display(TRACED);
+      await settle();
+      asked(element, "readout").click();
+      module("n")?.click();
+      expect([near(element), aside(element), element.querySelector(".bp-card.traced")]).toEqual([["bars.table", "n.place", "t.table"], [], null]);
+      asked(element, "readout").click();
+      module("t")?.click();
+      expect(aside(element), "the module it chose, pressed again, lets it go too").toEqual([]);
+    });
   });
 
   const MANY = [anExample("n = nights", "Hot nights", "The nights alone."), anExample("m = nights\nbars table: m", "Bars"), anExample("x = nights", "Last")];

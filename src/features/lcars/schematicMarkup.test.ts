@@ -118,6 +118,16 @@ describe("a schematic, as markup", () => {
     expect(chosen).toContain('<g class="lc-conduit" data-key="wire:n.place:place.value"');
   });
 
+  it("lights, while a picture's way is traced, the conduits it stands on in place of those that touch the module chosen, and the modules it does not stand on stand back", () => {
+    const traced = drawn(TEXT, { chosen: "whole", lineage: new Set(["place", "n", "whole"]) });
+    expect(traced).toMatch(/^<div class="lc-world tracing"/);
+    expect(traced).toContain('<g class="lc-conduit near" data-key="wire:n.place:place.value"');
+    expect(traced).toContain('<g class="lc-conduit near" data-key="wire:whole.table:n.table"');
+    expect(traced).toContain('<g class="lc-conduit" data-key="wire:bars.table:whole.table"');
+    expect(["place", "n", "whole", "bars"].map((id) => classOf(moduleOf(traced, id)).includes("aside"))).toEqual([false, false, false, true]);
+    expect(drawn(TEXT, { chosen: "whole" }), "nothing stands back where nothing is traced").not.toContain("aside");
+  });
+
   it("lights the module pointed at from the board, without choosing it", () => {
     const pointed = drawn(TEXT, { pointed: "bars" });
     expect(classOf(moduleOf(pointed, "bars"))).toContain("pointed");
