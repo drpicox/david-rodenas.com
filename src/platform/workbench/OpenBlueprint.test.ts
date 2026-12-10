@@ -328,6 +328,38 @@ describe("a blueprint open at a bench", () => {
     expect(open.undoing, "in words its maker gives").toBe("Tidy");
   });
 
+  it("says whose it is: the page's own, as the page wrote it; yours, once changed, or as the reader left it last time; and from a link, as a link carried it, until it is changed", () => {
+    const { open } = opened(MANY);
+    expect(open.whose).toEqual({ is: "page", ...workbenchSaid.whose.page });
+    open.write("n", "from", 2010, true);
+    expect(open.whose).toEqual({ is: "yours", ...workbenchSaid.whose.yours });
+    open.reset();
+    expect(open.whose.is, "Reset").toBe("page");
+    open.write("n", "from", 2010, true);
+    open.write("n", "from", undefined, true);
+    expect(open.whose.is, "written back as the page had it").toBe("page");
+    const linked = opened(MANY, { start: { text: "x = nights" } }).open;
+    expect(linked.whose).toEqual({ is: "link", ...workbenchSaid.whose.link });
+    linked.write("x", "from", 2010, true);
+    expect(linked.whose.is, "changed").toBe("yours");
+    linked.undo();
+    expect(linked.whose.is, "as the link had it again").toBe("link");
+    expect(opened(MANY, { start: { text: "n = nights" } }).open.whose.is, "a link to the page's own").toBe("page");
+    expect(opened(MANY, {}, { "Hot nights": "n = nights\nbars table: n" }).open.whose.is, "as the reader left it").toBe("yours");
+  });
+
+  it("knows which of the page's blueprints the reader changed: those opened on the visit, as they were left, the others as the reader's browser keeps them", () => {
+    const { open } = opened(MANY, {}, { Bars: "m = nights" });
+    const mine = () => MANY.map((example) => open.mine(example));
+    expect(mine(), "Bars, kept from another visit").toEqual([false, true]);
+    open.write("n", "from", 2010, true);
+    open.open(MANY[1]!);
+    expect(mine()).toEqual([true, true]);
+    open.reset();
+    expect(mine(), "Bars reset, though the browser kept it as it was when the page was opened").toEqual([true, false]);
+    expect(opened(MANY, { start: { text: "x = nights" } }).open.mine(MANY[0]!), "as a link carried it, which the reader did not change").toBe(false);
+  });
+
   it("counts each thing it says, the same words again among them, so that they can be read aloud again; an edit, which wipes what was said, or a run, is not one", async () => {
     const { open } = opened("n = nights");
     open.wake();

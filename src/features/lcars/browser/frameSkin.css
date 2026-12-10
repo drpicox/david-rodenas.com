@@ -310,6 +310,7 @@
 
 .app .lcars .wb-examples li button::before {
   content: counter(blueprint, decimal-leading-zero);
+  grid-column: 1;
   grid-row: 1 / span 2;
   padding: 0.3rem 0.4rem 0;
   border-radius: 999px 0 0 999px;
@@ -319,10 +320,27 @@
 }
 
 .app .lcars .wb-examples li button strong {
+  grid-column: 2;
+  grid-row: 1;
   padding: 0.3rem 0.6rem 0.1rem;
   background: var(--lc-bell);
   color: #000;
   font-weight: inherit;
+}
+
+/* ● at the end of the bar of each blueprint the reader changed, over it, where its title leaves room. */
+.app .lcars .wb-examples li button .wb-mine {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  justify-self: end;
+  margin: 0;
+  padding: 0.15rem 0.6rem 0;
+  color: #000;
+}
+
+.app .lcars .wb-examples li button:has(.wb-mine) strong {
+  padding-right: 1.8rem;
 }
 
 .app .lcars .wb-examples li:nth-child(3n + 1) button { --lc-key: var(--lc-lilac); }
@@ -340,6 +358,8 @@
 }
 
 .app .lcars .wb-examples li button span {
+  grid-column: 2;
+  grid-row: 2;
   margin: 0.3rem 0.6rem 0.4rem;
   color: var(--lc-bell);
   font-size: 0.74rem;

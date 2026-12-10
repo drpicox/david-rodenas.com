@@ -40,11 +40,15 @@ export interface Draft {
   readonly over: string;
 }
 
-/** What became of one of the page's blueprints on this visit to the page: the blueprint the page wrote, and every state it was in since. */
+/** What became of one of the page's blueprints on this visit to the page: the blueprint the page wrote, every state it was in since, and what a link carried, where one opened it. */
 interface Visit {
   readonly original: Blueprint;
   readonly history: EditHistory<Blueprint>;
+  readonly linked?: Blueprint;
 }
+
+/** Whose the blueprint open is: as the page wrote it, the reader's own, or as a link carried it, which the reader has not changed. */
+export type Whose = "page" | "yours" | "link";
 
 /**
  * A step put in after a node: what it is called; the nodes that read it now,
@@ -133,7 +137,7 @@ export class OpenBlueprint {
   private said: string;
   /** How many things have been said: the same words said again are something new to read aloud, where words still standing as the bench is drawn again are not. */
   private times = 0;
-  /** What became of the one open on this visit: the blueprint the page wrote, and every state it was in since. */
+  /** What became of the one open on this visit: the blueprint the page wrote, every state it was in since, what a link carried. */
   private visiting: Visit;
   /** Each of the page's blueprints opened on this visit, as it was left, so that opened again Undo still takes back what was done to it. */
   private readonly visits = new Map<Example, Visit>();
@@ -159,7 +163,7 @@ export class OpenBlueprint {
     this.example = setting.start?.example ?? setting.examples[0] ?? NONE;
     this.drafts = setting.drafts ?? heldHere();
     const own = setting.start?.text ?? setting.own.get(this.example);
-    this.visiting = this.visit(this.example, own);
+    this.visiting = this.visit(this.example, own, Boolean(setting.start?.text));
     this.said = setting.start?.said ?? (setting.start?.text ? phrases.fromALink : this.draft ? phrases.draftKept : own ? phrases.kept : "");
     this.still = this.example === setting.examples[0] && !own ? setting.stillBoard : undefined;
     this.stopListening = setting.files.listen(() => this.schedule());
@@ -212,6 +216,21 @@ export class OpenBlueprint {
     return this.history.redoing;
   }
 
+  /** Whose the blueprint open is, and that said beside Reset, and what it means, over it: the page's own, the reader's, or a link's. */
+  get whose(): { readonly is: Whose; readonly said: string; readonly about: string } {
+    const is = this.whoseIn(this.visiting);
+    return { is, ...this.phrases.whose[is] };
+  }
+
+  /**
+   * Whether the reader has changed one of the page's blueprints: one opened
+   * on this visit, as it was left here; any other, as their browser keeps
+   * it, which keeps nothing of one that is as the page wrote it.
+   */
+  mine(example: Example): boolean {
+    const visit = this.visits.get(example);
+    return visit ? this.whoseIn(visit) === "yours" : this.setting.own.get(example) !== null;
+  }
 
   /**
    * One of the page's examples, opened: as it was left on this visit, Undo
@@ -641,7 +660,7 @@ export class OpenBlueprint {
    * two blueprints for one when the bench sees one, so that an edit that
    * changes nothing seen is no step, and says each step as what changed.
    */
-  private visit(example: Example, own: string | null | undefined): Visit {
+  private visit(example: Example, own: string | null | undefined, linked = false): Visit {
     const original = this.laidOut(example.text);
     const start = own ? this.laidOut(own) : original;
     const history = new EditHistory(
@@ -649,9 +668,15 @@ export class OpenBlueprint {
       (one, other) => this.same(one, other),
       (from, to) => editSaid(from, to, this.naming, this.phrases.edit),
     );
-    const visit = { original, history };
+    const visit = { original, history, ...(linked && own && { linked: start }) };
     this.visits.set(example, visit);
     return visit;
+  }
+
+  /** Whose a blueprint of the page is, as it stands in what became of it: the page's own, as a link carried it, or else the reader's. */
+  private whoseIn({ original, history, linked }: Visit): Whose {
+    if (this.same(history.now, original)) return "page";
+    return linked && this.same(history.now, linked) ? "link" : "yours";
   }
 
   /**

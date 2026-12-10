@@ -66,6 +66,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["A module ringed in dashes", "changes no answer: what it gives goes to no picture on the board, so nothing done to it changes one until a conduit takes it on the way to one."],
   ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives, unless that is a picture or a dial; Remove, or Delete, takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it; Undo, or Ctrl+Z, brings it back."],
   ["Undo, or Ctrl+Z,", "takes back the last thing done, which it names, pointed at, and the line says once it has; Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Redo, or Ctrl+Shift+Z, does it again."],
+  ["Reset", "goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own, or yours, which this browser keeps, and ● marks among the Examples."],
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
   ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
   ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field of the module asked, then the module chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first."],
@@ -156,6 +157,8 @@ export class LcarsConsole implements Bench {
   private readonly query: QueryView;
   private readonly board: BoardView;
   private readonly keys: Record<"examples" | "undo" | "redo" | "reset" | "tidy" | "flow" | "full" | "back" | "browserFull", HTMLButtonElement>;
+  /** Under Reset, whose the blueprint open is: the page's own, or yours, which Reset takes back to the page's. */
+  private readonly whose = el("span", { class: "lc-whose" });
   /** The display given the whole window, and given back. */
   private readonly focus: FocusMode;
   /** The panel open over the display, if one is — the page's examples, the text, the help — one at a time. */
@@ -220,6 +223,7 @@ export class LcarsConsole implements Bench {
       this.keys.undo,
       this.keys.redo,
       this.keys.reset,
+      this.whose,
       this.keys.tidy,
       key("text", "Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
       key("link", "Link", "Copy a link to the blueprint as it is now", () => void this.share()),
@@ -426,6 +430,12 @@ export class LcarsConsole implements Bench {
     this.keys.reset.disabled = !work.own;
     titled(this.keys.undo, work.undoing ? `Undo: ${work.undoing} (Ctrl+Z)` : "Undo (Ctrl+Z)");
     titled(this.keys.redo, work.redoing ? `Redo: ${work.redoing} (Ctrl+Shift+Z)` : "Redo (Ctrl+Shift+Z)");
+    const whose = work.whose;
+    if (this.whose.dataset["whose"] !== whose.is) {
+      this.whose.dataset["whose"] = whose.is;
+      this.whose.textContent = whose.said;
+      this.whose.title = whose.about;
+    }
     // Tidy is offered while it would move something: modules put by hand where the display would have put them are tidy.
     this.keys.tidy.disabled = standingOf(work.now, this.put()) === standingOf(work.now, NOWHERE);
     this.say();
@@ -1001,7 +1011,7 @@ export class LcarsConsole implements Bench {
 
   /** The page's blueprints, to open any of them here; pressed again, put away. */
   private toggleExamples(): void {
-    this.toggle("examples", (closed) => openExamples(this.body, this.setting.examples, this.work.example, (example) => this.open(example), closed));
+    this.toggle("examples", (closed) => openExamples(this.body, this.setting.examples, this.work.example, (example) => this.open(example), closed, (example) => this.work.mine(example)));
   }
 
   /** The example after the one open, or before it, round and round: the page's blueprints leafed through. */

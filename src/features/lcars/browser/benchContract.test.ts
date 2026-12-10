@@ -265,32 +265,43 @@ describe("what the page counts on of a bench, whichever it is", () => {
     });
 
   for (const [name, make] of Object.entries(BENCHES))
-    it(`${name} names what Undo would take back and Redo do again, and says what each did, for each of the page's blueprints`, async () => {
+    it(`${name} names what Undo would take back and Redo do again, says what each did, says beside Reset whose the blueprint is, and marks with ● among the examples each the reader changed`, async () => {
       const { bench } = onAPage(make, [NIGHTS, { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" }]);
       bench.wake();
       await settle();
       const titleOf = (name: string) => bench.element.querySelector<HTMLButtonElement>(`button[title^="${name}"]`)?.title;
+      const whose = () => bench.element.querySelector<HTMLElement>(".wb-whose, .lc-whose");
       const said = () => bench.element.querySelector(".wb-status, .lc-status")?.textContent?.trim();
-      const choose = (title: string) => {
+      const examples = () => {
         bench.element.querySelector<HTMLButtonElement>('button[title^="Open another"]')!.click();
-        [...bench.element.querySelectorAll<HTMLButtonElement>("[role=dialog] li button")].find((button) => button.querySelector("strong")?.textContent === title)!.click();
+        return [...bench.element.querySelectorAll<HTMLButtonElement>("[role=dialog] li button")];
       };
-      expect([titleOf("Undo"), titleOf("Redo")], "as the page wrote it").toEqual(["Undo (Ctrl+Z)", "Redo (Ctrl+Shift+Z)"]);
+      const choose = (title: string) => examples().find((button) => button.querySelector("strong")?.textContent === title)!.click();
+      /** Which of the examples are marked yours, read off the list, which is put away again. */
+      const marked = () => {
+        const listed = examples().map((button) => [button.querySelector("strong")?.textContent, button.querySelector(".wb-mine")?.getAttribute("aria-label") ?? null]);
+        bench.element.querySelector<HTMLButtonElement>('button[title^="Open another"]')!.click();
+        return listed;
+      };
+      expect([titleOf("Undo"), titleOf("Redo"), whose()?.textContent, whose()?.dataset["whose"]], "as the page wrote it").toEqual(["Undo (Ctrl+Z)", "Redo (Ctrl+Shift+Z)", "the page's own", "page"]);
       turn(bench, "WU");
-      expect(titleOf("Undo")).toBe("Undo: Station set to Badalona (Ctrl+Z)");
+      expect([titleOf("Undo"), whose()?.textContent, whose()?.title]).toEqual(["Undo: Station set to Badalona (Ctrl+Z)", "yours", workbenchSaid.whose.yours.about]);
       choose("Bars");
-      expect(titleOf("Undo"), "another, with nothing done to it").toBe("Undo (Ctrl+Z)");
+      expect(whose()?.textContent, "another, as the page wrote it").toBe("the page's own");
+      expect(marked(), "once another is open").toEqual([["Nights", "yours"], ["Bars", null]]);
       choose("Nights");
-      expect(titleOf("Undo"), "opened again").toBe("Undo: Station set to Badalona (Ctrl+Z)");
+      expect([whose()?.textContent, titleOf("Undo")], "opened again").toEqual(["yours", "Undo: Station set to Badalona (Ctrl+Z)"]);
       bench.element.querySelector<HTMLButtonElement>('button[title^="Undo"]')!.click();
-      expect([said(), titleOf("Redo")]).toEqual(["Undone: Station set to Badalona. Redo does it again.", "Redo: Station set to Badalona (Ctrl+Shift+Z)"]);
+      expect([said(), titleOf("Redo"), whose()?.textContent]).toEqual(["Undone: Station set to Badalona. Redo does it again.", "Redo: Station set to Badalona (Ctrl+Shift+Z)", "the page's own"]);
       bench.element.querySelector<HTMLButtonElement>('button[title^="Redo"]')!.click();
-      expect(said()).toBe("Done again: Station set to Badalona. Undo takes it back.");
+      expect([said(), whose()?.textContent]).toEqual(["Done again: Station set to Badalona. Undo takes it back.", "yours"]);
       bench.element.querySelector<HTMLButtonElement>('button[title^="Reset"]')!.click();
-      expect(titleOf("Undo"), "Reset").toBe("Undo: Reset (Ctrl+Z)");
+      expect([whose()?.textContent, titleOf("Undo")], "Reset").toEqual(["the page's own", "Undo: Reset (Ctrl+Z)"]);
+      expect(marked(), "none changed").toEqual([["Nights", null], ["Bars", null]]);
       bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]')!.click();
       const help = new Map([...bench.element.querySelectorAll("[role=dialog] li")].map((line) => [line.querySelector("strong")?.textContent, line.textContent?.slice((line.querySelector("strong")?.textContent?.length ?? 0) + 1)]));
       expect(help.get("Undo, or Ctrl+Z,"), "its help").toMatch(/^takes back the last thing done, which it names, pointed at, and the line says once it has;/);
+      expect(help.get("Reset")).toBe("goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own, or yours, which this browser keeps, and ● marks among the Examples.");
       bench.stop();
     });
 

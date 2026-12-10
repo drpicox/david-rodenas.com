@@ -48,6 +48,22 @@
   font-weight: 600;
 }
 
+/* Beside Reset, whose the blueprint open is: the page's own, quiet; yours, or a link's, in the colour of what a hand did, which Reset would take back. */
+.app .wb-bar .wb-whose {
+  align-self: center;
+  padding: 0.05em 0.6em;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--dim);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.app .wb-bar .wb-whose:not([data-whose="page"]) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .app .wb-bar .wb-browser-full[aria-pressed="true"] {
   background: var(--accent);
   color: var(--paper);
@@ -1448,9 +1464,15 @@ body.focus-mode {
   border-color: var(--rule);
 }
 
-/* Each by its title, and the start of what it is about: the whole of it is said over the canvas once it is open. */
+/* Each by its title, ● after it where the reader changed it, and the start of what it is about, on a line of its own: the whole of it is said over the canvas once it is open. */
 .app .wb-examples li button strong {
-  display: block;
+  display: inline;
+}
+
+.app .wb-examples .wb-mine {
+  margin-left: 0.35em;
+  color: var(--accent);
+  font-style: normal;
 }
 
 .app .wb-examples li button span {

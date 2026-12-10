@@ -447,14 +447,15 @@ describe("a blueprint worked on in the page", () => {
     expect([heard(), status(element)?.trim(), element.querySelectorAll(".wb-node").length], "the second time").toEqual([true, workbenchSaid.undone("Nights taken out"), 2]);
   });
 
-  it("names on Undo and Redo what each would take back or do again, Tidy by its own name", () => {
+  it("names on Undo and Redo what each would take back or do again, Tidy by its own name, and says beside Reset whose the blueprint is", () => {
     const { element } = bench("n = nights @ 0 0\nbars table: n @ 900 900");
     const button = (name: string) => element.querySelector<HTMLButtonElement>(`.wb-bar button[title^="${name}"]`)!;
-    expect(button("Undo").title).toBe("Undo (Ctrl+Z)");
+    const whose = () => element.querySelector(".wb-bar .wb-whose")?.textContent;
+    expect([button("Undo").title, whose()]).toEqual(["Undo (Ctrl+Z)", "the page's own"]);
     button("Tidy").click();
-    expect([button("Undo").title, button("Undo").getAttribute("aria-label")]).toEqual(["Undo: Tidy (Ctrl+Z)", "Undo: Tidy (Ctrl+Z)"]);
+    expect([button("Undo").title, button("Undo").getAttribute("aria-label"), whose()]).toEqual(["Undo: Tidy (Ctrl+Z)", "Undo: Tidy (Ctrl+Z)", "yours"]);
     button("Undo").click();
-    expect([button("Redo").title, status(element)?.trim()]).toEqual(["Redo: Tidy (Ctrl+Shift+Z)", "Undone: Tidy. Redo does it again."]);
+    expect([button("Redo").title, status(element)?.trim(), whose()]).toEqual(["Redo: Tidy (Ctrl+Shift+Z)", "Undone: Tidy. Redo does it again.", "the page's own"]);
   });
 
   it("wipes what was said before a menu that did nothing, with the press that puts it away", () => {

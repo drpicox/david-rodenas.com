@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { examplesOf } from "../platform/blueprint/examplesOf";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { OpenBlueprint } from "../platform/workbench/OpenBlueprint";
+import { workbenchSaid } from "../platform/workbench/workbenchSaid";
 import { allFeatures } from "./allFeatures";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
@@ -32,13 +33,13 @@ describe("Undo, on the page's blueprints, names what it would take back, as the 
     const open = opened("Nights that do not cool");
     await settle();
     open.write("station", "value", "D5", true);
-    expect(open.undoing).toBe("Station set to Barcelona - Observatori Fabra");
+    expect([open.undoing, open.whose.said]).toEqual(["Station set to Barcelona - Observatori Fabra", workbenchSaid.whose.yours.said]);
     open.write("kind", "value", "tropical-nights", true);
     expect(open.undoing).toBe("Kind of day set to tropical nights");
     open.undo();
     expect([open.notice, open.undoing, open.redoing]).toEqual(["Undone: Kind of day set to tropical nights. Redo does it again.", "Station set to Barcelona - Observatori Fabra", "Kind of day set to tropical nights"]);
     open.reset();
-    expect(open.undoing).toBe("Reset");
+    expect([open.undoing, open.whose.said]).toEqual(["Reset", workbenchSaid.whose.page.said]);
   });
 
   it("names a filter put in after a step by what it follows, a value written on it as its row writes it, and the filter taken out: in One season, year by year", async () => {

@@ -23,6 +23,23 @@ describe("the page's blueprints, to open one", () => {
     expect(host.querySelector(".wb-examples")).toBeNull();
   });
 
+  it("marks with ● each the reader changed, which the bench says, and says what ● means: the title is still the title", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const [nights, bars, sea] = [example("Nights", "The nights alone."), example("Bars"), example("Sea")];
+    openExamples(host, [nights, bars, sea], bars, () => {}, () => {}, (one) => one !== sea);
+    const marks = [...host.querySelectorAll<HTMLButtonElement>(".wb-examples li button")].map((button) => [button.querySelector("strong")?.textContent, button.querySelector(".wb-mine")?.textContent ?? "", button.querySelector(".wb-mine")?.getAttribute("aria-label") ?? ""]);
+    expect(marks).toEqual([
+      ["Nights", "●", "yours"],
+      ["Bars", "●", "yours"],
+      ["Sea", "", ""],
+    ]);
+    expect(host.querySelector(".wb-examples p")?.textContent).toContain("● marks those you changed");
+    expect(host.querySelector(".wb-mine")?.getAttribute("title")).toBe("Yours: you changed it, and this browser keeps it so. Reset, with it open, goes back to the page's own.");
+    openExamples(host, [nights, bars], nights, () => {});
+    expect(host.querySelectorAll(".wb-examples")[1]?.querySelector(".wb-mine"), "a bench that says nothing of which are yours").toBeNull();
+  });
+
   it("closes on Escape pressed in it, choosing none and saying it closed, the bench under it hearing nothing of it", () => {
     const host = document.createElement("div");
     document.body.append(host);

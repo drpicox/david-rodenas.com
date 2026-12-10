@@ -134,7 +134,8 @@ const benches: LcarsConsole[] = [];
 /** The display with a blueprint on it, opened as a reader opens it, and every rule of the frame's it met and property written on anything it showed on the way. */
 async function shown(): Promise<{ met: Set<string>; properties: Set<string> }> {
   const files = new FilesInBrowser((path) => (path.includes("never") ? new Promise<string>(() => {}) : Promise.resolve("")));
-  const bench = new LcarsConsole({ kit, files, examples: [EVERYTHING, BARS], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+  // Bars as the reader left it on another day, which the page's blueprints mark as theirs.
+  const bench = new LcarsConsole({ kit, files, examples: [EVERYTHING, BARS], own: { get: (example) => (example === BARS ? "m = nights from: 2001\nbars table: m" : null), set: () => {} }, linkTo: String, copy: async () => {} });
   benches.push(bench);
   document.body.replaceChildren(bench.element);
   bench.wake();

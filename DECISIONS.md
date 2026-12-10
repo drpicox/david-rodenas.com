@@ -7,17 +7,22 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
-### Undo says what it takes back (10 December 2026)
+### Undo says what it takes back, and whose the blueprint is (10 December 2026)
 In the study of the blueprints, getting back was where readers were least
-sure what had happened: a first Undo that changed nothing seen, and Undo
-taking back, one press at a time, things no reader could name before it
-had.
+sure what had happened: a first Undo that changed nothing seen, Undo and
+Reset going dark as the only sign the page's own was back, and the first
+example, changed and left, opened again looking like the page's. Jordi
+said it: nothing marked it as his version except an enabled Reset.
 
 So every step is kept with its words, worked out from the blueprint before
 and after it (`editSaid`), and Undo's name and Redo's say what each would
 take back or do again: *Undo: Station set to Barcelona - Observatori
 Fabra*. The line says what they did: *Undone: Station set to … Redo does
-it again.*
+it again.* Beside Reset, at both benches, a chip says whose the blueprint
+open is, *the page's own* or *yours*, or *from a link* until a link's
+version is changed; and the page's blueprints, under Examples, mark with
+● each the reader changed, from what became of it on the visit, or else
+from the version their browser keeps.
 
 The words are worked out from the two blueprints, not told by each hand
 that edits, so that whichever bench, hand or agent made a step, it is

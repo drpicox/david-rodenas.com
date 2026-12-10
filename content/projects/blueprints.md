@@ -116,9 +116,11 @@ picture.
   keeps Escape to itself.
 
 Everything runs here, in your browser, on the files this site serves, and
-your changes to each example are kept in this browser until you reset them;
-open another and come back, and Undo still takes them back one by one, for
-as long as you stay on the page.
+your changes to each example are kept in this browser until you reset them:
+beside **Reset** it says whose the one open is, *the page's own* or *yours*,
+and in **Examples** ● marks each you changed. Open another and come back,
+and Undo still takes them back one by one, for as long as you stay on the
+page.
 **Link** copies a link that opens a blueprint as you left it.
 
 Twenty to start from, each a working blueprint, in the editor's

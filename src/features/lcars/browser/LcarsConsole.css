@@ -389,6 +389,19 @@
   display: none;
 }
 
+/* Under Reset, whose the blueprint open is: the page's own, low; yours, or a link's, lit, as what Reset would take back. */
+.app .lc-whose {
+  padding: 0 0.6rem;
+  color: var(--lc-bell);
+  font-size: 0.72rem;
+  line-height: 1.1;
+  text-align: right;
+}
+
+.app .lc-whose:not([data-whose="page"]) {
+  color: var(--lc-orange);
+}
+
 .app .lcars .lc-key-examples { --lc-key: var(--lc-gold); min-height: 3.1rem; }
 .app .lcars .lc-key-add { --lc-key: var(--lc-peach); }
 .app .lcars .lc-key-undo { --lc-key: var(--lc-bell); }

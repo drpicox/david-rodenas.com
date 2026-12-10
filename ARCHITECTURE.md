@@ -527,7 +527,13 @@ what they did. `editSaid` is handed how the bench names a node and writes a
 value, by `OpenBlueprint`, which knows the kit, so that it needs nothing but
 the blueprint's shape and a value said as its editor says it. Each of the
 page's examples keeps its own steps for as long as the page is open, so
-that one opened again is stepped back through as it was left. Ctrl+Z in a
+that one opened again is stepped back through as it was left, and is said
+to be the page's own, as the page wrote it, the reader's own, or as a link
+carried it, until it is changed (`OpenBlueprint.whose`), beside Reset at
+both benches; of the others, whether the reader changed one is read from
+what became of it on the visit, or else from the version their browser
+keeps (`OpenBlueprint.mine`), which ● marks among the page's blueprints
+(`openExamples`). Ctrl+Z in a
 field is the bench's Undo too (`keyCommandOf`), and the control a hand is
 in shows what Undo put back: every input written by hand, in a node, in the
 module the display is asked about, as a dial of the board, is drawn by one

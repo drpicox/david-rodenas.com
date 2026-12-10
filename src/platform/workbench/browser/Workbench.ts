@@ -124,6 +124,8 @@ export class Workbench implements Bench {
   private readonly board: BoardView;
   private readonly views = new Map<string, NodeView>();
   private readonly buttons: Record<"undo" | "redo" | "reset" | "fit" | "full" | "back" | "browserFull", HTMLButtonElement>;
+  /** Beside Reset, whose the blueprint open is: the page's own, or yours, which Reset takes back to the page's. */
+  private readonly whose = el("span", { class: "wb-whose" });
   /** The bench given the whole window, and given back. */
   private readonly focus: FocusMode;
   /** How big the canvas was when last measured: once it is another size, the view follows. Nothing, before it had a size at all. */
@@ -217,6 +219,7 @@ export class Workbench implements Bench {
       button("Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
       button("Link", "Copy a link to the blueprint as it is now", () => void this.share()),
       this.buttons.reset,
+      this.whose,
       button("?", "Help: how to use it", () => this.toggleHelp(), "wb-help-button"),
       this.buttons.browserFull,
       this.buttons.full,
@@ -491,6 +494,12 @@ export class Workbench implements Bench {
     this.buttons.reset.disabled = !this.work.own;
     titled(this.buttons.undo, this.phrases.bench.undo(this.work.undoing));
     titled(this.buttons.redo, this.phrases.bench.redo(this.work.redoing));
+    const whose = this.work.whose;
+    if (this.whose.dataset["whose"] !== whose.is) {
+      this.whose.dataset["whose"] = whose.is;
+      this.whose.textContent = whose.said;
+      this.whose.title = whose.about;
+    }
     this.showSigns();
     if (keyboard) keyboardKept(this.element, this.canvas);
   }
@@ -1026,7 +1035,7 @@ export class Workbench implements Bench {
 
   /** The page's blueprints, to open any of them here; pressed again, put away. */
   private toggleExamples(): void {
-    this.panels.toggle("examples", (closed) => openExamples(this.element, this.setting.examples, this.work.example, (example) => this.open(example), closed));
+    this.panels.toggle("examples", (closed) => openExamples(this.element, this.setting.examples, this.work.example, (example) => this.open(example), closed, (example) => this.work.mine(example)));
   }
 
   /** What the hands do, said where the hands are; pressed again, put away. */

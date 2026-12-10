@@ -42,6 +42,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; Ctrl and the wheel zoom; F fits it all; on the whole window, as much of it as can be read, from where its data comes in, or around what is chosen.`],
     ["Shift and drag", `chooses several. Delete takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it, and ${dial.a} that ${dial.done} nothing else goes with it. Ctrl+D copies them, Ctrl+Z undoes.`],
     ["Undo, or Ctrl+Z,", "takes back the last thing done, which it names, pointed at, and the line says once it has; Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Redo, or Ctrl+Shift+Z, does it again."],
+    ["Reset", "goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own, or yours, which this browser keeps, and ● marks among the Examples."],
     [`Alt and a click on ${pin.a}`, `lets go of its ${wire.many}; so does dragging ${wire.a} off its ${input.one} into empty space.`],
     ["◉ beside a value", `puts it ${board.on} as ${dial.a}; ▶ on ${dial.a} plays it.`],
     ["Double-click a title", `to rename the ${node.one}.`],
@@ -119,6 +120,16 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       reset: "Reset",
       tidy: "Tidy",
       byAnAgent: "written by an agent",
+    },
+    /**
+     * Whose the blueprint open is, said beside Reset, and what that means,
+     * over it: as the page wrote it; the reader's own, kept in their browser;
+     * or as a link carried it, which is kept once it is changed.
+     */
+    whose: {
+      page: { said: "the page's own", about: "As the page wrote it." },
+      yours: { said: "yours", about: "Yours: changed here, and kept in this browser. Reset goes back to the page's own." },
+      link: { said: "from a link", about: "As a link carried it: kept in this browser once you change it. Reset goes back to the page's own." },
     },
     /** A node added: what it is, and the nodes it is wired from — or the input it is wired into, for one that feeds it. */
     added: (what: string, from: readonly string[], into?: string) =>
