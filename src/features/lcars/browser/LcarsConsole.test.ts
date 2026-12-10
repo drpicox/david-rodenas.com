@@ -210,7 +210,7 @@ describe("a blueprint on the display of a starship", () => {
     expect(modules()).toEqual(["n", "trend"]);
     expect(element.querySelectorAll(".lc-conduit").length).toBe(1);
     expect(module("trend")?.getAttribute("aria-pressed")).toBe("true");
-    expect(status()).toContain("Trend of nights: added");
+    expect(status(), "called by the title it stands under").toContain("Trend: added, wired from Nights.");
     await settle();
     expect(offered().map((pad) => pad.textContent)).toContain("On the board: for each ten");
   });
@@ -223,9 +223,12 @@ describe("a blueprint on the display of a starship", () => {
     [...element.querySelectorAll<HTMLButtonElement>(".lc-next button")].find((pad) => pad.textContent === "Keep some years…")?.click();
     expect(kept.at(-1)).toBe("n = nights\nbars table: keep\ntrend table: keep y: nights\nkeep = keep table: n column: year is: at-least value: 2000");
     expect(module("keep")?.getAttribute("aria-pressed")).toBe("true");
-    expect(status()).toBe("Keep some years: put in after Nights; Bars and Trend now read it. What could come after it is offered in turn.");
+    expect(status(), "called by the title it stands under").toBe("Keep rows: put in after Nights; Bars and Trend now read it. What could come after it is offered in turn.");
     key("undo").click();
     expect(kept.at(-1)).toBeNull();
+    module("n")?.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".lc-next button")].find((pad) => pad.textContent === "Summary of nights")?.click();
+    expect([module("summary")?.querySelector(".lc-name")?.textContent, status()], "set beside, called by the title it stands under too").toEqual(["Sum up", "Sum up: added, wired from Nights. What could come after it is offered in turn."]);
   });
 
   it("puts what ADD adds in after the module chosen, where it takes what that one gives, and says so while its menu is open", async () => {

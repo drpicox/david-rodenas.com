@@ -137,8 +137,13 @@ moves a column further on, as far as the step needs and no further, and the
 step stands in the column made, so the data still flows from left to right
 and no wire runs backwards. One that stands far enough already does not
 move, nor does anything to the left. The display lays its modules out
-itself. The line along the top says who reads it now: Keep some years put
-after A year a row: The season's mean night and Trend now read it.
+itself. The line along the top says who reads it now, and calls the step
+by the title it stands under: Keep rows put after A year a row: The
+season's mean night, year by year and Trend now read it. It called it by
+what it was offered as, Keep some years, which says more, but the review
+found the line and the canvas then named one node two ways, and the display
+said Summary of tn: added over a module called Sum up; and an offer's words
+would go stale on the node once its column was changed.
 
 Taken out again, what read it should read what fed it (`withoutStep`); it
 is written and tested, and wiring it to Delete is the next step of the

@@ -540,12 +540,13 @@ export class LcarsConsole implements Bench {
   private follow(id: string, label: string): void {
     const offer = this.work.nextFor(id).find((each) => each.label === label);
     const put = offer && this.work.follow(id, offer);
-    if (put) this.stepPut(put, id, label.replace(/…$/, ""));
+    if (put) this.stepPut(put, id);
   }
 
-  /** A module put in after another, chosen, and said: into the chain, the modules that read it now; beside it, only that it was added. */
-  private stepPut(put: Put, after: string, what: string): void {
+  /** A module put in after another, chosen, and said by the title it stands under: into the chain, the modules that read it now; beside it, only that it was added. */
+  private stepPut(put: Put, after: string): void {
     this.choose(put.added);
+    const what = this.titleOf(put.added);
     const readers = put.readers.map((id) => this.titleOf(id));
     this.work.tell(
       readers.length > 0
@@ -621,7 +622,7 @@ export class LcarsConsole implements Bench {
       ({ kind, pin }) => {
         if (after !== null) {
           const put = this.work.putAfter(after, kind.name);
-          if (put) return this.stepPut(put, after, kind.title);
+          if (put) return this.stepPut(put, after);
         }
         this.addedAlone(this.work.add(kind.name, { x: 0, y: 0 }, fed && pin !== undefined ? { pin, from: { node: fed.node, pin: fed.pin } } : undefined), kind.title);
       },

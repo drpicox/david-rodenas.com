@@ -509,8 +509,7 @@ export class Workbench implements Bench {
   private follow(id: string, label: string): void {
     const offer = this.work.nextFor(id).find((each) => this.offerSaid(id, each) === label);
     const put = offer && this.work.follow(id, offer, this.stood);
-    // Said by what it was offered as, which says more than its kind's title: Keep some years, where Keep rows was added.
-    if (put) this.stepPut(put, id, label.replace(/…$/, ""), offer.also ? [offer.also.from.node] : []);
+    if (put) this.stepPut(put, id, offer.also ? [offer.also.from.node] : []);
   }
 
   /** Where a step put in stands on the canvas: a column to the right of what it follows, room made for it there where it goes into the chain. */
@@ -518,15 +517,17 @@ export class Workbench implements Bench {
 
   /**
    * A step put in after a node, chosen and brought into view, with whatever
-   * reads it now, and said: put into the chain, the nodes that read it now,
-   * which may have moved a column on to make room for it, out of sight; set
-   * beside, what it is wired from.
+   * reads it now, and said, by the title it stands under, where the review
+   * found it called Keep some years, as it was offered, over a node titled
+   * Keep rows: put into the chain, the nodes that read it now, which may
+   * have moved a column on to make room for it, out of sight; set beside,
+   * what it is wired from.
    */
-  private stepPut(put: Put, after: string, what: string, alsoFrom: readonly string[]): void {
+  private stepPut(put: Put, after: string, alsoFrom: readonly string[]): void {
     this.choose([put.added]);
     this.reveal([put.added, ...put.readers]);
     const title = (id: string) => this.scene.title(id);
-    this.work.tell(put.readers.length > 0 ? this.phrases.putAfter(what, title(after), put.readers.map(title)) : this.phrases.added(title(put.added), [after, ...alsoFrom].map(title)));
+    this.work.tell(put.readers.length > 0 ? this.phrases.putAfter(title(put.added), title(after), put.readers.map(title)) : this.phrases.added(title(put.added), [after, ...alsoFrom].map(title)));
   }
 
   /** What an offer under the canvas is called: as it is made, but a number put on the board of its own in the words of the bench. */
@@ -824,7 +825,7 @@ export class Workbench implements Bench {
   private add(offer: Offer, at: { x: number; y: number }, end?: PinFound, after?: string): void {
     if (after !== undefined) {
       const put = this.work.putAfter(after, offer.kind.name, this.stood);
-      if (put) return this.stepPut(put, after, offer.kind.title, []);
+      if (put) return this.stepPut(put, after, []);
     }
     const now = this.work.now;
     const id = freshId(now, offer.kind.name);

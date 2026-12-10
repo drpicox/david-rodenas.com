@@ -838,7 +838,7 @@ describe("a blueprint worked on in the page", () => {
       chooseNode(element, "n");
       offerTaken(element, "Keep some years");
       expect(readFrom(kept.at(-1))).toEqual(["bars ← keep", "trend ← keep", "keep ← n"]);
-      expect(status(element)).toBe("Keep some years put after Nights: Bars and Trend now read it.");
+      expect(status(element), "called by the title it stands under").toBe("Keep rows put after Nights: Bars and Trend now read it.");
       expect([leftOf(element, "keep"), leftOf(element, "bars"), leftOf(element, "trend")], "a column made for it, between what it follows and what reads it").toEqual([`${NODE.width + 80}px`, `${2 * (NODE.width + 80)}px`, `${2 * (NODE.width + 80)}px`]);
       expect([...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"))).toEqual(["keep"]);
       element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Undo"]')?.click();
