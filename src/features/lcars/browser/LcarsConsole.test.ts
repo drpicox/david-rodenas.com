@@ -159,7 +159,7 @@ describe("a blueprint on the display of a starship", () => {
     list.dispatchEvent(new Event("change"));
     expect(status()).toBe("Hot nights now feeds table of Keep rows.");
     await settle();
-    expect([take().querySelector(".lc-from")?.textContent, element.querySelector(".lc-query-said")?.textContent]).toEqual(["Hot nights", "5 of 5 rows · choose a value"]);
+    expect([take().querySelector(".lc-from")?.textContent, element.querySelector(".lc-query-said")?.textContent]).toEqual(["Hot nights", "changes no answer · 5 of 5 rows · choose a value"]);
     expect(kept.at(-1)).toBe('n = nights "Hot nights"\nbars table: n\nkeep table: n');
     window.removeEventListener("error", heard);
     expect(thrown).toEqual([]);

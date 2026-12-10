@@ -387,7 +387,11 @@ run yet, so that nothing that worked stops. Taken out again (`withoutStep`),
 what read it reads what fed it. The canvas makes room for it as it puts it
 in (`placedAfter`): whatever stands to the right of the node moves a column
 further on, as far as the step needs and no further, and the step stands in
-the column made; the display lays its modules out itself. A kind is found
+the column made; the display lays its modules out itself. A node on the
+way to no picture (`reachesAnswer`, gathered by `noAnswerOf`) is drawn
+dashed wherever it is drawn, the still and the display included, and its
+foot (`footOf`) says first that it changes no answer, while the blueprint
+paints something. A kind is found
 in the menu, at either bench, through one search (`kindsFor`), by its title,
 its name, and the words its own file may say a reader would look for it by
 (`NodeKind.words`: filter, for Keep rows; chart, for Bars), those a word

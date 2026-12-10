@@ -37,6 +37,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     [`Alt and a click on ${pin.a}`, `lets go of its ${wire.many}; so does dragging ${wire.a} off its ${input.one} into empty space.`],
     ["◉ beside a value", `puts it ${board.on} as ${dial.a}; ▶ on ${dial.a} plays it.`],
     ["Double-click a title", `to rename the ${node.one}; a picture's title ${board.on} finds its ${node.one}.`],
+    [`${first(node.a)} drawn dashed`, `changes no answer: what it gives goes to no picture ${board.on}, so nothing done to it changes one until it is ${wire.done} on the way to one.`],
     ["Text", "shows the blueprint as text, to read, to copy or to write by hand: what is typed there is kept, not applied, when it is put away by Escape or Close, until Apply writes it or Throw away lets it go. Apply writes nothing while a line cannot be read, and says which."],
     ["The line along the top", "says what was just done, or why it could not be, until the next thing is; and, on its right, what is under the pointer."],
     ["Full screen", "gives it the whole window to work in, as Work on it does under fingers; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],

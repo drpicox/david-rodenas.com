@@ -729,6 +729,21 @@ describe("a blueprint worked on in the page", () => {
     });
   });
 
+  /** What the readers who tried the blueprints could not see of a filter they had added: it kept its rows where no one looked, and nothing said so. */
+  it("draws dashed every node on the way to no answer of the board, and says so at its foot, while there is an answer it could change; a note answers nothing, and is not asked to", async () => {
+    const marked = (element: HTMLElement) => [...element.querySelectorAll(".wb-node.no-answer")].map((node) => node.getAttribute("data-node"));
+    const aside = bench('n = nights\nbars table: n\nkeep table: n\nsummary table: keep\nnote text: "a remark"').element;
+    await settle();
+    expect(marked(aside)).toEqual(["keep", "summary"]);
+    expect(aside.querySelector('.wb-node[data-node="keep"] .wb-foot')?.textContent).toMatch(/^changes no answer · \d+ of \d+ rows/);
+    const feeding = bench("n = nights\nkeep table: n\nbars table: keep").element;
+    await settle();
+    expect(marked(feeding), "on the way to the picture").toEqual([]);
+    const unpainted = bench("n = nights\nkeep table: n").element;
+    await settle();
+    expect(marked(unpainted), "no answer yet, to change or not").toEqual([]);
+  });
+
   it("finds a kind in the menu ＋ Node opens by the word a reader looks for it by: filter, for Keep rows", () => {
     const { element } = bench("n = nights @ 0 0");
     (element.querySelector(".wb-add") as HTMLButtonElement).click();

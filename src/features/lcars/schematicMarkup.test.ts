@@ -50,6 +50,12 @@ describe("a schematic, as markup", () => {
     expect(moduleOf(drawn(TEXT, { set: new Map([["place", "el Raval"]]) }), "place")).toContain('<span class="lc-said">Dial · el Raval</span>');
   });
 
+  it("rings a module on the way to no answer of the board, and says so first under it, as the canvas does a node", () => {
+    const aside = drawn(`${TEXT}\nkept = keep table: n`);
+    expect([classOf(moduleOf(aside, "kept")).includes("no-answer"), classOf(moduleOf(aside, "whole")).includes("no-answer")]).toEqual([true, false]);
+    expect(moduleOf(aside, "kept")).toMatch(/<span class="lc-said">changes no answer · \d+ of \d+ rows/);
+  });
+
   it("says what is written on an input as its list of choices says it: a station by its name", () => {
     expect(moduleOf(drawn("n = nights place: X4"), "n")).toContain('<span class="lc-row written" data-pin="place"><i>place</i><b>el Raval</b></span>');
   });

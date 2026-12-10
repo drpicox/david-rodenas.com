@@ -79,6 +79,11 @@ describe("what the workbench says", () => {
     expect(help.get("Undo, or Ctrl+Z,")).toMatch(/Ctrl\+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste;/);
   });
 
+  it("in its help, what a node drawn dashed is: one on the way to no picture of the board, which nothing done to it changes", () => {
+    expect(new Map<string, string>(workbenchSaid.help).get("A node drawn dashed")).toBe("changes no answer: what it gives goes to no picture on the board, so nothing done to it changes one until it is wired on the way to one.");
+    expect(new Map<string, string>(workbenchSaid.in(BOXES).help).get("A box drawn dashed")).toMatch(/^changes no answer: what it gives goes to no picture among the answers/);
+  });
+
   it("in its help, that what is typed into the text is kept when it is put away, until it is applied or thrown away", () => {
     const help = new Map<string, string>(workbenchSaid.help);
     expect(help.get("Text")).toMatch(/kept, not applied, when it is put away by Escape or Close, until Apply writes it or Throw away lets it go/);

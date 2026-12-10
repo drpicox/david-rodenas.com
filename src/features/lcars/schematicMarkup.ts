@@ -2,6 +2,7 @@ import type { Blueprint } from "../../platform/blueprint/Blueprint";
 import type { Evaluation } from "../../platform/blueprint/Evaluation";
 import { footOf } from "../../platform/blueprint/footOf";
 import type { Kit } from "../../platform/blueprint/kitOf";
+import { noAnswerOf } from "../../platform/blueprint/noAnswerOf";
 import { tag } from "../../platform/blueprint/tag";
 import { conduitPath } from "./conduitPath";
 import { faceOf, type Port } from "./faceOf";
@@ -109,10 +110,11 @@ export function schematicMarkup({ blueprint, kit, evaluation, chosen = null, poi
           all.map((port) => tag("i", { class: ["lc-tab", port.figure ? "lc-figure" : "", ...(side === "lc-ins" ? taking(id, port.pin) : [])].filter(Boolean).join(" "), "data-pin": port.pin, style: `--pin: var(${port.colour})` }, port.said)),
         )
       : null;
+  const quiet = noAnswerOf(blueprint, kit);
   const modules = blueprint.nodes.map((node) => {
     const kind = kit.kinds.get(node.kind);
     const result = evaluation.get(node.id);
-    const foot = footOf(result, node.kind);
+    const foot = footOf(result, node.kind, undefined, quiet.has(node.id));
     const at = placed.get(node.id);
     const face = faces.get(node.id);
     const named = node.title !== undefined && kind !== undefined && node.title !== kind.title;
@@ -125,6 +127,7 @@ export function schematicMarkup({ blueprint, kit, evaluation, chosen = null, poi
       node.id === chosen ? "chosen" : "",
       node.id === pointed ? "pointed" : "",
       foot.trouble ? "trouble" : "",
+      quiet.has(node.id) ? "no-answer" : "",
       result?.state === "waiting" ? "waiting" : "",
       result?.state === "done" || foot.trouble ? "" : "idle",
       ran(node.id) ? `ran-${ran(node.id)}` : "",

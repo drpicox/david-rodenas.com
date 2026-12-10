@@ -79,6 +79,11 @@
   stroke: var(--warn);
 }
 
+/* A node on the way to no answer of the board, which nothing done to it changes: its ring dashed, as on the canvas. */
+.app svg.bp-diagram .bp-node.no-answer .body {
+  stroke-dasharray: 5 4;
+}
+
 .app .bp-text summary {
   cursor: pointer;
   font-size: 0.8rem;

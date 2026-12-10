@@ -148,6 +148,23 @@ describe("one node on the canvas", () => {
     document.body.replaceChildren();
   });
 
+  /** What the readers who tried the blueprints could not see of a filter they had added: it kept its rows where no one looked. */
+  it("is drawn dashed where it is on the way to no answer of the board, and says so at its foot before what it made, but for what is wrong with it", () => {
+    const shown = view();
+    const keep = { id: "b", kind: "keep", x: 0, y: 0, values: {} };
+    const told = { node: keep, result: { state: "done" as const, inputs: {}, outputs: {}, settled: {}, said: "11 of 19 rows", key: [] }, wiredIn: new Set(["table"]), wiredOut: new Set<string>(), editors: new Map(), selected: false };
+    const drawn = () => [shown.element.className, shown.element.querySelector(".wb-foot")?.textContent];
+    shown.show({ ...told, changesNoAnswer: true });
+    expect(drawn()).toEqual(["wb-node wb-role-step no-answer", "changes no answer · 11 of 19 rows"]);
+    shown.show(told);
+    expect(drawn(), "once it is on the way to one").toEqual(["wb-node wb-role-step", "11 of 19 rows"]);
+    shown.show({ ...told, result: { state: "missing", pins: ["table"] }, changesNoAnswer: true });
+    expect(drawn()).toEqual(["wb-node wb-role-step trouble no-answer", "choose where it reads its table from"]);
+    const dial = { id: "b", kind: "dial", x: 0, y: 0, values: { value: 3 } };
+    shown.show({ ...told, node: dial, result: { state: "done", inputs: {}, outputs: { value: 3 }, settled: {}, said: "3", key: [] }, foot: "on the board: 3", changesNoAnswer: true });
+    expect(drawn(), "a dial that turns nothing still says what it is set to, as the board does").toEqual(["wb-node wb-role-dial no-answer", "on the board: 3"]);
+  });
+
   it("says a kind there is none of", () => {
     const shown = view();
     shown.show({ node: { id: "b", kind: "teleport", x: 0, y: 0, values: {} }, result: { state: "unknown" }, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });

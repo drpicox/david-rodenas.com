@@ -9,6 +9,7 @@ import { LEGIBLE } from "../../blueprint/LEGIBLE";
 import { movedBy } from "../../blueprint/movedBy";
 import { NODE } from "../../blueprint/NODE";
 import type { Literal } from "../../blueprint/NodeKind";
+import { noAnswerOf } from "../../blueprint/noAnswerOf";
 import { nodeShapeOf } from "../../blueprint/nodeShapeOf";
 import { parseBlueprint } from "../../blueprint/parseBlueprint";
 import { peekOf } from "../../blueprint/peekOf";
@@ -415,6 +416,7 @@ export class Workbench implements Bench {
     const blueprint = this.blueprint;
     const { kit } = this.setting;
     const dials = new Map(this.work.dials().map((dial) => [dial.node, dial]));
+    const quiet = noAnswerOf(blueprint, kit);
     const seen = new Set<string>();
     for (const node of blueprint.nodes) {
       seen.add(node.id);
@@ -446,6 +448,7 @@ export class Workbench implements Bench {
         // A dial says what it is set to as the board does: a station by its name, not its code.
         ...(dial && { foot: this.phrases.bench.dialFoot(dial.said) }),
         ...(result?.state === "blocked" && { holder: this.scene.title(result.by) }),
+        changesNoAnswer: quiet.has(node.id),
       });
     }
     for (const [id, view] of this.views)

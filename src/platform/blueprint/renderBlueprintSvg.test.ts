@@ -36,6 +36,13 @@ describe("a blueprint drawn for the page before any script", () => {
     expect(held).toMatch(/class="foot"[^>]*>held back by The slope</);
   });
 
+  it("marks a node on the way to no answer of the board, as the canvas does, and says so first at its foot", () => {
+    const aside = drawn(["n = nights", "bars table: n", "keep table: n"].join("\n"));
+    expect(aside).toContain('class="bp-node bp-role-step no-answer"');
+    expect(aside).toMatch(/class="foot"[^>]*><title>changes no answer · \d+ of \d+ rows[^<]*<\/title>changes no answer/);
+    expect(aside.match(/no-answer/g)?.length, "only the filter").toBe(1);
+  });
+
   it("writes a note's words on it, wrapped", () => {
     expect(html).toContain("<tspan");
     expect(html).toContain("Try another place:");

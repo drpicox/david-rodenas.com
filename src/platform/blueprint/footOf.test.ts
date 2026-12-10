@@ -20,6 +20,15 @@ describe("the line at a node's foot", () => {
     expect(footOf({ state: "blocked", by: "days", fetching: "/data/weather/WU.json" }, "bars", "Weather by day").said).toBe("waits for Weather by day");
   });
 
+  /** What the readers who tried the blueprints could not see of a filter they had added: it kept its rows where no one looked, and nothing said so. */
+  it("says first that a node on the way to no answer changes none, before what it made or why it waits; what is wrong with it alone, as it is what to mend first", () => {
+    expect(footOf({ state: "done", inputs: {}, outputs: {}, settled: {}, said: "11 of 19 rows", key: [] }, "keep", undefined, true)).toEqual({ said: "changes no answer · 11 of 19 rows", trouble: false });
+    expect(footOf({ state: "blocked", by: "mine" }, "trend", "Your numbers", true).said).toBe("changes no answer · held back by Your numbers");
+    expect(footOf(undefined, "x", undefined, true).said, "before it has run").toBe("changes no answer");
+    expect(footOf({ state: "missing", pins: ["table"] }, "keep", undefined, true)).toEqual({ said: "choose where it reads its table from", trouble: true });
+    expect(footOf({ state: "done", inputs: {}, outputs: {}, settled: {}, said: "11 of 19 rows", key: [] }, "keep", undefined, false).said).toBe("11 of 19 rows");
+  });
+
   it("says what a node lacks as what a reader does about it: choose where it reads from", () => {
     expect(footOf({ state: "missing", pins: ["table"] }, "x")).toEqual({ said: "choose where it reads its table from", trouble: true });
     expect(footOf({ state: "missing", pins: ["left", "right"] }, "join").said).toBe("choose where it reads its left and right from");

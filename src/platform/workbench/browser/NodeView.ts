@@ -21,6 +21,8 @@ export interface NodeShown {
   readonly foot?: string;
   /** The title of the node that holds it back, where one does: the foot names it, as a reader knows it. */
   readonly holder?: string;
+  /** Whether it is on the way to no answer of the board, so that nothing done to it changes one: drawn dashed, and said first at its foot. */
+  readonly changesNoAnswer?: boolean;
 }
 
 /** What a node's view asks of whoever holds the blueprint. */
@@ -78,12 +80,12 @@ export class NodeView {
     this.title.addEventListener("dblclick", () => this.renaming());
   }
 
-  show({ node, result, wiredIn, wiredOut, editors, selected, foot: said, holder }: NodeShown): void {
+  show({ node, result, wiredIn, wiredOut, editors, selected, foot: said, holder, changesNoAnswer = false }: NodeShown): void {
     const kind = this.kit.kinds.get(node.kind);
     if (this.kind !== node.kind) this.build(node);
     const shape = nodeShapeOf(kind);
-    const foot = said !== undefined && (result === undefined || result.state === "done") ? { said, trouble: false } : footSaid(result, node.kind, this.phrases, holder);
-    this.element.className = ["wb-node", `wb-role-${kind?.role ?? "unknown"}`, selected ? "selected" : "", foot.trouble ? "trouble" : "", result?.state === "waiting" ? "waiting" : ""].filter(Boolean).join(" ");
+    const foot = said !== undefined && (result === undefined || result.state === "done") ? { said, trouble: false } : footSaid(result, node.kind, this.phrases, holder, changesNoAnswer);
+    this.element.className = ["wb-node", `wb-role-${kind?.role ?? "unknown"}`, selected ? "selected" : "", foot.trouble ? "trouble" : "", result?.state === "waiting" ? "waiting" : "", changesNoAnswer ? "no-answer" : ""].filter(Boolean).join(" ");
     this.element.style.left = `${node.x}px`;
     this.element.style.top = `${node.y}px`;
     this.element.style.width = `${shape.width}px`;

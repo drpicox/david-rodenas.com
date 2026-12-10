@@ -3,6 +3,7 @@ import type { Evaluation } from "./Evaluation";
 import { footOf } from "./footOf";
 import type { Kit } from "./kitOf";
 import { NODE } from "./NODE";
+import { noAnswerOf } from "./noAnswerOf";
 import type { Literal } from "./NodeKind";
 import { nodeShapeOf } from "./nodeShapeOf";
 import { resolvedEditor } from "./resolvedEditor";
@@ -56,12 +57,13 @@ export function renderBlueprintSvg(blueprint: Blueprint, kit: Kit, evaluation: E
     return [tag("path", { class: "bp-wire", d: wirePath({ x: a.x + out.x, y: a.y + out.y }, { x: b.x + into.x, y: b.y + into.y }), style: `stroke: ${colourOf(kit, type)}` })];
   });
 
+  const quiet = noAnswerOf(blueprint, kit);
   const nodes = blueprint.nodes.map((node): Markup => {
     const kind = kit.kinds.get(node.kind);
     const shape = shapes.get(node.id) ?? nodeShapeOf(undefined);
     const result = evaluation.get(node.id);
     const settled = result?.state === "done" ? result.settled : {};
-    const foot = footOf(result, node.kind, result?.state === "blocked" ? titleOf(result.by) : undefined);
+    const foot = footOf(result, node.kind, result?.state === "blocked" ? titleOf(result.by) : undefined, quiet.has(node.id));
     const wired = new Set(blueprint.wires.filter((wire) => wire.to.node === node.id).map((wire) => wire.to.pin));
     const outputs = (kind?.outputs ?? []).map((pin) => {
       const y = shape.outputs.get(pin.name)?.y ?? 0;
@@ -94,7 +96,7 @@ export function renderBlueprintSvg(blueprint: Blueprint, kit: Kit, evaluation: E
     });
     return tag(
       "g",
-      { class: `bp-node bp-role-${kind?.role ?? "unknown"}${foot.trouble ? " trouble" : ""}`, "data-node": node.id, transform: `translate(${node.x} ${node.y})` },
+      { class: `bp-node bp-role-${kind?.role ?? "unknown"}${foot.trouble ? " trouble" : ""}${quiet.has(node.id) ? " no-answer" : ""}`, "data-node": node.id, transform: `translate(${node.x} ${node.y})` },
       tag("rect", { class: "body", width: shape.width, height: shape.height, rx: 6 }),
       tag("path", { class: "head", d: `M0 ${NODE.header} V6 Q0 0 6 0 H${shape.width - 6} Q${shape.width} 0 ${shape.width} 6 V${NODE.header} Z` }),
       tag("text", { class: "title", x: 10, y: 19 }, cut(node.title ?? kind?.title ?? node.kind, 30)),

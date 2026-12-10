@@ -31,7 +31,10 @@ picture.
   that passes the table on, as keeping some of its rows does, goes into the
   chain: whatever read the node reads it now, a column further on, so the
   picture and the figure after it change together, and one Undo takes it
-  all back. A picture or a figure of it stands beside the node instead.
+  all back. A picture or a figure of it stands beside the node instead. A
+  node on the way to no picture is drawn dashed, and its foot says it
+  changes no answer: nothing done to it changes one until it is wired on
+  the way to one.
 - **Press an output's name** to look at what it gives: a table's first rows,
   and what its columns are. A wire says what it carries when pointed at.
 - **Drag from a pin** to wire it. Let go on another pin to join them, or in

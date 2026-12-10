@@ -1,4 +1,5 @@
 import type { Example } from "../../../platform/blueprint/examplesOf";
+import { noAnswerOf } from "../../../platform/blueprint/noAnswerOf";
 import { withoutNodes } from "../../../platform/blueprint/withoutNodes";
 import { withoutWires } from "../../../platform/blueprint/withoutWires";
 import { withTitle } from "../../../platform/blueprint/withTitle";
@@ -56,6 +57,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["Feed", "beside an output does the same pad by pad: the module pressed next is fed. Cut, beside an input, takes its conduit out."],
   ["Next", "offers what could come after the module chosen: a press puts it in after it, wired and written. A step that passes a table on, as keeping some of its rows does, goes into the flow, and whatever read the module reads it; a picture or a statistic is fed beside it."],
   ["Dial", "beside a value puts it on the board; a dial is turned there, or where it is chosen."],
+  ["A module ringed in dashes", "changes no answer: what it gives goes to no picture on the board, so nothing done to it changes one until a conduit takes it on the way to one."],
   ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives; Remove, or Delete, takes the one chosen away; Undo, or Ctrl+Z, brings it back."],
   ["Undo, or Ctrl+Z,", "takes back the last thing done, Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste; Redo, or Ctrl+Shift+Z, does it again."],
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
@@ -460,6 +462,7 @@ export class LcarsConsole implements Bench {
       next: this.work.nextFor(node.id),
       ...(dial && { said: `on the board: ${dial.said}` }),
       ...(holder && { holder: holder.title ?? kit.kinds.get(holder.kind)?.title ?? holder.kind }),
+      noAnswer: noAnswerOf(blueprint, kit).has(node.id),
       ...(this.running && !this.running.held && this.running.from.node === node.id && { feeding: this.running.from.port }),
     });
   }

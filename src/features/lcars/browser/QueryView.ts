@@ -27,6 +27,8 @@ export interface QueryShown {
   readonly said?: string;
   /** The title of the module that holds it back, where one does: what it says names it, as a reader knows it. */
   readonly holder?: string;
+  /** Whether it is on the way to no answer of the board, so that nothing done to it changes one: said first. */
+  readonly noAnswer?: boolean;
   /** The output of it a conduit is being run from, pad by pad, while one is. */
   readonly feeding?: string;
 }
@@ -112,7 +114,7 @@ export class QueryView {
     const { node, result } = shown;
     const kind = this.kit.kinds.get(node.kind);
     if (this.shown?.id !== node.id || this.shown.kind !== node.kind) this.build(node);
-    const foot = footOf(result, node.kind, shown.holder);
+    const foot = footOf(result, node.kind, shown.holder, shown.noAnswer);
     this.title.textContent = node.title ?? kind?.title ?? node.kind;
     this.kindSaid.textContent = node.title !== undefined && kind && node.title !== kind.title ? kind.title : "";
     this.summary.textContent = kind?.summary ?? `There is no kind of node called ${node.kind}.`;

@@ -440,6 +440,19 @@
 .app .wb-menu .wb-role-dial { --role: var(--bp-role-dial); }
 .app .wb-menu .wb-role-note { --role: var(--bp-role-note); }
 
+/*
+ * A node on the way to no answer of the board, which nothing done to it changes: its ring dashed. An outline, which
+ * takes no room; before the rings of a node chosen, in trouble or pointed at, which keep theirs, the dashes outside them.
+ */
+.app .wb-node.no-answer {
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.07), 0 8px 18px rgb(0 0 0 / 0.07);
+  outline: 1.5px dashed color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.app .wb-node.no-answer:is(.selected, .trouble, .pointed) {
+  outline-offset: 3px;
+}
+
 .app .wb-node.selected {
   box-shadow: 0 0 0 2px var(--accent), 0 2px 3px rgb(0 0 0 / 0.07), 0 10px 22px rgb(0 0 0 / 0.12);
 }

@@ -49,6 +49,18 @@ going-over, which mends the chain where it is cut.
 The page's own examples are unchanged: every step in them is already wired
 where it reads.
 
+A node on the way to no picture of the board (`noAnswerOf`) is drawn
+dashed wherever it is drawn — on the canvas, in the still, at the display —
+and its foot says first that it changes no answer, before what it made: a
+filter keeping some of the rows, which no picture reads. The words are the
+foot's own (`footOf`), so every place says the same, as the foot of a node
+held back does. They are said only while the blueprint paints something,
+since where nothing does every node would be dashed, and the board already
+says how to add a picture; a note answers nothing and is not asked to; and
+where a node is in trouble, what is wrong is said alone, as it is what to
+mend first. A dial that turns nothing is drawn dashed, and its foot on the
+canvas still says what it is set to, as the board does.
+
 ### A picture keeps its last answer, and says what holds it back (10 December 2026)
 In the study of the blueprints, Anna set the filter of One season so that
 Trend had a single year to go through: the number of Each decade went from

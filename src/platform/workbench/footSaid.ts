@@ -11,7 +11,8 @@ export function footSaid(
   kind: string,
   phrases: { readonly foot: { unknown(kind: string): string } },
   holder?: string,
+  noAnswer = false,
 ): { readonly said: string; readonly trouble: boolean } {
   if (result?.state === "unknown") return { said: phrases.foot.unknown(kind), trouble: true };
-  return footOf(result, kind, holder);
+  return footOf(result, kind, holder, noAnswer);
 }
