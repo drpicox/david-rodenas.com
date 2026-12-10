@@ -28,7 +28,7 @@ export class SignLineView {
   private readonly said = el("p", { class: "wb-status", "aria-live": "polite" });
   private readonly pointed = el("p", { class: "wb-pointed" });
   readonly element = el("div", { class: "wb-signs" }, this.said, this.pointed);
-  private last: Said = { told: "", guide: null, chosen: null, fingers: false };
+  private last: Said = { told: "", guide: null, chosen: null, fingers: false, focused: false };
   private pointerSaid: string | null = null;
   /** How many things the bench had said when it was last shown. */
   private tellings = 0;

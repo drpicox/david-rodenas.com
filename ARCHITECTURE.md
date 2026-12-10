@@ -419,8 +419,19 @@ board and panels, which its stylesheets restyle as black glass by the
 frame's class names and the blueprints' colours, an agreement no import
 states and `skinContract.test.ts` holds. The mount,
 the address, the examples, an agent's blueprint and what the reader's
-browser keeps are the same for both. So are three promises to the page around
-them, which no import states and `benchContract.test.ts` holds of both. A
+browser keeps are the same for both, and so is the whole window: either is
+given it, and gives it back, by one piece of the frame (`FocusMode`), as a
+step of the browser's history, so that Back leaves it as it leaves a page —
+a dialog named after the blueprint, the tab too, the rest of the page out of
+reach under it, its way back first among its buttons, and the reader brought
+back where they were, the keyboard on what took them there. So are the
+promises to the page around them, which no import states and
+`benchContract.test.ts` holds of both. Escape lets go of one thing at a
+time, in one order on both — a menu or a panel, a drag, the keyboard in a
+field, what is chosen — each bench saying what it held (`dismiss`); then
+the browser's own full screen, where it was taken; and, with nothing left,
+gives the page back. A panel opens over either one at a
+time, and closes by Escape, by its ✕, or by its button again. A
 key pressed on a bench is the bench's: its root carries `data-bench`, and
 the site's prompt, which takes a letter typed anywhere, leaves alone a key
 pressed there, as it does any key already answered, and so does the search

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { workbenchSaid } from "../workbenchSaid";
 import { SignLineView } from "./SignLineView";
 
-const nothing = { told: "", guide: null, chosen: null, fingers: false };
+const nothing = { told: "", guide: null, chosen: null, fingers: false, focused: false };
 const ends = (line: SignLineView) => [...line.element.children].map((end) => [end.textContent, end.getAttribute("title"), end.getAttribute("aria-live")]);
 
 describe("the line along the top of the canvas", () => {

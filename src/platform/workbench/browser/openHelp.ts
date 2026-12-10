@@ -1,23 +1,41 @@
 import { el } from "../../browser/el";
 import { keyboardBack } from "../../browser/keyboardBack";
-import { workbenchSaid } from "../workbenchSaid";
 
-/** What the hands do, said where the hands are: on a page full screen, the page's own words are out of sight. Closed, it gives the keyboard back to where it was. Returns how to close it. */
-export function openHelp(host: HTMLElement): () => void {
+/** What a bench's help says: what it is called, a line for each thing the hands do — the keys or the press in bold, then what it does — and, for a bench with a look of its own, the class it is drawn by. */
+export interface Help {
+  readonly label: string;
+  readonly lines: readonly (readonly [string, string])[];
+  readonly className?: string;
+}
+
+/**
+ * What the hands do, said where the hands are: on a bench on the whole
+ * window, the page's own words are out of sight. Its ✕ closes it, and so does
+ * Escape pressed in it, which nothing under it hears, as every panel over a
+ * bench closes; the button that opened it, pressed again, is the bench's to
+ * close it with. Closed, it gives the keyboard back to where it was, and says
+ * so. Returns how to close it.
+ */
+export function openHelp(host: HTMLElement, help: Help, closed: () => void = () => {}): () => void {
   const line = (keys: string, what: string) => el("li", {}, el("strong", {}, keys), ` ${what}`);
   const close = el("button", { type: "button", class: "wb-help-close", "aria-label": "Close" }, "✕");
-  const help = el(
-    "div",
-    { class: "wb-help", role: "dialog", "aria-label": "How to use it" },
-    close,
-    el("ul", {}, ...workbenchSaid.help.map(([keys, what]) => line(keys, what))),
-  );
+  const panel = el("div", { class: help.className ?? "wb-help", role: "dialog", "aria-label": help.label }, close, el("ul", {}, ...help.lines.map(([keys, what]) => line(keys, what))));
   const back = keyboardBack(host.ownerDocument);
+  let open = true;
   const shut = () => {
-    back(help);
-    help.remove();
+    if (!open) return;
+    open = false;
+    back(panel);
+    panel.remove();
+    closed();
   };
   close.addEventListener("click", shut);
-  host.append(help);
+  panel.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    event.preventDefault();
+    shut();
+  });
+  host.append(panel);
   return shut;
 }

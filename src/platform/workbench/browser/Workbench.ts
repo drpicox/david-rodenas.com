@@ -6,6 +6,7 @@ import { footOf } from "../../blueprint/footOf";
 import type { Example } from "../../blueprint/examplesOf";
 import { freshId } from "../../blueprint/freshId";
 import type { Kit } from "../../blueprint/kitOf";
+import { LEGIBLE } from "../../blueprint/LEGIBLE";
 import { movedBy } from "../../blueprint/movedBy";
 import { NODE } from "../../blueprint/NODE";
 import type { Literal } from "../../blueprint/NodeKind";
@@ -22,7 +23,7 @@ import { withoutWires } from "../../blueprint/withoutWires";
 import { withTitle } from "../../blueprint/withTitle";
 import { withWire } from "../../blueprint/withWire";
 import type { Bench, BenchSetting } from "../../plugin/Bench";
-import { Camera } from "../Camera";
+import { Camera, type Fitting } from "../Camera";
 import { type KeyCommand, keyCommandOf, type KeyedOn } from "../keyCommandOf";
 import type { Dragged, Offer } from "../kindsFor";
 import { OpenBlueprint } from "../OpenBlueprint";
@@ -31,6 +32,7 @@ import { type Scene, sceneOf } from "../sceneOf";
 import { type Placing, spotFor } from "../spotFor";
 import { workbenchSaid } from "../workbenchSaid";
 import { BoardView } from "./BoardView";
+import { FocusMode } from "./FocusMode";
 import { NextRowView } from "./NextRowView";
 import { NodeView } from "./NodeView";
 import { openExamples } from "./openExamples";
@@ -60,7 +62,9 @@ const MENU = { narrow: 280, side: 580 };
  * only what changed running; and a file still on its way is waited for. The
  * hands are Unreal's: drag from a pin to wire it, drop a wire in empty space
  * for the menu of what fits, drag a node by its title, drag the canvas to
- * move about, and Ctrl and the wheel to zoom.
+ * move about, and Ctrl and the wheel to zoom. Given the whole window, it is
+ * worked on there, fingers and all; Escape lets go of one thing at a time,
+ * and, with nothing left, gives the page back.
  */
 export class Workbench implements Bench {
   readonly element: HTMLElement;
@@ -92,16 +96,23 @@ export class Workbench implements Bench {
   private readonly about: HTMLElement;
   private readonly board: BoardView;
   private readonly views = new Map<string, NodeView>();
-  private readonly buttons: Record<"undo" | "redo" | "reset" | "full", HTMLButtonElement>;
+  private readonly buttons: Record<"undo" | "redo" | "reset" | "full" | "back" | "whole", HTMLButtonElement>;
+  /** The bench given the whole window, and given back. */
+  private readonly focus: FocusMode;
+  /** How big the canvas was when last measured: once it is another size, the view follows. Nothing, before it had a size at all. */
+  private room: { readonly width: number; readonly height: number } | null = null;
+  private readonly roomWatched: ResizeObserver | undefined;
   private closeMenu: (() => void) | null = null;
   private closePeek: (() => void) | null = null;
+  /** The panel open over the bench, if one is — the page's examples, the text, the help — one at a time. */
+  private panel: { readonly kind: string; close: () => void } | null = null;
   private pinches = new Map<number, { x: number; y: number }>();
   /** The examples each kind of node is found in, worked out the first time the menu asks. */
   private seen: Map<string, string[]> | null = null;
   /** Where everything of the blueprint shown stands, worked out once for each blueprint it is. */
   private scened: { readonly blueprint: Blueprint; readonly scene: Scene } | null = null;
-  /** What each key the canvas answers does: which key means what is keyCommandOf's to say. */
-  private readonly keyDoes: Readonly<Record<KeyCommand, () => void>> = {
+  /** What each key the canvas answers does: which key means what is keyCommandOf's to say. Letting go is dismiss's, one thing at a time. */
+  private readonly keyDoes: Readonly<Record<Exclude<KeyCommand, "let-go">, () => void>> = {
     add: () => this.openMenu(null, undefined),
     fit: () => this.fit(),
     remove: () => this.remove(),
@@ -110,10 +121,6 @@ export class Workbench implements Bench {
     duplicate: () => this.duplicate(),
     all: () => {
       this.choose(this.work.now.nodes.map((node) => node.id));
-      this.render();
-    },
-    "let-go": () => {
-      this.choose([]);
       this.render();
     },
   };
@@ -126,7 +133,7 @@ export class Workbench implements Bench {
     this.nodes = el("div", { class: "wb-nodes" });
     this.world = el("div", { class: "wb-world" }, this.wires, this.nodes);
     this.marquee = el("div", { class: "wb-marquee", hidden: true });
-    this.canvas = el("div", { class: "wb-canvas", tabindex: 0, role: "application", "aria-label": "The blueprint's canvas: its nodes and wires" }, this.world, this.marquee, el("p", { class: "wb-blank" }, workbenchSaid.blank));
+    this.canvas = el("div", { class: "wb-canvas", tabindex: 0, role: "application", "aria-label": "The blueprint's canvas: its nodes and wires" }, this.world, this.marquee, el("p", { class: "wb-blank" }, this.touching() ? workbenchSaid.blank.fingers : workbenchSaid.blank.hand));
     this.about = el("p", { class: "bp-about wb-about" });
     this.board = new BoardView({
       turn: (node, value, done) => this.write(node, "value", value, done),
@@ -144,30 +151,47 @@ export class Workbench implements Bench {
       undo: button("Undo", "Undo (Ctrl+Z)", () => this.step("undo")),
       redo: button("Redo", "Redo (Ctrl+Shift+Z)", () => this.step("redo")),
       reset: button("Reset", "Go back to the blueprint as the page wrote it", () => this.reset()),
-      full: button("Full screen", "Work on it full screen (Esc to come back)", () => this.toggleFull(), "wb-full-button"),
+      full: button("Full screen", "Work on it on the whole window (Esc gives the page back)", () => this.focus.enter(this.buttons.full), "wb-full-button"),
+      back: button("← Back to the page", "Back to the page (Esc)", () => this.focus.leave(), "wb-back"),
+      whole: button("⤢", "Hide the browser's own frame too", () => this.focus.toggleWhole(), "wb-whole"),
     };
     const examples = setting.examples.length > 1 ? [button("Examples", "Open another of the page's blueprints here", () => this.toggleExamples(), "wb-examples-button")] : [];
+    // Under fingers, which scroll the page over a canvas in it, the canvas is worked on on the whole window: the way there is over it.
+    const workOn = button("Work on it", "Work on it on the whole window, with your fingers", () => this.focus.enter(workOn), "wb-work-on");
     const bar = el(
       "div",
       { class: "wb-bar", role: "toolbar", "aria-label": "Blueprint" },
+      this.buttons.back,
       ...examples,
       button("＋ Node", "Add a node (space bar)", () => this.openMenu(null, undefined), "wb-add"),
       this.buttons.undo,
       this.buttons.redo,
       button("Tidy", "Lay the nodes out again, as the data flows", () => this.tidy()),
       button("Fit", "Bring the whole blueprint into view (F)", () => this.fit()),
-      button("Text", "The blueprint as text, to read, copy or write", () => this.openText()),
+      button("Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
       button("Link", "Copy a link to the blueprint as it is now", () => void this.share()),
       this.buttons.reset,
       button("?", "How to use it", () => this.toggleHelp(), "wb-help-button"),
+      this.buttons.whole,
       this.buttons.full,
     );
     // Marked a bench, so the site's prompt, which takes a letter typed anywhere, leaves the keys pressed here to it. The line
     // along the top of the canvas comes after it, though it is drawn above it: so it is painted over what scrolls under it
     // with no z-index, which would lift it over the prompt as well, standing at the foot of the window over whatever is there.
-    this.element = el("div", { class: "workbench", "data-bench": "workbench" }, bar, this.about, el("div", { class: "wb-main" }, el("div", { class: "wb-stage" }, this.canvas, this.signs.element, this.next.element), this.board.element));
+    this.element = el("div", { class: "workbench", "data-bench": "workbench" }, bar, this.about, el("div", { class: "wb-main" }, el("div", { class: "wb-stage" }, this.canvas, this.signs.element, workOn, this.next.element), this.board.element));
     // The stylesheet draws a node at the sizes a wire is drawn to: it is told them, so the two cannot drift apart.
     for (const [name, size] of Object.entries(NODE)) this.element.style.setProperty(`--bp-${name}`, `${size}px`);
+    this.focus = new FocusMode(this.element, {
+      title: () => this.work.example.title,
+      dismiss: () => this.dismiss(),
+      home: () => this.canvas,
+      wake: () => this.wake(),
+      changed: () => this.focusChanged(),
+    });
+    this.focusChanged();
+    // The canvas changes size with the window, a phone turned, the whole window taken or given back: the view follows it.
+    this.roomWatched = typeof ResizeObserver === "function" ? new ResizeObserver(() => this.roomChanged()) : undefined;
+    this.roomWatched?.observe(this.canvas);
 
     this.listen();
     if (this.work.still) this.board.showStill(this.work.still);
@@ -181,7 +205,49 @@ export class Workbench implements Bench {
     this.forgetHand();
     this.work.open(example);
     this.tellAbout();
+    this.focus.relabel();
     this.fit();
+  }
+
+  /**
+   * The last thing opened or taken on the bench let go of, one at a time, in
+   * the order every bench keeps: the menu, a look at an output, a panel; what
+   * a hand is dragging; the keyboard in a field; the nodes, or the wire,
+   * chosen. Says whether there was anything: with nothing left, Escape gives
+   * the page back.
+   */
+  dismiss(): boolean {
+    if (this.closeMenu) {
+      this.closeMenu();
+      return true;
+    }
+    if (this.canvas.querySelector(".wb-peek-panel")) {
+      this.closePeek?.();
+      return true;
+    }
+    if (this.panel) {
+      this.panel.close();
+      return true;
+    }
+    const gesture = this.gesture;
+    if (gesture) {
+      this.dropGesture();
+      // A rectangle stopped gives back what it took in: the chosen are as they were before it was drawn.
+      if (gesture.kind === "marquee") this.selection = new Set(gesture.base);
+      this.render();
+      return true;
+    }
+    const active = document.activeElement;
+    if (active && active !== this.canvas && this.element.contains(active) && this.keyedOn(active) === "field") {
+      this.canvas.focus({ preventScroll: true });
+      return true;
+    }
+    if (this.selection.size > 0 || this.chosenWire) {
+      this.choose([]);
+      this.render();
+      return true;
+    }
+    return false;
   }
 
   /**
@@ -194,10 +260,9 @@ export class Workbench implements Bench {
   private forgetHand(): void {
     this.closeMenu?.();
     this.closePeek?.();
-    const panels = [...this.element.querySelectorAll(".wb-examples, .wb-text, .wb-help")];
     // A panel put away with the keyboard in it would leave the keyboard nowhere.
-    if (panels.some((panel) => panel.contains(document.activeElement))) this.canvas.focus({ preventScroll: true });
-    for (const panel of panels) panel.remove();
+    if (this.element.querySelector(".wb-examples, .wb-text, .wb-help")?.contains(document.activeElement)) this.canvas.focus({ preventScroll: true });
+    this.panel?.close();
     this.dropGesture();
     this.selection.clear();
     this.chosenWire = null;
@@ -259,7 +324,8 @@ export class Workbench implements Bench {
   stop(): void {
     this.work.stop();
     this.forgetHand();
-    document.body.classList.remove("wb-full-open");
+    this.focus.stop();
+    this.roomWatched?.disconnect();
   }
 
   /** A new blueprint, kept for undoing — joined with the edit before when they have one key — drawn, kept, and run. */
@@ -425,15 +491,45 @@ export class Workbench implements Bench {
   }
 
   private fit(): void {
-    const { bounds } = sceneOf(this.work.now, this.setting.kit);
     const box = this.canvas.getBoundingClientRect();
-    if (bounds) this.camera.fit(bounds, { width: box.width, height: box.height });
+    const fitting = this.fitting();
+    if (fitting) this.camera.fit(fitting, box);
+    if (box.width > 0 && box.height > 0) this.room = { width: box.width, height: box.height };
     this.applyCamera();
+  }
+
+  /** What Fit looks at: the whole blueprint — on the whole window, from no further than its titles can be read — and what is chosen in it, where the whole cannot be seen so near. */
+  private fitting(): Fitting | null {
+    const { bounds } = sceneOf(this.work.now, this.setting.kit);
+    if (!bounds) return null;
+    return { bounds, ...(this.focus.open && { least: LEGIBLE }), chosen: this.scene.around(this.selection) };
+  }
+
+  /** The canvas another size: the view fits again if it looked as Fit left it, or keeps what was in its middle there. A canvas with no size, out of sight, changes nothing. */
+  private roomChanged(): void {
+    const box = this.canvas.getBoundingClientRect();
+    if (box.width <= 0 || box.height <= 0) return;
+    const from = this.room;
+    if (!from) return this.fit();
+    if (from.width === box.width && from.height === box.height) return;
+    this.room = { width: box.width, height: box.height };
+    this.camera.resized(from, this.room, this.fitting());
+    this.applyCamera();
+  }
+
+  /** Given the whole window, or given it back: the way out shown, or the way in, and how to begin said as the hands there do it. */
+  private focusChanged(): void {
+    const { open } = this.focus;
+    this.buttons.back.hidden = !open;
+    this.buttons.full.hidden = open;
+    this.buttons.whole.hidden = !open || !this.focus.wholeOffered;
+    this.buttons.whole.setAttribute("aria-pressed", String(this.focus.whole));
+    this.showSigns();
   }
 
   /** The line along the top of the canvas: what a hand is in the middle of, or what was just done or refused, or what can be done with a wire chosen, or how to begin. */
   private showSigns(): void {
-    this.signs.show({ told: this.work.notice, guide: this.menuSaid, chosen: this.chosenWire ? workbenchSaid.wireChosen : null, fingers: this.touching() && !this.full() }, this.work.tellings);
+    this.signs.show({ told: this.work.notice, guide: this.menuSaid, chosen: this.chosenWire ? workbenchSaid.wireChosen : null, fingers: this.touching(), focused: this.focus.open }, this.work.tellings);
   }
 
   /** A pin, as a person names it: its label, and the node it is on, as the canvas shows them. */
@@ -604,14 +700,35 @@ export class Workbench implements Bench {
     this.applyCamera();
   }
 
-  private openText(): void {
-    openTextPanel(this.element, this.work.text(), this.setting.kit, (text) => {
-      const { blueprint } = parseBlueprint(text, this.setting.kit);
-      const before = new Map(this.work.now.nodes.map((node) => [node.id, node]));
-      const kept = blueprint.nodes.every((node) => before.has(node.id));
-      this.edit(kept ? { ...blueprint, nodes: blueprint.nodes.map((node) => ({ ...node, x: before.get(node.id)?.x ?? 0, y: before.get(node.id)?.y ?? 0 })) } : tidyBlueprint(blueprint, this.setting.kit));
-      if (!kept) this.fit();
+  /** The blueprint as text, to read, copy or write; pressed again, put away. */
+  private toggleText(): void {
+    this.togglePanel("text", (closed) =>
+      openTextPanel(
+        this.element,
+        this.work.text(),
+        this.setting.kit,
+        (text) => {
+          const { blueprint } = parseBlueprint(text, this.setting.kit);
+          const before = new Map(this.work.now.nodes.map((node) => [node.id, node]));
+          const kept = blueprint.nodes.every((node) => before.has(node.id));
+          this.edit(kept ? { ...blueprint, nodes: blueprint.nodes.map((node) => ({ ...node, x: before.get(node.id)?.x ?? 0, y: before.get(node.id)?.y ?? 0 })) } : tidyBlueprint(blueprint, this.setting.kit));
+          if (!kept) this.fit();
+        },
+        closed,
+      ),
+    );
+  }
+
+  /** A panel opened over the bench in place of any other, or, its own button pressed again, put away: however it closes, the bench knows it has. */
+  private togglePanel(kind: string, open: (closed: () => void) => () => void): void {
+    const was = this.panel;
+    was?.close();
+    if (was?.kind === kind) return;
+    const panel = { kind, close: () => {} };
+    panel.close = open(() => {
+      if (this.panel === panel) this.panel = null;
     });
+    this.panel = panel;
   }
 
   private async share(): Promise<void> {
@@ -626,35 +743,16 @@ export class Workbench implements Bench {
 
   /** The page's blueprints, to open any of them here; pressed again, put away. */
   private toggleExamples(): void {
-    const open = this.element.querySelector(".wb-examples");
-    if (open) open.remove();
-    else openExamples(this.element, this.setting.examples, this.work.example, (example) => this.open(example));
+    this.togglePanel("examples", (closed) => openExamples(this.element, this.setting.examples, this.work.example, (example) => this.open(example), closed));
   }
 
   /** What the hands do, said where the hands are; pressed again, put away. */
   private toggleHelp(): void {
-    const open = this.element.querySelector(".wb-help");
-    if (open) open.remove();
-    else openHelp(this.element);
-  }
-
-  private full(): boolean {
-    return this.element.classList.contains("full");
+    this.togglePanel("help", (closed) => openHelp(this.element, { label: "How to use it", lines: workbenchSaid.help }, closed));
   }
 
   private touching(): boolean {
     return window.matchMedia?.("(pointer: coarse)").matches ?? false;
-  }
-
-  private toggleFull(): void {
-    const full = !this.full();
-    this.element.classList.toggle("full", full);
-    document.body.classList.toggle("wb-full-open", full);
-    this.buttons.full.textContent = full ? "Back to the page" : "Full screen";
-    this.buttons.full.title = full ? "Back to the page (Esc)" : "Work on it full screen (Esc to come back)";
-    // Fitted once the stylesheet has given the canvas its new size.
-    setTimeout(() => this.fit(), 0);
-    this.showSigns();
   }
 
   // ---- hands on the canvas
@@ -686,10 +784,9 @@ export class Workbench implements Bench {
         if (event.ctrlKey || event.metaKey) {
           event.preventDefault();
           this.camera.zoomAt(event.clientX - box.left, event.clientY - box.top, Math.exp(-event.deltaY / 300));
-        } else if (this.full()) {
+        } else if (this.focus.open) {
           event.preventDefault();
-          this.camera.x -= event.deltaX;
-          this.camera.y -= event.deltaY;
+          this.camera.panBy(-event.deltaX, -event.deltaY);
         } else return;
         this.applyCamera();
       },
@@ -704,18 +801,13 @@ export class Workbench implements Bench {
     // The canvas never scrolls, though the browser scrolls it to bring a node the keyboard reached into view: the camera
     // moves there instead, since a hand's press is read through the camera, and would land that far from what it pressed.
     canvas.addEventListener("scroll", () => {
-      this.camera.x -= canvas.scrollLeft;
-      this.camera.y -= canvas.scrollTop;
+      this.camera.panBy(-canvas.scrollLeft, -canvas.scrollTop);
       canvas.scrollLeft = 0;
       canvas.scrollTop = 0;
       this.applyCamera();
     });
     // Heard anywhere on the bench, not only on the canvas: a press on a button of its bar leaves the keyboard there.
     this.element.addEventListener("keydown", (event) => this.keyed(event));
-    // Full screen is left on Escape once the canvas has nothing more to let go of: heard after it, so it knows.
-    this.element.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !event.defaultPrevented && this.full()) this.toggleFull();
-    });
   }
 
   private pointOf(event: MouseEvent): { x: number; y: number } {
@@ -731,8 +823,8 @@ export class Workbench implements Bench {
   private pressed(event: PointerEvent): void {
     const target = event.target as Element;
     if (target.closest(".wb-menu, .wb-edit, .wb-promote, .wb-peek, .wb-peek-panel, [contenteditable]")) return;
-    // On a phone, the page scrolls over a canvas in the page; the blueprint is worked on full screen.
-    if (event.pointerType === "touch" && !this.full()) return;
+    // On a phone, the page scrolls over a canvas in the page; the blueprint is worked on on the whole window.
+    if (event.pointerType === "touch" && !this.focus.open) return;
     if (event.pointerType === "touch") {
       this.pinches.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (this.pinches.size === 2) {
@@ -828,8 +920,7 @@ export class Workbench implements Bench {
     const at = this.pointOf(event);
     if (gesture.kind === "pan") {
       gesture.moved ||= Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 3;
-      this.camera.x = gesture.from.x + event.clientX - gesture.x;
-      this.camera.y = gesture.from.y + event.clientY - gesture.y;
+      this.camera.moveTo(gesture.from.x + event.clientX - gesture.x, gesture.from.y + event.clientY - gesture.y);
       this.applyCamera();
     } else if (gesture.kind === "move") {
       const [dx, dy] = [Math.round(at.x - gesture.from.x), Math.round(at.y - gesture.from.y)];
@@ -902,26 +993,21 @@ export class Workbench implements Bench {
    * A key pressed on the bench, done if it means anything there. One pressed
    * while a hand drags is done to the blueprint as it is, and stops the drag
    * where it is, which would otherwise write back, when let go, what the key
-   * changed; Escape then stops the drag and does nothing more. Escape with
-   * nothing to let go of is not the canvas's: it is left to full screen,
-   * which it closes.
+   * changed. Escape lets go of one thing, the drag first among what a hand
+   * holds; with nothing to let go of it is not the bench's, and is left to
+   * the whole window, which it gives back.
    */
   private keyed(event: KeyboardEvent): void {
     const command = keyCommandOf(event, this.keyedOn(event.target));
     if (command === null) return;
-    const gesture = this.gesture;
-    if (gesture) {
-      this.dropGesture();
-      // A rectangle stopped gives back what it took in: the chosen are as they were before it was drawn.
-      if (gesture.kind === "marquee" && command === "let-go") this.selection = new Set(gesture.base);
-      this.render();
-      if (command === "let-go") {
-        event.preventDefault();
-        return;
-      }
+    if (command === "let-go") {
+      if (!event.defaultPrevented && this.dismiss()) event.preventDefault();
+      return;
     }
-    const nothingToLetGo = command === "let-go" && this.selection.size === 0 && !this.chosenWire;
-    if (nothingToLetGo) return;
+    if (this.gesture) {
+      this.dropGesture();
+      this.render();
+    }
     event.preventDefault();
     this.keyDoes[command]();
   }

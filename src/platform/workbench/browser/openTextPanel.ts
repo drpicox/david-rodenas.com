@@ -7,10 +7,11 @@ import { parseBlueprint } from "../../blueprint/parseBlueprint";
  * The blueprint as text, to read, to copy, or to write by hand: one node a
  * line, `name = kind input: value`, a value that names a node being a wire
  * from it. What cannot be read is said by its line as it is typed; applying
- * keeps every line that can be. Closed, it gives the keyboard back to where
- * it was.
+ * keeps every line that can be. Close, or Escape pressed anywhere in it,
+ * closes it taking nothing, as every panel over a bench closes. Closed,
+ * whichever way, it gives the keyboard back to where it was, and says so.
  */
-export function openTextPanel(host: HTMLElement, text: string, kit: Kit, applied: (text: string) => void): () => void {
+export function openTextPanel(host: HTMLElement, text: string, kit: Kit, applied: (text: string) => void, closed: () => void = () => {}): () => void {
   const area = el("textarea", { class: "wb-text-area", spellcheck: false, "aria-label": "The blueprint as text", rows: 14 });
   area.value = text;
   const problems = el("ul", { class: "wb-problems", "aria-live": "polite" });
@@ -30,14 +31,25 @@ export function openTextPanel(host: HTMLElement, text: string, kit: Kit, applied
     problems.replaceChildren(...read.problems.map((problem) => el("li", {}, `line ${problem.line}: ${problem.message}`)));
   };
   const back = keyboardBack(host.ownerDocument);
+  let shown = true;
   const close = () => {
+    if (!shown) return;
+    shown = false;
     back(panel);
     panel.remove();
+    closed();
   };
   area.addEventListener("input", check);
+  // What is typed is the text's: the bench under it has keys of its own.
   area.addEventListener("keydown", (event) => {
     event.stopPropagation();
     if (event.key === "Escape") close();
+  });
+  panel.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    event.preventDefault();
+    close();
   });
   apply.addEventListener("click", () => {
     close();

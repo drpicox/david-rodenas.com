@@ -49,6 +49,11 @@ describe("what a key means on the canvas", () => {
     expect(keyCommandOf(pressed("Escape"), "canvas")).toBe("let-go");
   });
 
+  it("lets go on Escape wherever it is pressed, in a field too, which it leaves before anything else is let go of; but not while a word is being composed, which Escape gives up", () => {
+    for (const on of EVERYWHERE) expect(keyCommandOf(pressed("Escape"), on), on).toBe("let-go");
+    expect(keyCommandOf(pressed("Escape", { isComposing: true }), "field")).toBeNull();
+  });
+
   it("leaves the space bar to a control inside the canvas, which it presses there as anywhere; the keys no control is worked with mean what they mean on the canvas", () => {
     expect(keyCommandOf(pressed(" "), "control")).toBeNull();
     expect(keyCommandOf(pressed("Enter"), "control")).toBeNull();
@@ -58,8 +63,8 @@ describe("what a key means on the canvas", () => {
     expect(keyCommandOf(pressed("Escape"), "control")).toBe("let-go");
   });
 
-  it("leaves every key typed into a field to the field: Delete rubs out, Ctrl+Z undoes the typing, Ctrl+A chooses its words, Escape is its own", () => {
-    for (const key of [pressed("a"), pressed(" "), pressed("f"), pressed("Delete"), pressed("Backspace"), pressed("z", { ctrlKey: true }), pressed("a", { metaKey: true }), pressed("Escape")]) expect(keyCommandOf(key, "field")).toBeNull();
+  it("leaves every key typed into a field to the field but Escape: Delete rubs out, Ctrl+Z undoes the typing, Ctrl+A chooses its words", () => {
+    for (const key of [pressed("a"), pressed(" "), pressed("f"), pressed("Delete"), pressed("Backspace"), pressed("z", { ctrlKey: true }), pressed("a", { metaKey: true })]) expect(keyCommandOf(key, "field")).toBeNull();
   });
 
   it("asks nothing of a key it has no use for", () => {

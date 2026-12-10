@@ -31,15 +31,16 @@
   overflow: hidden;
 }
 
+/* The display holds the keyboard there only so that a press on what holds none of its own does not hand it to the page under it: it draws no ring. */
+.app .lcars.full:focus {
+  outline: none;
+}
+
 .app .lcars.full .lc-body {
   padding-right: 0.4rem;
   overflow-y: auto;
   scrollbar-color: var(--lc-bell) #000;
   scrollbar-width: thin;
-}
-
-body.lc-full-open {
-  overflow: hidden;
 }
 
 /* With the window to itself, the board stands beside the schematic and what is asked of it. */
@@ -69,15 +70,6 @@ body.lc-full-open {
   }
 
   .app .lcars.full .lc-gives {
-    grid-column: 1 / -1;
-  }
-
-  /* The board's column is narrow there: a number beside a number, a picture as wide as the column. */
-  .app .lcars.full .wb-cards {
-    grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 100%), 1fr));
-  }
-
-  .app .lcars.full .wb-cards .bp-card:has(.bp-painting > :not(.bp-readout)) {
     grid-column: 1 / -1;
   }
 }

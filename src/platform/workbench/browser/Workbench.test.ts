@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../blueprint/aKit";
 import type { Example } from "../../blueprint/examplesOf";
 import { kitOf } from "../../blueprint/kitOf";
+import { LEGIBLE } from "../../blueprint/LEGIBLE";
 import type { NodeKind } from "../../blueprint/NodeKind";
 import { NODE } from "../../blueprint/NODE";
 import { nodeShapeOf } from "../../blueprint/nodeShapeOf";
@@ -33,8 +34,21 @@ function bench(example: string | readonly Example[], more: Partial<WorkbenchSett
   });
   document.body.replaceChildren(workbench.element);
   workbench.wake();
+  made.push(workbench);
   return { workbench, element: workbench.element, kept, opened };
 }
+
+/** Every workbench a test put on the page, taken off it after: one left on the whole window would answer the next test's Escape. */
+const made: Workbench[] = [];
+/** The browser gone back, or forth, in its history: told once it has, as a page is. */
+const travelled = () => new Promise<void>((resolve) => window.addEventListener("popstate", () => setTimeout(resolve, 0), { once: true }));
+/** The transform the canvas is drawn with: how far it is moved, and how near. */
+const looking = (element: HTMLElement) => {
+  const [x = Number.NaN, y = Number.NaN, zoom = Number.NaN] = (/translate\((-?[\d.e-]+)px, (-?[\d.e-]+)px\) scale\(([\d.e-]+)\)/.exec(element.querySelector<HTMLElement>(".wb-world")?.style.transform ?? "") ?? []).slice(1).map(Number);
+  return { x, y, zoom };
+};
+/** The canvas as big as a window gives it: jsdom lays nothing out. */
+const sized = (element: HTMLElement, width: number, height: number) => vi.spyOn(element.querySelector(".wb-canvas")!, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, width, height));
 
 /** Where a pin is drawn, on a canvas looked at as it is. */
 function pinPoint(element: HTMLElement, node: string, pin: string, side: "inputs" | "outputs") {
@@ -99,7 +113,12 @@ function overlapping(one: HTMLElement, other: HTMLElement): boolean {
   return a! < e! + g! && e! < a! + c! && b! < f! + h! && f! < b! + d!;
 }
 
-afterEach(() => document.body.replaceChildren());
+afterEach(() => {
+  for (const workbench of made.splice(0)) workbench.stop();
+  document.body.replaceChildren();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe("a blueprint worked on in the page", () => {
   it("stands its nodes on the canvas, and paints its pictures on the board once it has run", async () => {
@@ -633,15 +652,6 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-help")).toBeNull();
   });
 
-  it("goes full screen, and back on Escape", () => {
-    const { element } = bench("n = nights @ 0 0");
-    (element.querySelector(".wb-full-button") as HTMLButtonElement).click();
-    expect(element.classList.contains("full")).toBe(true);
-    expect(document.body.classList.contains("wb-full-open")).toBe(true);
-    key(element.querySelector(".wb-canvas")!, "Escape");
-    expect(element.classList.contains("full")).toBe(false);
-  });
-
   it("chooses nodes in a rectangle dragged with Shift", () => {
     const { element } = bench("a = nights @ 0 0\nb = nights @ 0 200\nc = nights @ 600 0");
     const canvas = element.querySelector(".wb-canvas")!;
@@ -658,6 +668,150 @@ describe("a blueprint worked on in the page", () => {
     move(canvas, { clientX: NODE.dial + 40, clientY: 40 });
     release(canvas, { clientX: NODE.dial + 40, clientY: 40 });
     expect(element.querySelectorAll(".wb-node.selected").length).toBe(0);
+  });
+});
+
+describe("the whole window, to work on it", () => {
+  const NIGHTS = anExample("n = nights @ 0 0\nbars table: n @ 400 0", "Nights");
+  const shown = (element: HTMLElement) => [...element.querySelectorAll<HTMLButtonElement>(".wb-bar button")].filter((button) => !button.hidden).map((button) => button.textContent);
+
+  it("is a dialog named after the example open, the tab named after it too, its way back to the page first in its bar where Full screen stood, the keyboard on the canvas", () => {
+    const { element } = bench([NIGHTS]);
+    expect(shown(element)[0], "in the page").not.toBe("← Back to the page");
+    const full = element.querySelector<HTMLButtonElement>(".wb-full-button")!;
+    full.focus();
+    full.click();
+    expect([element.classList.contains("full"), element.getAttribute("role"), element.getAttribute("aria-modal"), element.getAttribute("aria-label"), document.title]).toEqual([true, "dialog", "true", "Nights", "Editing: Nights"]);
+    expect(shown(element)[0]).toBe("← Back to the page");
+    expect(shown(element)).not.toContain("Full screen");
+    expect(document.activeElement).toBe(element.querySelector(".wb-canvas"));
+  });
+
+  it("gives the page back by its way out, the keyboard on the button that opened it, Full screen there again", async () => {
+    const { element } = bench([NIGHTS]);
+    const full = element.querySelector<HTMLButtonElement>(".wb-full-button")!;
+    full.focus();
+    full.click();
+    const back = travelled();
+    element.querySelector<HTMLButtonElement>(".wb-back")?.click();
+    await back;
+    expect([element.classList.contains("full"), element.hasAttribute("role"), document.activeElement === full, shown(element).includes("← Back to the page")]).toEqual([false, false, true, false]);
+  });
+
+  it("lets go of one thing at a time on Escape — the help, a node dragged, the keyboard in a field, the chosen node — and gives the page back only on the Escape after", async () => {
+    const { element } = bench([NIGHTS]);
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
+    element.querySelector<HTMLButtonElement>(".wb-help-button")?.click();
+    press(element.querySelector('.wb-node[data-node="bars"] .wb-head')!, { clientX: 420, clientY: 10 });
+    move(canvas, { clientX: 470, clientY: 60 });
+    const field = element.querySelector<HTMLElement>('.wb-node[data-node="n"] .wb-edit input')!;
+    field.focus();
+    const held = () => [element.querySelector(".wb-help") !== null, element.querySelector<HTMLElement>('.wb-node[data-node="bars"]')?.style.left !== "400px", document.activeElement === field, element.querySelector(".wb-node.selected") !== null, element.classList.contains("full")];
+    expect(held(), "all of it").toEqual([true, true, true, true, true]);
+    key(field, "Escape");
+    expect(held(), "the help").toEqual([false, true, true, true, true]);
+    key(field, "Escape");
+    expect(held(), "the drag").toEqual([false, false, true, true, true]);
+    key(field, "Escape");
+    expect([...held(), document.activeElement === canvas], "the field").toEqual([false, false, false, true, true, true]);
+    key(canvas, "Escape");
+    expect(held(), "the chosen").toEqual([false, false, false, false, true]);
+    const back = travelled();
+    key(canvas, "Escape");
+    await back;
+    expect(held(), "the whole window").toEqual([false, false, false, false, false]);
+  });
+
+  it("runs the blueprint as it enters, though it never came near the screen: it opened there by a link, asleep", async () => {
+    const workbench = new Workbench({ kit: aKit, files: new FilesInBrowser(async () => ""), examples: [NIGHTS], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+    made.push(workbench);
+    document.body.replaceChildren(workbench.element);
+    workbench.element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
+    await settle();
+    expect(workbench.element.querySelector(".wb-cards .bp-painting svg")).not.toBeNull();
+  });
+
+  it("names the dialog and the tab after another example opened there", () => {
+    const { element } = bench([NIGHTS, anExample("m = nights @ 0 0", "Bars of nights")]);
+    element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
+    element.querySelector<HTMLButtonElement>(".wb-examples-button")?.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".wb-examples button")].find((button) => button.textContent?.startsWith("Bars of nights"))?.click();
+    expect([element.getAttribute("aria-label"), document.title]).toEqual(["Bars of nights", "Editing: Bars of nights"]);
+  });
+
+  it("offers to hide the browser's own frame as well where the browser can, and only there", () => {
+    const { element } = bench([NIGHTS]);
+    const whole = element.querySelector<HTMLButtonElement>(".wb-whole")!;
+    element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
+    expect(whole.hidden, "a browser that cannot: an iPhone, or this one").toBe(true);
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, get: () => true });
+    try {
+      const asked = vi.fn(async () => {});
+      element.requestFullscreen = asked;
+      const { element: another } = bench([NIGHTS]);
+      another.requestFullscreen = asked;
+      another.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
+      const offered = another.querySelector<HTMLButtonElement>(".wb-whole")!;
+      expect([offered.hidden, offered.textContent]).toEqual([false, "⤢"]);
+      offered.click();
+      expect(asked).toHaveBeenCalledTimes(1);
+    } finally {
+      Reflect.deleteProperty(document, "fullscreenEnabled");
+    }
+  });
+
+  it("fits no further than its titles can be read there: a blueprint too wide to be seen whole from there is seen from where its data comes in; in the page, it is seen whole", () => {
+    const { workbench, element } = bench("a = nights @ 0 0\nb = nights @ 3000 0");
+    sized(element, 900, 600);
+    workbench.placed();
+    expect(looking(element).zoom, "in the page").toBeLessThan(0.3);
+    element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
+    key(element.querySelector(".wb-canvas")!, "f");
+    expect([looking(element).zoom, looking(element).x]).toEqual([LEGIBLE, 32]);
+  });
+
+  it("fits again as the room it is worked in changes, while it looks as Fit left it; moved by a hand, it keeps what was in the middle in the middle", () => {
+    const told: (() => void)[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          told.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const { workbench, element } = bench("a = nights @ 0 0\nb = nights @ 600 0");
+    const resized = (width: number, height: number) => {
+      sized(element, width, height);
+      for (const callback of told) callback();
+    };
+    resized(500, 400);
+    workbench.placed();
+    const before = looking(element);
+    resized(1000, 400);
+    expect(looking(element).zoom, "fitted again, nearer").toBeGreaterThan(before.zoom);
+    const canvas = element.querySelector(".wb-canvas")!;
+    press(canvas, { clientX: 300, clientY: 200 });
+    move(canvas, { clientX: 250, clientY: 200 });
+    release(canvas, { clientX: 250, clientY: 200 });
+    const moved = looking(element);
+    resized(800, 400);
+    expect(looking(element)).toEqual({ x: moved.x - 100, y: moved.y, zoom: moved.zoom });
+  });
+
+  it("is offered over a canvas in the page under fingers, which scroll the page there: the line says to tap it, and there it talks of taps", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
+    const { element } = bench("");
+    const said = () => element.querySelector(".wb-status")?.textContent;
+    const workOn = element.querySelector<HTMLButtonElement>(".wb-work-on")!;
+    expect([said(), element.querySelector(".wb-blank")?.textContent]).toEqual([workbenchSaid.begin.fingers, workbenchSaid.blank.fingers]);
+    expect(said()).toContain(`Tap ${workOn.textContent}`);
+    workOn.click();
+    expect([element.classList.contains("full"), said()]).toEqual([true, workbenchSaid.begin.taps]);
+    expect(said()).toContain(`Tap ${element.querySelector(".wb-add")?.textContent}`);
   });
 });
 
@@ -726,22 +880,26 @@ describe("what a hand held in one blueprint, once another is opened or written b
     expect(element.querySelectorAll(".wb-wire").length).toBe(1);
   });
 
-  it("lets go of the nodes chosen in the last one, and puts away what was open over it: the menu, a look at an output, the text, the help", async () => {
-    const { workbench, element } = bench([ONE, TWO]);
-    await settle();
-    const canvas = element.querySelector(".wb-canvas")!;
-    press(element.querySelector('.wb-node[data-node="n"] .wb-head')!, { clientX: 320, clientY: 10 });
-    release(canvas, { clientX: 320, clientY: 10 });
-    (element.querySelector('.wb-node[data-node="n"] .wb-peek') as HTMLButtonElement).click();
-    (element.querySelector('button[title^="The blueprint as text"]') as HTMLButtonElement).click();
-    (element.querySelector(".wb-help-button") as HTMLButtonElement).click();
-    (element.querySelector(".wb-examples-button") as HTMLButtonElement).click();
-    key(canvas, " ");
-    const held = [".wb-node.selected", ".wb-menu", ".wb-peek-panel", ".wb-text", ".wb-help", ".wb-examples"];
-    const open = () => held.filter((selector) => element.querySelector(selector) !== null);
-    expect(open()).toEqual(held);
-    workbench.open(TWO);
-    expect(open()).toEqual([]);
+  it("lets go of the nodes chosen in the last one, and puts away what was open over it: the menu, a look at an output, a panel — the text, the help, the examples", async () => {
+    for (const [button, panel] of [
+      ['button[title^="The blueprint as text"]', ".wb-text"],
+      [".wb-help-button", ".wb-help"],
+      [".wb-examples-button", ".wb-examples"],
+    ] as const) {
+      const { workbench, element } = bench([ONE, TWO]);
+      await settle();
+      const canvas = element.querySelector(".wb-canvas")!;
+      press(element.querySelector('.wb-node[data-node="n"] .wb-head')!, { clientX: 320, clientY: 10 });
+      release(canvas, { clientX: 320, clientY: 10 });
+      (element.querySelector('.wb-node[data-node="n"] .wb-peek') as HTMLButtonElement).click();
+      (element.querySelector(button) as HTMLButtonElement).click();
+      key(canvas, " ");
+      const held = [".wb-node.selected", ".wb-menu", ".wb-peek-panel", panel];
+      const open = () => held.filter((selector) => element.querySelector(selector) !== null);
+      expect(open()).toEqual(held);
+      workbench.open(TWO);
+      expect(open(), panel).toEqual([]);
+    }
   });
 
   it("lets go of a wire being drawn, or a rectangle being dragged, when an agent writes one: no pin is left lit, nothing said of where the wire would go, and no rectangle drawn", () => {
@@ -887,7 +1045,7 @@ describe("the keyboard on the canvas", () => {
     expect(element.querySelector(".wb-menu")).toBeNull();
   });
 
-  it("lets go of the chosen node on Escape before it leaves full screen, which the next Escape does", () => {
+  it("lets go of the chosen node on Escape before it leaves full screen, which the next Escape does", async () => {
     const { element } = bench("n = nights @ 0 0");
     const canvas = element.querySelector(".wb-canvas")!;
     (element.querySelector(".wb-full-button") as HTMLButtonElement).click();
@@ -897,7 +1055,9 @@ describe("the keyboard on the canvas", () => {
     key(canvas, "Escape");
     expect(element.querySelector(".wb-node.selected")).toBeNull();
     expect(element.classList.contains("full")).toBe(true);
+    const back = travelled();
     key(canvas, "Escape");
+    await back;
     expect(element.classList.contains("full")).toBe(false);
   });
 
@@ -987,7 +1147,7 @@ describe("the keyboard anywhere on the bench", () => {
     expect(element.querySelector(".wb-menu")).not.toBeNull();
   });
 
-  it("lets go of the chosen node on Escape pressed on its bar in full screen, before it leaves full screen, which the next Escape does", () => {
+  it("lets go of the chosen node on Escape pressed on its bar in full screen, before it leaves full screen, which the next Escape does", async () => {
     const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
     const full = element.querySelector<HTMLButtonElement>(".wb-full-button")!;
     full.focus();
@@ -997,7 +1157,9 @@ describe("the keyboard anywhere on the bench", () => {
     fit.focus();
     key(fit, "Escape");
     expect([element.querySelector(".wb-node.selected"), element.classList.contains("full")]).toEqual([null, true]);
+    const back = travelled();
     key(fit, "Escape");
+    await back;
     expect(element.classList.contains("full")).toBe(false);
   });
 

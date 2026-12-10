@@ -11,6 +11,14 @@ type At = { readonly x: number; readonly y: number };
 /** How big the view is, in the canvas's pixels. */
 type View = { readonly width: number; readonly height: number };
 
+/** What Fit looks at: a blueprint's bounds, the farthest it may look from, and what is chosen in it, which it looks at where the whole cannot be seen so near. */
+export interface Fitting {
+  readonly bounds: Box;
+  /** The least it zooms to: LEAST, unless it is asked to stay nearer. */
+  readonly least?: number;
+  readonly chosen?: Box | null;
+}
+
 const LEAST = 0.25;
 const MOST = 2;
 
@@ -25,9 +33,14 @@ function shiftFor(start: number, end: number, size: number, margin: number): num
  * Where the canvas looks: how far it is moved, and how near. A point on the
  * screen is a point of the blueprint once the move is taken off and the
  * nearness divided out; zooming keeps the point under the pointer where it
- * is, as every map does.
+ * is, as every map does. It knows whether it still looks as Fit left it: a
+ * view no hand has moved since follows the room it is in, fitting again as
+ * that changes, where one a hand moved keeps what it was looking at.
  */
 export class Camera {
+  /** Whether it looks as Fit left it, no hand having moved it since. */
+  fitted = false;
+
   constructor(
     public x = 0,
     public y = 0,
@@ -44,16 +57,63 @@ export class Camera {
     const zoom = Math.min(MOST, Math.max(LEAST, this.zoom * factor));
     const world = this.toWorld(px, py);
     this.zoom = zoom;
-    this.x = px - world.x * zoom;
-    this.y = py - world.y * zoom;
+    this.moveTo(px - world.x * zoom, py - world.y * zoom);
+    this.fitted = false;
   }
 
-  /** Looking at all of something, centred, with a margin, never nearer than as it is. */
-  fit(bounds: Box, view: View, margin = 32): void {
+  /** Moved by a hand, so many pixels of the view along and down. */
+  panBy(dx: number, dy: number): void {
+    this.moveTo(this.x + dx, this.y + dy);
+  }
+
+  /** Moved by a hand to look from here; one that did not move it leaves it as it was. */
+  moveTo(x: number, y: number): void {
+    if (x === this.x && y === this.y) return;
+    this.x = x;
+    this.y = y;
+    this.fitted = false;
+  }
+
+  /**
+   * Looking at all of something, centred, with a margin, never nearer than as
+   * it is, and never further than it is asked to look from. Something too big
+   * to be seen whole from there is seen from where it begins, as data flows,
+   * left to right — its left edge a margin inside the view's, its height in
+   * the middle, or its top where it is taller than the view — or else around
+   * what is chosen in it, in the middle of the view: a whole too small to read
+   * is only a shape.
+   */
+  fit({ bounds, least = LEAST, chosen }: Fitting, view: View, margin = 32): void {
     if (bounds.width <= 0 || view.width <= 0 || view.height <= 0) return;
-    this.zoom = Math.min(1, Math.max(LEAST, Math.min((view.width - margin * 2) / bounds.width, (view.height - margin * 2) / bounds.height)));
-    this.x = (view.width - bounds.width * this.zoom) / 2 - bounds.x * this.zoom;
-    this.y = (view.height - bounds.height * this.zoom) / 2 - bounds.y * this.zoom;
+    const whole = Math.min((view.width - margin * 2) / bounds.width, (view.height - margin * 2) / bounds.height);
+    const zoom = Math.min(1, Math.max(least, whole));
+    this.zoom = zoom;
+    this.fitted = true;
+    if (zoom <= whole) {
+      this.x = (view.width - bounds.width * zoom) / 2 - bounds.x * zoom;
+      this.y = (view.height - bounds.height * zoom) / 2 - bounds.y * zoom;
+    } else if (chosen) {
+      this.x = view.width / 2 - (chosen.x + chosen.width / 2) * zoom;
+      this.y = view.height / 2 - (chosen.y + chosen.height / 2) * zoom;
+    } else {
+      this.x = margin - bounds.x * zoom;
+      this.y = bounds.height * zoom <= view.height - margin * 2 ? (view.height - bounds.height * zoom) / 2 - bounds.y * zoom : margin - bounds.y * zoom;
+    }
+  }
+
+  /**
+   * The view resized — a window, a phone turned, the whole window taken or
+   * given back: looking as Fit left it, it fits again in the room it has now;
+   * moved by a hand, it keeps what was in the middle of the view in the
+   * middle, as near as it was, where its corner would have stayed put and the
+   * blueprint slid off to one side.
+   */
+  resized(from: View, to: View, again: Fitting | null): void {
+    if (this.fitted && again) return this.fit(again, to);
+    if (from.width <= 0 || from.height <= 0) return;
+    const middle = this.toWorld(from.width / 2, from.height / 2);
+    this.x = to.width / 2 - middle.x * this.zoom;
+    this.y = to.height / 2 - middle.y * this.zoom;
   }
 
   /**
@@ -65,14 +125,12 @@ export class Camera {
    */
   reveal(box: Box, view: View, margin = 24): void {
     if (view.width <= 0 || view.height <= 0) return;
-    this.x += shiftFor(box.x * this.zoom + this.x, (box.x + box.width) * this.zoom + this.x, view.width, margin);
-    this.y += shiftFor(box.y * this.zoom + this.y, (box.y + box.height) * this.zoom + this.y, view.height, margin);
+    this.panBy(shiftFor(box.x * this.zoom + this.x, (box.x + box.width) * this.zoom + this.x, view.width, margin), shiftFor(box.y * this.zoom + this.y, (box.y + box.height) * this.zoom + this.y, view.height, margin));
   }
 
   /** Looking at a point of the blueprint from the middle of the view, as near as it was. */
   centre(point: At, view: View): void {
-    this.x = view.width / 2 - point.x * this.zoom;
-    this.y = view.height / 2 - point.y * this.zoom;
+    this.moveTo(view.width / 2 - point.x * this.zoom, view.height / 2 - point.y * this.zoom);
   }
 
   /**
@@ -86,7 +144,6 @@ export class Camera {
     const apart = ([a, b]: readonly [At, At]) => Math.hypot(a.x - b.x, a.y - b.y);
     const [from, to] = [middle(before), middle(after)];
     this.zoomAt(from.x, from.y, apart(after) / Math.max(1, apart(before)));
-    this.x += to.x - from.x;
-    this.y += to.y - from.y;
+    this.panBy(to.x - from.x, to.y - from.y);
   }
 }

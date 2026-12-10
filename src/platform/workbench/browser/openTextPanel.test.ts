@@ -26,4 +26,17 @@ describe("the blueprint as text, in a panel", () => {
     expect(host.querySelector(".wb-text")).toBeNull();
     expect(applied).toEqual([]);
   });
+
+  it("closes on Escape pressed anywhere in it, on its buttons as in its text, and says it closed, whichever way it did", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    let closed = 0;
+    openTextPanel(host, "n = nights", aKit, () => {}, () => (closed += 1));
+    host.querySelector(".wb-apply")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect([host.querySelector(".wb-text"), closed], "Escape on Apply").toEqual([null, 1]);
+    openTextPanel(host, "n = nights", aKit, () => {}, () => (closed += 1));
+    (host.querySelector(".wb-apply") as HTMLButtonElement).click();
+    expect(closed, "applied").toBe(2);
+    host.remove();
+  });
 });

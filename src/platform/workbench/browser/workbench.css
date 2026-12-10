@@ -38,8 +38,19 @@
   color: var(--accent);
 }
 
-.app .wb-bar .wb-full-button {
+/* The way in to the whole window stands at the bar's right end, and so does the browser's own full screen once in; the way out, first, at its left. */
+.app .wb-bar .wb-full-button,
+.app .wb-bar .wb-whole {
   margin-left: auto;
+}
+
+.app .wb-bar .wb-back {
+  font-weight: 600;
+}
+
+.app .wb-bar .wb-whole[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--paper);
 }
 
 .app .wb-main {
@@ -61,9 +72,39 @@
   min-width: 0;
 }
 
-.app .wb-stage > .wb-signs { grid-row: 1; }
-.app .wb-stage > .wb-canvas { grid-row: 2; }
-.app .wb-stage > .wb-next { grid-row: 3; }
+/* Each in the one column, by name: the way to the whole window shares the canvas's cell under fingers, and the canvas, left to find a cell of its own, took a second one, two pixels wide. */
+.app .wb-stage > .wb-signs { grid-row: 1; grid-column: 1; }
+.app .wb-stage > .wb-canvas { grid-row: 2; grid-column: 1; }
+.app .wb-stage > .wb-next { grid-row: 3; grid-column: 1; }
+
+/*
+ * Under fingers, the way to the whole window stands over a canvas in the
+ * page, at its foot, where a thumb is: a finger there scrolls the page, and
+ * works on nothing. Positioned with no z-index, it is painted over the
+ * canvas, which comes before it, and under the site's prompt, which comes
+ * after.
+ */
+.app .wb-stage > .wb-work-on {
+  position: relative;
+  display: none;
+  grid-row: 2;
+  grid-column: 1;
+  align-self: end;
+  justify-self: center;
+  margin-bottom: 1rem;
+  padding: 0.55em 1.3em;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper);
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+}
+
+@media (pointer: coarse) {
+  .app .workbench:not(.full) .wb-stage > .wb-work-on {
+    display: block;
+  }
+}
 
 /*
  * The line along the top of the canvas: on its left what was just done, or
@@ -143,17 +184,40 @@
   min-width: 0;
 }
 
+/*
+ * The board lays itself out by its own width, wherever it stands: across the
+ * page, in a column beside the canvas on the whole window, in another
+ * bench's deck. A window's width said nothing of it there, and a picture
+ * told to take two columns of one made a second, narrow one, where the
+ * numbers stood squeezed.
+ */
+.app .wb-board,
+.app .bp-still {
+  container: board / inline-size;
+}
+
+/* A narrow board: numbers two abreast where they fit, a picture as wide as the board. Whatever a program paints is a picture too. */
 .app .wb-cards,
 .app .bp-board {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 100%), 1fr));
   grid-auto-flow: row dense;
   gap: 1em;
   align-items: start;
 }
 
-/* A picture takes two columns where there are two, a number one: three numbers stand beside a chart instead of under it. Whatever a program paints is a picture too. */
-@media (min-width: 40rem) {
+.app .wb-cards .bp-card:has(.bp-painting > :not(.bp-readout)),
+.app .bp-board .bp-card:has(.bp-painting > :not(.bp-readout)) {
+  grid-column: 1 / -1;
+}
+
+/* A wide one: a picture takes two columns, a number one, so that three numbers stand beside a chart instead of under it. */
+@container board (min-width: 35rem) {
+  .app .wb-cards,
+  .app .bp-board {
+    grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  }
+
   .app .wb-cards .bp-card:has(.bp-painting > :not(.bp-readout)),
   .app .bp-board .bp-card:has(.bp-painting > :not(.bp-readout)) {
     grid-column: span 2;
@@ -867,7 +931,7 @@
   gap: 0.4em;
 }
 
-/* Full screen: the workbench over the page, the canvas as big as the window allows and the board beside it. */
+/* The whole window: the workbench over the page, the canvas as big as the window allows and the board beside it. */
 .app .workbench.full {
   position: fixed;
   inset: 0;
@@ -876,6 +940,11 @@
   flex-direction: column;
   padding: 0.6rem;
   background: var(--paper);
+}
+
+/* The bench holds the keyboard there only so that a press on what holds none of its own does not hand it to the page under it: it is no control, and draws no ring. */
+.app .workbench.full:focus {
+  outline: none;
 }
 
 .app .workbench.full .wb-main {
@@ -900,18 +969,20 @@
   overflow-y: auto;
 }
 
-.app .workbench.full .wb-cards {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 @media (max-width: 40rem) {
   .app .workbench.full .wb-main {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr);
   }
+
+  /* A phone's bar holds the way out and the browser's own frame in the two rows it had without them, where it took three: the room is the canvas's. */
+  .app .workbench.full .wb-bar button {
+    padding-inline: 0.5em;
+  }
 }
 
-body.wb-full-open {
+/* Whichever bench has the whole window, the page under it holds still: a wheel over the board scrolls the board, never the page behind it. */
+body.focus-mode {
   overflow: hidden;
 }
 
@@ -969,6 +1040,14 @@ body.wb-full-open {
 
   .app .wb-canvas {
     height: 20rem;
+  }
+}
+
+/* So is it on a narrow board on any screen — beside the canvas on the whole window, in another bench's column — and its words are drawn as big. */
+@container board (max-width: 35rem) {
+  .app .bp-plot text,
+  .app .bp-plot .axis-name {
+    font-size: 15px;
   }
 }
 

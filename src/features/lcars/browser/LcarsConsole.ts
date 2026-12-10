@@ -4,12 +4,13 @@ import { withoutWires } from "../../../platform/blueprint/withoutWires";
 import { withTitle } from "../../../platform/blueprint/withTitle";
 import { withWire } from "../../../platform/blueprint/withWire";
 import { el } from "../../../platform/browser/el";
-import { keyboardBack } from "../../../platform/browser/keyboardBack";
 import { keyboardKept } from "../../../platform/browser/keyboardKept";
 import type { Bench, BenchSetting } from "../../../platform/plugin/Bench";
 import { BoardView } from "../../../platform/workbench/browser/BoardView";
+import { FocusMode } from "../../../platform/workbench/browser/FocusMode";
 import { morphInto } from "../../../platform/workbench/browser/morphInto";
 import { openExamples } from "../../../platform/workbench/browser/openExamples";
+import { openHelp } from "../../../platform/workbench/browser/openHelp";
 import { openKindMenu } from "../../../platform/workbench/browser/openKindMenu";
 import { openTextPanel } from "../../../platform/workbench/browser/openTextPanel";
 import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
@@ -35,6 +36,21 @@ const CREEP = 14;
 const two = (count: number) => String(count).padStart(2, "0");
 /** No module put anywhere by hand: the layout is all the display's. */
 const NOWHERE: ReadonlyMap<string, number> = new Map();
+/** What pressing does, said where the pads are: a pad, or what a hand does, then what it does. */
+const HELP: readonly (readonly [string, string])[] = [
+  ["Press a module", "to ask what it does, what it takes and what it gives: its inputs are written there."],
+  ["Drag the port at a module's end", "onto the module it should feed: the display finds the input that takes it, and asks where several could. Let go where nothing stands, it offers what could take it."],
+  ["Drag the port a conduit arrives at", "to lift it: onto another module, or off into nothing, which takes it out."],
+  ["Drag a module", "up or down its column to stand it on another row; with Alt, the arrows do it for the one chosen. Its column is the flow's to say. Tidy hands the layout back to the display."],
+  ["Feed", "beside an output does the same pad by pad: the module pressed next is fed. Cut, beside an input, takes its conduit out."],
+  ["Next", "offers what could come after the module chosen: a press adds it, wired and written."],
+  ["Dial", "beside a value puts it on the board; a dial is turned there, or where it is chosen."],
+  ["Add", "adds a module of any kind; Remove, or Delete, takes the one chosen away; Undo, or Ctrl+Z, brings it back."],
+  ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
+  ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
+  ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field, then the module chosen, then the browser's full screen ⤢ took, and last the whole window."],
+  ["Text", "is the blueprint as it is written, for whatever the pads do not reach. The workbench is a flag away: flags lcars off."],
+];
 
 /** A wire of the blueprint open, and one end of one, called so without this display having to know the blueprint's own files. */
 type Wired = OpenBlueprint["now"]["wires"][number];
@@ -115,7 +131,11 @@ export class LcarsConsole implements Bench {
   private readonly status = el("p", { class: "lc-status", "aria-live": "polite" });
   private readonly query: QueryView;
   private readonly board: BoardView;
-  private readonly keys: Record<"examples" | "undo" | "redo" | "reset" | "tidy" | "flow" | "full", HTMLButtonElement>;
+  private readonly keys: Record<"examples" | "undo" | "redo" | "reset" | "tidy" | "flow" | "full" | "back" | "whole", HTMLButtonElement>;
+  /** The display given the whole window, and given back. */
+  private readonly focus: FocusMode;
+  /** The panel open over the display, if one is — the page's examples, the text, the help — one at a time. */
+  private panel: { readonly kind: string; close: () => void } | null = null;
 
   constructor(private readonly setting: BenchSetting) {
     // Kept without where the nodes stand: this display never placed them, and the workbench tidies what does not say.
@@ -149,7 +169,9 @@ export class LcarsConsole implements Bench {
       reset: key("reset", "Reset", "Go back to the blueprint as the page wrote it", () => this.work.reset()),
       tidy: key("tidy", "Tidy", "Hand the layout back to the display: every module where it would stand of itself", () => this.arrange(NOWHERE, "Tidied: the layout is the display's again.")),
       flow: key("flow", "Flow", "What flows along the conduits, seen flowing: pressed, it rests", () => this.toggleFlow()),
-      full: key("full", "Full display", "Give the display the whole window (Esc to come back)", () => this.toggleFull()),
+      full: key("full", "Full display", "Give the display the whole window (Esc gives the page back)", () => this.focus.enter(this.keys.full)),
+      back: key("back", "← Back to the page", "Back to the page (Esc)", () => this.focus.leave()),
+      whole: key("whole", "⤢ Whole screen", "Hide the browser's own frame too", () => this.focus.toggleWhole()),
     };
     const several = setting.examples.length > 1;
     const flip = (name: string, label: string, title: string, by: number) => {
@@ -161,16 +183,18 @@ export class LcarsConsole implements Bench {
     const side = el(
       "div",
       { class: "lc-side", role: "toolbar", "aria-label": "Blueprint" },
+      this.keys.back,
       ...(several ? [this.keys.examples] : []),
       key("add", "Add", "Add a module: a source, a step, a picture, a note", () => this.add()),
       this.keys.undo,
       this.keys.redo,
       this.keys.reset,
       this.keys.tidy,
-      key("text", "Text", "The blueprint as text, to read, copy or write", () => this.openText()),
+      key("text", "Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
       key("link", "Link", "Copy a link to the blueprint as it is now", () => void this.share()),
       key("help", "Help", "How this display is worked", () => this.toggleHelp()),
       this.keys.flow,
+      this.keys.whole,
       this.keys.full,
       this.fill,
     );
@@ -199,6 +223,14 @@ export class LcarsConsole implements Bench {
 
     // The stylesheet draws a module at the sizes a conduit is run to: it is told them, so the two cannot drift apart.
     for (const [name, size] of Object.entries(SCHEMATIC)) this.element.style.setProperty(`--lc-${name}`, `${size}px`);
+    this.focus = new FocusMode(this.element, {
+      title: () => this.work.example.title,
+      dismiss: () => this.dismiss(),
+      home: () => this.schematic,
+      wake: () => this.wake(),
+      changed: () => this.focusChanged(),
+    });
+    this.focusChanged();
 
     // Whatever moves on a page moves only where it is seen: off the screen, the flow rests where it was.
     this.watched =
@@ -225,6 +257,45 @@ export class LcarsConsole implements Bench {
     this.last = NOWHERE;
     this.work.open(example);
     this.tellAbout();
+    this.focus.relabel();
+  }
+
+  /**
+   * The last thing opened or taken on the display let go of, one at a time,
+   * in the order every bench keeps: the menu, or a question; a panel; a
+   * conduit being run, or a module carried; the keyboard in a field; the
+   * module chosen. Says whether there was anything: with nothing left, Escape
+   * gives the page back.
+   */
+  dismiss(): boolean {
+    if (this.closeMenu) {
+      this.closeMenu();
+      return true;
+    }
+    if (this.panel) {
+      this.panel.close();
+      return true;
+    }
+    if (this.running) {
+      this.endRun();
+      return true;
+    }
+    if (this.moving) {
+      this.letGo?.();
+      this.moving = null;
+      this.render();
+      return true;
+    }
+    const inner = document.activeElement?.closest("input, select, textarea, [contenteditable]");
+    if (inner && this.element.contains(inner)) {
+      this.schematic.focus({ preventScroll: true });
+      return true;
+    }
+    if (this.chosen !== null) {
+      this.choose(null);
+      return true;
+    }
+    return false;
   }
 
   /** A blueprint written by someone else — an agent — shown as an edit, so that Undo and Reset still work. */
@@ -244,10 +315,9 @@ export class LcarsConsole implements Bench {
   private forgetHand(): void {
     this.letGo?.();
     this.closeMenu?.();
-    const panels = [...this.element.querySelectorAll(".wb-examples, .wb-text, .lc-help")];
     // A panel put away with the keyboard in it would leave the keyboard nowhere.
-    if (panels.some((panel) => panel.contains(document.activeElement))) this.schematic.focus({ preventScroll: true });
-    for (const panel of panels) panel.remove();
+    if (this.element.querySelector(".wb-examples, .wb-text, .lc-help")?.contains(document.activeElement)) this.schematic.focus({ preventScroll: true });
+    this.panel?.close();
     this.running = null;
     this.moving = null;
     this.pointed = null;
@@ -266,7 +336,7 @@ export class LcarsConsole implements Bench {
     this.work.stop();
     this.watched?.disconnect();
     this.forgetHand();
-    document.body.classList.remove("lc-full-open");
+    this.focus.stop();
   }
 
   // ---- drawing
@@ -685,8 +755,21 @@ export class LcarsConsole implements Bench {
     this.render();
   }
 
-  private openText(): void {
-    openTextPanel(this.body, this.work.text(), this.setting.kit, (text) => this.work.edit(this.work.laidOut(text)));
+  /** The blueprint as text, for whatever the pads do not reach; pressed again, put away. */
+  private toggleText(): void {
+    this.togglePanel("text", (closed) => openTextPanel(this.body, this.work.text(), this.setting.kit, (text) => this.work.edit(this.work.laidOut(text)), closed));
+  }
+
+  /** A panel opened over the display in place of any other, or, its own pad pressed again, put away: however it closes, the display knows it has. */
+  private togglePanel(kind: string, open: (closed: () => void) => () => void): void {
+    const was = this.panel;
+    was?.close();
+    if (was?.kind === kind) return;
+    const panel = { kind, close: () => {} };
+    panel.close = open(() => {
+      if (this.panel === panel) this.panel = null;
+    });
+    this.panel = panel;
   }
 
   private async share(): Promise<void> {
@@ -701,9 +784,7 @@ export class LcarsConsole implements Bench {
 
   /** The page's blueprints, to open any of them here; pressed again, put away. */
   private toggleExamples(): void {
-    const open = this.element.querySelector(".wb-examples");
-    if (open) open.remove();
-    else openExamples(this.body, this.setting.examples, this.work.example, (example) => this.open(example));
+    this.togglePanel("examples", (closed) => openExamples(this.body, this.setting.examples, this.work.example, (example) => this.open(example), closed));
   }
 
   /** The example after the one open, or before it, round and round: the page's blueprints leafed through. */
@@ -716,35 +797,7 @@ export class LcarsConsole implements Bench {
 
   /** What pressing does, said where the pads are; pressed again, put away. */
   private toggleHelp(): void {
-    const open = this.element.querySelector(".lc-help");
-    if (open) return open.remove();
-    const line = (pad: string, what: string) => el("li", {}, el("strong", {}, pad), ` ${what}`);
-    const close = el("button", { type: "button", class: "wb-help-close", "aria-label": "Close" }, "✕");
-    const help = el(
-      "div",
-      { class: "lc-help", role: "dialog", "aria-label": "How this display is worked" },
-      close,
-      el(
-        "ul",
-        {},
-        line("Press a module", "to ask what it does, what it takes and what it gives: its inputs are written there."),
-        line("Drag the port at a module's end", "onto the module it should feed: the display finds the input that takes it, and asks where several could. Let go where nothing stands, it offers what could take it."),
-        line("Drag the port a conduit arrives at", "to lift it: onto another module, or off into nothing, which takes it out."),
-        line("Drag a module", "up or down its column to stand it on another row; with Alt, the arrows do it for the one chosen. Its column is the flow's to say. Tidy hands the layout back to the display."),
-        line("Feed", "beside an output does the same pad by pad: the module pressed next is fed. Cut, beside an input, takes its conduit out."),
-        line("Next", "offers what could come after the module chosen: a press adds it, wired and written."),
-        line("Dial", "beside a value puts it on the board; a dial is turned there, or where it is chosen."),
-        line("Add", "adds a module of any kind; Remove, or Delete, takes the one chosen away; Undo, or Ctrl+Z, brings it back."),
-        line("What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."),
-        line("Text", "is the blueprint as it is written, for whatever the pads do not reach. The workbench is a flag away: flags lcars off."),
-      ),
-    );
-    const back = keyboardBack(this.element.ownerDocument);
-    close.addEventListener("click", () => {
-      back(help);
-      help.remove();
-    });
-    this.body.append(help);
+    this.togglePanel("help", (closed) => openHelp(this.body, { label: "How this display is worked", lines: HELP, className: "lc-help" }, closed));
   }
 
   /** The flow along the conduits, let go on or put to rest: whatever moves all the while has a pad that stops it. */
@@ -758,17 +811,13 @@ export class LcarsConsole implements Bench {
     this.keys.flow.setAttribute("aria-pressed", String(this.flowing));
   }
 
-  private full(): boolean {
-    return this.element.classList.contains("full");
-  }
-
-  private toggleFull(): void {
-    const full = !this.full();
-    this.element.classList.toggle("full", full);
-    document.body.classList.toggle("lc-full-open", full);
-    const label = this.keys.full.lastChild;
-    if (label) label.textContent = full ? "Back to the page" : "Full display";
-    this.keys.full.title = full ? "Back to the page (Esc)" : "Give the display the whole window (Esc to come back)";
+  /** Given the whole window, or given it back: the way out shown, or the way in. */
+  private focusChanged(): void {
+    const { open } = this.focus;
+    this.keys.back.hidden = !open;
+    this.keys.full.hidden = open;
+    this.keys.whole.hidden = !open || !this.focus.wholeOffered;
+    this.keys.whole.setAttribute("aria-pressed", String(this.focus.whole));
   }
 
   private listen(): void {
@@ -782,7 +831,14 @@ export class LcarsConsole implements Bench {
       this.choose(module?.dataset["node"] && module.dataset["node"] !== this.chosen ? module.dataset["node"] : null);
     });
     this.element.addEventListener("keydown", (event) => {
-      if ((event.target as Element).closest("input, select, textarea, [contenteditable], [role=dialog]")) return;
+      if (event.key === "Escape") {
+        // One thing let go of, in the order every bench keeps; with nothing left, Escape is the whole window's, which gives the page back.
+        if (!event.defaultPrevented && !event.isComposing && this.dismiss()) event.preventDefault();
+        return;
+      }
+      // What is typed in a field, or in a panel over the display, is its own; the display itself, a dialog on the whole window, keeps its keys.
+      const inner = (event.target as Element).closest("input, select, textarea, [contenteditable], [role=dialog]");
+      if (inner && inner !== this.element) return;
       const command = event.ctrlKey || event.metaKey;
       const key = event.key.toLowerCase();
       if ((event.key === "Delete" || event.key === "Backspace") && this.chosen !== null) this.remove(this.chosen);
@@ -790,9 +846,6 @@ export class LcarsConsole implements Bench {
       else if (command && key === "z" && event.shiftKey) this.work.redo();
       else if (command && key === "z") this.work.undo();
       else if (command && key === "y") this.work.redo();
-      else if (event.key === "Escape" && this.running) this.endRun();
-      else if (event.key === "Escape" && this.full()) this.toggleFull();
-      else if (event.key === "Escape" && this.chosen !== null) this.choose(null);
       else return;
       event.preventDefault();
     });

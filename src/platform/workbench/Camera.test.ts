@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { LEGIBLE } from "../blueprint/LEGIBLE";
 import { Camera } from "./Camera";
+
+/** The point of the blueprint a point of the view looks at, to a millionth of a pixel: a zoom like LEGIBLE has no exact binary fraction. */
+const seenAt = (camera: Camera, px: number, py: number) => {
+  const { x, y } = camera.toWorld(px, py);
+  return { x: Math.round(x * 1e6) / 1e6, y: Math.round(y * 1e6) / 1e6 };
+};
 
 describe("where the canvas looks", () => {
   it("turns a point of the screen into a point of the blueprint", () => {
@@ -24,11 +31,89 @@ describe("where the canvas looks", () => {
 
   it("fits all of a blueprint in view, centred, never nearer than as it is", () => {
     const camera = new Camera();
-    camera.fit({ x: 0, y: 0, width: 1000, height: 200 }, { width: 564, height: 400 });
+    camera.fit({ bounds: { x: 0, y: 0, width: 1000, height: 200 } }, { width: 564, height: 400 });
     expect(camera.zoom).toBe(0.5);
     expect(camera.toWorld(282, 200)).toEqual({ x: 500, y: 100 });
-    camera.fit({ x: 40, y: 40, width: 100, height: 100 }, { width: 600, height: 400 });
+    camera.fit({ bounds: { x: 40, y: 40, width: 100, height: 100 } }, { width: 600, height: 400 });
     expect(camera.zoom).toBe(1);
+  });
+
+  describe("fitting no further than its titles can be read", () => {
+    const flow = { x: 100, y: 50, width: 3000, height: 400 };
+    const view = { width: 900, height: 700 };
+
+    it("stops there, and shows the flow from where its data comes in: its left edge a margin inside the view's, its height in the middle", () => {
+      const camera = new Camera();
+      camera.fit({ bounds: flow, least: LEGIBLE }, view);
+      expect(camera.zoom).toBe(LEGIBLE);
+      expect(seenAt(camera, 32, 350)).toEqual({ x: 100, y: 250 });
+    });
+
+    it("shows the top of a flow too tall to stand whole in the view that near", () => {
+      const camera = new Camera();
+      camera.fit({ bounds: { ...flow, height: 2000 }, least: LEGIBLE }, view);
+      expect(seenAt(camera, 32, 32)).toEqual({ x: 100, y: 50 });
+    });
+
+    it("looks at what is chosen instead, in the middle of the view, where there is something chosen", () => {
+      const camera = new Camera();
+      camera.fit({ bounds: flow, least: LEGIBLE, chosen: { x: 2000, y: 100, width: 236, height: 120 } }, view);
+      expect(camera.zoom).toBe(LEGIBLE);
+      expect(seenAt(camera, 450, 350)).toEqual({ x: 2118, y: 160 });
+    });
+
+    it("fits the whole, centred, when it stands whole in the view that near or nearer", () => {
+      const camera = new Camera();
+      camera.fit({ bounds: { x: 0, y: 0, width: 1000, height: 400 }, least: LEGIBLE, chosen: { x: 0, y: 0, width: 236, height: 120 } }, view);
+      expect(camera.zoom).toBeCloseTo(0.836, 3);
+      expect(seenAt(camera, 450, 350)).toEqual({ x: 500, y: 200 });
+    });
+  });
+
+  describe("the room it looks in, resized", () => {
+    const flow = { x: 0, y: 0, width: 2000, height: 400 };
+
+    it("keeps what was in the middle of the view in the middle, as near as it was, once moved by hand", () => {
+      const camera = new Camera(-300, 40, 0.5);
+      const middle = camera.toWorld(400, 300);
+      camera.resized({ width: 800, height: 600 }, { width: 1400, height: 900 }, { bounds: flow });
+      expect(camera.zoom).toBe(0.5);
+      expect(camera.toWorld(700, 450)).toEqual(middle);
+    });
+
+    it("fits again, in the room it has now, while it looks as Fit left it", () => {
+      const camera = new Camera();
+      camera.fit({ bounds: flow }, { width: 564, height: 400 });
+      camera.resized({ width: 564, height: 400 }, { width: 1064, height: 600 }, { bounds: flow });
+      expect(camera.zoom).toBe(0.5);
+      expect(camera.toWorld(532, 300)).toEqual({ x: 1000, y: 200 });
+    });
+
+    it("looks as Fit left it until a hand moves it: dragged, zoomed, pinched, or moved to bring something into view", () => {
+      const fitted = () => {
+        const camera = new Camera();
+        camera.fit({ bounds: flow }, { width: 600, height: 400 });
+        return camera;
+      };
+      expect(fitted().fitted).toBe(true);
+      expect(new Camera().fitted, "never fitted").toBe(false);
+      const dragged = fitted();
+      dragged.panBy(10, 0);
+      const moved = fitted();
+      moved.moveTo(moved.x, moved.y + 5);
+      const zoomed = fitted();
+      zoomed.zoomAt(10, 10, 1.2);
+      const centred = fitted();
+      centred.centre({ x: 50, y: 50 }, { width: 600, height: 400 });
+      const revealed = fitted();
+      revealed.reveal({ x: 5000, y: 0, width: 100, height: 100 }, { width: 600, height: 400 });
+      expect([dragged, moved, zoomed, centred, revealed].map((camera) => camera.fitted)).toEqual([false, false, false, false, false]);
+      const still = fitted();
+      still.panBy(0, 0);
+      still.moveTo(still.x, still.y);
+      still.reveal({ x: 0, y: 0, width: 10, height: 10 }, { width: 600, height: 400 });
+      expect(still.fitted, "nothing moved").toBe(true);
+    });
   });
 
   describe("bringing a box into view", () => {

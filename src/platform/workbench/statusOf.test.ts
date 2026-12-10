@@ -2,17 +2,20 @@ import { describe, expect, it } from "vitest";
 import { statusOf } from "./statusOf";
 import { workbenchSaid } from "./workbenchSaid";
 
-const NOTHING = { told: "", guide: null, chosen: null, pointed: null, fingers: false };
+const NOTHING = { told: "", guide: null, chosen: null, pointed: null, fingers: false, focused: false };
 
 describe("what the line along the top of the canvas says", () => {
-  it("is how to begin while nothing has been done, said quieter: with a hand, or, under fingers on a canvas in the page, to open it full screen", () => {
+  it("is how to begin while nothing has been done, said quieter: with a hand, wherever the canvas is; under fingers on a canvas in the page, to work on it on the whole window, where fingers can; and there, with taps", () => {
     expect(statusOf(NOTHING)).toEqual({ said: workbenchSaid.begin.hand, resting: true, pointed: "" });
+    expect(statusOf({ ...NOTHING, focused: true }).said, "a hand on the whole window").toBe(workbenchSaid.begin.hand);
     expect(statusOf({ ...NOTHING, fingers: true }).said).toBe(workbenchSaid.begin.fingers);
+    expect(statusOf({ ...NOTHING, fingers: true, focused: true }).said).toBe(workbenchSaid.begin.taps);
   });
 
-  it("is, under fingers on a canvas in the page, how to open it full screen first, whatever else there is to say after it: a finger there scrolls the page, and never presses away what was said", () => {
+  it("is, under fingers on a canvas in the page, how to work on it first, whatever else there is to say after it: a finger there scrolls the page, and never presses away what was said; on the whole window, what was said alone", () => {
     expect(statusOf({ ...NOTHING, fingers: true, told: workbenchSaid.opened("Nights") })).toEqual({ said: `${workbenchSaid.begin.fingers} ${workbenchSaid.opened("Nights")}`, resting: false, pointed: "" });
     expect(statusOf({ ...NOTHING, fingers: true, guide: workbenchSaid.choosing }).said, "a menu open, with the one way to put it away").toBe(workbenchSaid.choosing);
+    expect(statusOf({ ...NOTHING, fingers: true, focused: true, told: workbenchSaid.opened("Nights") }).said).toBe(workbenchSaid.opened("Nights"));
   });
 
   it("is what was just done, or refused, instead; what is under the pointer is said apart, beside it, and never takes its place", () => {

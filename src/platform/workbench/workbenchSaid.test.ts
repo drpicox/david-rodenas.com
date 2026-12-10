@@ -43,6 +43,20 @@ describe("what the workbench says", () => {
     expect(workbenchSaid.notHere("a table cannot go into value, which takes a number")).toBe("Not here: a table cannot go into value, which takes a number.");
   });
 
+  it("of how to begin under fingers, with taps: in the page, the button that gives it the whole window, where fingers work on it; there, the button that adds a node, where a hand double-clicks", () => {
+    expect(workbenchSaid.begin.fingers).toMatch(/^Tap Work on it\b/);
+    for (const said of [workbenchSaid.begin.taps, workbenchSaid.blank.fingers]) {
+      expect(said).toContain("Tap ＋ Node");
+      expect(said).not.toMatch(/double-click|space bar/i);
+    }
+  });
+
+  it("in its help, how the whole window is entered and left, and what Escape lets go of, in the order it does", () => {
+    const help = new Map<string, string>(workbenchSaid.help);
+    expect(help.get("Full screen")).toMatch(/whole window.*← Back to the page, Escape or the browser's Back/);
+    expect(help.get("Escape")).toMatch(/one thing at a time: a menu or a panel, then a drag, then the keyboard in a field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window/);
+  });
+
   it("of what could come next: that nothing is chosen, or nothing comes after what is", () => {
     expect(workbenchSaid.next.nothingAfter("Days a year")).toBe("nothing is offered after Days a year.");
     expect(workbenchSaid.next.rest).toMatch(/^choose a node/);

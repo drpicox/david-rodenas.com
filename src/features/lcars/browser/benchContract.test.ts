@@ -83,6 +83,52 @@ describe("what the page counts on of a bench, whichever it is", () => {
     });
 
   for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} takes the whole window as a dialog named after the blueprint, the rest of the page out of reach, its way back first among its buttons; Escape lets go of the help before it gives the page back, the keyboard on the button that took it there`, async () => {
+      const { bench, prompt } = onAPage(make);
+      const buttons = () => [...bench.element.querySelectorAll<HTMLButtonElement>('[role="toolbar"] button')].filter((button) => !button.hidden);
+      const full = bench.element.querySelector<HTMLButtonElement>('button[title$="(Esc gives the page back)"]')!;
+      const title = document.title;
+      full.focus();
+      full.click();
+      expect([bench.element.getAttribute("role"), bench.element.getAttribute("aria-modal"), bench.element.getAttribute("aria-label"), document.title]).toEqual(["dialog", "true", "Nights", "Editing: Nights"]);
+      expect(prompt.closest("[inert]"), "the prompt, out of reach").not.toBeNull();
+      expect(buttons()[0]?.title).toBe("Back to the page (Esc)");
+      expect(buttons()).not.toContain(full);
+      bench.element.querySelector<HTMLButtonElement>('button[title^="How"]')?.click();
+      const key = () => document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      key();
+      expect([bench.element.querySelector("[role=dialog]"), bench.element.getAttribute("role")], "the help let go of, the window kept").toEqual([null, "dialog"]);
+      const back = new Promise((resolve) => window.addEventListener("popstate", () => setTimeout(resolve, 0), { once: true }));
+      key();
+      await back;
+      expect([bench.element.hasAttribute("role"), prompt.closest("[inert]"), document.title, document.activeElement === full]).toEqual([false, null, title, true]);
+      bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} opens one panel at a time over it — the examples, the text, the help — each put away by Escape in it, by its ✕, or by its button pressed again`, () => {
+      const { bench } = onAPage(make, [NIGHTS, { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" }]);
+      const panels = () => [...bench.element.querySelectorAll("[role=dialog]")].map((panel) => panel.getAttribute("aria-label"));
+      const pressed = (title: string) => bench.element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)!.click();
+      for (const title of ["Open another", "The blueprint as text", "How"]) {
+        pressed(title);
+        expect(panels(), `${title}, open`).toHaveLength(1);
+        pressed(title);
+        expect(panels(), `${title}, pressed again`).toEqual([]);
+        pressed(title);
+        [...bench.element.querySelectorAll<HTMLButtonElement>("[role=dialog] button")].find((button) => button.classList.contains("wb-help-close") || button.textContent === "Close")?.click();
+        expect(panels(), `${title}, closed by its ✕`).toEqual([]);
+        pressed(title);
+        bench.element.querySelector("[role=dialog] button")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+        expect(panels(), `${title}, Escape in it`).toEqual([]);
+      }
+      pressed("Open another");
+      pressed("How");
+      expect(panels(), "one in place of the other").toHaveLength(1);
+      bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
     it(`${name} opens another blueprint, or one an agent wrote, with nothing of the last left over it: the last one's text, applied there, would write it back`, () => {
       const bars = { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" };
       const { bench } = onAPage(make, [NIGHTS, bars]);

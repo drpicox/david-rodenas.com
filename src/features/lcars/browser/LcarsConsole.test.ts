@@ -27,6 +27,7 @@ function display(example: string | readonly Example[], more: Partial<BenchSettin
   });
   document.body.replaceChildren(console.element);
   console.wake();
+  made.push(console);
   const element = console.element;
   const module = (id: string) => element.querySelector<HTMLButtonElement>(`.lc-module[data-node="${id}"]`);
   const key = (name: string) => element.querySelector(`.lc-key-${name}`) as HTMLButtonElement;
@@ -35,7 +36,11 @@ function display(example: string | readonly Example[], more: Partial<BenchSettin
   return { console, element, kept, opened, copied, module, key, modules, status };
 }
 
-const press = (element: Element, name: string, extra: KeyboardEventInit = {}) => element.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, ...extra }));
+/** Every console a test put on the page, taken off it after: one left on the whole window would answer the next test's Escape. */
+const made: LcarsConsole[] = [];
+/** The browser gone back in its history: told once it has, as a page is. */
+const travelled = () => new Promise<void>((resolve) => window.addEventListener("popstate", () => setTimeout(resolve, 0), { once: true }));
+const press = (element: Element, name: string, extra: KeyboardEventInit = {}) => element.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...extra }));
 const Pointer = (window.PointerEvent ?? MouseEvent) as typeof MouseEvent;
 const point = (target: Element, type: string, x = 0, y = 0) => target.dispatchEvent(new Pointer(type, { bubbles: true, button: 0, clientX: x, clientY: y }));
 /** A hand that takes hold of one thing, goes over another, and lets go there. */
@@ -46,6 +51,7 @@ const drag = (from: Element, to: Element, x = 300, y = 20) => {
 };
 
 afterEach(() => {
+  for (const console of made.splice(0)) console.stop();
   document.body.replaceChildren();
   vi.unstubAllGlobals();
 });
@@ -347,21 +353,72 @@ describe("a blueprint on the display of a starship", () => {
     expect(status()).toContain("is copied");
   });
 
-  it("takes the whole window when asked, and gives it back with Escape", () => {
-    const { element, key } = display("n = nights");
+  it("takes the whole window when asked, as a dialog named after the blueprint, its way back to the page its first pad, and gives it back with Escape, the keyboard on the pad that took it", async () => {
+    const { element, key } = display([anExample("n = nights", "Hot nights")]);
+    const shown = () => [...element.querySelectorAll<HTMLButtonElement>(".lc-side .lc-key")].filter((pad) => !pad.hidden).map((pad) => pad.lastChild?.textContent);
+    key("full").focus();
     key("full").click();
-    expect(element.classList.contains("full")).toBe(true);
-    expect(document.body.classList.contains("lc-full-open")).toBe(true);
-    expect(key("full").textContent).toBe("Back to the page");
+    expect([element.classList.contains("full"), element.getAttribute("role"), element.getAttribute("aria-label"), document.title, document.body.classList.contains("focus-mode")]).toEqual([true, "dialog", "Hot nights", "Editing: Hot nights", true]);
+    expect(shown()[0]).toBe("← Back to the page");
+    expect(shown()).not.toContain("Full display");
+    const back = travelled();
     press(element, "Escape");
-    expect(element.classList.contains("full")).toBe(false);
-    expect(document.body.classList.contains("lc-full-open")).toBe(false);
+    await back;
+    expect([element.classList.contains("full"), document.body.classList.contains("focus-mode"), document.activeElement === key("full"), key("back").hidden]).toEqual([false, false, true, true]);
   });
 
-  it("says how it is worked, where the pads are, and puts it away when asked again", () => {
+  it("lets go of one thing at a time on Escape — the help, a conduit asked for, the keyboard in a field, the module chosen — and gives the page back only on the Escape after", async () => {
+    const { element, key, module } = display("n = nights\nbars");
+    await settle();
+    key("full").click();
+    module("n")?.click();
+    (element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement).click();
+    key("help").click();
+    const field = element.querySelector<HTMLInputElement>('.lc-take[data-pin="from"] input')!;
+    field.focus();
+    const held = () => [element.querySelector(".lc-help") !== null, element.querySelector(".lc-world")?.classList.contains("joining"), document.activeElement === field, module("n")?.getAttribute("aria-pressed") === "true", element.classList.contains("full")];
+    expect(held(), "all of it").toEqual([true, true, true, true, true]);
+    press(field, "Escape");
+    expect(held(), "the help").toEqual([false, true, true, true, true]);
+    press(field, "Escape");
+    expect(held(), "the conduit").toEqual([false, false, true, true, true]);
+    press(field, "Escape");
+    expect([...held(), document.activeElement === element.querySelector(".lc-schematic")], "the field").toEqual([false, false, false, true, true, true]);
+    press(document.activeElement!, "Escape");
+    expect(held(), "the module").toEqual([false, false, false, false, true]);
+    const back = travelled();
+    press(document.activeElement!, "Escape");
+    await back;
+    expect(held(), "the whole window").toEqual([false, false, false, false, false]);
+  });
+
+  it("closes a menu open on an Escape heard anywhere on the display, and only the menu: the module chosen is still chosen, the window still the display's", async () => {
+    const { element, key, module } = display("n = nights\nbars");
+    await settle();
+    key("full").click();
+    module("n")?.click();
+    key("add").click();
+    expect(element.querySelector(".wb-menu"), "the menu open").not.toBeNull();
+    press(element, "Escape");
+    expect([element.querySelector(".wb-menu"), module("n")?.getAttribute("aria-pressed"), element.classList.contains("full")]).toEqual([null, "true", true]);
+  });
+
+  it("wakes the blueprint as it takes the whole window, though it never came near the screen", async () => {
+    const console = new LcarsConsole({ kit: aKit, files: new FilesInBrowser(async () => ""), examples: [anExample(NIGHTS)], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+    made.push(console);
+    document.body.replaceChildren(console.element);
+    await settle();
+    expect([...console.element.querySelectorAll(".lc-lights i")].map((light) => light.className), "asleep").toEqual(["idle", "idle", "idle"]);
+    console.element.querySelector<HTMLButtonElement>(".lc-key-full")?.click();
+    await settle();
+    expect([...console.element.querySelectorAll(".lc-lights i")].map((light) => light.className)).toEqual(["done", "done", "done"]);
+  });
+
+  it("says how it is worked, where the pads are, and how the whole window is taken and given back; and puts it away when asked again", () => {
     const { element, key } = display("n = nights");
     key("help").click();
     expect(element.querySelector(".lc-help")?.textContent).toContain("Press a module");
+    expect(element.querySelector(".lc-help")?.textContent).toMatch(/Full display.*← Back to the page, Escape or the browser's Back/);
     key("help").click();
     expect(element.querySelector(".lc-help")).toBeNull();
   });
@@ -377,7 +434,7 @@ describe("a blueprint on the display of a starship", () => {
     const { console, element, key, module } = display("n = nights");
     key("full").click();
     console.stop();
-    expect(document.body.classList.contains("lc-full-open")).toBe(false);
+    expect([document.body.classList.contains("focus-mode"), element.classList.contains("full")]).toEqual([false, false]);
     await settle();
     expect(module("n")?.classList.contains("idle")).toBe(true);
     expect(element.querySelector(".lc-lights i")?.className).toBe("idle");

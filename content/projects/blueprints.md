@@ -33,7 +33,8 @@ picture.
   empty space to choose what comes next, from what fits: it stands where the
   wire was let go, though never to the left of what feeds it nor to the right
   of what it feeds, and on no other node.
-- **Double-click** the canvas, or press the space bar, to add any node.
+- **Double-click** the canvas, or press the space bar, to add any node; with
+  fingers, tap **＋ Node**.
 - **Drag a node by its title** to move it, and the canvas to move about;
   **Ctrl and the wheel** zoom. Shift and a drag choose several; Delete takes
   them away, and Ctrl+Z brings them back.
@@ -44,9 +45,16 @@ picture.
   column set to keep every row of it, and what it asked before — until you
   do the next thing, and, on its right, what is under the pointer. It stays
   at the top of the window while any of the canvas is on screen.
-- **Examples** opens any of the twenty below; **Full screen** gives the
-  editor the whole window; **Text** shows the blueprint as text, to read, to
-  copy, or to write by hand.
+- **Examples** opens any of the twenty below; **Text** shows the blueprint
+  as text, to read, to copy, or to write by hand. Each closes as it opened,
+  or with Escape.
+- **Full screen** gives the editor the whole window, and the tab its name;
+  on a phone, where a finger on a canvas in the page scrolls the page,
+  **Work on it** does, over the canvas. **← Back to the page**, Escape or
+  the browser's Back gives the page back, where you were: Escape lets go of
+  one thing at a time first — a menu or a panel, a drag, what is chosen.
+  Where the browser can, **⤢** hides its own frame too, and Escape gives
+  that back first.
 
 Everything runs here, in your browser, on the files this site serves, and
 your changes to each example are kept in this browser until you reset them.
@@ -310,7 +318,9 @@ any script: the first blueprint is drawn under its board, and the text of
 every one is there to read. The twenty
 are written in one place, each under a `## Title` line, with what it is about
 in `#` lines under it, which the language reads as remarks. In the browser,
-the same text becomes the canvas, and its Examples menu. A feature of the
+the same text becomes the canvas, and its Examples menu; and full screen is
+a step of the browser's history, so that Back, or a phone's gesture for it,
+gives the page back as it gives back any page. A feature of the
 site brings the nodes about its own data, as it brings its pages and its
 tools; the frame brings the dials, the steps, the statistics and the pictures
 every blueprint has.

@@ -22,4 +22,16 @@ describe("the page's blueprints, to open one", () => {
     expect(taken).toEqual([bars]);
     expect(host.querySelector(".wb-examples")).toBeNull();
   });
+
+  it("closes on Escape pressed in it, choosing none and saying it closed, the bench under it hearing nothing of it", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const heard: string[] = [];
+    host.addEventListener("keydown", (event) => heard.push(event.key));
+    const taken: Example[] = [];
+    let closed = 0;
+    openExamples(host, [example("Nights"), example("Bars")], example("Nights"), (chosen) => taken.push(chosen), () => (closed += 1));
+    document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect([host.querySelector(".wb-examples"), taken, closed, heard]).toEqual([null, [], 1, []]);
+  });
 });
