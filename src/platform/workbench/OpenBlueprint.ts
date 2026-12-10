@@ -161,7 +161,8 @@ export class OpenBlueprint {
     this.runs.clear();
     // What was typed into its text and not applied is said first: it is what the reader would not otherwise know is there.
     this.say(this.draft ? this.phrases.draftKept : known && this.canUndo ? this.phrases.resumed : this.own ? this.phrases.kept : this.phrases.opened(example.title));
-    this.changed();
+    // Drawn, and not written: opening changes nothing, and what is kept of it may be newer, written since by another tab of the page.
+    this.drawn();
     this.setting.opened?.(example);
     this.wake();
     return true;

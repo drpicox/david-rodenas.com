@@ -389,6 +389,15 @@ describe("a blueprint open at a bench", () => {
     expect(ids(open)).toEqual(["n"]);
   });
 
+  it("writes nothing of an example as it opens it again, so that what another tab of the page wrote of it since is not written over by a version that was only opened", () => {
+    const { open, told } = opened(MANY);
+    open.ask("n = nights\nbars table: n");
+    open.open(MANY[1]!);
+    told.splice(0);
+    open.open(MANY[0]!);
+    expect([told, ids(open)]).toEqual([[], ["n", "bars"]]);
+  });
+
   it("takes a blueprint an agent wrote that is the one open as nothing done, and says so: no step for Undo, and no word of one", () => {
     const { open } = opened("n = nights\nbars table: n");
     open.tell("Nights added.");
