@@ -30,7 +30,11 @@ colon, which the bench writes after a title; one whose summary names a node,
 the board or the canvas says it plainly too, as the dial's value does its
 label. Take the season out was plain already. The text of a blueprint keeps
 the kinds' own names, `bars`, `dial`: it is a language, and a link copied
-under one flag opens under the other.
+under one flag opens under the other. A plain name is often longer than the
+canvas's, Keep some rows for Keep rows, and stands beside a box's own title
+in a header that does not grow: under the flag the title has its room first,
+and the kind's name is cut where it does not fit, said whole when the box is
+pointed at (`plain.css`).
 
 What stays as it was: the page's own words, its examples' titles and what
 they are about, which it writes for every reader; the text of a blueprint

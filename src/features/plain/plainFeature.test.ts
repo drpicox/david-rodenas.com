@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../platform/blueprint/aKit";
 import { nodeShapeOf } from "../../platform/blueprint/nodeShapeOf";
@@ -300,6 +302,7 @@ afterEach(() => {
   window.localStorage.clear();
   // An example opened is named in the address, which the next bench would open.
   window.history.replaceState(null, "", window.location.pathname);
+  delete document.documentElement.dataset["flags"];
   vi.unstubAllGlobals();
 });
 
@@ -334,6 +337,18 @@ describe("the blueprints in plain words", () => {
     expect(["keep", "group", "trend", "bars", "lines", "join", "dial"].map((name) => kit.kinds.get(name)?.title)).toEqual(["Keep some rows", "Group rows", "Straight-line trend", "Bar chart", "Line chart", "Combine two tables", "Setting"]);
     // The bench writes a colon after a title, as it says what a kind does or what a next step adds: a title is read whole before it.
     expect([...kit.kinds.values()].filter((kind) => kind.title.includes(":")).map((kind) => kind.title)).toEqual([]);
+  });
+
+  it("give a box's own title its room before the plain name of its kind, which is often longer: the flag's stylesheet meets what the workbench draws, and only under the flag", async () => {
+    // Not from import.meta.url: in a page made by jsdom, Vite makes new URL(…, import.meta.url) an address on the page, which node's files refuse.
+    const rules = [...readFileSync(join(__dirname, "plain.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{};]+)\{/g)].map((found) => (found[1] ?? "").trim());
+    mounted(isOn);
+    await settle();
+    expect(rules.length).toBeGreaterThan(0);
+    for (const rule of rules) expect(document.querySelector(rule), `${rule}, without the flag`).toBeNull();
+    document.documentElement.dataset["flags"] = "plain";
+    for (const rule of rules) expect(document.querySelector(rule), rule).not.toBeNull();
+    expect(document.querySelector(`.wb-node[data-node="k"] .wb-kind`)?.textContent, "a box's kind beside a title of its own").toBe("Keep some rows");
   });
 
   it("are what the workbench says under the flag, wherever a hand goes on it; the blueprint's own text, and its examples, are the page's", async () => {

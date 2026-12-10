@@ -76,5 +76,6 @@
 @import "./platform/blueprint/board.css";
 @import "./platform/blueprint/still.css";
 @import "./platform/workbench/browser/workbench.css";
+@import "./features/plain/plain.css";
 @import "./features/lcars/lcars.css";
 @import "./features/search/search.css";

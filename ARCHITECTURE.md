@@ -457,7 +457,8 @@ other words a feature brings behind a flag (`Feature.words`, chosen by
 without knowing of the flag. `plain` brings box, setting and answer, and,
 since its words say so, the kinds of node called by the plain titles their
 own files give them (`NodeKind.plain`, put in their place by `plainKitOf`):
-Bar chart for Bars. Where a sentence comes from the blueprint itself, the
+Bar chart for Bars, which its stylesheet cuts first where a box has a title
+of its own beside it. Where a sentence comes from the blueprint itself, the
 bench says the parts of it that name a part of a blueprint in its own
 words (`footSaid`, `refusedSaid`); a test of the feature walks every
 sentence of the phrasebook, every kind of the site's kit and every hand on

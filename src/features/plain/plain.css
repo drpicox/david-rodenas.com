@@ -1,0 +1,22 @@
+/*
+ * The blueprints in plain words call a kind by a plain name, often longer
+ * than the canvas's — Keep some rows for Keep rows, Setting for Dial — which
+ * stands beside a box's own title in a header that does not grow. There it
+ * takes only the room the title leaves it, and is cut first: the title is
+ * what a reader goes by, what the board and the line along the top call the
+ * box, and pointed at, the line says the kind's name whole. The header's
+ * parts stand a little closer than on the canvas, so that a setting's name
+ * of a dozen letters has Setting beside it whole.
+ */
+[data-flags~="plain"] .app .wb-head {
+  gap: 5px;
+}
+
+[data-flags~="plain"] .app .wb-head .wb-kind {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+}
