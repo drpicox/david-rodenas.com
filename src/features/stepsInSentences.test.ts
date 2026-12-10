@@ -11,6 +11,7 @@ import { parseBlueprint } from "../platform/blueprint/parseBlueprint";
 import { resolvedEditor } from "../platform/blueprint/resolvedEditor";
 import { type SentencePart, sentenceOf } from "../platform/blueprint/sentenceOf";
 import { sentenceTemplateOf } from "../platform/blueprint/sentenceTemplateOf";
+import type { Table } from "../platform/blueprint/Table";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { allFeatures } from "./allFeatures";
 
@@ -34,15 +35,22 @@ interface Ran {
   readonly results: Evaluation;
 }
 
-/** Every example of every blueprint a page writes, run as the build runs it, on the files the site serves. */
+/** A blueprint written as a page writes one, run as the build runs it, on the files the site serves. */
+function ran(title: string, text: string): Ran {
+  const { blueprint } = parseBlueprint(text, kit);
+  return { title, blueprint, results: evaluateBlueprint(blueprint, kit, { read }) };
+}
+
+/** Every example of every blueprint a page writes. */
 const everyExample = (): Ran[] =>
   pagesIn(join(ROOT, "content"))
     .flatMap((page) => [...page.matchAll(/^```::blueprint\n([\s\S]*?)^```/gm)].flatMap(([, source = ""]) => examplesOf(source)))
-    .map((example) => {
-      const { blueprint } = parseBlueprint(example.text, kit);
-      return { title: example.title, blueprint, results: evaluateBlueprint(blueprint, kit, { read }) };
-    });
+    .map((example) => ran(example.title, example.text));
 let examples: readonly Ran[] = [];
+
+/** Blueprints of kinds on trial that no page writes yet, so that what a sentence of theirs says is held of what they give too. */
+const TRIALS = [{ title: "Two times of a working day", text: "hours = no2-hours station: 17079003 days: workdays years: each\nparts = day-parts table: hours value: no2" }];
+let trials: readonly Ran[] = [];
 
 /** A value as a reader reads it on a step: the name of a choice, the two ends of a stretch, a number as a picture says it, yes or no, words on one line. */
 function said(value: unknown, node: PlacedNode, pin: InputPin, results: Evaluation): string {
@@ -102,6 +110,7 @@ describe("the steps of every blueprint a page writes, each said in its kind's se
   // Running every blueprint of the site is the build's own work: under the coverage the deploy counts, on a machine not this one, it takes longer than a test is given by default.
   beforeAll(() => {
     examples = everyExample();
+    trials = TRIALS.map(({ title, text }) => ran(title, text));
   }, 60_000);
 
   it("read as plain sentences, every blank filled with what the step holds once it has run: a capital first, no brace or bracket left, no two spaces, no space before a stop or a comma, and nothing left blank", () => {
@@ -122,6 +131,28 @@ describe("the steps of every blueprint a page writes, each said in its kind's se
     const named = new Set(examples.flatMap(({ blueprint }) => blueprint.nodes.map((node) => node.kind)));
     const unwritten = [...named].filter((name) => kit.kinds.get(name)?.sentence === undefined && kit.kinds.get(name)?.role !== "dial" && !programs.has(name));
     expect(unwritten).toEqual([]);
+  });
+
+  /**
+   * A sentence that says what each row a step gives is — month by month, a
+   * row a commit — is read as the grain of the table under it: a reader
+   * told day by day looks for a row a day.
+   */
+  it("say what each row they give is, where they say it, as it is: a step said to give its rows month by month gives a row a month", () => {
+    const checked = new Set<string>();
+    const astray = [...examples, ...trials].flatMap(({ title, blueprint, results }) =>
+      blueprint.nodes.flatMap((node) => {
+        const kind = kit.kinds.get(node.kind);
+        const grain = kind && /\b(\p{L}+) by \1\b/u.exec(sentenceTemplateOf(kind, kit.types).replace(/\{[^}]*\}/g, " "))?.[1];
+        if (!grain) return [];
+        checked.add(node.kind);
+        const result = results.get(node.id);
+        const tables = result?.state === "done" ? Object.values(result.outputs).filter((output): output is Table => typeof output === "object" && output !== null && "columns" in output) : [];
+        return tables.some((table) => table.columns.some((column) => column.key === true && column.name === grain)) ? [] : [`${title}, ${node.id}: ${grain} by ${grain}, giving ${tables.map((table) => table.columns.filter((column) => column.key).map((column) => column.name).join(" ")).join("; ") || "nothing"}`];
+      }),
+    );
+    expect(astray).toEqual([]);
+    expect([...checked]).toEqual(expect.arrayContaining(["weather-months", "no2-hours", "sea-days", "day-parts"]));
   });
 
   // The figure is the data's, and moves when a year ends whole: the words around it are the sentence's.

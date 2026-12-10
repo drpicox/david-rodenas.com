@@ -41,7 +41,12 @@ once it has run — a choice by its name, a number as its picture says it,
 two ends of a stretch joined by and, a table by the step it comes from —
 and reads one plain sentence from each: a capital first, no brace or
 bracket left, no blank empty, no two spaces; and it finds a sentence of its
-own for every kind a page uses, but a program's and a dial's. The test of
+own for every kind a page uses, but a program's and a dial's. It holds, too,
+that a step whose sentence says what each row it gives is gives rows of
+that, a table keyed by the month where it says month by month: a reader
+told day by day looks for a row a day. For that it runs as well a blueprint
+of Two times of day, on trial, which no page writes yet, and which gives a
+row for each month of a year, the day its hours make up. The test of
 the plain words walks the sentences too, so that none says node, input or
 board. How a value is said lives in that test until a bench reads the
 sentences, which will take it.
