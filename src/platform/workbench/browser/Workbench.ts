@@ -24,7 +24,7 @@ import { withValue } from "../../blueprint/withValue";
 import { withWire } from "../../blueprint/withWire";
 import type { Bench, BenchSetting } from "../../plugin/Bench";
 import { boundsOf } from "../boundsOf";
-import { Camera } from "../Camera";
+import { type Box, Camera } from "../Camera";
 import { type KeyCommand, keyCommandOf, type KeyedOn } from "../keyCommandOf";
 import type { Dragged, Offer } from "../kindsFor";
 import { OpenBlueprint } from "../OpenBlueprint";
@@ -497,17 +497,20 @@ export class Workbench implements Bench {
     this.say(kind.role === "dial" ? `${node.title ?? "This dial"} turns ${into.join(" and ") || "nothing yet: wire it into an input"}. It is lit on the canvas.` : `${node.title ?? kind.title} comes from the ${kind.title} node lit on the canvas.`);
   }
 
-  /** A node brought into view and chosen: what a picture's title on the board does. */
+  /** A node brought into the middle of the view and chosen: what a picture's title on the board does. */
   private find(id: string): void {
-    const node = this.work.now.nodes.find((each) => each.id === id);
-    if (!node) return;
+    const box = this.boxOf([id]);
+    if (!box) return;
     this.selection = new Set([id]);
-    const box = this.canvas.getBoundingClientRect();
-    this.camera.x = box.width / 2 - (node.x + NODE.width / 2) * this.camera.zoom;
-    this.camera.y = box.height / 2 - (node.y + 60) * this.camera.zoom;
+    this.camera.centre({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, this.canvas.getBoundingClientRect());
     this.applyCamera();
     this.render();
     this.canvas.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  }
+
+  /** The rectangle some nodes stand in, in the blueprint's own units; nothing, if none of them is there. */
+  private boxOf(ids: readonly string[]): Box | null {
+    return boundsOf({ nodes: this.work.now.nodes.filter((node) => ids.includes(node.id)), wires: [] }, this.setting.kit);
   }
 
   /** The menu of kinds, where asked: chosen, the node stands there, wired to the wire being dragged if one was. */
@@ -588,21 +591,9 @@ export class Workbench implements Bench {
 
   /** Some nodes brought into view, the canvas moved no more than it has to: a node added out of sight is a node not added, for whoever is looking. */
   private reveal(ids: readonly string[]): void {
-    const { kit } = this.setting;
-    const nodes = this.work.now.nodes.filter((node) => ids.includes(node.id));
-    if (nodes.length === 0) return;
-    const box = this.canvas.getBoundingClientRect();
-    if (box.width <= 0 || box.height <= 0) return;
-    const { zoom } = this.camera;
-    const left = Math.min(...nodes.map((node) => node.x)) * zoom + this.camera.x;
-    const top = Math.min(...nodes.map((node) => node.y)) * zoom + this.camera.y;
-    const right = Math.max(...nodes.map((node) => node.x + nodeShapeOf(kit.kinds.get(node.kind)).width)) * zoom + this.camera.x;
-    const bottom = Math.max(...nodes.map((node) => node.y + nodeShapeOf(kit.kinds.get(node.kind)).height)) * zoom + this.camera.y;
-    const margin = 24;
-    if (left < margin) this.camera.x += margin - left;
-    else if (right > box.width - margin) this.camera.x -= Math.min(right - (box.width - margin), left - margin);
-    if (top < margin) this.camera.y += margin - top;
-    else if (bottom > box.height - margin) this.camera.y -= Math.min(bottom - (box.height - margin), top - margin);
+    const box = this.boxOf(ids);
+    if (!box) return;
+    this.camera.reveal(box, this.canvas.getBoundingClientRect());
     this.applyCamera();
   }
 
@@ -816,12 +807,11 @@ export class Workbench implements Bench {
       const before = [...this.pinches.values()];
       this.pinches.set(event.pointerId, { x: event.clientX, y: event.clientY });
       const after = [...this.pinches.values()];
-      if (before.length === 2 && after.length === 2) {
-        const [a, b, c, d] = [before[0]!, before[1]!, after[0]!, after[1]!];
+      const [a, b, c, d] = [before[0], before[1], after[0], after[1]];
+      if (before.length === 2 && a && b && c && d) {
         const box = this.canvas.getBoundingClientRect();
-        this.camera.zoomAt((c.x + d.x) / 2 - box.left, (c.y + d.y) / 2 - box.top, Math.hypot(c.x - d.x, c.y - d.y) / Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)));
-        this.camera.x += (c.x + d.x - a.x - b.x) / 2;
-        this.camera.y += (c.y + d.y - a.y - b.y) / 2;
+        const onCanvas = (point: { x: number; y: number }) => ({ x: point.x - box.left, y: point.y - box.top });
+        this.camera.pinch([onCanvas(a), onCanvas(b)], [onCanvas(c), onCanvas(d)]);
         this.applyCamera();
         return;
       }
