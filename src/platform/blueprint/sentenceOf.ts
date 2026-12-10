@@ -34,8 +34,12 @@ const piecesOf = (text: string, holds: Readonly<Record<string, string>>): (Words
  * a step can use it without needing what a step is. A part in brackets is
  * said only where what it names holds something — a filter's value, where
  * its test asks for one — and a blank outside them stands even empty, since
- * what a step has to be given is never left unsaid. Braces that name no
- * input, and a bracket that closes nothing, are words, as written.
+ * what a step has to be given is never left unsaid. Braces round what could
+ * be no input's name, words with a space between them, and a bracket that
+ * closes nothing, are words, as written, for the test of the site's
+ * sentences to find left over. Told no inputs, it cannot tell a name a kind
+ * has not from one it has: that is a blank holding nothing, which the test
+ * beside the features finds.
  */
 export function sentenceOf(template: string, holds: Readonly<Record<string, string>>): SentencePart[] {
   return template.split(RUN).flatMap((piece, at): SentencePart[] => {

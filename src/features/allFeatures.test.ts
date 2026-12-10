@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 import type { Blueprint } from "../platform/blueprint/Blueprint";
+import { handedInputOf } from "../platform/blueprint/handedInputOf";
 import type { Kit } from "../platform/blueprint/kitOf";
 import type { InputPin, NodeKind } from "../platform/blueprint/NodeKind";
 import { parseBlueprint } from "../platform/blueprint/parseBlueprint";
@@ -117,18 +118,20 @@ describe("the kinds of node a blueprint on the site can name", () => {
    * blank where an input of the step fills it, which a reader sets there: a
    * blank of an input the kind has not would stand empty for good, and an
    * input the kind has to be given that the sentence leaves out, a setting
-   * no reader of the steps could reach.
+   * no reader of the steps could reach — or, of a join, a table the steps
+   * would leave the reader to take for the one before, where it comes from
+   * further up.
    */
-  it("are each said in a sentence naming only inputs of their own, and leaving unsaid only what may be: what they do without, and the table the step before hands them, their first, which no hand writes", () => {
+  it("are each said in a sentence naming only inputs of their own, and leaving unsaid only what may be: what they do without, and the one table the step before hands them, which no hand writes", () => {
     const { kit, kinds } = site();
     const blanksOf = (parts: readonly SentencePart[]): string[] => parts.flatMap((part) => ("blank" in part ? [part.blank] : "run" in part ? blanksOf(part.run) : []));
-    const handed = (pin: InputPin, at: number) => at === 0 && kit.types.get(pin.type)?.writable !== true;
     const strays = kinds.flatMap((kind) => {
       const parts = sentenceOf(sentenceTemplateOf(kind, kit.types), {});
       const named = blanksOf(parts);
+      const handed = handedInputOf(kind, kit.types);
       return [
         ...named.filter((name) => !kind.inputs.some((pin) => pin.name === name)).map((name) => `${kind.name}: {${name}}, which it does not take`),
-        ...kind.inputs.filter((pin, at) => !named.includes(pin.name) && pin.optional !== true && !handed(pin, at)).map((pin) => `${kind.name}: ${pin.name}, left unsaid`),
+        ...kind.inputs.filter((pin) => !named.includes(pin.name) && pin.optional !== true && pin !== handed).map((pin) => `${kind.name}: ${pin.name}, left unsaid`),
         ...parts.filter((part) => "run" in part && blanksOf(part.run).length === 0).map(() => `${kind.name}: words in brackets, said for no input`),
       ];
     });

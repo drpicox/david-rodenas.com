@@ -1,3 +1,4 @@
+import { handedInputOf } from "./handedInputOf";
 import type { InputPin, NodeKind } from "./NodeKind";
 import type { PinType } from "./PinType";
 
@@ -9,12 +10,13 @@ const namedBy = (pin: InputPin) => (pin.label === "" ? `{${pin.name}}` : `${pin.
  * or, where there is none, its title and what a reader sets on it, each
  * input by its label with a blank — what it has to be given first, then
  * what it does without, in brackets, said only where it holds something.
- * Its first input, where no hand writes it, is the table the step before
- * hands it, and goes unsaid, as it does in every sentence of a step.
+ * The table the step before hands it goes unsaid, as it does in every
+ * sentence of a step; where it has to be handed two, both are named.
  */
 export function sentenceTemplateOf(kind: NodeKind, types: ReadonlyMap<string, PinType>): string {
   if (kind.sentence !== undefined) return kind.sentence;
-  const set = kind.inputs.filter((pin, at) => at > 0 || types.get(pin.type)?.writable === true);
+  const handed = handedInputOf(kind, types);
+  const set = kind.inputs.filter((pin) => pin !== handed);
   const given = set.filter((pin) => pin.optional !== true).map(namedBy);
   const spared = set.filter((pin) => pin.optional === true).map(namedBy);
   return [kind.title, ...given.map((words, at) => `${at === 0 ? ":" : ","} ${words}`), ...spared.map((words, at) => `[${given.length === 0 && at === 0 ? ":" : ","} ${words}]`)].join("");

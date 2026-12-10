@@ -163,8 +163,9 @@ export interface NodeKind {
    * as {column}, and a part in brackets said only where every input it
    * names holds something — Keep the rows where {column} {is}[ {value}]. The
    * table the step before hands it goes unsaid, as the steps follow one
-   * another; whatever else it has to be given is said. A kind without one
-   * is said by its title and its inputs' labels.
+   * another (`handedInputOf`); whatever else it has to be given is said,
+   * both tables of a kind handed two among it. A kind without one is said
+   * by its title and its inputs' labels.
    */
   readonly sentence?: string;
   /**

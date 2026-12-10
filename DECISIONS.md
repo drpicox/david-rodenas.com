@@ -21,17 +21,21 @@ Fit a straight line through {y} along {x}. A blank names one of the kind's
 own inputs, and is filled with what it holds; a part in brackets is said
 only where every input it names holds something, so that Keep the rows
 where year has a value says no value it does not ask for. The table the
-step before hands it goes unsaid, as the steps follow one another; another
-table it is handed is named by the step it comes from: Set the rows of
-Weather by month beside those of NO2 by month that agree with them on year
-month season. A kind that writes none is said by its title and its inputs'
+step before hands it goes unsaid, as the steps follow one another; a kind
+that has to be handed two names both, by the steps they come from, since
+either may come from further up than the step before, as the left of a
+join often does on the site's pages: Set the rows of Weather by month
+beside those of NO2 by month that agree with them on year month season. A
+kind that writes none is said by its title and its inputs'
 labels, as a program is, and a dial, which a bench of steps leaves on the
 board.
 
 Two tests hold them. One, beside the features, walks every kind of the
 site's kit and finds none naming an input it does not have, none leaving
-unsaid one its kind cannot do without, but its first where no hand writes
-it, and no part in brackets that names none. The other fills the sentence
+unsaid one its kind cannot do without, but the one table the step before
+hands it (`handedInputOf`: its first, where no hand writes it and the kind
+has to be handed nothing else no hand writes), and no part in brackets
+that names none. The other fills the sentence
 of every step of every blueprint the pages write with what the step holds
 once it has run — a choice by its name, a number as its picture says it,
 two ends of a stretch joined by and, a table by the step it comes from —

@@ -423,10 +423,10 @@ rows where {column} {is}[ {value}] — read into words, blanks and runs by
 `sentenceOf`, which imports nothing, and said by its title and its inputs'
 labels where it writes none (`sentenceTemplateOf`). A test beside the
 features holds that each names only inputs of its own and leaves unsaid
-only what its kind does without and its first where no hand writes it, as
-the table the step before hands it; another fills the sentence of every
-step of every blueprint the pages write, and reads one plain sentence from
-each. A
+only what its kind does without and the one table the step before hands it
+(`handedInputOf`), so that a join, handed two, names both; another fills
+the sentence of every step of every blueprint the pages write, and reads
+one plain sentence from each. A
 kind on trial (`NodeKind.flag`) runs for everyone and is offered only to a
 reader with its flag on, which the composition hands the workbench. The
 pictures are markup, the same at build time and in the browser, keyed so

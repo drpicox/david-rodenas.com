@@ -32,9 +32,13 @@ describe("the sentence a kind of step is said by", () => {
     expect(sentenceTemplateOf(kindOf([TABLE, ORDER, { ...ORDER, name: "then", label: "then" }]), TYPES)).toBe("Sort: order {order}, then {then}");
   });
 
-  it("leaves unsaid the table the step before hands it, which no hand writes, as a sentence of a step leaves its rows; a table it takes besides is named", () => {
-    expect(sentenceTemplateOf(kindOf([TABLE, { ...TABLE, name: "right", label: "the other" }]), TYPES)).toBe("Sort: the other {right}");
+  it("leaves unsaid the table the step before hands it, which no hand writes, as a sentence of a step leaves its rows; a number, which a hand may write, is named", () => {
+    expect(sentenceTemplateOf(kindOf([TABLE, BY]), TYPES)).toBe("Sort[: by {by}]");
     expect(sentenceTemplateOf(kindOf([{ name: "value", label: "value", type: "number" }]), TYPES)).toBe("Sort: value {value}");
+  });
+
+  it("names both tables where it has to be handed two, since either may come from a step further up than the one before", () => {
+    expect(sentenceTemplateOf(kindOf([TABLE, { ...TABLE, name: "right", label: "the other" }]), TYPES)).toBe("Sort: table {table}, the other {right}");
   });
 
   it("begins with the first of what it can do without, where it has to be given nothing", () => {
