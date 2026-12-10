@@ -845,6 +845,37 @@ describe("a module moved by hand on the display of a starship", () => {
     expect(module("bars")?.classList.contains("moving")).toBe(false);
   });
 
+  it("goes no further down than a row of its own at the bottom, nor up than one at the top, where a row nothing stands on is closed: put there, nothing a reader sees has moved, which is no step and is said, so that Undo takes back the last move seen", async () => {
+    const { element, module, key, status } = display("n = nights\nbars table: n");
+    await settle();
+    const top = (id: string) => Number.parseFloat(module(id)?.style.top ?? "");
+    module("bars")?.click();
+    press(element, "ArrowDown", { altKey: true });
+    const below = top("bars");
+    expect([below > 0, status()]).toEqual([true, "Moved: everything else stays where it stood. Tidy hands the layout back to the display."]);
+    press(element, "ArrowDown", { altKey: true });
+    expect([top("bars"), status()], "a row further down").toEqual([below, "Already alone on the last row: there is no row below it to put it on."]);
+    carry(module("bars"), 300)();
+    expect([top("bars"), status()], "carried further down").toEqual([below, "Already alone on the last row: there is no row below it to put it on."]);
+    // The press a browser sends where a drag ended is not one; the next is.
+    await settle();
+    module("n")?.click();
+    press(element, "ArrowUp", { altKey: true });
+    expect([top("n"), top("bars"), status()], "a row further up").toEqual([0, below, "Already alone on the first row: there is no row above it to put it on."]);
+    key("undo").click();
+    expect([top("bars"), key("undo").disabled, key("tidy").disabled], "one Undo").toEqual([0, true, true]);
+  });
+
+  it("offers Tidy only while the layout is not the display's own: a module carried down and back up again is where the display would put it", async () => {
+    const { element, module, key } = display("n = nights\nbars table: n");
+    await settle();
+    module("bars")?.click();
+    press(element, "ArrowDown", { altKey: true });
+    expect(key("tidy").disabled).toBe(false);
+    press(element, "ArrowUp", { altKey: true });
+    expect([Number.parseFloat(module("bars")?.style.top ?? ""), key("tidy").disabled]).toEqual([0, true]);
+  });
+
   it("goes a row down, or up, when it is the one chosen and Alt is held with an arrow", async () => {
     const { element, module } = display(FAN);
     await settle();

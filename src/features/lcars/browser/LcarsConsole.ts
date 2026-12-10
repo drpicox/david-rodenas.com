@@ -21,6 +21,7 @@ import { questionOf } from "../questionOf";
 import { rowAt } from "../rowAt";
 import { SCHEMATIC } from "../SCHEMATIC";
 import { schematicMarkup } from "../schematicMarkup";
+import { standingOf } from "../standingOf";
 import { withRow } from "../withRow";
 import { openChoice } from "./openChoice";
 import { QueryView } from "./QueryView";
@@ -28,6 +29,11 @@ import { QueryView } from "./QueryView";
 const HINT = "Press a module to ask what it takes and gives. Drag the port at its end onto another module to feed it, or the module itself to another row.";
 const PRESS = "Press the module it should feed: those that can take it are lit. Escape lets it go.";
 const MOVED = "Moved: everything else stays where it stood. Tidy hands the layout back to the display.";
+/** What is said of a module put past the last row, or before the first, where it stood alone: a row nothing stands on is closed, so it stands where it stood, and nothing has moved. */
+const ALONE = {
+  below: "Already alone on the last row: there is no row below it to put it on.",
+  above: "Already alone on the first row: there is no row above it to put it on.",
+};
 /** How wide the menu of kinds is with its words beside its list. */
 const MENU_SIDE = 580;
 /** How far a hand moves before what it pressed is being dragged: nearer, it was a press. */
@@ -143,8 +149,9 @@ export class LcarsConsole implements Bench {
 
   constructor(private readonly setting: BenchSetting) {
     // Kept without where the nodes stand: this display never placed them, and the workbench tidies what does not say. What it keeps
-    // beside each state is where a hand put its modules, which makes a module carried to another row a step of its own, for Undo.
-    this.work = new OpenBlueprint(setting, () => this.render(), { positions: false, beside: (state) => this.layoutOf(state) });
+    // beside each state is what it draws of where a hand put its modules, which makes a module carried to another row a step of its
+    // own, for Undo, and one put where it is drawn as it was none.
+    this.work = new OpenBlueprint(setting, () => this.render(), { positions: false, beside: (state) => standingOf(state, this.layoutOf(state)) });
 
     this.query = new QueryView(setting.kit, {
       write: (node, pin, value, done) => this.work.write(node, pin, value, done),
@@ -391,7 +398,8 @@ export class LcarsConsole implements Bench {
     this.keys.undo.disabled = !work.canUndo;
     this.keys.redo.disabled = !work.canRedo;
     this.keys.reset.disabled = !work.own;
-    this.keys.tidy.disabled = this.put().size === 0;
+    // Tidy is offered while it would move something: modules put by hand where the display would have put them are tidy.
+    this.keys.tidy.disabled = standingOf(work.now, this.put()) === standingOf(work.now, NOWHERE);
     this.say();
     if (keyboard) keyboardKept(this.element, this.schematic);
   }
@@ -534,12 +542,13 @@ export class LcarsConsole implements Bench {
     return { modules, rows };
   }
 
-  /** The modules put on other rows, as a step of its own: the blueprint is what it was, and Undo goes back to where they stood. */
-  private arrange(rows: ReadonlyMap<string, number>, words: string): void {
-    const next = { ...this.work.now };
+  /** The modules put on other rows, as a step of its own: the blueprint is what it was, and Undo goes back to where they stood. Put where nothing is drawn otherwise, they make no step, and what is said is why. */
+  private arrange(rows: ReadonlyMap<string, number>, words: string, still = words): void {
+    const before = this.work.now;
+    const next = { ...before };
     this.stood.set(next, rows);
     this.work.edit(next);
-    this.work.tell(words);
+    this.work.tell(this.work.now === before ? still : words);
   }
 
   /** A hand comes down on a module, away from its ports: carried up or down, it is put on another row. Its column is the flow's to say, so it does not leave it. */
@@ -564,7 +573,7 @@ export class LcarsConsole implements Bench {
         if (!moving) return false;
         this.moving = null;
         if (end.type === "pointercancel" || !moving.changed) this.render();
-        else this.arrange(moving.rows, MOVED);
+        else this.arrange(moving.rows, MOVED, (moving.rows.get(node) ?? from.row) > from.row ? ALONE.below : ALONE.above);
         return true;
       },
     );
@@ -574,7 +583,7 @@ export class LcarsConsole implements Bench {
   private nudge(by: number): void {
     const laid = this.laid();
     const at = laid.modules.find((module) => module.id === this.chosen);
-    if (at) this.arrange(withRow(laid.modules, at.id, at.row + by), MOVED);
+    if (at) this.arrange(withRow(laid.modules, at.id, at.row + by), MOVED, by > 0 ? ALONE.below : ALONE.above);
   }
 
   /** A hand that pressed is followed over the whole page until it lets go, or is called away. What ends it says whether anything was dragged: the press a browser then sends where the drag ended is not one. */

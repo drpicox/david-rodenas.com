@@ -405,8 +405,9 @@ state it was in, what a run of it made, the reader's own version kept — and
 it stands on no page, so it is tested in node. Every state it was in is a
 step for Undo (`EditHistory`), but one a reader could not tell from the
 last — the same nodes where they stood, written and wired as they were
-(`sameBlueprint`), and the same beside them, where the display put its
-modules — which is no step; and what a hand does to one input until it lets
+(`sameBlueprint`), and drawn the same beside them, where the display put
+its modules, which a module alone on the last row put a row further down
+is (`standingOf`) — which is no step; and what a hand does to one input until it lets
 go, a year typed into a field and the field left, a dial dragged, is one, so
 that no Undo takes back something that changed nothing. In a box of several
 lines a hand lets go at each line it ends and around each paste

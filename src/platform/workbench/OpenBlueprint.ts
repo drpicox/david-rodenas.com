@@ -40,12 +40,14 @@ export interface Keeping {
   /** Whether what is kept and linked to says where the nodes stand: a bench that lays them out itself has nothing to say. */
   readonly positions: boolean;
   /**
-   * What the bench keeps beside each state of the blueprint, where it keeps
+   * What the bench draws beside each state of the blueprint, where it keeps
    * anything: two states of one blueprint with something else beside them are
    * two steps, where a display that lays its nodes out itself had them put by
-   * hand on other rows.
+   * hand on other rows. Told apart as words and numbers are, by what they
+   * are: what a reader sees, so that a hand that moved nothing a reader can
+   * see made no step for Undo to take back.
    */
-  readonly beside?: (state: Blueprint) => unknown;
+  readonly beside?: (state: Blueprint) => string;
 }
 
 /**
