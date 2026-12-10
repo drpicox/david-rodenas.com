@@ -40,7 +40,7 @@
 
 /* The way in to the whole window stands at the bar's right end, and so does the browser's own full screen once in; the way out, first, at its left. */
 .app .wb-bar .wb-full-button,
-.app .wb-bar .wb-whole {
+.app .wb-bar .wb-browser-full {
   margin-left: auto;
 }
 
@@ -48,7 +48,7 @@
   font-weight: 600;
 }
 
-.app .wb-bar .wb-whole[aria-pressed="true"] {
+.app .wb-bar .wb-browser-full[aria-pressed="true"] {
   background: var(--accent);
   color: var(--paper);
 }

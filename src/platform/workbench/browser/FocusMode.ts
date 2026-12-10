@@ -13,8 +13,15 @@ export interface Focused {
 }
 
 /** The keyboard API that lets Escape reach a page on the browser's own full screen, where the browser has it: held down, it still leaves. */
-type KeyboardLock = { readonly keyboard?: { lock?(keys: readonly string[]): Promise<void> } };
+type KeyboardLock = { readonly keyboard?: { lock?(keys: readonly string[]): Promise<void>; unlock?(): void } };
 
+/**
+ * This load of the page, told apart from any other: the browser keeps the
+ * steps of its history through a reload, or a tab a phone put away and
+ * brought back, while what counts them here starts again, and the step the
+ * way out goes back to would carry the mark the next one is given.
+ */
+const LOAD = Math.random().toString(36).slice(2, 10);
 let made = 0;
 
 /**
@@ -44,13 +51,15 @@ let made = 0;
  * given back, the reader is still in focus mode.
  */
 export class FocusMode {
-  private readonly id = `focus-${(made += 1)}`;
+  private readonly id = `focus-${LOAD}-${(made += 1)}`;
   private on = false;
   /** On its way out: the way out went back in the browser's history, and it is left once the browser has. */
   private leaving = false;
-  /** What the reader pressed to come in, to give the keyboard back to, and where it stood then. */
+  /** What the reader pressed to come in, to give the keyboard back to, and where it stood then, in a window how tall. */
   private from: HTMLElement | null = null;
-  private stood: { readonly element: Element; readonly top: number } | null = null;
+  private stood: { readonly element: Element; readonly top: number; readonly room: number } | null = null;
+  /** Whether Escape was asked of the browser for the page, on its own full screen: given back with it. */
+  private locked = false;
   /** What of the page was put out of reach, and only that: what was already is left so. */
   private readonly outOfReach: Element[] = [];
   /** The place the bench stands in, held at its height while the bench is out of it. */
@@ -65,20 +74,20 @@ export class FocusMode {
     private readonly hands: Focused,
   ) {
     window.addEventListener("popstate", this.travelled);
-    document.addEventListener("fullscreenchange", this.wholeChanged);
+    document.addEventListener("fullscreenchange", this.browserFullChanged);
   }
 
   get open(): boolean {
     return this.on;
   }
 
-  /** Whether the browser's own frame is hidden too. */
-  get whole(): boolean {
+  /** Whether the browser's own full screen is taken too, its frame hidden. */
+  get browserFull(): boolean {
     return this.on && document.fullscreenElement === this.bench;
   }
 
   /** Whether the browser can give the bench the whole screen, its own frame hidden. */
-  get wholeOffered(): boolean {
+  get browserFullOffered(): boolean {
     return document.fullscreenEnabled === true && typeof this.bench.requestFullscreen === "function";
   }
 
@@ -107,23 +116,26 @@ export class FocusMode {
   }
 
   /** The browser's own full screen, inside focus mode: taken, or given back. Escape is kept for the page where the browser lets it be, and held down still leaves. */
-  toggleWhole(): void {
+  toggleBrowserFull(): void {
     if (!this.on) return;
-    if (this.whole) {
+    if (this.browserFull) {
       void document.exitFullscreen().catch(() => {});
       return;
     }
-    if (!this.wholeOffered) return;
+    if (!this.browserFullOffered) return;
     void this.bench
       .requestFullscreen({ navigationUI: "hide" })
-      .then(() => (navigator as Navigator & KeyboardLock).keyboard?.lock?.(["Escape"]))
+      .then(() => {
+        this.locked = true;
+        return (navigator as Navigator & KeyboardLock).keyboard?.lock?.(["Escape"]);
+      })
       .catch(() => {});
   }
 
   /** The bench taken off the page: everything given back where it is, and nowhere gone to in the history, which is going elsewhere. */
   stop(): void {
     window.removeEventListener("popstate", this.travelled);
-    document.removeEventListener("fullscreenchange", this.wholeChanged);
+    document.removeEventListener("fullscreenchange", this.browserFullChanged);
     if (this.on) this.hide(false);
   }
 
@@ -133,7 +145,7 @@ export class FocusMode {
     this.leaving = false;
     this.from = from;
     const anchor = from ?? bench;
-    this.stood = { element: anchor, top: anchor.getBoundingClientRect().top };
+    this.stood = { element: anchor, top: anchor.getBoundingClientRect().top, room: window.innerHeight };
     const place = bench.parentElement;
     if (place && place !== document.body) {
       this.place = { element: place, minHeight: place.style.minHeight };
@@ -198,32 +210,57 @@ export class FocusMode {
     window.history.replaceState(window.history.state, "", address);
   }
 
-  /** The page moved under the reader so that what they pressed to come in stands where it stood then. */
+  /**
+   * The page moved under the reader so that what they pressed to come in
+   * stands where it stood then; in a window of another height — a phone
+   * turned meanwhile — as far down this one as it stood down that one, where
+   * the same distance from the top could be past its foot.
+   */
   private settle(): void {
     const { stood } = this;
     if (!stood?.element.isConnected) return;
-    const by = stood.element.getBoundingClientRect().top - stood.top;
+    const box = stood.element.getBoundingClientRect();
+    const room = window.innerHeight;
+    const top = room === stood.room || stood.room <= 0 ? stood.top : Math.round((stood.top * room) / stood.room);
+    const by = box.top - Math.max(0, Math.min(top, room - box.height));
     if (Math.abs(by) >= 1) window.scrollBy(0, by);
   }
 
-  /** The browser went back, or forth: away from the step that is this, which leaves it, or onto it, which comes back to it. */
+  /**
+   * The browser went back, or forth: away from the step that is this, which
+   * leaves it, or onto it, which comes back to it. On its way out, wherever
+   * the browser lands is away: a step there that says it is this one cannot
+   * hold the reader in it, with its way out gone dead.
+   */
   private readonly travelled = (event: PopStateEvent): void => {
     if (!this.bench.isConnected) return;
     const here = (event.state as { focus?: unknown } | null)?.focus === this.id;
-    if (this.on && !here) this.hide(true);
-    else if (!this.on && here) this.show(null);
+    if (this.on && (!here || this.leaving)) this.hide(true);
+    else if (!this.on && here) this.show(this.from);
   };
 
-  /** Escape no one on the bench answered: the bench lets go of one thing; or else the browser's own full screen is given back; or else the window. */
+  /**
+   * Escape no one on the bench answered: the bench lets go of one thing; or
+   * else the browser's own full screen is given back; or else the window.
+   * Held down, it goes on letting go of what the bench holds, and stops
+   * there: the browser's full screen and the window each take a press of
+   * their own, and a browser that tells the reader to hold Escape to leave
+   * its full screen leaves only that.
+   */
   private readonly escaped = (event: KeyboardEvent): void => {
     if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
     event.preventDefault();
-    if (this.hands.dismiss()) return;
-    if (this.whole) this.toggleWhole();
+    if (this.hands.dismiss() || event.repeat) return;
+    if (this.browserFull) this.toggleBrowserFull();
     else this.leave();
   };
 
-  private readonly wholeChanged = (): void => {
+  /** The browser's own full screen taken or given back, by the bench or by the browser: Escape is the browser's again once it is given back. */
+  private readonly browserFullChanged = (): void => {
+    if (this.locked && document.fullscreenElement !== this.bench) {
+      this.locked = false;
+      (navigator as Navigator & KeyboardLock).keyboard?.unlock?.();
+    }
     if (this.on) this.hands.changed();
   };
 }

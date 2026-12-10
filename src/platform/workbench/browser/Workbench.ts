@@ -96,7 +96,7 @@ export class Workbench implements Bench {
   private readonly about: HTMLElement;
   private readonly board: BoardView;
   private readonly views = new Map<string, NodeView>();
-  private readonly buttons: Record<"undo" | "redo" | "reset" | "full" | "back" | "whole", HTMLButtonElement>;
+  private readonly buttons: Record<"undo" | "redo" | "reset" | "full" | "back" | "browserFull", HTMLButtonElement>;
   /** The bench given the whole window, and given back. */
   private readonly focus: FocusMode;
   /** How big the canvas was when last measured: once it is another size, the view follows. Nothing, before it had a size at all. */
@@ -153,7 +153,7 @@ export class Workbench implements Bench {
       reset: button("Reset", "Go back to the blueprint as the page wrote it", () => this.reset()),
       full: button("Full screen", "Work on it on the whole window (Esc gives the page back)", () => this.focus.enter(this.buttons.full), "wb-full-button"),
       back: button("← Back to the page", "Back to the page (Esc)", () => this.focus.leave(), "wb-back"),
-      whole: button("⤢", "Hide the browser's own frame too", () => this.focus.toggleWhole(), "wb-whole"),
+      browserFull: button("⤢", "Hide the browser's own frame too", () => this.focus.toggleBrowserFull(), "wb-browser-full"),
     };
     const examples = setting.examples.length > 1 ? [button("Examples", "Open another of the page's blueprints here", () => this.toggleExamples(), "wb-examples-button")] : [];
     // Under fingers, which scroll the page over a canvas in it, the canvas is worked on on the whole window: the way there is over it.
@@ -172,7 +172,7 @@ export class Workbench implements Bench {
       button("Link", "Copy a link to the blueprint as it is now", () => void this.share()),
       this.buttons.reset,
       button("?", "How to use it", () => this.toggleHelp(), "wb-help-button"),
-      this.buttons.whole,
+      this.buttons.browserFull,
       this.buttons.full,
     );
     // Marked a bench, so the site's prompt, which takes a letter typed anywhere, leaves the keys pressed here to it. The line
@@ -522,8 +522,8 @@ export class Workbench implements Bench {
     const { open } = this.focus;
     this.buttons.back.hidden = !open;
     this.buttons.full.hidden = open;
-    this.buttons.whole.hidden = !open || !this.focus.wholeOffered;
-    this.buttons.whole.setAttribute("aria-pressed", String(this.focus.whole));
+    this.buttons.browserFull.hidden = !open || !this.focus.browserFullOffered;
+    this.buttons.browserFull.setAttribute("aria-pressed", String(this.focus.browserFull));
     this.showSigns();
   }
 

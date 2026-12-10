@@ -131,7 +131,7 @@ export class LcarsConsole implements Bench {
   private readonly status = el("p", { class: "lc-status", "aria-live": "polite" });
   private readonly query: QueryView;
   private readonly board: BoardView;
-  private readonly keys: Record<"examples" | "undo" | "redo" | "reset" | "tidy" | "flow" | "full" | "back" | "whole", HTMLButtonElement>;
+  private readonly keys: Record<"examples" | "undo" | "redo" | "reset" | "tidy" | "flow" | "full" | "back" | "browserFull", HTMLButtonElement>;
   /** The display given the whole window, and given back. */
   private readonly focus: FocusMode;
   /** The panel open over the display, if one is — the page's examples, the text, the help — one at a time. */
@@ -171,7 +171,7 @@ export class LcarsConsole implements Bench {
       flow: key("flow", "Flow", "What flows along the conduits, seen flowing: pressed, it rests", () => this.toggleFlow()),
       full: key("full", "Full display", "Give the display the whole window (Esc gives the page back)", () => this.focus.enter(this.keys.full)),
       back: key("back", "← Back to the page", "Back to the page (Esc)", () => this.focus.leave()),
-      whole: key("whole", "⤢ Whole screen", "Hide the browser's own frame too", () => this.focus.toggleWhole()),
+      browserFull: key("browser-full", "⤢ Whole screen", "Hide the browser's own frame too", () => this.focus.toggleBrowserFull()),
     };
     const several = setting.examples.length > 1;
     const flip = (name: string, label: string, title: string, by: number) => {
@@ -194,7 +194,7 @@ export class LcarsConsole implements Bench {
       key("link", "Link", "Copy a link to the blueprint as it is now", () => void this.share()),
       key("help", "Help", "How this display is worked", () => this.toggleHelp()),
       this.keys.flow,
-      this.keys.whole,
+      this.keys.browserFull,
       this.keys.full,
       this.fill,
     );
@@ -816,8 +816,8 @@ export class LcarsConsole implements Bench {
     const { open } = this.focus;
     this.keys.back.hidden = !open;
     this.keys.full.hidden = open;
-    this.keys.whole.hidden = !open || !this.focus.wholeOffered;
-    this.keys.whole.setAttribute("aria-pressed", String(this.focus.whole));
+    this.keys.browserFull.hidden = !open || !this.focus.browserFullOffered;
+    this.keys.browserFull.setAttribute("aria-pressed", String(this.focus.browserFull));
   }
 
   private listen(): void {

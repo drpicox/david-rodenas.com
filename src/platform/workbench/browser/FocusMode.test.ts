@@ -2,8 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Focused, FocusMode } from "./FocusMode";
 
-/** A page as the site writes one, a bench in a place on it, and focus mode for the bench; and what the bench is asked, and told. */
-function onAPage(more: Partial<Focused> = {}) {
+/** A page as the site writes one, a bench in a place on it, and focus mode for the bench — as this load of the page makes it, or another; and what the bench is asked, and told. */
+function onAPage(more: Partial<Focused> = {}, Made: typeof FocusMode = FocusMode) {
   document.title = "Blueprints — David Rodenas";
   document.body.innerHTML = `
     <header class="site-header"><a href="/">Home</a></header>
@@ -19,7 +19,7 @@ function onAPage(more: Partial<Focused> = {}) {
     changed: () => told.push("changed"),
     ...more,
   };
-  const focus = new FocusMode(bench, hands);
+  const focus = new Made(bench, hands);
   modes.push(focus);
   const button = bench.querySelector<HTMLButtonElement>(".full")!;
   return { focus, bench, button, told, host: bench.parentElement!, canvas: bench.querySelector<HTMLElement>(".canvas")! };
@@ -28,7 +28,36 @@ function onAPage(more: Partial<Focused> = {}) {
 const modes: FocusMode[] = [];
 /** The browser gone back, or forth, in its history: told once it has, as a page is. */
 const travelled = () => new Promise<void>((resolve) => window.addEventListener("popstate", () => setTimeout(resolve, 0), { once: true }));
-const escape = (target: Element) => target.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+const escape = (target: Element, more: KeyboardEventInit = {}) => target.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, ...more }));
+/** Focus mode as a page loaded anew makes it: the code that writes its steps starts again, and the browser's history keeps what the load before wrote. */
+const loadedAgain = async () => {
+  vi.resetModules();
+  return (await import("./FocusMode")).FocusMode;
+};
+/** The browser's own full screen, where a browser has one, given to whatever asks for it and taken back; and whether Escape is held for the page there. */
+function aBrowserWithFullScreen(bench: HTMLElement) {
+  let whole: Element | null = null;
+  const keys = { lock: vi.fn(async () => {}), unlock: vi.fn() };
+  Object.defineProperty(document, "fullscreenEnabled", { configurable: true, get: () => true });
+  Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => whole });
+  const exit = vi.fn(async () => void (whole = null));
+  Object.defineProperty(document, "exitFullscreen", { configurable: true, value: exit });
+  Object.defineProperty(navigator, "keyboard", { configurable: true, value: keys });
+  bench.requestFullscreen = async () => void (whole = bench);
+  return {
+    exit,
+    keys,
+    /** Given back by the browser itself, as a held Escape or its own button does. */
+    givenBack: () => {
+      whole = null;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    },
+    gone: () => {
+      for (const name of ["fullscreenEnabled", "fullscreenElement", "exitFullscreen"]) Reflect.deleteProperty(document, name);
+      Reflect.deleteProperty(navigator, "keyboard");
+    },
+  };
+}
 
 beforeEach(() => window.history.replaceState(null, "", "/projects/blueprints/#nights"));
 afterEach(() => {
@@ -136,8 +165,9 @@ describe("focus mode: the whole window, to work on a blueprint", () => {
     expect(focus.open, "the browser's Back").toBe(false);
   });
 
-  it("comes back on the browser's Forward, as any step of its history does", async () => {
+  it("comes back on the browser's Forward, as any step of its history does, and left again gives the keyboard back to the button that first opened it", async () => {
     const { focus, button } = onAPage();
+    button.focus();
     focus.enter(button);
     const back = travelled();
     focus.leave();
@@ -149,6 +179,36 @@ describe("focus mode: the whole window, to work on a blueprint", () => {
     const again = travelled();
     focus.leave();
     await again;
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("still leaves by its way out once the page has been loaded again while it was open, a reload or a phone bringing back a tab it had put away: the step the browser keeps from the load before is not taken for its own", async () => {
+    const before = onAPage({}, await loadedAgain());
+    before.focus.enter(before.button);
+    before.focus.stop();
+    const { focus, bench, button } = onAPage({}, await loadedAgain());
+    focus.enter(button);
+    const back = travelled();
+    focus.leave();
+    await back;
+    expect([focus.open, bench.classList.contains("full"), document.title]).toEqual([false, false, "Blueprints — David Rodenas"]);
+  });
+
+  it("leaves wherever the browser goes back to on its way out, though the step there says it is focus mode's own", async () => {
+    const { focus, bench, button } = onAPage();
+    focus.enter(button);
+    const own = window.history.state as unknown;
+    let moved = travelled();
+    focus.leave();
+    await moved;
+    window.history.replaceState(own, "");
+    moved = travelled();
+    window.history.forward();
+    await moved;
+    moved = travelled();
+    focus.leave();
+    await moved;
+    expect([focus.open, bench.classList.contains("full")]).toEqual([false, false]);
   });
 
   it("leaves on Escape only once the bench has nothing left to let go of: each Escape before lets go of one thing", async () => {
@@ -231,61 +291,150 @@ describe("focus mode: the whole window, to work on a blueprint", () => {
     expect([window.location.hash, read]).toEqual(["#one-season-year-by-year", ["#one-season-year-by-year"]]);
   });
 
-  it("offers the browser's own full screen inside it where the browser has one, and giving that back leaves the reader in focus mode", () => {
+  it("offers the browser's own full screen inside it where the browser has one, and giving that back leaves the reader in focus mode", async () => {
     const { focus, bench, button, told } = onAPage();
-    expect(focus.wholeOffered, "a browser that has none: an iPhone, or this one").toBe(false);
-    let whole: Element | null = null;
-    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, get: () => true });
-    Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => whole });
+    expect(focus.browserFullOffered, "a browser that has none: an iPhone, or this one").toBe(false);
+    const browser = aBrowserWithFullScreen(bench);
     try {
-      const asked = vi.fn(async () => void (whole = bench));
-      bench.requestFullscreen = asked;
+      const asked = vi.spyOn(bench, "requestFullscreen");
       focus.enter(button);
-      expect(focus.wholeOffered).toBe(true);
-      focus.toggleWhole();
+      expect(focus.browserFullOffered).toBe(true);
+      focus.toggleBrowserFull();
+      await Promise.resolve();
       expect(asked).toHaveBeenCalledWith({ navigationUI: "hide" });
-      expect(focus.whole).toBe(true);
-      whole = null;
+      expect(focus.browserFull).toBe(true);
       told.length = 0;
-      document.dispatchEvent(new Event("fullscreenchange"));
-      expect([focus.open, focus.whole, told]).toEqual([true, false, ["changed"]]);
+      browser.givenBack();
+      expect([focus.open, focus.browserFull, told]).toEqual([true, false, ["changed"]]);
     } finally {
-      Reflect.deleteProperty(document, "fullscreenEnabled");
-      Reflect.deleteProperty(document, "fullscreenElement");
+      browser.gone();
     }
   });
 
   it("gives back the browser's own full screen on Escape before the window, once the bench has nothing left to let go of: one level at a time", async () => {
     const { focus, bench, button, canvas } = onAPage();
-    let whole: Element | null = null;
-    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, get: () => true });
-    Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => whole });
-    const exit = vi.fn(async () => {
-      whole = null;
-    });
-    Object.defineProperty(document, "exitFullscreen", { configurable: true, value: exit });
+    const browser = aBrowserWithFullScreen(bench);
     try {
-      bench.requestFullscreen = async () => void (whole = bench);
       focus.enter(button);
-      focus.toggleWhole();
+      focus.toggleBrowserFull();
       await Promise.resolve();
-      expect(focus.whole).toBe(true);
+      expect(focus.browserFull).toBe(true);
       escape(canvas);
-      expect([exit.mock.calls.length, focus.whole, focus.open]).toEqual([1, false, true]);
+      expect([browser.exit.mock.calls.length, focus.browserFull, focus.open]).toEqual([1, false, true]);
       const back = travelled();
       escape(canvas);
       await back;
       expect(focus.open).toBe(false);
     } finally {
-      for (const name of ["fullscreenEnabled", "fullscreenElement", "exitFullscreen"]) Reflect.deleteProperty(document, name);
+      browser.gone();
     }
   });
 
-  it("gives everything back, going nowhere in the browser's history, when the bench is taken off the page", () => {
+  it("keeps Escape for the page on the browser's own full screen, and hands it back to the browser once that is given back, however it is", async () => {
+    const { focus, bench, button } = onAPage();
+    const browser = aBrowserWithFullScreen(bench);
+    try {
+      focus.enter(button);
+      focus.toggleBrowserFull();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(browser.keys.lock).toHaveBeenCalledWith(["Escape"]);
+      expect(browser.keys.unlock).not.toHaveBeenCalled();
+      browser.givenBack();
+      expect(browser.keys.unlock).toHaveBeenCalledTimes(1);
+    } finally {
+      browser.gone();
+    }
+  });
+
+  it("gives the browser's own full screen back as it is left by its way out, or by the browser's Back: the bench is not left drawn for the page on a screen of its own", async () => {
+    const { focus, bench, button } = onAPage();
+    const browser = aBrowserWithFullScreen(bench);
+    try {
+      focus.enter(button);
+      focus.toggleBrowserFull();
+      await Promise.resolve();
+      let back = travelled();
+      focus.leave();
+      await back;
+      expect([browser.exit.mock.calls.length, focus.browserFull, document.fullscreenElement]).toEqual([1, false, null]);
+      focus.enter(button);
+      focus.toggleBrowserFull();
+      await Promise.resolve();
+      back = travelled();
+      window.history.back();
+      await back;
+      expect([browser.exit.mock.calls.length, document.fullscreenElement]).toEqual([2, null]);
+    } finally {
+      browser.gone();
+    }
+  });
+
+  it("is not left by an Escape held down, nor is the browser's own full screen given back by one: a held Escape lets go of what the bench holds, and the last two levels take a press of their own", async () => {
+    const back = vi.spyOn(window.history, "back");
+    let held = 1;
+    const { focus, bench, button, canvas } = onAPage({ dismiss: () => (held > 0 ? ((held -= 1), true) : false) });
+    const browser = aBrowserWithFullScreen(bench);
+    try {
+      focus.enter(button);
+      focus.toggleBrowserFull();
+      await Promise.resolve();
+      for (let count = 0; count < 5; count += 1) escape(canvas, { repeat: true });
+      expect([held, focus.open, focus.browserFull, browser.exit.mock.calls.length, back.mock.calls.length]).toEqual([0, true, true, 0, 0]);
+      escape(canvas);
+      expect([focus.open, focus.browserFull]).toEqual([true, false]);
+    } finally {
+      browser.gone();
+    }
+  });
+
+  it("brings the button the reader pressed back into a window shorter than the one it was pressed in, a phone turned: as far down this one as it stood down that one", async () => {
+    const tall = Object.getOwnPropertyDescriptor(window, "innerHeight")!;
+    let room = 844;
+    Object.defineProperty(window, "innerHeight", { configurable: true, get: () => room });
+    try {
+      const { focus, button } = onAPage();
+      let scrolled = 0;
+      vi.spyOn(window, "scrollBy").mockImplementation(((_x: number, y: number) => void (scrolled += y)) as typeof window.scrollBy);
+      vi.spyOn(button, "getBoundingClientRect").mockImplementation(() => new DOMRect(0, 540 - scrolled, 120, 44));
+      focus.enter(button);
+      room = 390;
+      const back = travelled();
+      focus.leave();
+      await back;
+      expect(button.getBoundingClientRect().top).toBe(Math.round((540 * 390) / 844));
+      room = 844;
+      focus.enter(button);
+      const again = travelled();
+      focus.leave();
+      await again;
+      expect(button.getBoundingClientRect().top, "a window as tall as it was: where it stood").toBe(Math.round((540 * 390) / 844));
+    } finally {
+      Object.defineProperty(window, "innerHeight", tall);
+    }
+  });
+
+  it("leaves a tab named meanwhile by something else as it was named", async () => {
+    const { focus, button } = onAPage();
+    focus.enter(button);
+    document.title = "Changes — David Rodenas";
+    const back = travelled();
+    focus.leave();
+    await back;
+    expect(document.title).toBe("Changes — David Rodenas");
+  });
+
+  it("gives everything back, going nowhere in the browser's history, when the bench is taken off the page, and leaves the keyboard and the page where they are: the page is going elsewhere", () => {
     const { focus, bench, button } = onAPage();
     const back = vi.spyOn(window.history, "back");
+    const scrolled = vi.spyOn(window, "scrollBy");
+    let above = 0;
+    vi.spyOn(button, "getBoundingClientRect").mockImplementation(() => new DOMRect(0, 300 + above, 100, 30));
+    button.focus();
     focus.enter(button);
+    above = 200;
     focus.stop();
     expect([focus.open, bench.classList.contains("full"), document.querySelectorAll("[inert]").length, document.title, back.mock.calls.length]).toEqual([false, false, 0, "Blueprints — David Rodenas", 0]);
+    expect([document.activeElement === button, scrolled.mock.calls.length]).toEqual([false, 0]);
   });
 });

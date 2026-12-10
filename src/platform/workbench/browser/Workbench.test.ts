@@ -765,7 +765,7 @@ describe("the whole window, to work on it", () => {
 
   it("offers to hide the browser's own frame as well where the browser can, and only there", () => {
     const { element } = bench([NIGHTS]);
-    const whole = element.querySelector<HTMLButtonElement>(".wb-whole")!;
+    const whole = element.querySelector<HTMLButtonElement>(".wb-browser-full")!;
     element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
     expect(whole.hidden, "a browser that cannot: an iPhone, or this one").toBe(true);
     Object.defineProperty(document, "fullscreenEnabled", { configurable: true, get: () => true });
@@ -775,7 +775,7 @@ describe("the whole window, to work on it", () => {
       const { element: another } = bench([NIGHTS]);
       another.requestFullscreen = asked;
       another.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
-      const offered = another.querySelector<HTMLButtonElement>(".wb-whole")!;
+      const offered = another.querySelector<HTMLButtonElement>(".wb-browser-full")!;
       expect([offered.hidden, offered.textContent]).toEqual([false, "⤢"]);
       offered.click();
       expect(asked).toHaveBeenCalledTimes(1);

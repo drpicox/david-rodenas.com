@@ -400,7 +400,7 @@
 .app .lcars .lc-key-flow { --lc-key: var(--lc-ice); }
 .app .lcars .lc-key-full { --lc-key: var(--lc-orange); min-height: 2.8rem; }
 .app .lcars .lc-key-back { --lc-key: var(--lc-orange); min-height: 2.8rem; }
-.app .lcars .lc-key-whole { --lc-key: var(--lc-ice); }
+.app .lcars .lc-key-browser-full { --lc-key: var(--lc-ice); }
 
 /* A pad that is not there now — the way out in the page, the way in on the whole window — is not drawn at all. */
 .app .lcars .lc-key[hidden] {
