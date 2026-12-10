@@ -29,8 +29,11 @@ deleted: the site, the markdown, the shell over it, the page, the terminal, the
 navigation between pages.
 
 `src/features/` is one folder each. A feature owns all of itself — its rules,
-its commands, its screen, its storage — so that deleting the feature is
-deleting the folder and its line in `allFeatures.ts`.
+its commands, its screen, its storage, its stylesheet — so that deleting the
+feature is deleting the folder, its line in `allFeatures.ts` and its lines in
+`src/styles.css`, which lists every stylesheet in the order of the cascade
+and is the only one code imports: `vite.config.ts` loads the features in
+node, and its loader stops at a stylesheet (`DECISIONS.md` says more).
 
 **The thick arrow only points one way.** The frame never imports a feature. If
 it did, you could not read the frame without knowing what a *theme* or a *sky*
@@ -312,6 +315,7 @@ features read them back off the root. Nothing else in the frame knows what
 | `src/platform` never imports `src/features` | `architecture.test.ts` |
 | Nothing reachable from `renderDocument` touches the DOM | `architecture.test.ts` |
 | Every feature folder is installed in `allFeatures` | `architecture.test.ts` |
+| No code but `main.ts` imports a stylesheet, and `styles.css` reaches each one once | `architecture.test.ts` |
 | Every feature folder is drawn in this file | `architecture.test.ts` |
 
 The last one is why these diagrams should still be right when you read them: a
@@ -382,7 +386,10 @@ it and what leaves it (`faceOf`), and what flows along each conduit, in
 step with the rest (`flowOf`). It is worked by pressing pads, by running a
 conduit from a module's port onto another module — which input takes it is
 the display's to work out, or to ask (`joinsOf`) — and by carrying a
-module to another row of its column (`withRow`). The mount,
+module to another row of its column (`withRow`). It draws the frame's own
+board and panels, which its stylesheets restyle as black glass by the
+frame's class names and the blueprints' colours, an agreement no import
+states and `skinContract.test.ts` holds. The mount,
 the address, the examples, an agent's blueprint and what the reader's
 browser keeps are the same for both. So are three promises to the page around
 them, which no import states and `benchContract.test.ts` holds of both. A

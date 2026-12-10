@@ -150,9 +150,20 @@ The top level says what this is: a frame, and the features standing in it.
   feature.** `world/`, `theme/`, `sky/`, `technical-debt/`,
   `developer-meetings/`, `headline/`, `air-quality/`, `weather/`, `sea/`, `barcelona-series/`, `next-word/`,
   `rocket/`, `packages/`, `fish-market/`, `lagoon/`, `maze/`, `first-network/`, `fibergochi/`, `portfolio/`, `architecture/`, `adventure/`, `post-tests/`, `thesis-results/`, `step-names/`, `bowling-kata/`, `tests-as-examples/`, `gherkin-genie/`, `small-steps/`, `guess-the-rule/`, `writings/`, `recipes/`, `lcars/`, `search/`. A feature owns everything about itself: its rules,
-  its commands, its screen, its storage.
+  its commands, its screen, its storage, its stylesheet.
 - `src/main.ts` — the composition root, and the only file allowed to know
   about more than one feature at a time.
+- `src/styles.css` — the list of the stylesheets, as `allFeatures.ts` is of
+  the features: an `@import` each, in the order of the cascade, and no rule
+  of its own. Each stylesheet stands beside the code that writes what it
+  styles: a feature's in its folder, named after it
+  (`features/search/search.css`), a part beside its part
+  (`features/lcars/browser/QueryView.css`, which `lcars.css` names), the
+  frame's in the box that writes the markup (`platform/page/page.css`,
+  `platform/workbench/browser/workbench.css`). A box whose rules had
+  another's between them in the cascade stands in the list more than once. Deleting a
+  feature is deleting its folder, its line in `allFeatures.ts` and its lines
+  here.
 - `content/` — the site, in markdown. A file is a page is a URL.
 - `public/data/` — the open data the features keep, one file a station, one
   line a year. Written by `npm run data`, never by hand.
@@ -262,6 +273,14 @@ talk to each other.
 - **A feature must load in node.** The build loads every feature for its
   stills and a tool loads them for their sources, so a feature never imports
   the browser's copy of the site: a program is handed it (`Surroundings`).
+- **Only `main.ts` imports a stylesheet, and only the list.**
+  `vite.config.ts` loads every feature in node, and Vite's loader of that
+  file stops at a stylesheet anywhere in what it loads; dev, the build, the
+  tests and the hooks stop with it. `architecture.test.ts` holds that, that
+  every stylesheet is reached from `src/styles.css` once, and that the list
+  holds no rule. Nothing else reads a stylesheet, so what one agrees on with
+  the code it styles is held by a test that runs both, as the LCARS
+  display's look is (`features/lcars/browser/skinContract.test.ts`).
 - A test asserts a claim about the world, not the shape of the code. When a
   test fails, first ask whether the claim was wrong — twice tonight it was.
 - **No dependency that is not a requirement.** `eclipsi26` and `heatwave` ship

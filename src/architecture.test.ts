@@ -1,13 +1,15 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { boxCycles } from "./features/architecture/boxCycles";
 import { COMPOSITION } from "./features/architecture/COMPOSITION";
+import { importsOf as importsWrittenIn } from "./features/architecture/importsOf";
 import { readGraph } from "./features/architecture/readGraph";
 import { readHistory } from "./features/architecture/readHistory";
 import { readSources } from "./features/architecture/readSources";
 import { type Shape, shapeOf } from "./features/architecture/shapeOf";
 import { snapshotOf } from "./features/architecture/snapshotOf";
+import { sourceFileOf } from "./features/architecture/sourceFileOf";
 import { stronglyConnectedOf } from "./features/architecture/stronglyConnectedOf";
 import { unheldCouplingsOf } from "./features/architecture/unheldCouplingsOf";
 import { valueExportsOf } from "./features/architecture/valueExportsOf";
@@ -198,5 +200,89 @@ describe("the contracts no import states", () => {
       .map(({ a, b }) => `${a} ~ ${b}`)
       .filter((pair) => !HELD_BY_THE_COMPILER.includes(pair));
     expect(unheld, "write a test that imports both, and says what they agree on").toEqual([]);
+  });
+});
+
+/**
+ * Each stylesheet stands beside the code that writes what it styles, and
+ * src/styles.css lists them in the order of the cascade, as allFeatures.ts
+ * lists the features. Code cannot import one of its own: vite.config.ts loads
+ * every feature in node to draw its still, and Vite's loader of that file
+ * stops at a stylesheet anywhere in what it loads, and with it dev, the
+ * build, these tests and the hooks; code the config does not load could, and
+ * would put its rules where the list's order does not reach.
+ * And nothing else reads a stylesheet — the compiler, the graph and the
+ * history read TypeScript, and the build drops an import it cannot place
+ * with no more than a warning — so what the list promises is held here.
+ */
+describe("the stylesheets", () => {
+  const LIST = "styles.css";
+  const walk = (directory: string): string[] =>
+    readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+      const path = join(directory, entry.name);
+      if (entry.isDirectory()) return walk(path);
+      return entry.name.endsWith(".css") ? [relative(SRC, path)] : [];
+    });
+  const stylesheets = walk(SRC).sort();
+
+  /**
+   * What a stylesheet names, read as the build reads it: an import counts
+   * only before the first rule, and one after it is dropped. What follows the
+   * imports is the stylesheet's own.
+   */
+  function namedBy(sheet: string): { imports: string[]; late: string[]; own: string } {
+    let rest = readFileSync(join(SRC, sheet), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const imports: string[] = [];
+    const IMPORT = /^\s*@import\s+(?:url\(\s*)?["']([^"']+)["']\s*\)?[^;]*;/;
+    for (let found = IMPORT.exec(rest); found; found = IMPORT.exec(rest)) {
+      imports.push(found[1] ?? "");
+      rest = rest.slice(found[0].length);
+    }
+    const late = [...rest.matchAll(/@import\s+(?:url\(\s*)?["']([^"']+)["']/g)].map((found) => found[1] ?? "");
+    return { imports, late, own: rest.trim() };
+  }
+
+  /** Every stylesheet the build reaches from one, as often as it reaches it, what it is sent to and is not there, and what it does not read. */
+  function reachedFrom(start: string): { reached: string[]; missing: string[]; late: string[] } {
+    const reached: string[] = [];
+    const missing: string[] = [];
+    const late: string[] = [];
+    const visit = (sheet: string): void => {
+      const named = namedBy(sheet);
+      late.push(...named.late.map((specifier) => `${sheet}: ${specifier}`));
+      for (const specifier of named.imports) {
+        const target = join(dirname(sheet), specifier);
+        if (!existsSync(join(SRC, target))) {
+          missing.push(`${sheet}: ${specifier}`);
+          continue;
+        }
+        const again = reached.includes(target);
+        reached.push(target);
+        if (!again) visit(target);
+      }
+    };
+    visit(start);
+    return { reached, missing, late };
+  }
+
+  it("are imported by no code but main.ts, which imports their list", () => {
+    const importing = every
+      .filter((source) => source.path !== "main.ts")
+      .filter((source) => importsWrittenIn(sourceFileOf(source.text)).some(({ specifier }) => /\.css($|\?)/.test(specifier)))
+      .map((source) => source.path);
+    expect(importing).toEqual([]);
+    expect(importsWrittenIn(sourceFileOf(textOf.get("main.ts") ?? "")).map(({ specifier }) => specifier)).toContain(`./${LIST}`);
+  });
+
+  it("are each reached from the list once, through imports the build reads, and none is forgotten", () => {
+    const { reached, missing, late } = reachedFrom(LIST);
+    const twice = reached.filter((sheet, at) => reached.indexOf(sheet) !== at);
+    const forgotten = stylesheets.filter((sheet) => sheet !== LIST && !reached.includes(sheet));
+    expect({ missing, late, twice, forgotten }).toEqual({ missing: [], late: [], twice: [], forgotten: [] });
+    expect(reached.length).toBeGreaterThan(5);
+  });
+
+  it("are listed in src/styles.css and never written there: a rule belongs beside what it styles", () => {
+    expect(namedBy(LIST).own).toBe("");
   });
 });

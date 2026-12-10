@@ -7,6 +7,48 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### The stylesheets stand beside what they style, and one list names them (10 December 2026)
+The site's look was one file, `src/styles.css`, 8,872 lines that belonged to
+no box, changed in a third of the commits, and read by no check: deleting a
+feature's folder left its rules behind, 1,775 of them for the LCARS display
+alone. A bundler's way is to import a stylesheet from the code it styles,
+and here that cannot be done: `vite.config.ts` loads every feature in node,
+some six hundred files of `src/`, to draw the stills and write `llms.txt`,
+and Vite's loader of the config, which bundles it with esbuild, stops at a
+stylesheet anywhere in what it loads ("Cannot import … into a JavaScript
+file without an output path configured"). Dev, the build, the tests, the
+hooks and most of the tools load that config, and all of them would stop. So the
+composition names the stylesheets: `src/styles.css` is a list of `@import`s,
+as `allFeatures.ts` is of the features; `main.ts` imports it, the page links
+it, and the build makes of it the one stylesheet in the head it always was,
+so a page is styled before any script runs. Each stylesheet stands beside
+the code that writes what it styles, and removing a feature is removing its
+folder and its lines in both lists.
+
+The list's order is the cascade's, kept exactly as the one file had it, so
+the build made the same stylesheet byte for byte: of two rules as specific
+as each other the later wins, and reordering them was not this change. A
+box whose rules had another's between them stands in the list more than
+once — the page before and after the programs, the rocket and its map of
+the stars, the architecture page and its page of changes. A section that
+styles more than one box stayed whole, with the box it is mostly about: the
+open data's figures, which the air quality and the weather share, in
+`platform/charts`; the frame of every program, which still holds a few
+rules of the technical debt's and the meetings'; the fish market's board,
+which the lagoon's leans on; the look of a form in a program, in the
+adventure's. Taking those apart moves rules in the cascade, and is for when
+the pages are looked at.
+
+The build could gather each feature's stylesheet by a name agreed on, so
+that deleting a folder needed no line anywhere; that would put the order of
+the cascade in a convention and the gathering in `vite.config.ts`, which no
+test covers, while a line left behind, or one never written, already fails
+the tests. `architecture.test.ts` holds that no code but `main.ts` imports a
+stylesheet, that each is reached from the list once through imports the
+build reads, and that the list holds no rule; `skinContract.test.ts` holds
+that the LCARS display restyles only classes of the frame it shows, and
+gives again every colour the blueprints give.
+
 ### Chrome is started one way, and a change is looked at in it (10 December 2026)
 A change a reader sees is looked at before it is committed, and the Chrome
 extension cannot show it: its tab is hidden, so timers crawl,
