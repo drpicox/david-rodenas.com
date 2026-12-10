@@ -674,6 +674,12 @@ one editor, from its Examples menu or from a link on the page that names
 one; the still still draws the first and writes out the text of every one,
 so all of them are in the HTML and the content test still runs every one.
 
+### The site is personal, not a CV (27 September 2026)
+There is no `work/` folder, and no pages of case studies from industry: they
+were published under it once, and David took them out the same day. A
+credential, when there is one, is said in words on a page where it has
+context, never as a badge on the home.
+
 ### Trials, weighed with GoatCounter events (27 September 2026)
 A flag can be a trial: on for a share of readers, drawn once for each and kept
 in their browser, so the site they see does not change under them on a
@@ -756,8 +762,9 @@ ground as well.
 ### The first published version says three things, and keeps what was alive
 The book, the essays, and what the mark in the header is. The five platforms
 and the method underneath them came out: written as a list, they read as a CV,
-and this is not a CV. They come back when each has a page of its own that is
-worth reading, under `work/`, one file at a time.
+and this is not a CV. Brought back once, a page each under `work/`, they went
+again the same day, for the same reason (see *The site is personal, not a
+CV*).
 
 What the 2025 site had that existed nowhere else stays: the Bowling Game Kata
 with its slides, and the two simulators, rewritten without React or a chart
@@ -786,7 +793,15 @@ needs a reason written here**, as a dependency does. `kata/` went to
 `teaching/`; `simulators/`, `worlds/` and `open-data/` to `projects/`, each
 leaving its old address behind as a redirect (`was:`). `content.test.ts`
 refuses two pages in a directory with the same order, and a directory page
-that does not name every page it holds.
+that does not name every page it holds; and a directory at the top that is
+not named here.
+
+**`craft/`, 35** (2026-09-27): how David works, as a manifesto — in the code,
+with others and behind it — each line where it runs on this site or with the
+essays where he argued it: the kata replayed commit by commit, the tests of an
+essay run against a dispatcher, a post that is its own test. It is none of an
+essay, a project or a course, though it stands some of those in it by links,
+so it has a directory of its own, between the two bands.
 
 **The home lists the root too.** It used to print nothing, since its
 directory was the navigation; but the navigation only has names, and a

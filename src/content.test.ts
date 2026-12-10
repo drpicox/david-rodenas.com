@@ -15,6 +15,7 @@ import { blueprintKitOf } from "./platform/plugin/blueprintKitOf";
 import { stillsOf } from "./platform/plugin/stillsOf";
 
 const CONTENT = new URL("../content", import.meta.url).pathname;
+const DECISIONS = new URL("../DECISIONS.md", import.meta.url).pathname;
 
 function sourcesIn(directory: string): { file: string; markdown: string }[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -52,6 +53,14 @@ describe("the content", () => {
       directory.parent === null ? [] : site.childrenOf(directory.route).filter((child) => !directory.body.includes(`](${child.route})`)).map((child) => `${directory.route} → ${child.route}`),
     );
     expect(unnamed).toEqual([]);
+  });
+
+  // The header prints the root, so a directory there is a word every reader meets on every page: DECISIONS.md says a new one needs a reason written there, as a dependency does.
+  it("names every directory at the top of the site in DECISIONS.md, where the reason for it is written", () => {
+    const decided = readFileSync(DECISIONS, "utf8");
+    const top = readdirSync(CONTENT, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => `${entry.name}/`);
+    expect(top.length).toBeGreaterThan(1);
+    expect(top.filter((directory) => !decided.includes(`\`${directory}\``))).toEqual([]);
   });
 });
 
