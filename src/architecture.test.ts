@@ -224,6 +224,14 @@ describe("the stylesheets", () => {
       return entry.name.endsWith(".css") ? [relative(SRC, path)] : [];
     });
   const stylesheets = walk(SRC).sort();
+  /** A stylesheet as the build reads it, without its comments, which name classes and imports too. */
+  const cssOf = (sheet: string) => readFileSync(join(SRC, sheet), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  /** The folder of src/platform, or the feature, a file belongs to; the list belongs to neither. */
+  const boxOf = (path: string) => /^(?:features|platform)\/[^/]+/.exec(path)?.[0] ?? path;
+  const cssImportsOf = (text: string) =>
+    importsWrittenIn(sourceFileOf(text))
+      .map(({ specifier }) => specifier)
+      .filter((specifier) => /\.css($|\?)/.test(specifier));
 
   /**
    * What a stylesheet names, read as the build reads it: an import counts
@@ -231,7 +239,7 @@ describe("the stylesheets", () => {
    * imports is the stylesheet's own.
    */
   function namedBy(sheet: string): { imports: string[]; late: string[]; own: string } {
-    let rest = readFileSync(join(SRC, sheet), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    let rest = cssOf(sheet);
     const imports: string[] = [];
     const IMPORT = /^\s*@import\s+(?:url\(\s*)?["']([^"']+)["']\s*\)?[^;]*;/;
     for (let found = IMPORT.exec(rest); found; found = IMPORT.exec(rest)) {
@@ -242,16 +250,18 @@ describe("the stylesheets", () => {
     return { imports, late, own: rest.trim() };
   }
 
-  /** Every stylesheet the build reaches from one, as often as it reaches it, what it is sent to and is not there, and what it does not read. */
-  function reachedFrom(start: string): { reached: string[]; missing: string[]; late: string[] } {
+  /** Every stylesheet the build reaches from one, as often as it reaches it, what it is sent to and is not there, what it does not read, and what a box's stylesheet names of another box. */
+  function reachedFrom(start: string): { reached: string[]; missing: string[]; late: string[]; across: string[] } {
     const reached: string[] = [];
     const missing: string[] = [];
     const late: string[] = [];
+    const across: string[] = [];
     const visit = (sheet: string): void => {
       const named = namedBy(sheet);
       late.push(...named.late.map((specifier) => `${sheet}: ${specifier}`));
       for (const specifier of named.imports) {
         const target = join(dirname(sheet), specifier);
+        if (sheet !== start && boxOf(target) !== boxOf(sheet)) across.push(`${sheet}: ${specifier}`);
         if (!existsSync(join(SRC, target))) {
           missing.push(`${sheet}: ${specifier}`);
           continue;
@@ -262,27 +272,29 @@ describe("the stylesheets", () => {
       }
     };
     visit(start);
-    return { reached, missing, late };
+    return { reached, missing, late, across };
   }
 
-  it("are imported by no code but main.ts, which imports their list", () => {
-    const importing = every
-      .filter((source) => source.path !== "main.ts")
-      .filter((source) => importsWrittenIn(sourceFileOf(source.text)).some(({ specifier }) => /\.css($|\?)/.test(specifier)))
-      .map((source) => source.path);
-    expect(importing).toEqual([]);
-    expect(importsWrittenIn(sourceFileOf(textOf.get("main.ts") ?? "")).map(({ specifier }) => specifier)).toContain(`./${LIST}`);
+  it("are imported by no code but main.ts, which imports their list and nothing else", () => {
+    const importing = every.filter((source) => source.path !== "main.ts" && cssImportsOf(source.text).length > 0).map((source) => source.path);
+    expect(importing, "no code imports a stylesheet: list it in src/styles.css, where the cascade needs it").toEqual([]);
+    expect(cssImportsOf(textOf.get("main.ts") ?? ""), "main.ts imports the list alone: a stylesheet it imported besides would stand where the list's order does not reach").toEqual([`./${LIST}`]);
   });
 
   it("are each reached from the list once, through imports the build reads, and none is forgotten", () => {
     const { reached, missing, late } = reachedFrom(LIST);
     const twice = reached.filter((sheet, at) => reached.indexOf(sheet) !== at);
     const forgotten = stylesheets.filter((sheet) => sheet !== LIST && !reached.includes(sheet));
-    expect({ missing, late, twice, forgotten }).toEqual({ missing: [], late: [], twice: [], forgotten: [] });
+    expect({ missing, late, twice, forgotten }, "list each stylesheet once, in src/styles.css or in the stylesheet of its own box, with its @import before any rule").toEqual({ missing: [], late: [], twice: [], forgotten: [] });
     expect(reached.length).toBeGreaterThan(5);
   });
 
+  // Deleting a box deletes its stylesheets, and a stylesheet of another box it named would go with them.
+  it("are named across boxes by the list alone: a box's stylesheet imports its own parts and nothing else", () => {
+    expect(reachedFrom(LIST).across, "list the other box's stylesheet in src/styles.css instead").toEqual([]);
+  });
+
   it("are listed in src/styles.css and never written there: a rule belongs beside what it styles", () => {
-    expect(namedBy(LIST).own).toBe("");
+    expect(namedBy(LIST).own, "move the rule to a stylesheet beside the code that writes what it styles").toBe("");
   });
 });
