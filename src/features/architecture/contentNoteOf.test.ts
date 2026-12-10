@@ -24,6 +24,17 @@ describe("what an agent is told when it edits a page of the site", () => {
     expect(note).toContain("Nothing career-facing goes out without David's yes.");
   });
 
+  // Claude Code gives a subagent no tool to start another: told to ask the reviewer, it could only skip it, or push what nobody has read.
+  it("tells a subagent, which cannot start the claims reviewer, to check the change itself as the reviewer would, to push no new figure or claim until the reviewer has read it, and to say what it changed, so that the agent that started it asks", () => {
+    const toASubagent = contentNoteOf({ root: ROOT, repository: REPOSITORY, file: `${ROOT}/content/projects/sea.md`, subagent: true }, holding(`${ROOT}/SOURCES.local.md`));
+    expect(toASubagent).toMatch(/^content\/projects\/sea\.md is a page of the site, and nothing goes on one that is not verified in SOURCES\.local\.md: read it first, at \/Volumes\/Projects\/site\/SOURCES\.local\.md — /);
+    expect(toASubagent).not.toContain("Before committing, ask the claims reviewer");
+    expect(toASubagent).toContain(
+      "You are a subagent, and cannot start another: the agent that started you asks the claims reviewer. Check the change yourself as .claude/agents/claims-reviewer.md does; push no new figure, and no claim but of how the site itself works, before the reviewer has read it; and say in your report what you changed under content/.",
+    );
+    expect(toASubagent).toContain("Nothing career-facing goes out without David's yes.");
+  });
+
   it("finds the sources, in a worktree, in the checkout that holds the repository, since they are never committed", () => {
     const inAWorktree = contentNoteOf({ root: WORKTREE, repository: REPOSITORY, file: `${WORKTREE}/content/index.md` }, holding(`${ROOT}/SOURCES.local.md`));
     expect(inAWorktree).toMatch(/^content\/index\.md is a page of the site, .* at \/Volumes\/Projects\/site\/SOURCES\.local\.md — /);

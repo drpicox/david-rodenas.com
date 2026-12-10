@@ -29,7 +29,8 @@ import { basename, dirname, join } from "node:path";
  * instead, once, the rule that outranks the others: nothing goes on a page
  * that is not verified in SOURCES.local.md, said where that file is, even
  * from a worktree, where it never is; and to ask the claims reviewer before
- * committing (contentNoteOf).
+ * committing, or, to a subagent, which cannot start it, what to do instead
+ * (contentNoteOf).
  */
 process.on("uncaughtException", () => process.exit(0));
 process.on("unhandledRejection", () => process.exit(0));
@@ -100,7 +101,7 @@ try {
     await tell(said, `${kind} ${path}`, async () => (typeof known === "string" ? known : rulesNoteOf(path, await testedOf(join(root, "src"), path), why)));
   } else if (root) {
     const [repository, said] = gitIn(root)("rev-parse", "--path-format=absolute", "--git-common-dir", "--git-path", "claude-said.json").split("\n");
-    const note = contentNoteOf({ root, repository, file }, { real, exists: existsSync });
+    const note = contentNoteOf({ root, repository, file, subagent: Boolean(input.agent_id) }, { real, exists: existsSync });
     if (note) await tell(said, "content", () => note);
   }
 } catch {

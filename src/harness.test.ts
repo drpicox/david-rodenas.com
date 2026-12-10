@@ -307,7 +307,7 @@ describe("the agent's harness", () => {
   });
 
   // Nothing goes on a page that is not verified in SOURCES.local.md, and an agent working in a worktree has no copy of it beside it: the note says where it is.
-  it("tells each agent that edits a page of the site, once, to read SOURCES.local.md first, where it is, and to ask the claims reviewer before committing", () => {
+  it("tells each agent that edits a page of the site, once, to read SOURCES.local.md first, where it is, and to ask the claims reviewer before committing, or, a subagent, which cannot, what to do instead", () => {
     const dir = mkdtempSync(join(tmpdir(), "harness-"));
     try {
       const { repo, write } = scratchRepository(dir);
@@ -321,7 +321,10 @@ describe("the agent's harness", () => {
       expect(note).toContain(`${join(repo, "SOURCES.local.md")} — its rule, and what must never be claimed`);
       expect(note).toContain("ask the claims reviewer (the claims-reviewer agent)");
       expect(edited("content/page.md"), "said once to an agent").toBe("");
-      expect(edited("content/page.md", "a-subagent"), "said to each agent of the session").toBe(note);
+      const toASubagent = edited("content/page.md", "a-subagent");
+      expect(toASubagent, "said to each agent of the session").toMatch(/^content\/page\.md is a page of the site, and nothing goes on one that is not verified in SOURCES\.local\.md: read it first, at /);
+      expect(toASubagent, "a subagent cannot start the reviewer, and is told what to do instead").toContain("You are a subagent, and cannot start another: the agent that started you asks the claims reviewer.");
+      expect(toASubagent).not.toContain("ask the claims reviewer (the claims-reviewer agent)");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

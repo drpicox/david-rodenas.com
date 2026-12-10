@@ -26,7 +26,10 @@ David's yes: the site is personal, not a CV (`DECISIONS.md`).
 
 **Before committing a change under `content/`, ask the claims reviewer**
 (`.claude/agents/claims-reviewer.md`), handing it the diff and where
-`SOURCES.local.md` is: it only reads, and says what does not hold.
+`SOURCES.local.md` is: it only reads, and says what does not hold. A
+subagent cannot start it: it checks the change itself as the reviewer would,
+pushes no new figure, nor any claim but of how the site itself works, before
+the reviewer has read it, and says in its report what it changed there.
 
 ## Commands
 
