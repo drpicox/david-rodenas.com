@@ -183,12 +183,23 @@ export class Workbench implements Bench {
     // A panel put away with the keyboard in it would leave the keyboard nowhere.
     if (panels.some((panel) => panel.contains(document.activeElement))) this.canvas.focus({ preventScroll: true });
     for (const panel of panels) panel.remove();
+    this.dropGesture();
+    this.selection.clear();
+    this.chosenWire = null;
+  }
+
+  /**
+   * Whatever a hand is doing on the canvas, stopped where it is, writing
+   * nothing: a node dragged stands where it stood, a wire drawn is gone, a
+   * rectangle is no longer drawn. What it would have written when let go is
+   * worked out from the blueprint as the hand found it, and would undo
+   * whatever was done to it since.
+   */
+  private dropGesture(): void {
     this.gesture = null;
     this.preview = null;
     this.marquee.hidden = true;
     this.clearFits();
-    this.selection.clear();
-    this.chosenWire = null;
   }
 
   /** What the example open is called, and what it is about, above the canvas. */
@@ -657,9 +668,7 @@ export class Workbench implements Bench {
     canvas.addEventListener("pointerup", (event) => this.released(event));
     canvas.addEventListener("pointercancel", (event) => {
       this.pinches.delete(event.pointerId);
-      this.gesture = null;
-      this.preview = null;
-      this.clearFits();
+      this.dropGesture();
       this.render();
     });
     canvas.addEventListener("dblclick", (event) => {
@@ -688,11 +697,12 @@ export class Workbench implements Bench {
       },
       { passive: false },
     );
-    canvas.addEventListener("keydown", (event) => this.keyed(event));
     canvas.addEventListener("pointerover", (event) => {
       if (!this.gesture) this.hovered(event.target);
     });
-    // Full screen is left on Escape once the canvas has nothing more to let go of.
+    // Heard anywhere on the bench, not only on the canvas: a press on a button of its bar leaves the keyboard there.
+    this.element.addEventListener("keydown", (event) => this.keyed(event));
+    // Full screen is left on Escape once the canvas has nothing more to let go of: heard after it, so it knows.
     this.element.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && !event.defaultPrevented && this.full()) this.toggleFull();
     });
@@ -877,21 +887,41 @@ export class Workbench implements Bench {
     } else this.render();
   }
 
-  /** A key pressed on the canvas, done if it means anything there. Escape with nothing chosen is not the canvas's: it is left to full screen, which it closes. */
+  /**
+   * A key pressed on the bench, done if it means anything there. One pressed
+   * while a hand drags is done to the blueprint as it is, and stops the drag
+   * where it is, which would otherwise write back, when let go, what the key
+   * changed; Escape then stops the drag and does nothing more. Escape with
+   * nothing to let go of is not the canvas's: it is left to full screen,
+   * which it closes.
+   */
   private keyed(event: KeyboardEvent): void {
     const command = keyCommandOf(event, this.keyedOn(event.target));
+    if (command === null) return;
+    const gesture = this.gesture;
+    if (gesture) {
+      this.dropGesture();
+      // A rectangle stopped gives back what it took in: the chosen are as they were before it was drawn.
+      if (gesture.kind === "marquee" && command === "let-go") this.selection = new Set(gesture.base);
+      this.render();
+      if (command === "let-go") {
+        event.preventDefault();
+        return;
+      }
+    }
     const nothingToLetGo = command === "let-go" && this.selection.size === 0 && !this.chosenWire;
-    if (command === null || nothingToLetGo) return;
+    if (nothingToLetGo) return;
     event.preventDefault();
     this.keyDoes[command]();
   }
 
-  /** Where on the canvas a key was pressed: in a panel open over it or in a field, which keep every key; on a control; or on the canvas itself. */
+  /** Where on the bench a key was pressed: in a panel open over it or in a field, which keep every key; on a control; or on the canvas, or anywhere else on it. */
   private keyedOn(target: EventTarget | null): KeyedOn {
     const element = target instanceof Element ? target : null;
+    // What holds the bench, or the bench itself once it is a dialog of its own on the whole window, is neither a panel nor a control on it.
     const within = (selector: string) => {
       const found = element?.closest(selector);
-      return found !== null && found !== undefined && found !== this.canvas && this.canvas.contains(found);
+      return found !== null && found !== undefined && found !== this.element && this.element.contains(found);
     };
     if (within("[role=dialog], textarea, select, [contenteditable], input:not([type=checkbox]):not([type=radio]):not([type=range])")) return "field";
     return within("button, a[href], input") ? "control" : "canvas";

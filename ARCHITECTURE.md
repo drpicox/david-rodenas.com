@@ -391,9 +391,10 @@ the site's prompt, which takes a letter typed anywhere, leaves alone a key
 pressed there, as it does any key already answered, and so does the search
 that `/` opens anywhere (`searchContract.test.ts`) — and neither takes a key
 while a bench stands over the whole window, the prompt under it, where what
-was typed would go in unseen (`isCovered`); on the workbench's
-canvas, what a key means is decided once (`keyCommandOf`), and Tab, never
-taken, moves on. The keyboard, once on a bench, stays on it: a menu, a
+was typed would go in unseen (`isCovered`); on the workbench, what a key
+means anywhere on it is decided once (`keyCommandOf`), a key pressed while a
+hand drags stops the drag first, and Tab, never taken, moves on. The
+keyboard, once on a bench, stays on it: a menu, a
 panel or a question put away gives it back to what had it (`keyboardBack`),
 and what is drawn again without what it was on hands it to the canvas, or
 the schematic (`keyboardKept`) — left on the page's body, a key would be the

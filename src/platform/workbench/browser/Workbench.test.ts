@@ -590,4 +590,130 @@ describe("the keyboard on the canvas", () => {
     key(canvas, "Escape");
     expect(element.classList.contains("full")).toBe(false);
   });
+
+  it("lets go of a chosen wire on Escape, so that Delete then takes nothing", () => {
+    const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
+    const canvas = element.querySelector(".wb-canvas")!;
+    const hit = element.querySelector<SVGElement>(".wb-wire-hit")!;
+    hit.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0 }));
+    hit.dispatchEvent(new Pointer("pointerup", { bubbles: true, button: 0 }));
+    expect(element.querySelector(".wb-wire.chosen")).not.toBeNull();
+    expect(taken(canvas, "Escape")).toBe(true);
+    expect(element.querySelector(".wb-wire.chosen")).toBeNull();
+    key(canvas, "Delete");
+    expect(element.querySelectorAll(".wb-wire").length).toBe(1);
+  });
+
+  it("leaves every key typed into a field on a node to the field: the space bar, A, F, Delete and Backspace are the field's, not the canvas's", () => {
+    const { element } = bench("n = nights @ 0 0");
+    const canvas = element.querySelector(".wb-canvas")!;
+    press(element.querySelector(".wb-head")!, { clientX: 20, clientY: 10 });
+    release(canvas, { clientX: 20, clientY: 10 });
+    for (const field of element.querySelectorAll<HTMLElement>('.wb-node[data-node="n"] .wb-edit input, .wb-node[data-node="n"] .wb-edit select')) {
+      field.focus();
+      for (const name of [" ", "a", "f", "Delete", "Backspace"]) expect(taken(field, name), `${name} in ${field.tagName}`).toBe(false);
+    }
+    expect([element.querySelectorAll(".wb-node").length, element.querySelector(".wb-menu")]).toEqual([1, null]);
+  });
+
+  it("does a key pressed while a node is dragged to the blueprint as it is, and stops the drag there: what Delete took away, or Ctrl+Z undid, is not written back when the node is let go", () => {
+    const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
+    const canvas = element.querySelector(".wb-canvas")!;
+    const nodes = () => [...element.querySelectorAll(".wb-node")].map((node) => node.getAttribute("data-node"));
+    press(element.querySelector('.wb-node[data-node="bars"] .wb-head')!, { clientX: 420, clientY: 10 });
+    move(canvas, { clientX: 470, clientY: 60 });
+    key(canvas, "Delete");
+    move(canvas, { clientX: 520, clientY: 110 });
+    release(canvas, { clientX: 520, clientY: 110 });
+    expect(nodes(), "taken away by Delete").toEqual(["n"]);
+    press(element.querySelector('.wb-node[data-node="n"] .wb-head')!, { clientX: 20, clientY: 10 });
+    move(canvas, { clientX: 70, clientY: 60 });
+    key(canvas, "z", { ctrlKey: true });
+    move(canvas, { clientX: 120, clientY: 110 });
+    release(canvas, { clientX: 120, clientY: 110 });
+    expect(nodes(), "brought back by Ctrl+Z").toEqual(["n", "bars"]);
+    const n = element.querySelector<HTMLElement>('.wb-node[data-node="n"]')!;
+    expect([n.style.left, n.style.top], "where it was").toEqual(["0px", "0px"]);
+  });
+
+  it("stops what a hand is doing on Escape, and only that: a node dragged goes back where it was, still chosen; a rectangle dragged gives back what it took in; full screen stays", () => {
+    const { element } = bench("a = nights @ 0 0\nb = nights @ 0 200");
+    const canvas = element.querySelector(".wb-canvas")!;
+    (element.querySelector(".wb-full-button") as HTMLButtonElement).click();
+    press(element.querySelector('.wb-node[data-node="a"] .wb-head')!, { clientX: 20, clientY: 10 });
+    move(canvas, { clientX: 120, clientY: 110 });
+    expect(taken(canvas, "Escape")).toBe(true);
+    release(canvas, { clientX: 120, clientY: 110 });
+    const a = element.querySelector<HTMLElement>('.wb-node[data-node="a"]')!;
+    expect([a.style.left, a.style.top, a.classList.contains("selected")]).toEqual(["0px", "0px", true]);
+    press(canvas, { clientX: -10, clientY: 190 }, { shiftKey: true });
+    move(canvas, { clientX: NODE.width + 20, clientY: 400 });
+    expect(element.querySelectorAll(".wb-node.selected").length).toBe(2);
+    expect(taken(canvas, "Escape")).toBe(true);
+    expect([...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"))).toEqual(["a"]);
+    expect(element.querySelector<HTMLElement>(".wb-marquee")?.hidden).toBe(true);
+    release(canvas, { clientX: NODE.width + 20, clientY: 400 });
+    expect(element.classList.contains("full")).toBe(true);
+  });
+});
+
+describe("the keyboard anywhere on the bench", () => {
+  const chosen = (element: HTMLElement, node: string) => {
+    press(element.querySelector(`.wb-node[data-node="${node}"] .wb-head`)!, { clientX: 420, clientY: 10 });
+    release(element.querySelector(".wb-canvas")!, { clientX: 420, clientY: 10 });
+  };
+
+  it("answers the canvas's keys pressed on its bar, where a press on a button left the keyboard: Delete takes the chosen node away, Ctrl+Z brings it back, A opens the menu of kinds", () => {
+    const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
+    chosen(element, "bars");
+    const tidy = element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Lay the nodes out"]')!;
+    tidy.focus();
+    tidy.click();
+    expect(taken(tidy, "Delete")).toBe(true);
+    expect(element.querySelectorAll(".wb-node").length).toBe(1);
+    key(document.activeElement!, "z", { ctrlKey: true });
+    expect(element.querySelectorAll(".wb-node").length).toBe(2);
+    key(document.activeElement!, "a");
+    expect(element.querySelector(".wb-menu")).not.toBeNull();
+  });
+
+  it("lets go of the chosen node on Escape pressed on its bar in full screen, before it leaves full screen, which the next Escape does", () => {
+    const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
+    const full = element.querySelector<HTMLButtonElement>(".wb-full-button")!;
+    full.focus();
+    full.click();
+    chosen(element, "bars");
+    const fit = element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Bring the whole"]')!;
+    fit.focus();
+    key(fit, "Escape");
+    expect([element.querySelector(".wb-node.selected"), element.classList.contains("full")]).toEqual([null, true]);
+    key(fit, "Escape");
+    expect(element.classList.contains("full")).toBe(false);
+  });
+
+  it("answers its keys still when it stands in a dialog of the page, or is one itself, as on the whole window it is to be: the dialog is not a panel of its own", () => {
+    const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
+    const canvas = element.querySelector(".wb-canvas")!;
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    document.body.append(dialog);
+    dialog.append(element);
+    chosen(element, "bars");
+    expect(taken(canvas, "Delete"), "in a dialog").toBe(true);
+    expect(element.querySelectorAll(".wb-node").length).toBe(1);
+    element.setAttribute("role", "dialog");
+    expect(taken(canvas, "z", { ctrlKey: true }), "a dialog itself").toBe(true);
+    expect(element.querySelectorAll(".wb-node").length).toBe(2);
+  });
+
+  it("still lets the space bar press the button the keyboard is on, and leaves the keys typed on its board's dials to them", () => {
+    const { element } = bench('place = dial "Station" value: X4 @ 0 0\nn = nights place: place @ 300 0');
+    const fit = element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Bring the whole"]')!;
+    expect(taken(fit, " ")).toBe(false);
+    expect(element.querySelector(".wb-menu")).toBeNull();
+    const dial = element.querySelector<HTMLElement>(".wb-board select, .wb-board input");
+    expect(dial, "a dial on the board").not.toBeNull();
+    for (const name of [" ", "a", "f", "Delete"]) expect(taken(dial!, name), name).toBe(false);
+    expect([element.querySelectorAll(".wb-node").length, element.querySelector(".wb-menu")]).toEqual([2, null]);
+  });
 });
