@@ -431,7 +431,8 @@ describe("the tools", () => {
       const status = git("status", "--porcelain");
       let copied = "";
       const seen = await (await inACopyOf())(repo, async (copy) => {
-        copied = copy;
+        // Where the copy really is: the temporary folder is reached through a link on a Mac, /var to /private/var, and the checkout's path is already resolved.
+        copied = realpathSync(copy);
         return {
           files: filesUnder(copy),
           changed: readFileSync(join(copy, "changed.txt"), "utf8"),
