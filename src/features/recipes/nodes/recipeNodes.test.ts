@@ -52,7 +52,12 @@ describe("two sources crossed in one node", () => {
     expect(ran.outputs?.["r"]).toBeCloseTo(chained("nothing"), 12);
     expect(tableOf(ran).rows.length).toBe(35);
     expect(ran.settled).toEqual({ x: "tx", y: "no2" });
-    expect(ran.painting?.html).toContain("<svg");
+    expect(ran.painting?.html, "its dots, with the line fitted through them").toContain('<line class="fit"');
+    expect(ran.painting?.words).toBeUndefined();
+  });
+
+  it("says under its dots words of a reader's own, where its caption holds some", () => {
+    expect(crossNode.run({ left: heat, right: air, out: "nothing", caption: "Hotter months, more NO2?" }, context).painting?.words).toBe("Hotter months, more NO2?");
   });
 
   it("takes the season out when asked, and the years too", () => {

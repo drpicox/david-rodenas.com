@@ -286,6 +286,7 @@
 }
 
 .app .wb-cards .bp-painting,
+.app .wb-cards .bp-words,
 .app .wb-cards .bp-caption,
 .app .wb-cards .bp-credits {
   transition:
@@ -293,7 +294,7 @@
     filter 0.15s ease-out;
 }
 
-.app .wb-cards .bp-card.stale :is(.bp-painting, .bp-caption, .bp-credits) {
+.app .wb-cards .bp-card.stale :is(.bp-painting, .bp-words, .bp-caption, .bp-credits) {
   opacity: 0.35;
   filter: grayscale(1);
   transition-delay: 0.3s;

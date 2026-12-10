@@ -14,6 +14,15 @@
   color: var(--ink);
 }
 
+/* The words of whoever wrote the blueprint, under the picture: in ink, where the picture's own words are dim, since they are what the writer would have a reader see in it; and line by line, as they were written. */
+.app .bp-words {
+  margin: 0.45em 0 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: pre-line;
+}
+
 .app .bp-caption {
   margin: 0.35em 0 0;
   font-size: 0.75rem;

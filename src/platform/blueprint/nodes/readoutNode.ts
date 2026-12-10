@@ -2,6 +2,7 @@ import type { NodeKind } from "../NodeKind";
 import { numberSaid } from "../numberSaid";
 import { readoutMarkup } from "../paint/readoutMarkup";
 import { wayOf } from "../wayOf";
+import { CAPTION } from "./CAPTION";
 
 /**
  * One number on the board, large: a correlation, a trend, a count. Handed a
@@ -17,12 +18,13 @@ export const readoutNode: NodeKind = {
   summary: "One number on the board, large: a correlation, a trend, a count.",
   words: ["figure", "answer", "result"],
   plain: { summary: "One number among the answers, large: a correlation, a trend, a count." },
-  sentence: "Show {value}[ {unit}][, {about}]",
+  sentence: "Show {value}[ {unit}][, {about}][, captioned {caption}]",
   shows: "value",
   inputs: [
     { name: "value", label: "value", type: "number" },
     { name: "unit", label: "unit", type: "text", optional: true, editor: { kind: "text" } },
     { name: "about", label: "what it is", type: "text", optional: true, editor: { kind: "text" } },
+    CAPTION.pin,
   ],
   outputs: [],
   run: (inputs, { changeOf }) => {
@@ -33,6 +35,6 @@ export const readoutNode: NodeKind = {
     const way = change && wayOf(value, change);
     const about = inputs["about"] ? String(inputs["about"]) : undefined;
     // The number is the picture: said again under it, it would say it twice.
-    return { painting: { html: readoutMarkup({ figure, unit, way, about }).html }, said: [unit ? `${figure} ${unit}` : figure, way].filter(Boolean).join(", ") };
+    return { painting: CAPTION.under({ html: readoutMarkup({ figure, unit, way, about }).html }, inputs["caption"]), said: [unit ? `${figure} ${unit}` : figure, way].filter(Boolean).join(", ") };
   },
 };

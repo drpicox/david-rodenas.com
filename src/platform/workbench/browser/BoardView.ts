@@ -109,6 +109,7 @@ export class BoardView {
       tag("figcaption", {}, card.title),
       tag("p", { class: "bp-problem" }, this.whyOf(card)),
       shown ? tag("div", { class: "bp-painting" }, { html: shown.html }) : null,
+      shown?.words ? tag("p", { class: "bp-words" }, shown.words) : null,
       shown?.caption ? tag("p", { class: "bp-caption" }, shown.caption) : null,
       card.leftOut ? tag("p", { class: "bp-left-out" }, card.leftOut) : null,
       (shown?.credits ?? []).length > 0 ? tag("p", { class: "bp-credits" }, `Source: ${(shown?.credits ?? []).join(" ")}`) : null,

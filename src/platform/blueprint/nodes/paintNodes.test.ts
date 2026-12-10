@@ -234,3 +234,21 @@ describe("a table, and a number, on the board", () => {
     expect(painted(readoutNode, { value: 5.6523, unit: "days" }).said, "a figure that is no change has no sign").toBe("5.65 days");
   });
 });
+
+/** What David asked of the blueprints: words a reader writes, shown on the pictures. */
+describe("a reader's own words, under any picture", () => {
+  const WORDS = "Faint: a year not measured whole.";
+  it("are carried by every picture painted with them, under what it says of itself, and by none painted without", () => {
+    const pictures: [NodeKind, Record<string, unknown>][] = [
+      [barsNode, { table: { ...years, rows: years.rows.slice(0, 3) }, x: "year", y: "days", faded: "whole" }],
+      [linesNode, { table: years, x: "year", y: "days", split: "station" }],
+      [scatterNode, { table: years, x: "year", y: "days", fit: true }],
+      [heatmapNode, { table: years, x: "year", y: "station", value: "days" }],
+      [showTableNode, { table: years, rows: 2 }],
+      [readoutNode, { value: 5.65, unit: "days" }],
+    ];
+    expect(pictures.map(([kind, inputs]) => [kind.name, painting(kind, { ...inputs, caption: WORDS }).words])).toEqual(pictures.map(([kind]) => [kind.name, WORDS]));
+    expect(pictures.filter(([kind, inputs]) => painting(kind, inputs).words !== undefined).map(([kind]) => kind.name)).toEqual([]);
+    expect(painting(barsNode, { table: { ...years, rows: years.rows.slice(0, 3) }, x: "year", y: "days", caption: WORDS }).caption, "what it says of itself, kept").toBe("days by year, 3 bars");
+  });
+});

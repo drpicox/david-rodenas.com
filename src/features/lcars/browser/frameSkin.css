@@ -190,6 +190,13 @@
   font: bold 1.15rem/1.2 var(--lc-font);
 }
 
+/* The words of whoever wrote the blueprint, under a picture: in the display's white, where what the picture says of itself is in peach. */
+.app .lcars .bp-words {
+  color: var(--lc-white);
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
 .app .lcars .bp-readout .about,
 .app .lcars .bp-caption,
 .app .lcars .bp-left-out {

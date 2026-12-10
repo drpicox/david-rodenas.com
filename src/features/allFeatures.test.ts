@@ -4,6 +4,7 @@ import type { Blueprint } from "../platform/blueprint/Blueprint";
 import { handedInputOf } from "../platform/blueprint/handedInputOf";
 import type { Kit } from "../platform/blueprint/kitOf";
 import type { InputPin, NodeKind } from "../platform/blueprint/NodeKind";
+import { CAPTION } from "../platform/blueprint/nodes/CAPTION";
 import { parseBlueprint } from "../platform/blueprint/parseBlueprint";
 import { printBlueprint } from "../platform/blueprint/printBlueprint";
 import { type SentencePart, sentenceOf } from "../platform/blueprint/sentenceOf";
@@ -87,6 +88,13 @@ describe("the kinds of node a blueprint on the site can name", () => {
 
   it("each say in a line what they do, for the menu", () => {
     expect(site().kinds.filter((kind) => kind.summary.length < 20).map((kind) => kind.name)).toEqual([]);
+  });
+
+  /** What David asked of the blueprints, words to be shown on the pictures: a picture that took none would be the one a reader could say nothing under. */
+  it("take, where they paint a picture, words of a reader's own to say under it, as the last of their inputs: the frame's, each feature's and each program's", () => {
+    const { kinds } = site();
+    expect(kinds.filter((kind) => kind.role === "paint" && kind.inputs.at(-1) !== CAPTION.pin).map((kind) => kind.name)).toEqual([]);
+    expect(kinds.filter((kind) => kind.role === "paint").map((kind) => kind.name)).toEqual(expect.arrayContaining(["bars", "picture", "cross", "rocket", "technical-debt"]));
   });
 
   it("pick a column, or a value of one, only of a table an input of their own takes, or of what becomes one; and a value by a column and a test of their own", () => {

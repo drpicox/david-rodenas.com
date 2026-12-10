@@ -2,6 +2,7 @@ import type { NodeKind } from "../NodeKind";
 import { linePlot } from "../paint/linePlot";
 import { pickColumn } from "../pickColumn";
 import type { Table } from "../Table";
+import { CAPTION } from "./CAPTION";
 import { cellLabel } from "./cellLabel";
 import { comesAgain } from "./comesAgain";
 import { inOrderOf } from "./inOrderOf";
@@ -18,7 +19,7 @@ export const linesNode: NodeKind = {
   summary: "A line of one column along another — and of a second, given one — or a line for each value of a third: NO2 by year, a line a station.",
   words: ["chart", "graph", "picture", "plot"],
   plain: { title: "Line chart" },
-  sentence: "Draw a line of {y} along {x}[, and another of {and}][, one for each {split}][, with the fitted line from {line}]",
+  sentence: "Draw a line of {y} along {x}[, and another of {and}][, one for each {split}][, with the fitted line from {line}][, captioned {caption}]",
   oneSeries: { unless: "split" },
   inputs: [
     { name: "table", label: "table", type: "table" },
@@ -27,6 +28,7 @@ export const linesNode: NodeKind = {
     { name: "and", label: "and of", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },
     { name: "split", label: "a line for each", type: "text", optional: true, editor: { kind: "column", of: "table" } },
     { name: "line", label: "fitted line", type: "line", optional: true, hint: "what a trend fits through the same columns, drawn over the lines, with how much it changes beside it" },
+    CAPTION.pin,
   ],
   outputs: [],
   run: (inputs) => {
@@ -48,6 +50,7 @@ export const linesNode: NodeKind = {
     const ends = over && { from: [over.line.from, over.line.intercept + over.line.slope * over.line.from] as const, to: [over.line.to, over.line.intercept + over.line.slope * over.line.to] as const, said: over.said };
     // Two columns on one axis are named by the legend: the axis says only what they are counted in.
     const html = linePlot({ series, x: x.name, y: and ? (y.unit ?? "") : y.name, ...(y.unit && !and && { unit: y.unit }), ...(ends && { line: ends }) }).html;
-    return { painting: { html, caption: `${y.name}${and ? ` and ${and.name}` : ""} along ${x.name}${split ? `, a line for each ${split.name}` : ""}${over?.caption ?? ""}`, credits: creditLines(table) }, settled: { x: x.name, y: y.name } };
+    const caption = `${y.name}${and ? ` and ${and.name}` : ""} along ${x.name}${split ? `, a line for each ${split.name}` : ""}${over?.caption ?? ""}`;
+    return { painting: CAPTION.under({ html, caption, credits: creditLines(table) }, inputs["caption"]), settled: { x: x.name, y: y.name } };
   },
 };

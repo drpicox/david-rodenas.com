@@ -4,6 +4,7 @@ import { numberSaid } from "../numberSaid";
 import { scatterPlot } from "../paint/scatterPlot";
 import { pickColumn } from "../pickColumn";
 import type { Table } from "../Table";
+import { CAPTION } from "./CAPTION";
 import { cellLabel } from "./cellLabel";
 import { inOrderOf } from "./inOrderOf";
 import { creditLines } from "./creditLines";
@@ -21,7 +22,7 @@ export const scatterNode: NodeKind = {
   summary: "Two columns against each other, a dot a row, with the line fitted through them: what goes with what.",
   words: ["chart", "graph", "picture", "plot", "dots"],
   plain: { title: "Scatter chart" },
-  sentence: "Draw a dot for each row, {y} against {x}[, coloured by {colour}][, named by {label}][, with the {fit}]",
+  sentence: "Draw a dot for each row, {y} against {x}[, coloured by {colour}][, named by {label}][, with the {fit}][, captioned {caption}]",
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "x", label: "x", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },
@@ -29,6 +30,7 @@ export const scatterNode: NodeKind = {
     { name: "colour", label: "coloured by", type: "text", optional: true, editor: { kind: "column", of: "table" } },
     { name: "label", label: "named by", type: "text", optional: true, editor: { kind: "column", of: "table" } },
     { name: "fit", label: "fitted line", type: "flag", initial: true, editor: { kind: "flag" } },
+    CAPTION.pin,
   ],
   outputs: [],
   run: (inputs) => {
@@ -51,6 +53,6 @@ export const scatterNode: NodeKind = {
     const fitted = inputs["fit"] === true && Number.isFinite(fit.slope);
     const html = scatterPlot({ points, groups, x: `${x.name}${x.unit ? ` (${x.unit})` : ""}`, y: `${y.name}${y.unit ? ` (${y.unit})` : ""}`, ...(fitted && { fit }) }).html;
     const caption = `${y.name} against ${x.name}, ${points.length} rows${Number.isFinite(fit.r) ? `, r = ${numberSaid(fit.r)}` : ""}`;
-    return { painting: { html, caption, credits: creditLines(table) }, settled: { x: x.name, y: y.name } };
+    return { painting: CAPTION.under({ html, caption, credits: creditLines(table) }, inputs["caption"]), settled: { x: x.name, y: y.name } };
   },
 };

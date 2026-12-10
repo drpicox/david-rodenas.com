@@ -1,4 +1,5 @@
-import type { Literal, NodeKind, OutputPin } from "../blueprint/NodeKind";
+import type { InputPin, Literal, NodeKind, OutputPin } from "../blueprint/NodeKind";
+import { CAPTION } from "../blueprint/nodes/CAPTION";
 import type { Cell, Column, Table } from "../blueprint/Table";
 import { initialValues } from "../program/initialValues";
 import type { Program } from "../program/Program";
@@ -45,8 +46,9 @@ const titleOf = (name: string) => `${name.charAt(0).toUpperCase()}${name.slice(1
  * parameters are its inputs, written as its dials are; the figures of its
  * answer are its outputs — its lists as tables — found in the answer it gives
  * when told nothing; and the picture it draws on its own page is painted on
- * the board. So a simulation can be swept by a dial, or its months set beside
- * anything else the site measures.
+ * the board, with words of a reader's own under it, as every picture takes.
+ * So a simulation can be swept by a dial, or its months set beside anything
+ * else the site measures.
  */
 export function programNode(program: Program): NodeKind {
   const figures = figuresOf(program.run(initialValues(program)).data);
@@ -57,19 +59,25 @@ export function programNode(program: Program): NodeKind {
     shelf: "Programs",
     summary: `${program.summary.charAt(0).toUpperCase()}${program.summary.slice(1)}: the program of its page, as a node.`,
     plain: { summary: `${program.summary.charAt(0).toUpperCase()}${program.summary.slice(1)}: the program of its page, as a box.` },
-    inputs: program.parameters.map((parameter) =>
-      "choices" in parameter
-        ? { name: parameter.name, label: parameter.label.toLowerCase(), type: "text", initial: parameter.initial as Literal, hint: parameter.description, editor: { kind: "choice", choices: parameter.choices.map((choice) => ({ value: choice, label: choice })) } }
-        : { name: parameter.name, label: parameter.label.toLowerCase(), type: "number", initial: parameter.initial, hint: parameter.description, editor: { kind: "number", min: parameter.min, max: parameter.max, step: parameter.step, ...(parameter.show && { show: parameter.show }) } },
-    ),
+    inputs: [
+      ...program.parameters.map(
+        (parameter): InputPin =>
+          "choices" in parameter
+            ? { name: parameter.name, label: parameter.label.toLowerCase(), type: "text", initial: parameter.initial as Literal, hint: parameter.description, editor: { kind: "choice", choices: parameter.choices.map((choice) => ({ value: choice, label: choice })) } }
+            : { name: parameter.name, label: parameter.label.toLowerCase(), type: "number", initial: parameter.initial, hint: parameter.description, editor: { kind: "number", min: parameter.min, max: parameter.max, step: parameter.step, ...(parameter.show && { show: parameter.show }) } },
+      ),
+      CAPTION.pin,
+    ],
     outputs: figures.map((figure) => figure.pin),
     run: (inputs) => {
-      const settled = settleValues(program, inputs);
+      // The words under the picture are the board's: the program is told only what its parameters take, and would refuse anything else.
+      const { [CAPTION.pin.name]: caption, ...told } = inputs;
+      const settled = settleValues(program, told);
       if ("error" in settled) throw new Error(settled.error);
       const answer = program.run(settled.values);
       // A figure that is none this time — a break-even never reached — is no value, not a zero.
       const outputs = Object.fromEntries(figures.map(({ pin, path }) => [pin.name, pin.type === "table" ? tableOf((at(answer.data, path) as unknown[] | undefined) ?? []) : (at(answer.data, path) ?? undefined)]));
-      return { outputs, painting: { html: answer.html, caption: answer.text.split("\n")[0] ?? "" } };
+      return { outputs, painting: CAPTION.under({ html: answer.html, caption: answer.text.split("\n")[0] ?? "" }, caption) };
     },
   };
 }

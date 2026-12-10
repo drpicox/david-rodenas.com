@@ -479,7 +479,11 @@ shows, or the tables a chart draws, along the tables its rows come
 through, never along a number a step was only handed; a step left rows
 out where it gave back some of the very rows it was handed): 2005 and 2026
 left out by Only the whole years, under a change each decade worked out
-without them.
+without them. Straight under the picture, before all that, they say the
+words a reader wrote in its caption, as they were written, line by line
+(`CAPTION`: the last input of every picture of the site, the frame's, each
+feature's and each program's, which none asks for, carried as
+`Painting.words`).
 A node held back is held back by the first node back along its wires that
 is not held back itself (`evaluateBlueprint`), and its foot names that one
 by the title a reader knows it by, never the name the text gives it: it

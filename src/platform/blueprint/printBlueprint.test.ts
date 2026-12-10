@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { aKit } from "./aKit";
 import type { Blueprint } from "./Blueprint";
 import { coreTypes } from "./coreTypes";
 import { kitOf } from "./kitOf";
@@ -73,5 +74,21 @@ describe("a blueprint written as text", () => {
   it("writes a node of a kind there is none of as it was read", () => {
     const strange: Blueprint = { nodes: [{ id: "teleport", kind: "teleport", x: 0, y: 0, values: { to: "mars" } }], wires: [] };
     expect(printBlueprint(strange, kit, { positions: false })).toBe("teleport to: mars");
+  });
+
+  /** Words a reader writes on the blueprint are inputs like any other: kept in its text, and so in a link, and in what this browser keeps of it. */
+  it("writes a reader's own words, a picture's caption and a note of several lines, as they were written, and reads them back so", () => {
+    const words: Blueprint = {
+      nodes: [
+        { id: "n", kind: "nights", x: 0, y: 0, values: {} },
+        { id: "bars", kind: "bars", x: 0, y: 0, values: { caption: 'Faint: a year not "measured" whole.' } },
+        { id: "tip", kind: "note", x: 0, y: 0, values: { text: "Turn the station.\nThe line: the whole years." } },
+      ],
+      wires: [{ from: { node: "n", pin: "table" }, to: { node: "bars", pin: "table" } }],
+    };
+    const text = printBlueprint(words, aKit, { positions: false });
+    expect(text).toBe('n = nights\nbars table: n caption: "Faint: a year not \\"measured\\" whole."\nnote text: "Turn the station.\\nThe line: the whole years."');
+    const read = parseBlueprint(text, aKit);
+    expect([read.problems, read.blueprint.nodes.map((node) => node.values)]).toEqual([[], words.nodes.map((node) => node.values)]);
   });
 });

@@ -30,6 +30,12 @@ describe("a blueprint's board, before any script", () => {
     expect(html, "where none were").not.toContain("bp-left-out");
   });
 
+  it("says under a picture the words its caption holds, as they were written, before what the picture says of itself", () => {
+    const captioned = board(['n = nights', 'bars "Nights a year" table: n caption: "Made up: two more each year.\\nNot measured."'].join("\n"));
+    expect(captioned).toContain('</svg></div><p class="bp-words">Made up: two more each year.\nNot measured.</p><p class="bp-caption">nights by year, 5 bars</p>');
+    expect(html, "where it holds none").not.toContain("bp-words");
+  });
+
   it("says why a picture could not be made, where it would have been", () => {
     expect(html).toContain('<figure class="bp-card unpainted" data-node="readout"><figcaption>Too few</figcaption><p class="bp-problem">choose where it reads its value from</p></figure>');
   });

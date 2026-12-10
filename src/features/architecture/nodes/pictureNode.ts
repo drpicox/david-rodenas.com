@@ -1,4 +1,5 @@
 import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { CAPTION } from "../../../platform/blueprint/nodes/CAPTION";
 import { creditLines } from "../../../platform/blueprint/nodes/creditLines";
 import { pickColumn } from "../../../platform/blueprint/pickColumn";
 import { layoutArchitecture } from "../layoutArchitecture";
@@ -27,12 +28,13 @@ export const pictureNode: NodeKind = {
   role: "paint",
   shelf: "This site",
   summary: "The graph drawn in its boxes, or tangled, each ball as big as one column and coloured by another.",
-  sentence: "Draw the files {layout}[, each as big as {size}][, coloured by {colour}]",
+  sentence: "Draw the files {layout}[, each as big as {size}][, coloured by {colour}][, captioned {caption}]",
   inputs: [
     { name: "graph", label: "graph", type: "graph" },
     { name: "size", label: "as big as", type: "text", optional: true, editor: { kind: "column", of: "graph", numeric: true } },
     { name: "colour", label: "coloured by", type: "text", optional: true, editor: { kind: "column", of: "graph" } },
     { name: "layout", label: "drawn", type: "text", initial: "boxes", editor: { kind: "choice", choices: [{ value: "boxes", label: "in boxes" }, { value: "tangle", label: "tangled" }] } },
+    CAPTION.pin,
   ],
   outputs: [],
   run: (inputs) => {
@@ -65,6 +67,6 @@ export const pictureNode: NodeKind = {
       ? renderTangleSvg(graph.snapshot, tangleLayoutOf(graph.snapshot, WIDTH, TANGLED), look, WIDTH, TANGLED)
       : renderArchitectureSvg(layoutArchitecture(graph.snapshot, { tests: true, width: WIDTH }), look);
     const said = [`${graph.snapshot.modules.length} ${graph.of}`, size && `as big as ${size.name}`, colour && `coloured by ${colour.name}`].filter(Boolean).join(", ");
-    return { painting: { html: `<div class="bp-picture">${html}</div>`, caption: said, credits: creditLines(table) } };
+    return { painting: CAPTION.under({ html: `<div class="bp-picture">${html}</div>`, caption: said, credits: creditLines(table) }, inputs["caption"]) };
   },
 };

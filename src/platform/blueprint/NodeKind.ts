@@ -66,6 +66,12 @@ export interface Painting {
   readonly html: string;
   /** What it shows, in words, for whoever does not see it. */
   readonly caption?: string;
+  /**
+   * Words of whoever wrote the blueprint, as they wrote them, said under the
+   * picture before what it says of itself: what they would have a reader
+   * see in it. A note paints no picture, and these are all it shows.
+   */
+  readonly words?: string;
   /** Who measured what it shows, and when: said under it. */
   readonly credits?: readonly string[];
 }

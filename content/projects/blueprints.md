@@ -90,6 +90,10 @@ picture.
   that cannot be painted anew keeps the last one, greyed, under why:
   fetching its data, while a station's file is on its way, or which step
   before it cannot run, and why, with a button that finds that step.
+- **Caption**, the last input of every picture, takes words of your own:
+  they are said under the picture on the board, as you wrote them, before
+  what the picture says of itself, and kept with everything else you write
+  on the blueprint.
 - **The line along the top of the canvas** says what was just done, or why
   it could not be — a node added, a wire refused, a filter set to keep
   every row when it is given another column, or a test its value keeps no

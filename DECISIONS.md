@@ -7,6 +7,29 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### Words of a reader's own, under a picture (11 December 2026)
+David asked that words could be put to be shown on the pictures, or on
+the blueprint being made, in the going-over that is to make the blueprints
+trivial for anyone. Every picture of the site — the frame's bars, lines,
+scatter, heat map, table and number, a feature's, and a program's as a
+node — takes, as the last of its inputs, words of the reader's own, its
+caption (`CAPTION`), which none asks for. They are written as any other
+value is, on the node at the canvas and in the module asked at the
+display, and so they are kept in the blueprint's text, in a link and in
+the reader's own version, and one Undo takes back all that was typed into
+the field at once. They are said straight under the picture, on the board
+of either bench and in the still the page has before any script, as they
+were written, in ink, before the words the picture says of itself, which
+are dim: what whoever wrote the blueprint would have a reader see in it
+comes before what it is drawn from. Those words of its own stay, since
+they are what a reader who cannot see the picture is told, and nothing
+else would tell it. The caption is the last input so that no wire already
+drawn finds another pin, and it is written in a field of one line, since
+a caption is a sentence or two. A number wired into it is said as words.
+The pages' examples write none: the words about each stand above its
+board already, in David's own, and said twice they would be said once
+too many.
+
 ### Every kind of step says what it does, in a sentence (10 December 2026)
 Of the ways weighed, after the study of the blueprints, of making them
 trivial for anyone, as David asked, the two to be tried first both list a

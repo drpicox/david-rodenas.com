@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { coreTypes } from "../../../platform/blueprint/coreTypes";
+import { evaluateBlueprint } from "../../../platform/blueprint/evaluateBlueprint";
 import { kitOf } from "../../../platform/blueprint/kitOf";
 import type { Editor, NodeKind } from "../../../platform/blueprint/NodeKind";
+import { readoutNode } from "../../../platform/blueprint/nodes/readoutNode";
+import { parseBlueprint } from "../../../platform/blueprint/parseBlueprint";
+import { renderBoard } from "../../../platform/blueprint/renderBoard";
 import type { Table } from "../../../platform/blueprint/Table";
 import type { History } from "../History";
 import { architectureNodes } from "./architectureNodes";
@@ -216,6 +220,15 @@ describe("the picture of the source", () => {
     expect(painting?.html).toContain("color-mix(in srgb, var(--bp-heat) 100%, var(--paper))");
     expect(painting?.html).toContain("color-mix(in srgb, var(--bp-heat) 30%, var(--paper))");
     expect(painting?.caption).toBe("4 files, as big as needed, coloured by reach");
+  });
+
+  /** What David asked of the blueprints, words to be shown on the pictures: taken as the frame's own pictures take them, they are said the same under every picture of a page. */
+  it("takes words of a reader's own as the frame's pictures do, by the same input, the last, and the page's board says them straight under it", () => {
+    expect(pictureNode.inputs.at(-1)).toBe(readoutNode.inputs.at(-1));
+    const kit = kitOf(architectureNodes, [...coreTypes, graphType]);
+    const { blueprint } = parseBlueprint('s = source\npicture "The files" graph: s caption: "The files a test reads, in their boxes."', kit);
+    const html = renderBoard(blueprint, kit, evaluateBlueprint(blueprint, kit, context), context.read);
+    expect(html).toContain('</div></div><p class="bp-words">The files a test reads, in their boxes.</p><p class="bp-caption">4 files</p>');
   });
 
   it("draws it tangled, coloured a group a colour", () => {

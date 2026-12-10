@@ -122,6 +122,33 @@ describe("what the page counts on of a bench, whichever it is", () => {
       bench.stop();
     });
 
+  /** What David asked of the blueprints: words that can be shown on the pictures, written as a reader writes anything else on a blueprint. */
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} lets a reader write words of their own under a picture, its caption, where the picture's other inputs are written: said under it on the board, kept as theirs in the blueprint's text, and taken back whole by one Undo`, async () => {
+      const kept: (string | null)[] = [];
+      const { bench } = onAPage(make, [NIGHTS], { own: { get: () => null, set: (_, text) => void kept.push(text) } });
+      bench.wake();
+      await settle();
+      const words = () => bench.element.querySelector('.bp-card[data-key="card:bars"] .bp-words')?.textContent ?? null;
+      // On the canvas the field stands on the node; at the display, on the module once it is chosen.
+      bench.element.querySelector<HTMLElement>('.lc-module[data-node="bars"]')?.click();
+      const field = () => bench.element.querySelector<HTMLInputElement>('.wb-node[data-node="bars"] input[aria-label="caption"], .lc-take[data-pin="caption"] input[aria-label="caption"]');
+      field()?.focus();
+      for (const typed of ["Made up", "Made up: two more each year."]) {
+        field()!.value = typed;
+        field()!.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      field()!.dispatchEvent(new Event("change", { bubbles: true }));
+      await settle();
+      expect([words(), kept.at(-1)], "said under the picture, and kept").toEqual(["Made up: two more each year.", expect.stringContaining('bars "Nights a year" table: n caption: "Made up: two more each year."')]);
+      const undo = bench.element.querySelector<HTMLButtonElement>('button[title^="Undo"]')!;
+      expect(undo.title).toBe("Undo: Nights a year: caption Made up: two more each year. (Ctrl+Z)");
+      undo.click();
+      await settle();
+      expect([words(), field()?.value, kept.at(-1), undo.disabled], "taken back whole").toEqual([null, "", null, true]);
+      bench.stop();
+    });
+
   for (const [name, make] of Object.entries(BENCHES))
     it(`${name} keeps the keys pressed on it, answered or not, from the prompt that takes a letter typed anywhere`, () => {
       const { bench, prompt } = onAPage(make);

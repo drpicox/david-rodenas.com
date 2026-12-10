@@ -2,6 +2,7 @@ import type { NodeKind } from "../NodeKind";
 import { heatPlot } from "../paint/heatPlot";
 import { pickColumn } from "../pickColumn";
 import type { Cell, Table } from "../Table";
+import { CAPTION } from "./CAPTION";
 import { cellLabel } from "./cellLabel";
 import { creditLines } from "./creditLines";
 
@@ -19,12 +20,13 @@ export const heatmapNode: NodeKind = {
   shelf: "Paint",
   summary: "A grid, a column of cells for each value of x and a row for each of y, each as deep as a third column: the hour of the day against the month.",
   words: ["chart", "graph", "picture", "plot", "grid"],
-  sentence: "Draw a grid of cells, {x} across and {y} down, each as deep as {value}",
+  sentence: "Draw a grid of cells, {x} across and {y} down, each as deep as {value}[, captioned {caption}]",
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "x", label: "across", type: "text", optional: true, editor: { kind: "column", of: "table" } },
     { name: "y", label: "down", type: "text", optional: true, editor: { kind: "column", of: "table" } },
     { name: "value", label: "as deep as", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },
+    CAPTION.pin,
   ],
   outputs: [],
   run: (inputs) => {
@@ -44,6 +46,6 @@ export const heatmapNode: NodeKind = {
     }
     const values = new Map([...sums].map(([key, { sum, count }]) => [key, sum / count]));
     const html = heatPlot({ xs: xs.map(cellLabel), ys: ys.map(cellLabel), values, x: x.name, y: y.name, ...(value.unit && { unit: value.unit }) }).html;
-    return { painting: { html, caption: `${value.name} by ${x.name} and ${y.name}`, credits: creditLines(table) }, settled: { x: x.name, y: y.name, value: value.name } };
+    return { painting: CAPTION.under({ html, caption: `${value.name} by ${x.name} and ${y.name}`, credits: creditLines(table) }, inputs["caption"]), settled: { x: x.name, y: y.name, value: value.name } };
   },
 };

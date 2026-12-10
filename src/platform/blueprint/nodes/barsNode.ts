@@ -2,6 +2,7 @@ import type { NodeKind } from "../NodeKind";
 import { barPlot } from "../paint/barPlot";
 import { pickColumn } from "../pickColumn";
 import type { Table } from "../Table";
+import { CAPTION } from "./CAPTION";
 import { cellLabel } from "./cellLabel";
 import { comesAgain } from "./comesAgain";
 import { creditLines } from "./creditLines";
@@ -38,7 +39,7 @@ export const barsNode: NodeKind = {
   summary: "A bar a row, as tall as a column: the nights of each year, the files of each box.",
   words: ["chart", "graph", "picture", "plot"],
   plain: { title: "Bar chart" },
-  sentence: "Draw a bar for each {x}, as tall as {y}[, faint unless {faded}][, with the fitted line from {line} where they stand one {x} after another]",
+  sentence: "Draw a bar for each {x}, as tall as {y}[, faint unless {faded}][, with the fitted line from {line} where they stand one {x} after another][, captioned {caption}]",
   oneSeries: {},
   inputs: [
     { name: "table", label: "table", type: "table" },
@@ -46,6 +47,7 @@ export const barsNode: NodeKind = {
     { name: "y", label: "height", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },
     { name: "faded", label: "faint unless", type: "text", optional: true, editor: { kind: "column", of: "table" }, hint: "a column that says no, or 0, for the rows to draw faint: a year not measured whole" },
     { name: "line", label: "fitted line", type: "line", optional: true, hint: "what a trend fits through the same columns, drawn over the bars, with how much it changes beside it" },
+    CAPTION.pin,
   ],
   outputs: [],
   run: (inputs) => {
@@ -75,6 +77,6 @@ export const barsNode: NodeKind = {
     }).html;
     // A line left out is said to be, and why, so that a reader who put the bars in another order is not left to wonder where it went.
     const lined = drawn ? drawn.caption : !over ? "" : few ? `; ${over.fitted} stands over too few of them to be drawn` : `; ${over.fitted} is drawn only over bars in order of ${x.name}, none missing between them`;
-    return { painting: { html, caption: `${y.name} by ${x.name}, ${table.rows.length} bars${lined}`, credits: creditLines(table) }, settled: { x: x.name, y: y.name } };
+    return { painting: CAPTION.under({ html, caption: `${y.name} by ${x.name}, ${table.rows.length} bars${lined}`, credits: creditLines(table) }, inputs["caption"]), settled: { x: x.name, y: y.name } };
   },
 };

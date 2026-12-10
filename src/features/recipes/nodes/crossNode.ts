@@ -1,4 +1,5 @@
 import type { NodeKind, Ran } from "../../../platform/blueprint/NodeKind";
+import { CAPTION } from "../../../platform/blueprint/nodes/CAPTION";
 import { correlationNode } from "../../../platform/blueprint/nodes/correlationNode";
 import { joinNode } from "../../../platform/blueprint/nodes/joinNode";
 import { keepNode } from "../../../platform/blueprint/nodes/keepNode";
@@ -26,7 +27,7 @@ export const crossNode: NodeKind = {
   flag: "recipes",
   summary: "Two tables in one node: joined on the keys they share, kept to what was measured whole, the season and the years taken out if asked, and a column of one against a column of the other — their correlation, and a scatter.",
   plain: { summary: "Two tables in one box: joined on the keys they share, kept to what was measured whole, the season and the years taken out if asked, and a column of one against a column of the other — their correlation, and a scatter." },
-  sentence: "Set the rows of {left} beside those of {right}, keep what was measured whole, take out {out}, and measure how nearly {x} and {y} go up and down together, drawing their dots",
+  sentence: "Set the rows of {left} beside those of {right}, keep what was measured whole, take out {out}, and measure how nearly {x} and {y} go up and down together, drawing their dots[, captioned {caption}]",
   inputs: [
     { name: "left", label: "one", type: "table" },
     { name: "right", label: "the other", type: "table" },
@@ -46,6 +47,7 @@ export const crossNode: NodeKind = {
         ],
       },
     },
+    CAPTION.pin,
   ],
   outputs: [
     { name: "r", label: "r", type: "number" },
@@ -68,7 +70,7 @@ export const crossNode: NodeKind = {
     const left2 = monthly && out === "both" ? tableOf(seasonNode.run({ table: seasonless, by: "year" }, context)) : seasonless;
     const pair = { table: left2, x: x.name, y: yName };
     const correlation = correlationNode.run({ ...pair, of: "values" }, context);
-    const scatter = scatterNode.run({ ...pair, ...(left2.columns.some((column) => column.name === "season") && { colour: "season" }), fit: true }, context);
+    const scatter = scatterNode.run({ ...pair, ...(left2.columns.some((column) => column.name === "season") && { colour: "season" }), fit: true, caption: inputs["caption"] }, context);
     return { outputs: { r: correlation.outputs?.["r"], table: left2 }, ...(scatter.painting && { painting: scatter.painting }), ...(correlation.said && { said: correlation.said }), settled: { x: x.name, y: y.name } };
   },
 };

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { coreNodes } from "./coreNodes";
 import { coreTypes } from "./coreTypes";
 import { kitOf } from "./kitOf";
+import { CAPTION } from "./nodes/CAPTION";
 import { dialNode } from "./nodes/dialNode";
 import { noteNode } from "./nodes/noteNode";
 
@@ -18,6 +19,14 @@ describe("the nodes every blueprint has", () => {
 
   it("each say in a line what they do, for the menu", () => {
     expect(coreNodes.filter((kind) => kind.summary.length < 20).map((kind) => kind.name)).toEqual([]);
+  });
+
+  /** What David asked of the blueprints, words to be shown on the pictures: every picture the frame owns takes them, last, as an input a reader may leave empty. */
+  it("each, where it paints a picture, take words of a reader's own to say under it, its caption: last, written by hand, and never asked for", () => {
+    const pictures = coreNodes.filter((kind) => kind.role === "paint");
+    expect(pictures.map((kind) => kind.name)).toEqual(["bars", "lines", "scatter", "heatmap", "show-table", "readout"]);
+    expect(pictures.filter((kind) => kind.inputs.at(-1) !== CAPTION.pin).map((kind) => kind.name)).toEqual([]);
+    expect([CAPTION.pin.type, CAPTION.pin.optional, CAPTION.pin.editor]).toEqual(["text", true, { kind: "text" }]);
   });
 
   it("pick a column only of an input of their own that takes a table", () => {

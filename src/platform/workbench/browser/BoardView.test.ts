@@ -4,6 +4,8 @@ import { aKit } from "../../blueprint/aKit";
 import type { Dial } from "../../blueprint/dialsOf";
 import { evaluateBlueprint } from "../../blueprint/evaluateBlueprint";
 import type { Literal } from "../../blueprint/NodeKind";
+import { readoutNode } from "../../blueprint/nodes/readoutNode";
+import { showTableNode } from "../../blueprint/nodes/showTableNode";
 import { parseBlueprint } from "../../blueprint/parseBlueprint";
 import { renderBoard } from "../../blueprint/renderBoard";
 import { cardsOf } from "../cardsOf";
@@ -312,6 +314,35 @@ describe("a picture the blueprint cannot paint anew", () => {
     expect([still.querySelector(".bp-left-out")?.textContent, view.element.querySelector(".bp-left-out")?.textContent]).toEqual(["2004 left out by Not the last", "2004 left out by Not the last"]);
     view.show([], [{ node: "readout", title: "Each decade", painting: NUMBER(7) }]);
     expect(view.element.querySelector(".bp-left-out"), "and nothing, where none were").toBeNull();
+  });
+
+  it("says under a picture the words its caption holds, as the page said them before any script, before what the picture says of itself, and greys them with it", () => {
+    const { blueprint } = parseBlueprint('n = nights\nbars "Nights a year" table: n caption: "Made up: two more each year."', aKit);
+    const evaluation = evaluateBlueprint(blueprint, aKit, { read: () => "" });
+    const still = document.createElement("div");
+    still.innerHTML = renderBoard(blueprint, aKit, evaluation, () => "");
+    const view = board();
+    view.show([], cardsOf(blueprint, aKit, evaluation));
+    const order = (where: Element) => [...(where.querySelector(".bp-card")?.children ?? [])].map((part) => part.className || part.tagName.toLowerCase()).filter((part) => part !== "wb-how");
+    expect([still.querySelector(".bp-words")?.textContent, view.element.querySelector(".bp-words")?.textContent]).toEqual(["Made up: two more each year.", "Made up: two more each year."]);
+    expect(order(view.element).filter((part) => part !== "bp-problem"), "in the order the page has them").toEqual(order(still));
+    expect(order(still)).toEqual(["figcaption", "bp-painting", "bp-words", "bp-caption", "bp-credits"]);
+    const card = cardsOf(blueprint, aKit, evaluation)[0];
+    view.show([], [{ node: "bars", title: "Nights a year", ...(card?.painting && { was: card.painting }), waiting: true }]);
+    expect(view.element.querySelector(".bp-card.stale .bp-words")?.textContent, "the last one there was, kept with its words").toBe("Made up: two more each year.");
+  });
+
+  it("says under a number, and under a table, the words a reader wrote in their caption, where it says them under any picture: straight under it", () => {
+    const read = () => "";
+    const years = { columns: [{ name: "year", kind: "number" as const, key: true }], rows: [{ year: 2005 }, { year: 2006 }, { year: 2007 }] };
+    const number = readoutNode.run({ value: 5.65, unit: "days", caption: "More each decade." }, { read }).painting;
+    const table = showTableNode.run({ table: years, rows: 2, caption: "The first two years." }, { read }).painting;
+    const view = board();
+    view.show([], [
+      { node: "change", title: "Change", ...(number && { painting: number }) },
+      { node: "years", title: "Years", ...(table && { painting: table }) },
+    ]);
+    expect([...view.element.querySelectorAll(".bp-card")].map((card) => card.querySelector(".bp-painting + .bp-words")?.textContent)).toEqual(["More each decade.", "The first two years."]);
   });
 
   /** The page's board said of a picture with nothing wired into it that it needed value, the board in the browser to wire a value into it, and its node's foot to choose where it reads its value from. */

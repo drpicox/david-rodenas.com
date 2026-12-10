@@ -846,7 +846,7 @@ describe("a blueprint open at a bench", () => {
     expect([written(nights), written(keep), written(scatter)]).toEqual([
       ["from: number", "place: choice"],
       ["column: choice", "is: choice", "value: text"],
-      ["x: choice", "y: choice", "colour: choice", "label: choice", "fit: flag"],
+      ["x: choice", "y: choice", "colour: choice", "label: choice", "fit: flag", "caption: text"],
     ]);
   });
 

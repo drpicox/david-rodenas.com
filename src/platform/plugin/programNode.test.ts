@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CAPTION } from "../blueprint/nodes/CAPTION";
 import type { Table } from "../blueprint/Table";
 import { aProgram } from "../program/aProgram";
 import type { Program } from "../program/Program";
@@ -27,8 +28,10 @@ describe("a program as a node of a blueprint", () => {
       ["rate", "number", 10],
       ["years", "number", 2],
       ["paid", "text", "once a year"],
+      ["caption", "text", undefined],
     ]);
     expect(node.inputs[0]?.editor).toMatchObject({ kind: "number", min: 1, max: 1_000_000, step: 0.1 });
+    expect((node.inputs[0]?.editor as { show?: (value: number) => string }).show?.(99.6), "its value shown as its dial shows it").toBe("100 €");
     expect(node.inputs[3]?.editor).toEqual({ kind: "choice", choices: [{ value: "once a year", label: "once a year" }, { value: "every month", label: "every month" }] });
   });
 
@@ -57,6 +60,12 @@ describe("a program as a node of a blueprint", () => {
     const sometimes: Program = { ...months, run: () => ({ text: "", html: "", data: { breakEven: null } }) };
     const kind = programNode({ ...sometimes, run: (values) => (values["interest"] === 10 ? { text: "", html: "", data: { breakEven: 4 } } : sometimes.run(values)) });
     expect(kind.run({ interest: 50 }, { read }).outputs).toEqual({ "break-even": undefined });
+  });
+
+  it("says under its picture the words its caption holds, which it is never told, as every picture of the board does", () => {
+    const ran = node.run({ sum: 100, rate: 10, years: 3, paid: "once a year", caption: "Three years, kept." }, { read });
+    expect([ran.outputs, ran.painting]).toEqual([{ grown: 133 }, { html: "<p><strong>133</strong> €</p>", caption: "133 €", words: "Three years, kept." }]);
+    expect(node.inputs.at(-1)).toBe(CAPTION.pin);
   });
 
   it("refuses, in words, what its parameters do not take", () => {
