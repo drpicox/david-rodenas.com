@@ -383,7 +383,14 @@ there can be more than one. What is the same at every bench is not a bench's:
 `OpenBlueprint` is the blueprint open — which of the page's examples, every
 state it was in, what a run of it made, the reader's own version kept — and
 it stands on no page, so it is tested in node. The workbench is one view of
-it, with a canvas and wires to drag. A feature can bring another behind a
+it, with a canvas and wires to drag, and what it decides about the canvas it
+decides in node as well: where everything of the blueprint shown stands
+(`sceneOf`, once for each blueprint), which draws the wires, finds the pin a
+wire is let go on (`pinAt`) and says what a rectangle takes in; where a node
+added stands (`spotFor`) — a column to the right of what feeds it, or to the
+left of the input it turns, then down or up to the nearest place where it
+stands on no other (`freeSpot`); and how far the view moves to bring it in
+sight, no further than it has to (`Camera`). A feature can bring another behind a
 flag (`Feature.benches`, chosen by `benchOf` each time a place is filled):
 `lcars` lays the same blueprint out as a schematic on a grid (`schematicOf`:
 the tidying's columns, a row for every module and for every conduit that

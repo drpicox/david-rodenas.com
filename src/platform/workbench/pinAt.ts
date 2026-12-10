@@ -1,6 +1,4 @@
-import type { Blueprint } from "../blueprint/Blueprint";
-import type { Kit } from "../blueprint/kitOf";
-import { nodeShapeOf } from "../blueprint/nodeShapeOf";
+import type { Scene } from "./sceneOf";
 
 /** A pin found under a point: its node, its name, and which side it is on. */
 export interface PinFound {
@@ -15,19 +13,17 @@ export interface PinFound {
  * what is under the pointer on the screen, so a wire dropped a little off a
  * pin still finds it, and a node being drawn over another does not hide it.
  */
-export function pinAt(blueprint: Blueprint, kit: Kit, point: { readonly x: number; readonly y: number }, reach = 14): PinFound | null {
+export function pinAt(scene: Scene, point: { readonly x: number; readonly y: number }, reach = 14): PinFound | null {
   let best: PinFound | null = null;
   let nearest = reach;
-  for (const node of blueprint.nodes) {
-    const shape = nodeShapeOf(kit.kinds.get(node.kind));
+  for (const { id, box, shape } of scene.nodes)
     for (const [side, pins] of [["input", shape.inputs], ["output", shape.outputs]] as const)
       for (const [pin, at] of pins) {
-        const distance = Math.hypot(node.x + at.x - point.x, node.y + at.y - point.y);
+        const distance = Math.hypot(box.x + at.x - point.x, box.y + at.y - point.y);
         if (distance <= nearest) {
           nearest = distance;
-          best = { node: node.id, pin, side };
+          best = { node: id, pin, side };
         }
       }
-  }
   return best;
 }

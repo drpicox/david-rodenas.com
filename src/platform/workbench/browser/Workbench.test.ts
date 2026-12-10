@@ -67,6 +67,25 @@ function pressAsABrowserDoes(target: Element): void {
 }
 /** Whether a key pressed there was taken by what heard it, so that the browser does nothing more with it: Tab moves on only if it was not. */
 const taken = (element: Element, name: string, extra: KeyboardEventInit = {}) => !key(element, name, extra);
+/** A node chosen as a hand chooses it: its title pressed and let go, where the canvas has it. */
+function chooseNode(element: HTMLElement, node: string): void {
+  const view = element.querySelector<HTMLElement>(`.wb-node[data-node="${node}"]`)!;
+  const at = { clientX: Number.parseFloat(view.style.left) + 20, clientY: Number.parseFloat(view.style.top) + 10 };
+  press(view.querySelector(".wb-head")!, at);
+  release(element.querySelector(".wb-canvas")!, at);
+}
+/** The offer of what could come next that begins with these words, taken. */
+function offerTaken(element: HTMLElement, words: string): void {
+  const offer = [...element.querySelectorAll<HTMLButtonElement>(".wb-next button")].find((button) => button.textContent?.startsWith(words));
+  if (!offer) throw new Error(`no offer of ${words}`);
+  offer.click();
+}
+/** Whether two nodes drawn on the canvas stand one over the other, by their drawn sizes. */
+function overlapping(one: HTMLElement, other: HTMLElement): boolean {
+  const box = (view: HTMLElement) => ["left", "top", "width", "height"].map((side) => Number.parseFloat(view.style.getPropertyValue(side)));
+  const [[a, b, c, d], [e, f, g, h]] = [box(one), box(other)] as [number[], number[]];
+  return a! < e! + g! && e! < a! + c! && b! < f! + h! && f! < b! + d!;
+}
 
 afterEach(() => document.body.replaceChildren());
 
@@ -123,8 +142,44 @@ describe("a blueprint worked on in the page", () => {
     (element.querySelector(".wb-add") as HTMLButtonElement).click();
     (element.querySelector('.wb-menu [data-kind="nights"]') as HTMLElement).click();
     const [first, added] = [...element.querySelectorAll<HTMLElement>(".wb-node")];
-    const overlap = Math.abs(Number.parseFloat(first!.style.top) - Number.parseFloat(added!.style.top)) < nodeShapeOf(aKit.kinds.get("nights")).height && Math.abs(Number.parseFloat(first!.style.left) - Number.parseFloat(added!.style.left)) < NODE.width;
-    expect(overlap).toBe(false);
+    expect(overlapping(first!, added!)).toBe(false);
+  });
+
+  it("stands a node asked for with a double click where it was asked, or, where a node would be under it, as near there as there is room", () => {
+    const { element } = bench("n = nights @ 300 0");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    canvas.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, clientX: 100, clientY: 60 }));
+    (element.querySelector('.wb-menu [data-kind="nights"]') as HTMLElement).click();
+    const [n, added] = [...element.querySelectorAll<HTMLElement>(".wb-node")];
+    expect(added!.style.left).toBe("100px");
+    expect(overlapping(n!, added!)).toBe(false);
+  });
+
+  it("stands a next step taken a column to the right of what it follows, clear of whatever stands there already", async () => {
+    const { element } = bench("n = nights @ 0 0\nthere = nights @ 316 0");
+    await settle();
+    chooseNode(element, "n");
+    offerTaken(element, "Bars of nights");
+    const added = element.querySelector<HTMLElement>(".wb-node.selected")!;
+    expect(added.style.left).toBe(`${NODE.width + 80}px`);
+    expect(overlapping(element.querySelector('.wb-node[data-node="there"]')!, added)).toBe(false);
+  });
+
+  it("moves the view for a node added out of sight, no more than it has to, and not at all for one added in sight", async () => {
+    const { element } = bench("near = nights @ 100 100\nfar = nights @ 700 100");
+    await settle();
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    canvas.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 900, bottom: 600, width: 900, height: 600, toJSON: () => ({}) });
+    const world = element.querySelector<HTMLElement>(".wb-world")!;
+    const translation = () => (/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(world.style.transform) ?? [0, 0, 0]).slice(1, 3).map(Number);
+    chooseNode(element, "near");
+    offerTaken(element, "Bars of nights");
+    expect(translation(), "in sight").toEqual([0, 0]);
+    chooseNode(element, "far");
+    offerTaken(element, "Bars of nights");
+    const added = element.querySelector<HTMLElement>(".wb-node.selected")!;
+    const right = Number.parseFloat(added.style.left) + NODE.width;
+    expect(translation(), "out of sight: its right edge brought a margin inside the canvas's").toEqual([900 - 24 - right, 0]);
   });
 
   it("refuses, in words, a wire between what cannot meet", () => {
@@ -407,6 +462,15 @@ describe("a blueprint worked on in the page", () => {
     move(canvas, { clientX: NODE.width + 20, clientY: 400 });
     release(canvas, { clientX: NODE.width + 20, clientY: 400 });
     expect([...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"))).toEqual(["a", "b"]);
+  });
+
+  it("takes into a rectangle only what it touches: one drawn just beside a dial, narrower than other nodes, takes nothing", () => {
+    const { element } = bench('place = dial "Station" value: X4 @ 0 0\nn = nights place: place @ 400 0');
+    const canvas = element.querySelector(".wb-canvas")!;
+    press(canvas, { clientX: NODE.dial + 10, clientY: 10 }, { shiftKey: true });
+    move(canvas, { clientX: NODE.dial + 40, clientY: 40 });
+    release(canvas, { clientX: NODE.dial + 40, clientY: 40 });
+    expect(element.querySelectorAll(".wb-node.selected").length).toBe(0);
   });
 });
 

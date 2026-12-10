@@ -23,12 +23,13 @@ import { withTitle } from "../../blueprint/withTitle";
 import { withValue } from "../../blueprint/withValue";
 import { withWire } from "../../blueprint/withWire";
 import type { Bench, BenchSetting } from "../../plugin/Bench";
-import { boundsOf } from "../boundsOf";
-import { type Box, Camera } from "../Camera";
+import { Camera } from "../Camera";
 import { type KeyCommand, keyCommandOf, type KeyedOn } from "../keyCommandOf";
 import type { Dragged, Offer } from "../kindsFor";
 import { OpenBlueprint } from "../OpenBlueprint";
 import { pinAt, type PinFound } from "../pinAt";
+import { type Scene, sceneOf } from "../sceneOf";
+import { type Placing, spotFor } from "../spotFor";
 import { BoardView } from "./BoardView";
 import { NodeView } from "./NodeView";
 import { openExamples } from "./openExamples";
@@ -90,6 +91,8 @@ export class Workbench implements Bench {
   private pinches = new Map<number, { x: number; y: number }>();
   /** The examples each kind of node is found in, worked out the first time the menu asks. */
   private seen: Map<string, string[]> | null = null;
+  /** Where everything of the blueprint shown stands, worked out once for each blueprint it is. */
+  private scened: { readonly blueprint: Blueprint; readonly scene: Scene } | null = null;
   /** What each key the canvas answers does: which key means what is keyCommandOf's to say. */
   private readonly keyDoes: Readonly<Record<KeyCommand, () => void>> = {
     add: () => this.openMenu(null, undefined),
@@ -228,6 +231,13 @@ export class Workbench implements Bench {
     return this.preview ?? this.work.now;
   }
 
+  /** Where everything of the blueprint shown stands: what draws it, what a hand presses or takes in, where a node added stands and what the view moves to all read it. */
+  private get scene(): Scene {
+    const { blueprint } = this;
+    if (this.scened?.blueprint !== blueprint) this.scened = { blueprint, scene: sceneOf(blueprint, this.setting.kit) };
+    return this.scened.scene;
+  }
+
   /** Put on the page, and looking at all of it. */
   placed(): void {
     this.fit();
@@ -289,8 +299,8 @@ export class Workbench implements Bench {
       view.show({
         node,
         result: this.work.evaluation.get(node.id),
-        wiredIn: this.wiredInto(node.id),
-        wiredOut: this.wiredOutOf(node.id),
+        wiredIn: this.scene.wiredInto(node.id),
+        wiredOut: this.scene.wiredOutOf(node.id),
         editors: dial ? new Map([["value", dial.editor]]) : this.work.editorsOf(node),
         selected: this.selection.has(node.id),
         // A dial says what it is set to as the board does: a station by its name, not its code.
@@ -313,32 +323,14 @@ export class Workbench implements Bench {
     if (keyboard) keyboardKept(this.element, this.canvas);
   }
 
-  private wiredInto(id: string): Set<string> {
-    return new Set(this.blueprint.wires.filter((wire) => wire.to.node === id).map((wire) => wire.to.pin));
-  }
-
-  private wiredOutOf(id: string): Set<string> {
-    return new Set(this.blueprint.wires.filter((wire) => wire.from.node === id).map((wire) => wire.from.pin));
-  }
-
   private drawWires(): void {
     const { kit } = this.setting;
-    const blueprint = this.blueprint;
-    const byId = new Map(blueprint.nodes.map((node) => [node.id, node]));
-    const pinPoint = (id: string, pin: string, side: "inputs" | "outputs") => {
-      const node = byId.get(id);
-      const at = node && nodeShapeOf(kit.kinds.get(node.kind))[side].get(pin);
-      return node && at ? { x: node.x + at.x, y: node.y + at.y } : null;
-    };
-    const typeOut = (id: string, pin: string) => kit.kinds.get(byId.get(id)?.kind ?? "")?.outputs.find((output) => output.name === pin)?.type ?? "value";
     const paths: SVGElement[] = [];
-    for (const wire of blueprint.wires) {
-      const [from, to] = [pinPoint(wire.from.node, wire.from.pin, "outputs"), pinPoint(wire.to.node, wire.to.pin, "inputs")];
-      if (!from || !to) continue;
+    for (const { wire, from, to, type } of this.scene.wires) {
       const d = wirePath(from, to);
       const chosen = this.chosenWire?.to.node === wire.to.node && this.chosenWire.to.pin === wire.to.pin;
       const waiting = this.work.evaluation.get(wire.from.node)?.state !== "done";
-      paths.push(this.path(d, `wb-wire${chosen ? " chosen" : ""}${waiting ? " idle" : ""}`, kit.types.get(typeOut(wire.from.node, wire.from.pin))?.colour));
+      paths.push(this.path(d, `wb-wire${chosen ? " chosen" : ""}${waiting ? " idle" : ""}`, kit.types.get(type)?.colour));
       const hit = this.path(d, "wb-wire-hit");
       hit.dataset["to"] = `${wire.to.node}\u0000${wire.to.pin}`;
       const said = this.carried(wire);
@@ -347,7 +339,7 @@ export class Workbench implements Bench {
     }
     const gesture = this.gesture;
     if (gesture?.kind === "wire") {
-      const fixed = pinPoint(gesture.end.node, gesture.end.pin, gesture.end.side === "output" ? "outputs" : "inputs");
+      const fixed = this.scene.pin(gesture.end.node, gesture.end.pin, gesture.end.side);
       if (fixed) paths.push(this.path(gesture.end.side === "output" ? wirePath(fixed, gesture.at) : wirePath(gesture.at, fixed), "wb-wire dragging", kit.types.get(gesture.type)?.colour));
     }
     this.wires.replaceChildren(...paths);
@@ -371,14 +363,12 @@ export class Workbench implements Bench {
     );
   }
 
-  /** A next step taken: its node added to the right of the one it follows, wired from it, written as offered, and chosen — so what could come after it is offered in turn. */
+  /** A next step taken: its node added a column to the right of the one it follows, where nothing stands, wired from it, written as offered, and chosen — so what could come after it is offered in turn. */
   private follow(id: string, label: string): void {
-    const { kit } = this.setting;
-    const after = this.work.now.nodes.find((node) => node.id === id);
     const offer = this.work.nextFor(id).find((each) => each.label === label);
-    if (!after || !offer) return;
-    const shape = nodeShapeOf(kit.kinds.get(offer.kind));
-    const added = this.work.follow(id, offer, this.freeSpot({ x: after.x + nodeShapeOf(kit.kinds.get(after.kind)).width + 80, y: after.y }, shape.width, shape.height));
+    if (!offer) return;
+    const feeds = [{ node: id, pin: offer.from }, ...(offer.also ? [offer.also.from] : [])];
+    const added = this.work.follow(id, offer, spotFor(this.scene, { after: feeds, into: offer.into }, nodeShapeOf(this.setting.kit.kinds.get(offer.kind))));
     this.selection = new Set([added]);
     this.render();
     this.reveal([added]);
@@ -428,7 +418,7 @@ export class Workbench implements Bench {
   }
 
   private fit(): void {
-    const bounds = boundsOf(this.work.now, this.setting.kit);
+    const { bounds } = sceneOf(this.work.now, this.setting.kit);
     const box = this.canvas.getBoundingClientRect();
     if (bounds) this.camera.fit(bounds, { width: box.width, height: box.height });
     this.applyCamera();
@@ -453,10 +443,8 @@ export class Workbench implements Bench {
     const kind = node && kit.kinds.get(node.kind);
     const input = kind?.inputs.find((each) => each.name === pin);
     if (!node || !input) return;
-    const row = nodeShapeOf(kind).inputs.get(pin)?.y ?? 0;
     // Beside the input it turns, its wire level with it, moved off any node it would stand on.
-    const wanted = { x: node.x - NODE.dial - 48, y: node.y + row - (NODE.header + NODE.row / 2) };
-    const dial = this.work.promote(id, pin, this.freeSpot(wanted, NODE.dial, nodeShapeOf(kit.kinds.get("dial")).height));
+    const dial = this.work.promote(id, pin, spotFor(this.scene, { before: { node: id, pin }, out: "value" }, nodeShapeOf(kit.kinds.get("dial"))));
     if (dial === null) return;
     this.selection = new Set([dial]);
     this.render();
@@ -499,7 +487,7 @@ export class Workbench implements Bench {
 
   /** A node brought into the middle of the view and chosen: what a picture's title on the board does. */
   private find(id: string): void {
-    const box = this.boxOf([id]);
+    const box = this.scene.around([id]);
     if (!box) return;
     this.selection = new Set([id]);
     this.camera.centre({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, this.canvas.getBoundingClientRect());
@@ -508,12 +496,7 @@ export class Workbench implements Bench {
     this.canvas.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
   }
 
-  /** The rectangle some nodes stand in, in the blueprint's own units; nothing, if none of them is there. */
-  private boxOf(ids: readonly string[]): Box | null {
-    return boundsOf({ nodes: this.work.now.nodes.filter((node) => ids.includes(node.id)), wires: [] }, this.setting.kit);
-  }
-
-  /** The menu of kinds, where asked: chosen, the node stands there, wired to the wire being dragged if one was. */
+  /** The menu of kinds, where asked: chosen, the node stands there, or as near as there is room, wired to the wire being dragged if one was. */
   private openMenu(at: { x: number; y: number } | null, dragged: Dragged | undefined, end?: PinFound, detached?: Wire | null): void {
     this.closeMenu?.();
     const box = this.canvas.getBoundingClientRect();
@@ -533,7 +516,7 @@ export class Workbench implements Bench {
       dragged,
       (offer) => {
         taken = true;
-        this.add(offer, world, end, at === null);
+        this.add(offer, world, end);
         // The node added stands on the canvas, chosen: the keyboard goes there, to work on it. Put away, the menu gave it back where it was.
         this.canvas.focus({ preventScroll: true });
       },
@@ -564,12 +547,12 @@ export class Workbench implements Bench {
     return this.seen.get(kind) ?? [];
   }
 
-  private add(offer: Offer, at: { x: number; y: number }, end?: PinFound, free = false): void {
+  /** A kind taken from the menu: its node standing where nothing else does — beside what feeds it, or what it feeds, the end of the wire dragged there where it was let go; or where the menu was asked for — wired to that wire, if one was dragged, and chosen. */
+  private add(offer: Offer, at: { x: number; y: number }, end?: PinFound): void {
     const now = this.work.now;
     const id = freshId(now, offer.kind.name);
-    const shape = nodeShapeOf(offer.kind);
-    const asked = { x: Math.round(end?.side === "input" ? at.x - shape.width : at.x), y: Math.round(at.y - NODE.header / 2) };
-    const node: PlacedNode = { id, kind: offer.kind.name, ...(free ? this.freeSpot(asked, shape.width, shape.height) : asked), values: {} };
+    const placing: Placing = end && offer.pin ? (end.side === "output" ? { after: [end], into: offer.pin, at } : { before: end, out: offer.pin, at }) : { at };
+    const node: PlacedNode = { id, kind: offer.kind.name, ...spotFor(this.scene, placing, nodeShapeOf(offer.kind)), values: {} };
     let next = withNode(now, node);
     if (end && offer.pin) next = withWire(next, end.side === "output" ? { from: { node: end.node, pin: end.pin }, to: { node: id, pin: offer.pin } } : { from: { node: id, pin: offer.pin }, to: { node: end.node, pin: end.pin } });
     this.selection = new Set([id]);
@@ -577,21 +560,9 @@ export class Workbench implements Bench {
     this.reveal([id]);
   }
 
-  /** The nearest place to one asked for where a node that big stands on no other: tried further down, then further up, a node's row at a time. */
-  private freeSpot(asked: { x: number; y: number }, width: number, height: number): { x: number; y: number } {
-    const { kit } = this.setting;
-    const boxes = this.work.now.nodes.map((node) => ({ node, shape: nodeShapeOf(kit.kinds.get(node.kind)) }));
-    const clear = (y: number) => boxes.every(({ node, shape }) => asked.x + width + 12 <= node.x || node.x + shape.width + 12 <= asked.x || y + height + 12 <= node.y || node.y + shape.height + 12 <= y);
-    for (let step = 0; step < 40; step += 1) {
-      const y = asked.y + (step % 2 === 0 ? 1 : -1) * Math.ceil(step / 2) * NODE.row * 2;
-      if (clear(y)) return { x: Math.round(asked.x), y: Math.round(y) };
-    }
-    return { x: Math.round(asked.x), y: Math.round(asked.y) };
-  }
-
   /** Some nodes brought into view, the canvas moved no more than it has to: a node added out of sight is a node not added, for whoever is looking. */
   private reveal(ids: readonly string[]): void {
-    const box = this.boxOf(ids);
+    const box = this.scene.around(ids);
     if (!box) return;
     this.camera.reveal(box, this.canvas.getBoundingClientRect());
     this.applyCamera();
@@ -833,7 +804,7 @@ export class Workbench implements Bench {
       }
     } else if (gesture.kind === "wire") {
       gesture.at = at;
-      const target = pinAt(this.blueprint, this.setting.kit, at);
+      const target = pinAt(this.scene, at);
       const wire = target && this.wireBetween(gesture.end, target);
       this.say(target && wire ? (wireRefused(this.blueprint, this.setting.kit, wire) ?? `Let go to wire it into ${target.pin}.`) : "Let go on a pin to wire it, or in empty space to choose what comes next.");
       this.drawWires();
@@ -841,8 +812,7 @@ export class Workbench implements Bench {
       gesture.at = at;
       const [left, top] = [Math.min(gesture.from.x, at.x), Math.min(gesture.from.y, at.y)];
       const [right, bottom] = [Math.max(gesture.from.x, at.x), Math.max(gesture.from.y, at.y)];
-      const inside = this.work.now.nodes.filter((node) => node.x < right && node.x + NODE.width > left && node.y < bottom && node.y + nodeShapeOf(this.setting.kit.kinds.get(node.kind)).height > top).map((node) => node.id);
-      this.selection = new Set([...gesture.base, ...inside]);
+      this.selection = new Set([...gesture.base, ...this.scene.within({ x: left, y: top, width: right - left, height: bottom - top })]);
       Object.assign(this.marquee.style, { left: `${left * this.camera.zoom + this.camera.x}px`, top: `${top * this.camera.zoom + this.camera.y}px`, width: `${(right - left) * this.camera.zoom}px`, height: `${(bottom - top) * this.camera.zoom}px` });
       this.marquee.hidden = false;
       this.render();
@@ -870,7 +840,7 @@ export class Workbench implements Bench {
       this.edit(movedBy(gesture.before, gesture.ids, Math.round(this.pointOf(event).x - gesture.from.x), Math.round(this.pointOf(event).y - gesture.from.y)));
     } else if (gesture.kind === "wire") {
       const at = this.pointOf(event);
-      const target = pinAt(this.blueprint, this.setting.kit, at);
+      const target = pinAt(this.scene, at);
       const wire = target && this.wireBetween(gesture.end, target);
       if (wire) {
         const refused = wireRefused(this.blueprint, this.setting.kit, wire);

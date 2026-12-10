@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../blueprint/aKit";
-import type { Blueprint } from "../blueprint/Blueprint";
 import { NODE } from "../blueprint/NODE";
 import { nodeShapeOf } from "../blueprint/nodeShapeOf";
-import { boundsOf } from "./boundsOf";
 import { kindsFor } from "./kindsFor";
 import { linkCodeOf } from "./linkCodeOf";
 import { pinAt } from "./pinAt";
+import { sceneOf } from "./sceneOf";
 import { textOfLinkCode } from "./textOfLinkCode";
 
 describe("the kinds of node the menu offers", () => {
@@ -34,26 +33,18 @@ describe("the kinds of node the menu offers", () => {
 });
 
 describe("the pin under a point", () => {
-  const blueprint: Blueprint = { nodes: [{ id: "n", kind: "nights", x: 100, y: 100, values: {} }], wires: [] };
+  const scene = sceneOf({ nodes: [{ id: "n", kind: "nights", x: 100, y: 100, values: {} }], wires: [] }, aKit);
   const shape = nodeShapeOf(aKit.kinds.get("nights"));
 
   it("is the nearest within reach, input or output", () => {
     const out = shape.outputs.get("table")!;
-    expect(pinAt(blueprint, aKit, { x: 100 + out.x + 5, y: 100 + out.y - 3 })).toEqual({ node: "n", pin: "table", side: "output" });
+    expect(pinAt(scene, { x: 100 + out.x + 5, y: 100 + out.y - 3 })).toEqual({ node: "n", pin: "table", side: "output" });
     const input = shape.inputs.get("place")!;
-    expect(pinAt(blueprint, aKit, { x: 100 + input.x, y: 100 + input.y })).toEqual({ node: "n", pin: "place", side: "input" });
+    expect(pinAt(scene, { x: 100 + input.x, y: 100 + input.y })).toEqual({ node: "n", pin: "place", side: "input" });
   });
 
   it("is none, out of reach", () => {
-    expect(pinAt(blueprint, aKit, { x: 100 + NODE.width / 2, y: 100 + 60 })).toBeNull();
-  });
-});
-
-describe("the rectangle a blueprint stands in", () => {
-  it("holds every node, and is none for a blueprint with no nodes", () => {
-    const blueprint: Blueprint = { nodes: [{ id: "a", kind: "nights", x: 10, y: 20, values: {} }, { id: "b", kind: "nights", x: 300, y: -40, values: {} }], wires: [] };
-    expect(boundsOf(blueprint, aKit)).toEqual({ x: 10, y: -40, width: 290 + NODE.width, height: 60 + nodeShapeOf(aKit.kinds.get("nights")).height });
-    expect(boundsOf({ nodes: [], wires: [] }, aKit)).toBeNull();
+    expect(pinAt(scene, { x: 100 + NODE.width / 2, y: 100 + 60 })).toBeNull();
   });
 });
 

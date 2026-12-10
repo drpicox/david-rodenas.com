@@ -12,7 +12,7 @@ export function openHelp(host: HTMLElement): () => void {
     el(
       "ul",
       {},
-      line("Choose a node", "and what could come next is offered under the canvas: a click adds it, wired and written."),
+      line("Choose a node", "and what could come next is offered under the canvas: a click adds it to its right, where nothing else stands, wired and written."),
       line("Press an output's name", "to look at what it gives: a table's first rows, and what its columns are."),
       line("Drag from a pin", "to wire it: let go on another pin, or in empty space to choose what comes next."),
       line("Double-click, or the space bar,", "to add any node."),
