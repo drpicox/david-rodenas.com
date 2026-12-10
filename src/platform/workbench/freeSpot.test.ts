@@ -38,6 +38,16 @@ describe("the nearest free place to one asked for", () => {
     expect(up.y + size.height + 12).toBeLessThanOrEqual(0);
   });
 
+  it("never stands a node on another, however long the column it is asked in: past its last node there is room", () => {
+    const apart = nights.height + 12;
+    const column = Array.from({ length: 16 }, (_, at) => ({ id: `n${at}`, kind: "nights", x: 0, y: at * apart, values: {} }));
+    const scene = sceneOf({ nodes: column, wires: [] }, aKit);
+    const spot = freeSpot(scene, { x: 0, y: 8 * apart }, size);
+    const on = scene.nodes.filter(({ box }) => spot.y < box.y + box.height && box.y < spot.y + size.height).map(({ id }) => id);
+    expect(on).toEqual([]);
+    expect(spot.y, "the nearer end of the column: its foot, below the ninth of sixteen").toBeGreaterThanOrEqual(16 * apart);
+  });
+
   it("keeps a node it places clear of every other by a gap, a dial's narrower box included", () => {
     const scene = sceneOf({ nodes: [{ id: "dial", kind: "dial", x: 0, y: 0, values: {} }], wires: [] }, aKit);
     expect(freeSpot(scene, { x: NODE.dial + 12, y: 0 }, size)).toEqual({ x: NODE.dial + 12, y: 0 });
