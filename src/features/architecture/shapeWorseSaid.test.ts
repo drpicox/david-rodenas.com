@@ -32,6 +32,8 @@ const snapshot: Snapshot = {
 };
 /** The same source, as a commit before it held it: without g2, the one file this one added with no test importing it. */
 const withoutG2: Snapshot = { modules: snapshot.modules.filter((module) => module.path !== "features/g/g2.ts"), dependencies: snapshot.dependencies.filter(({ from }) => from !== 7) };
+/** And as a commit long before that held it: without main.ts either, which came later, as untested as g2. */
+const withoutG2OrMain: Snapshot = { modules: withoutG2.modules.filter((module) => module.path !== "main.ts"), dependencies: withoutG2.dependencies.filter(({ from }) => from !== 6) };
 const HELD = { againstStability: 1, deepestCore: 2, tallestStack: 5, untested: 7 };
 const commits = (...shas: string[]) => shas.map((sha) => ({ sha, date: "2026-12-10T21:00:00+01:00", subject: sha }));
 
@@ -53,6 +55,12 @@ describe("what the ratchet says of a measure that got worse", () => {
     const withThisSourceAsOneMore = { history: { commits: commits("a1", "b2", "tree") }, snapshots: [snapshot, withoutG2, snapshot] };
     expect(shapeWorseSaid({ ...HELD, untested: 6 }, snapshot, () => upToTheCommitBefore)).toEqual(["untested: 6 held, 7 now — new since b2: features/g/g2.ts"]);
     expect(shapeWorseSaid({ ...HELD, untested: 6 }, snapshot, () => withThisSourceAsOneMore)).toEqual(["untested: 6 held, 7 now — new since b2: features/g/g2.ts"]);
+  });
+
+  // A history goes back to the first commit, which knew another source too: what is new is new since the last commit before this one, not since the first.
+  it("counts the files no test imports from the last commit before this source, and not from any older one that also knew another source", () => {
+    const longer = { history: { commits: commits("a0", "b2", "tree") }, snapshots: [withoutG2OrMain, withoutG2, snapshot] };
+    expect(shapeWorseSaid({ ...HELD, untested: 6 }, snapshot, () => longer)).toEqual(["untested: 6 held, 7 now — new since b2: features/g/g2.ts"]);
   });
 
   it("names every file no test imports when there is no history, or none that knew another source", () => {
