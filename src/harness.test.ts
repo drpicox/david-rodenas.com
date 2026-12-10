@@ -8,6 +8,8 @@ import { describe, expect, it } from "vitest";
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const HOOKS = join(ROOT, ".claude/hooks");
 const GIT_HOOKS = join(ROOT, ".githooks");
+/** Git's own hooks that check: before a commit, before a merge makes its commit — `git merge` runs no hook before a commit — and before a push. */
+const GIT_HOOKS_RUN = ["pre-commit", "pre-merge-commit", "pre-push"];
 
 /** Each file the hooks load from the source, as they name it: from the hook, `.ts` and all. */
 function loadedByTheHooks(): string[] {
@@ -55,7 +57,7 @@ function repositoryReadingCommits(dir: string) {
   mkdirSync(repo);
   mkdirSync(hooks);
   writeFileSync(join(hooks, "read.mjs"), `import { appendFileSync } from "node:fs";\nimport { committingOf } from ${JSON.stringify(pathToFileURL(join(HOOKS, "committingOf.mjs")).href)};\nappendFileSync(${JSON.stringify(read)}, JSON.stringify(committingOf()) + "\\n");\n`);
-  for (const hook of ["pre-commit"]) writeFileSync(join(hooks, hook), `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(join(hooks, "read.mjs"))}\n`, { mode: 0o755 });
+  for (const hook of ["pre-commit", "pre-merge-commit"]) writeFileSync(join(hooks, hook), `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(join(hooks, "read.mjs"))}\n`, { mode: 0o755 });
   const git = (...args: string[]) => execFileSync("git", args, { cwd: repo, env: shellOf(undefined), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
   git("init", "-q", "-b", "main");
   for (const [name, value] of [["user.name", "Harness"], ["user.email", "harness@example.invalid"], ["commit.gpgsign", "false"]] as const) git("config", name, value);
@@ -99,9 +101,9 @@ describe("the agent's harness", () => {
   });
 
   // Git runs a hook only if it may run it as a program, and passes over one it may not: the check before a commit would not be made.
-  it("has git's own hooks before a commit and a push, each a program that hands over to a file that is there", () => {
-    expect(readdirSync(GIT_HOOKS).sort()).toEqual(["pre-commit", "pre-push"]);
-    for (const hook of ["pre-commit", "pre-push"]) {
+  it("has git's own hooks before a commit, a merge's commit and a push, each a program that hands over to a file that is there", () => {
+    expect(readdirSync(GIT_HOOKS).sort()).toEqual(GIT_HOOKS_RUN);
+    for (const hook of GIT_HOOKS_RUN) {
       const path = join(GIT_HOOKS, hook);
       expect(statSync(path).mode & 0o111, `${hook} may be run as a program`).not.toBe(0);
       const files = filesRunBy(readFileSync(path, "utf8"));
@@ -130,6 +132,13 @@ describe("the agent's harness", () => {
       write("a.txt", "a, amended\n");
       git("commit", "-q", "-a", "--amend", "-m", "amended");
       expect(lastRead(), "an amend, made on the commit before the one it replaces").toEqual(made());
+      git("switch", "-q", "-c", "topic", "HEAD^1");
+      write("c.txt", "c, on a branch\n");
+      git("add", "c.txt");
+      git("commit", "-q", "-m", "topic");
+      git("switch", "-q", "main");
+      git("merge", "-q", "--no-ff", "-m", "merged", "topic");
+      expect(lastRead(), "a merge, which runs the hook before a merge commit and none before a commit").toEqual(made());
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -141,7 +150,7 @@ describe("the agent's harness", () => {
     const pushed = `refs/heads/main ${"1".repeat(40)} refs/heads/main ${"0".repeat(40)}\n`;
     const run = (hook: string, claudeCode: string | undefined) => spawnSync(join(GIT_HOOKS, hook), ["origin", "https://example.invalid/site.git"], { cwd: elsewhere, env: shellOf(claudeCode), input: pushed, encoding: "utf8" });
     try {
-      for (const hook of ["pre-commit", "pre-push"]) {
+      for (const hook of GIT_HOOKS_RUN) {
         for (const outside of [undefined, "", "0"]) {
           const { status, stdout, stderr } = run(hook, outside);
           expect({ hook, outside, status, said: `${stdout}${stderr}` }).toEqual({ hook, outside, status: 0, said: "" });

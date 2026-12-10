@@ -3,8 +3,9 @@ import { whyOf } from "./git.mjs";
 import { checkTree } from "./green.mjs";
 
 /**
- * Git's own hook before a commit, as `.githooks/pre-commit` runs it for an
- * agent of Claude Code. The commit is not made while the tree it would make
+ * Git's own hook before a commit, and before a merge makes its commit, as
+ * `.githooks/pre-commit` and `.githooks/pre-merge-commit` run it for an agent
+ * of Claude Code. The commit is not made while the tree it would make
  * is red on the commit it is made on: what is committed is what the deploy
  * builds, and a red commit is a failed deploy that the next commit has to
  * mend. What is checked is what git is committing (`committingOf`) — the

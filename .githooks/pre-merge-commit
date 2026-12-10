@@ -1,0 +1,10 @@
+#!/bin/sh
+# Git's own hook before a merge makes its commit: `git merge`, and a
+# `git pull` that merges, run no hook before a commit, so the same check runs
+# here (.claude/hooks/before-commit.mjs), on the tree of the merge, made on
+# HEAD. A merge that stops for its conflicts is committed with `git commit`,
+# and checked there. Only for an agent of Claude Code, which sets
+# CLAUDECODE=1 in the shells it runs: a merge made anywhere else is left
+# alone, without so much as starting node.
+[ "$CLAUDECODE" = 1 ] || exit 0
+exec node .claude/hooks/before-commit.mjs

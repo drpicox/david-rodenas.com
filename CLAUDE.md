@@ -169,50 +169,52 @@ talk to each other.
   stack, the files with something to run that no test imports. None may get
   worse; one that gets better is written in, in the same commit.
 - **The agent's harness.** `.claude/settings.json` holds three Claude Code
-  hooks, and `.githooks/` two of git's own. When a session starts
+  hooks, and `.githooks/` three of git's own. When a session starts
   (`.claude/hooks/session-start.mjs`), git is pointed at `.githooks`
   (`core.hooksPath`, in the repository's own config, where nothing sets it),
   the notes below are set to be written again if HEAD has moved past them, and
   the agent is told who holds port 5180 and whether the working tree is known
   green, known red or unchecked, from what the checks remember: it runs none.
-  The first time in a session the agent edits a file of the source, it
-  is told what the history knows of it — how often it changed, what it changes
-  with and whether a test holds what they agree on, what needs it, the tests
-  that import it — read in plain node from the notes the last check wrote into
-  `.git/` (`after-edit.mjs`, a tenth of a second). Notes older
-  than HEAD are written again in the background; meanwhile, and of a file the
-  notes do not know yet, the agent is told the rules every file keeps and
-  whether a test imports it yet. What the hooks decide is decided in
-  `src/features/architecture/` and tested there, in files that need nothing
-  of the source but types, so plain node loads them (`src/harness.test.ts`
-  holds that, that every hook runs a file that is there, that git's hooks do
-  nothing without `CLAUDECODE=1`, and that the check before a commit reads
-  the tree git then commits and the commit git makes it on). A commit or a
-  push is refused while the tree it would make is red — git's own hooks
-  (`before-commit.mjs`, `before-push.mjs`), so every way of asking git is
-  seen, and a check that crashes refuses; they act only for an agent of
-  Claude Code, which sets `CLAUDECODE=1`, so David's own commits are left
-  alone — and a turn cannot end while what it leaves uncommitted is red
+  The first time in a session the agent edits a file of the source, it is told
+  what the history knows of it — how often it changed, what it changes with
+  and whether a test holds what they agree on, what needs it, the tests that
+  import it — read in plain node from the notes the last check wrote into
+  `.git/` (`after-edit.mjs`, a tenth of a second). Notes older than HEAD are
+  written again in the background; meanwhile, and of a file the notes do not
+  know yet, the agent is told the rules every file keeps and whether a test
+  imports it yet. What the hooks decide is decided in
+  `src/features/architecture/` and tested there, in files that need nothing of
+  the source but types, so plain node loads them (`src/harness.test.ts` holds
+  that, that every hook runs a file that is there, that git's hooks do nothing
+  without `CLAUDECODE=1`, and that the check before a commit reads the tree
+  git then commits and the commit git makes it on). A commit, a merge's commit
+  or a push is refused while the tree it would make is red — git's own hooks
+  (`before-commit.mjs`, `before-push.mjs`), however git is asked (`git -C`,
+  `sh -c`, an alias), and a check that crashes refuses; a cherry-pick, a
+  revert, a rebase or `git am` make commits no hook before a commit sees, and
+  only the check before a push reads what they made; they act only for an
+  agent of Claude Code, which sets `CLAUDECODE=1`, so David's own commits are
+  left alone — and a turn cannot end while what it leaves uncommitted is red
   (`stop-when-green.mjs`). All ask `green.mjs` of a tree on the commit it is
   made on, since the history's checks count what changed since that commit,
   and the same files can be green after one line of commits and red after
   another: the tree git is committing (`commit -a` and `commit <paths>`
-  included; `committingOf.mjs`) on HEAD, or, for an amend, which git's
-  command line says, on the commit before it; the commit each ref is pushed
-  at, on its first parent; the working tree, at the end of a turn, on HEAD.
-  It is checked where it stands when it is the working tree, else in a copy
-  of itself with node_modules linked, so work left out can neither break nor
-  mend it. The type check and the history at once, then the tests, each with
-  a time limit, the history's checks read against the history as the deploy
-  will write it, up to that commit, the tree as one more; a step out of time,
-  a history that could not be written, a check that could not be made, is
-  red. A tree found green is remembered in `.git/` with the commit it was
-  checked on (the last 300), so committing again what was checked, amending
-  only the message, or pushing what was committed costs nothing; a revert, or
-  an amend that changes the files, is checked again. Every hook checks the
-  checkout the agent works in, so a worktree checks itself. At the end of a
-  turn the same red is held at most twice, and one prompt's turn at most
-  three times, so holding it can never loop.
+  included; `committingOf.mjs`) on HEAD, or, for an amend, which git's command
+  line says, on the commit before it; the commit each ref is pushed at, on its
+  first parent; the working tree, at the end of a turn, on HEAD. It is checked
+  where it stands when it is the working tree, else in a copy of itself with
+  node_modules linked, so work left out can neither break nor mend it. The
+  type check and the history at once, then the tests, each with a time limit,
+  the history's checks read against the history as the deploy will write it,
+  up to that commit, the tree as one more; a step out of time, a history that
+  could not be written, a check that could not be made, is red. A tree found
+  green is remembered in `.git/` with the commit it was checked on (the last
+  300), so committing again what was checked, amending only the message, or
+  pushing what was committed costs nothing; a revert, or an amend that changes
+  the files, is checked again. Every hook checks the checkout the agent works
+  in, so a worktree checks itself. At the end of a turn the same red is held
+  at most twice, and one prompt's turn at most three times, so holding it can
+  never loop.
 - **A contract no import states is held by a test.** Two files of different
   boxes that changed together twice with no arrow joining them need a test
   that imports both (`platform/page/browser/pageContract.test.ts` is the

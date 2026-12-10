@@ -16,11 +16,14 @@ unstaged passed it and failed the deploy, while unrelated work elsewhere in
 the folder refused a commit that was right. It never saw `git -C … commit`,
 `sh -c`, or a push, and when it crashed or ran out of time the commit went
 ahead. Git's own hooks see what git is about to write — the tree of a
-commit, the commit each ref of a push is pushed at — however `git commit` or
-`git push` was asked for, and a hook that fails stops it. So the check moved
-there, into `.githooks/`: it checks that tree, in a copy of it when the
-folder holds more, and remembers the trees it found green, so committing
-again what was checked costs nothing.
+commit or of a merge's commit, the commit each ref of a push is pushed at —
+however `git commit`, `git merge` or `git push` was asked for, and a hook
+that fails stops it. So the check moved there, into `.githooks/`: it checks
+that tree, in a copy of it when the folder holds more, and remembers the
+trees it found green, so committing again what was checked costs nothing.
+A cherry-pick, a revert, a rebase and `git am` make commits that no hook
+before a commit sees; the check before a push is what reads those, and the
+deploy builds nothing that has not passed it.
 
 A tree is green or red on the commit it is made on, not by itself, as a
 review found the same night: the history's checks count how often two files
