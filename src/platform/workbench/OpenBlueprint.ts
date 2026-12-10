@@ -19,7 +19,7 @@ import { withWire } from "../blueprint/withWire";
 import type { BenchSetting } from "../plugin/Bench";
 import { type Card, cardsOf } from "./cardsOf";
 import { EditHistory } from "./EditHistory";
-import { workbenchSaid } from "./workbenchSaid";
+import { type WorkbenchSaid, workbenchSaid } from "./workbenchSaid";
 
 const NONE: Example = { title: "", slug: "", about: "", text: "" };
 
@@ -86,18 +86,20 @@ export class OpenBlueprint {
   /**
    * @param drawn told whenever the bench has to draw again: the blueprint changed, or a run of it ended
    * @param kept what is kept and linked to of it, and what the bench keeps beside it
+   * @param phrases the words it says what was done in: the canvas's, or those the bench is told
    */
   constructor(
     private readonly setting: BenchSetting,
     private readonly drawn: () => void,
     private readonly kept: Keeping = { positions: true },
+    private readonly phrases: WorkbenchSaid = workbenchSaid,
   ) {
     this.example = setting.start?.example ?? setting.examples[0] ?? NONE;
     const own = setting.start?.text ?? setting.own.get(this.example);
     const visit = this.visit(this.example, own);
     this.original = visit.original;
     this.history = visit.history;
-    this.said = setting.start?.said ?? (own ? workbenchSaid.kept : "");
+    this.said = setting.start?.said ?? (setting.start?.text ? phrases.fromALink : own ? phrases.kept : "");
     this.still = this.example === setting.examples[0] && !own ? setting.stillBoard : undefined;
     this.stopListening = setting.files.listen(() => this.schedule());
   }
@@ -148,7 +150,7 @@ export class OpenBlueprint {
     // What the one before made is not this one's: a node called as one of its nodes was may be another kind of node.
     this.evaluation = new Map();
     this.runs.clear();
-    this.say(known && this.canUndo ? workbenchSaid.resumed : this.own ? workbenchSaid.kept : workbenchSaid.opened(example.title));
+    this.say(known && this.canUndo ? this.phrases.resumed : this.own ? this.phrases.kept : this.phrases.opened(example.title));
     this.changed();
     this.setting.opened?.(example);
     this.wake();
@@ -170,17 +172,17 @@ export class OpenBlueprint {
   keep(draft: Draft | null): void {
     if (!draft) {
       // Applied, or thrown away: what said it was kept would be saying what is no longer so.
-      if (this.drafts.delete(this.example) && this.said === workbenchSaid.draftKept) this.tell("");
+      if (this.drafts.delete(this.example) && this.said === this.phrases.draftKept) this.tell("");
       return;
     }
     this.drafts.set(this.example, draft);
-    this.tell(workbenchSaid.draftKept);
+    this.tell(this.phrases.draftKept);
   }
 
   /** A blueprint written by someone else — an agent — taken as an edit, so that Undo and Reset still work. */
   ask(text: string): void {
     this.history.push(this.laidOut(text));
-    this.say(workbenchSaid.byAnAgent);
+    this.say(this.phrases.byAnAgent);
     this.changed();
     this.wake();
   }
@@ -238,20 +240,20 @@ export class OpenBlueprint {
   undo(): void {
     if (!this.history.canUndo) return;
     this.history.undo();
-    this.say(workbenchSaid.undone);
+    this.say(this.phrases.undone);
     this.changed();
   }
 
   redo(): void {
     if (!this.history.canRedo) return;
     this.history.redo();
-    this.say(workbenchSaid.redone);
+    this.say(this.phrases.redone);
     this.changed();
   }
 
   reset(): void {
     this.history.push(this.original);
-    this.say(workbenchSaid.backToThePage);
+    this.say(this.phrases.backToThePage);
     this.changed();
   }
 
@@ -370,12 +372,12 @@ export class OpenBlueprint {
       const from = written.nodes.find((each) => each.id === wire.from.node);
       const dial = from !== undefined && kit.kinds.get(from.kind)?.role === "dial";
       const alone = written.wires.every((each) => each.from.node !== wire.from.node || (each.to.node === id && each.to.pin === name));
-      if (!from || !dial || !alone) return { blueprint: written, said: workbenchSaid.leftAsking(title(node), from ? title(from) : wire.from.node, dial) };
+      if (!from || !dial || !alone) return { blueprint: written, said: this.phrases.leftAsking(title(node), from ? title(from) : wire.from.node, dial) };
       const held = value ?? kind.inputs.find((input) => input.name === name)?.initial;
       blueprint = withValue(blueprint, from.id, "value", held);
-      dials.push(workbenchSaid.dialSet(title(from), held === undefined ? "" : String(held)));
+      dials.push(this.phrases.dialSet(title(from), held === undefined ? "" : String(held)));
     }
-    return { blueprint, said: workbenchSaid.refit(refit.was, refit.now, dials) };
+    return { blueprint, said: this.phrases.refit(refit.was, refit.now, dials) };
   }
 
   /**

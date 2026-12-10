@@ -4,6 +4,7 @@ import type { Dial } from "../../blueprint/dialsOf";
 import type { Literal } from "../../blueprint/NodeKind";
 import { tag } from "../../blueprint/tag";
 import type { Card } from "../cardsOf";
+import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
 import { type Control, controlFor } from "./controlFor";
 import { morphInto } from "./morphInto";
 
@@ -28,11 +29,20 @@ export class BoardView {
   readonly element: HTMLElement;
   private readonly dials = el("div", { class: "wb-dials" });
   private readonly cards = el("div", { class: "wb-cards" });
-  private readonly empty = el("p", { class: "wb-empty" }, "The pictures a blueprint paints come here. Add a node from the shelf called Paint — Bars, Lines, Scatter — and wire a table into it.");
+  private readonly empty: HTMLElement;
   private readonly controls = new Map<string, { element: HTMLElement; control: Control; signature: string }>();
 
-  constructor(private readonly hands: BoardHands) {
-    this.element = el("aside", { class: "wb-board", "aria-label": "The board: dials and pictures" }, this.dials, this.cards, this.empty);
+  /**
+   * @param phrases the words it says: the canvas's, or those the bench is told
+   * @param pictures the kinds an empty board says to paint with, as the bench's kit calls them
+   */
+  constructor(
+    private readonly hands: BoardHands,
+    private readonly phrases: WorkbenchSaid = workbenchSaid,
+    pictures: readonly string[] = ["Bars", "Lines", "Scatter"],
+  ) {
+    this.empty = el("p", { class: "wb-empty" }, phrases.board.empty(pictures));
+    this.element = el("aside", { class: "wb-board", "aria-label": phrases.board.label }, this.dials, this.cards, this.empty);
     this.cards.addEventListener("click", (event) => {
       const button = (event.target as Element | null)?.closest<HTMLElement>("button[data-node]");
       if (button?.dataset["node"]) this.hands.find(button.dataset["node"]);
@@ -60,7 +70,7 @@ export class BoardView {
             "figure",
             { class: `bp-card${card.painting ? "" : card.waiting ? " waiting" : " unpainted"}`, "data-key": `card:${card.node}` },
             tag("figcaption", {}, tag("button", { type: "button", class: "wb-find", "data-node": card.node, title: "Find it in the blueprint" }, card.title)),
-            card.painting ? tag("div", { class: "bp-painting" }, { html: card.painting.html }) : tag("p", { class: "bp-problem" }, card.problem ?? (card.waiting ? "Fetching its data…" : "")),
+            card.painting ? tag("div", { class: "bp-painting" }, { html: card.painting.html }) : tag("p", { class: "bp-problem" }, card.problem ?? (card.missing ? this.phrases.board.lacks(card.missing) : card.waiting ? "Fetching its data…" : "")),
             card.painting?.caption ? tag("p", { class: "bp-caption" }, card.painting.caption) : null,
             (card.painting?.credits ?? []).length > 0 ? tag("p", { class: "bp-credits" }, `Source: ${(card.painting?.credits ?? []).join(" ")}`) : null,
           ).html,
@@ -116,7 +126,7 @@ export class BoardView {
       if (!kept) {
         const control = controlFor(dial.editor, dial.value, { style: "dial", label: dial.label, changed: (value, done) => value !== undefined && this.hands.turn(dial.node, value, done) });
         const name = el("span", { class: "wb-dial-name" }, dial.label);
-        const rename = el("button", { type: "button", class: "wb-rename", title: "Give the dial a name of its own", "aria-label": `Rename ${dial.label}` }, "✎");
+        const rename = el("button", { type: "button", class: "wb-rename", title: this.phrases.board.renameDial, "aria-label": `Rename ${dial.label}` }, "✎");
         rename.addEventListener("click", (event) => {
           event.preventDefault();
           this.renaming(dial.node, name);

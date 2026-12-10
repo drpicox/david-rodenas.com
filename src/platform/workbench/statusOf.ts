@@ -1,4 +1,4 @@
-import { workbenchSaid } from "./workbenchSaid";
+import { type WorkbenchSaid, workbenchSaid } from "./workbenchSaid";
 
 /** What the line along the top of the canvas shows. */
 export interface Status {
@@ -27,12 +27,12 @@ export interface Status {
  * to work on it there comes before what was said, which would otherwise hide
  * it for good once anything had been.
  */
-export function statusOf(facts: { readonly told: string; readonly guide: string | null; readonly chosen: string | null; readonly pointed: string | null; readonly fingers: boolean; readonly focused: boolean }): Status {
+export function statusOf(facts: { readonly told: string; readonly guide: string | null; readonly chosen: string | null; readonly pointed: string | null; readonly fingers: boolean; readonly focused: boolean }, phrases: WorkbenchSaid = workbenchSaid): Status {
   const done = facts.told || facts.chosen || null;
   const inThePage = facts.fingers && !facts.focused;
-  const said = facts.guide ?? (done && inThePage ? `${workbenchSaid.begin.fingers} ${done}` : done);
+  const said = facts.guide ?? (done && inThePage ? `${phrases.begin.fingers} ${done}` : done);
   return {
-    said: said ?? (!facts.fingers ? workbenchSaid.begin.hand : inThePage ? workbenchSaid.begin.fingers : workbenchSaid.begin.taps),
+    said: said ?? (!facts.fingers ? phrases.begin.hand : inThePage ? phrases.begin.fingers : phrases.begin.taps),
     resting: said === null,
     pointed: facts.pointed ?? "",
   };

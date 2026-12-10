@@ -3,10 +3,11 @@ import { type Example, examplesOf } from "../../blueprint/examplesOf";
 import type { Kit } from "../../blueprint/kitOf";
 import { PROGRAM_ASKED } from "../../browser/PROGRAM_ASKED";
 import type { BenchMaker } from "../../plugin/Bench";
+import type { Vocabulary } from "../../plugin/Vocabulary";
 import { hashOf } from "../hashOf";
 import { linkCodeOf } from "../linkCodeOf";
+import { plainKitOf } from "../plainKitOf";
 import { textOfLinkCode } from "../textOfLinkCode";
-import { workbenchSaid } from "../workbenchSaid";
 import { FilesInBrowser } from "./FilesInBrowser";
 import { KeptBlueprints } from "./KeptBlueprints";
 import { Workbench } from "./Workbench";
@@ -51,11 +52,20 @@ const fetched = (path: string) => fetch(path).then((response) => (response.ok ? 
  * opens it. Where another bench is asked for — a feature's, behind a flag —
  * the blueprint opens there, handed the same and told the same; which, is
  * asked each time a place is filled, since a flag can be switched between
- * two pages.
+ * two pages. Where other words are asked for, the frame's own workbench says
+ * them for the parts of a blueprint, and calls the kinds of node by their
+ * plain titles if the words say to; another bench keeps its own.
  */
-export function mountWorkbench(kit: Kit, isOn: (flag: string) => boolean = () => false, another: () => BenchMaker | undefined = () => undefined): (host: HTMLElement) => () => void {
+export function mountWorkbench(
+  kit: Kit,
+  isOn: (flag: string) => boolean = () => false,
+  another: () => BenchMaker | undefined = () => undefined,
+  words: () => Vocabulary | undefined = () => undefined,
+): (host: HTMLElement) => () => void {
   return (host) => {
-    const make: BenchMaker = another() ?? ((setting) => new Workbench(setting));
+    const other = another();
+    const vocabulary = other ? undefined : words();
+    const make: BenchMaker = other ?? ((setting) => new Workbench(vocabulary?.plainTitles ? { ...setting, kit: plainKitOf(setting.kit) } : setting, vocabulary));
     files ??= new FilesInBrowser(fetched);
     const places = [...document.querySelectorAll<HTMLElement>('.app[data-app="blueprint"]')];
     host.id ||= `blueprint-${places.indexOf(host) + 1}`;
@@ -72,7 +82,7 @@ export function mountWorkbench(kit: Kit, isOn: (flag: string) => boolean = () =>
       kit,
       files,
       examples: held.flat(),
-      start: { ...(asked && { example: asked }), ...(linked && { text: linked, said: workbenchSaid.fromALink }) },
+      start: { ...(asked && { example: asked }), ...(linked && { text: linked }) },
       ...(still && { stillBoard: still }),
       own: { get: (example) => kept.get(keyOf(example)), set: (example, text) => (text === null ? kept.forget(keyOf(example)) : kept.set(keyOf(example), text)) },
       // The address says which is open, so that it is the one a reload, or a copied address, opens.

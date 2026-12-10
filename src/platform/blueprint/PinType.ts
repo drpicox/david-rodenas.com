@@ -7,6 +7,8 @@ export interface PinType {
   readonly name: string;
   /** How it is said: "a table". */
   readonly label: string;
+  /** How it is said to a reader who has never wired anything, where its own label is a programmer's: "a setting's value". */
+  readonly plain?: { readonly label: string };
   /** The custom property its pins and wires are drawn in. */
   readonly colour: string;
   /** What a value of it is, in a few words: 420 rows, 816 files. */

@@ -5,6 +5,7 @@ import { kitOf } from "../../blueprint/kitOf";
 import type { NodeKind } from "../../blueprint/NodeKind";
 import { askProgram } from "../../browser/askProgram";
 import type { Bench, BenchSetting } from "../../plugin/Bench";
+import type { Vocabulary } from "../../plugin/Vocabulary";
 import { linkCodeOf } from "../linkCodeOf";
 import { mountWorkbench } from "./mountWorkbench";
 
@@ -150,6 +151,38 @@ describe("a blueprint written in a page, once the script is there", () => {
     askProgram(host, { text: "x = nights" });
     stop();
     expect(asked).toEqual(["placed", "wake", "open Hot nights", "ask x = nights", "stop"]);
+  });
+
+  /** Other words for the parts of a blueprint, as a feature may bring them, and the kit with a kind of node that says a plain title of its own. */
+  const BOXES: Vocabulary = {
+    node: { a: "a box", one: "box", many: "boxes" },
+    input: { a: "a setting", one: "setting", many: "settings" },
+    output: { a: "an answer", one: "answer", many: "answers" },
+    pin: { a: "a dot", one: "dot", many: "dots" },
+    wire: { a: "a connection", one: "connection", many: "connections", verb: "connect", done: "connected", from: "to", into: "to", outOf: "from" },
+    dial: { a: "a setting", one: "setting", many: "settings", verb: "set", does: "sets", done: "set" },
+    canvas: { one: "drawing", the: "the drawing", on: "in the drawing" },
+    board: { one: "answers", the: "the answers", on: "among the answers" },
+    plainTitles: true,
+  };
+  const plainly = kitOf([...[...aKit.kinds.values()].map((kind) => (kind.name === "nights" ? { ...kind, plain: { title: "Nights of each year" } } : kind))], [...aKit.types.values()]);
+
+  it("says, at its own workbench, the words a feature brings for the parts of a blueprint, and calls its kinds plainly where they say how", () => {
+    const host = place("n = nights @ 0 0");
+    mountWorkbench(plainly, undefined, undefined, () => BOXES)(host);
+    expect(host.querySelector(".wb-add")?.textContent).toBe("＋ Box");
+    expect(host.querySelector(".wb-canvas")?.getAttribute("aria-label")).toBe("The blueprint's drawing: its boxes and connections");
+    expect(host.querySelector('.wb-node[data-node="n"] .wb-title')?.textContent).toBe("Nights of each year");
+  });
+
+  it("hands another bench the kit as it is, and none of the words: it keeps its own", () => {
+    const handed: BenchSetting[] = [];
+    mountWorkbench(plainly, undefined, () => another([], handed), () => BOXES)(place("n = nights @ 0 0"));
+    expect(handed[0]?.kit).toBe(plainly);
+    const own = place("n = nights @ 0 0");
+    mountWorkbench(plainly)(own);
+    expect(own.querySelector(".wb-add")?.textContent).toBe("＋ Node");
+    expect(own.querySelector('.wb-node[data-node="n"] .wb-title')?.textContent).toBe("Nights");
   });
 
   it("asks which bench each time a blueprint is put on a page: a flag switched between two pages is heeded on the second", () => {

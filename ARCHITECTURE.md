@@ -85,6 +85,7 @@ graph LR
     writings["<b>writings</b><br/>the essays and talks the pages list,<br/>as a tool for an agent"]
     recipes["<b>recipes</b><br/>a flag: bigger nodes for the blueprints,<br/>two sources crossed in one"]
     lcars["<b>lcars</b><br/>a flag: the blueprints as a starship's<br/>display, worked by pressing pads"]
+    plain["<b>plain</b><br/>a flag: the blueprints in plain words,<br/>box, setting and answer"]
     search["<b>search</b><br/>a page by what it says: the command,<br/>and the header that types it"]
   end
 
@@ -115,6 +116,7 @@ graph LR
   feature -- "sources" --> sources["refreshSource<br/><i>open data, a finished year<br/>at a time, before a build</i>"]
   feature -- "nodes, pinTypes" --> nodes["a blueprint's nodes<br/><i>its data as sources, wired<br/>to steps, statistics, pictures:<br/>§9</i>"]
   feature -- "benches" --> benches["another bench for a blueprint<br/><i>behind a flag, in the<br/>workbench's place: §9</i>"]
+  feature -- "words" --> words["other words for a blueprint's parts<br/><i>behind a flag, said by the<br/>workbench's phrasebook: §9</i>"]
   feature -- "install(prompt)" --> once["once, when the page is set up"]
   feature -- "arrive(page)" --> moved["every time the page changes<br/>without a reload"]
 ```
@@ -428,7 +430,21 @@ which asks what the filter of rows asks. The line
 along the top of the canvas says what was told, or what a hand is in the
 middle of, and apart from it what is under the pointer (`statusOf`), in
 words kept in one phrasebook (`workbenchSaid`) that the help and the pins'
-titles read too. A feature can bring another behind a flag
+titles read too, and the bench's own buttons, its board and its menu. Every
+word it says for a part of a blueprint — node, input, output, pin, wire,
+dial, canvas, board — comes from one `Vocabulary`: the canvas's own, or
+other words a feature brings behind a flag (`Feature.words`, chosen by
+`wordsOf` and handed by the composition as benches are), in which
+`workbenchSaid.in` says every sentence, so that one written later says them
+without knowing of the flag. `plain` brings box, setting and answer, and,
+since its words say so, the kinds of node called by the plain titles their
+own files give them (`NodeKind.plain`, put in their place by `plainKitOf`):
+Bar chart for Bars. Where a sentence comes from the blueprint itself, the
+bench says the parts of it that name a part of a blueprint in its own
+words (`footSaid`, `refusedSaid`); a test of the feature walks every
+sentence of the phrasebook, every kind of the site's kit and every hand on
+the workbench, and finds none of the canvas's words. A feature's own bench
+keeps its own. A feature can bring another bench behind a flag
 (`Feature.benches`, chosen by `benchOf` each time a place is filled):
 `lcars` lays the same blueprint out as a schematic on a grid (`schematicOf`:
 the tidying's columns, a row for every module and for every conduit that

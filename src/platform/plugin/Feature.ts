@@ -8,6 +8,7 @@ import type { YearlySource } from "../data/YearlySource";
 import type { Flag } from "../flags/Flag";
 import type { Program } from "../program/Program";
 import type { Command } from "../command/Command";
+import type { Vocabulary } from "./Vocabulary";
 
 /** What a program is handed besides its place: the site it stands in, for the few that read it. */
 export interface Surroundings {
@@ -68,6 +69,12 @@ export interface Feature {
    * at the frame's own workbench.
    */
   readonly benches?: Readonly<Record<string, BenchMaker>>;
+  /**
+   * Other words for the parts of a blueprint, by the flag that asks for them:
+   * while that flag is on, the frame's own workbench says them where it says
+   * node, pin and wire. A bench a feature brings keeps its own.
+   */
+  readonly words?: Readonly<Record<string, Vocabulary>>;
   /** Programs it offers, by the name the markdown calls them. */
   readonly apps?: Readonly<Record<string, App>>;
   /** What stands in a program's place in the HTML, by the program's name. Runs in node: no DOM. */

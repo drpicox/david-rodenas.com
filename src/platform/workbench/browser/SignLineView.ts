@@ -1,5 +1,6 @@
 import { el } from "../../browser/el";
 import { statusOf } from "../statusOf";
+import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
 
 /** What the line says, but for what is under the pointer, which it is told apart. */
 type Said = Omit<Parameters<typeof statusOf>[0], "pointed">;
@@ -34,7 +35,7 @@ export class SignLineView {
   private tellings = 0;
 
   /** Saying how to begin from the moment it is drawn: never a blank bar over the canvas. */
-  constructor() {
+  constructor(private readonly phrases: WorkbenchSaid = workbenchSaid) {
     this.show(this.last);
   }
 
@@ -43,7 +44,7 @@ export class SignLineView {
     const again = tellings !== this.tellings && said.told !== "" && said.guide === null;
     this.tellings = tellings;
     this.last = said;
-    const status = statusOf({ ...said, pointed: this.pointerSaid });
+    const status = statusOf({ ...said, pointed: this.pointerSaid }, this.phrases);
     write(this.said, status.said, again);
     this.said.classList.toggle("resting", status.resting);
     write(this.pointed, status.pointed);

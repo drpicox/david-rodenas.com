@@ -56,6 +56,7 @@ export function programNode(program: Program): NodeKind {
     role: "paint",
     shelf: "Programs",
     summary: `${program.summary.charAt(0).toUpperCase()}${program.summary.slice(1)}: the program of its page, as a node.`,
+    plain: { summary: `${program.summary.charAt(0).toUpperCase()}${program.summary.slice(1)}: the program of its page, as a box.` },
     inputs: program.parameters.map((parameter) =>
       "choices" in parameter
         ? { name: parameter.name, label: parameter.label.toLowerCase(), type: "text", initial: parameter.initial as Literal, hint: parameter.description, editor: { kind: "choice", choices: parameter.choices.map((choice) => ({ value: choice, label: choice })) } }

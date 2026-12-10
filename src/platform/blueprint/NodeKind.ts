@@ -114,6 +114,13 @@ export interface NodeKind {
    */
   readonly words?: readonly string[];
   /**
+   * What it is called, and said, for a reader who has never wired anything,
+   * where its own words are a programmer's: Bar chart, for Bars; a summary
+   * that says box where this one says node. A bench told plain words says
+   * these; the text of a blueprint, and every other bench, its own.
+   */
+  readonly plain?: { readonly title?: string; readonly shelf?: string; readonly summary?: string };
+  /**
    * A kind on trial: offered in the menu, and among what could come next,
    * only while this flag is on. It runs either way, so a blueprint that
    * names it works for every reader.

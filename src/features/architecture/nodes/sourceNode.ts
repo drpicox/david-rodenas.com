@@ -17,6 +17,7 @@ export const sourceNode: NodeKind = {
   role: "source",
   shelf: "This site",
   summary: "This site's own source as a graph, at any commit of its history: a node a file, an arrow a file that needs another.",
+  plain: { summary: "This site's own source as a graph, at any commit of its history: a box a file, an arrow a file that needs another." },
   inputs: [
     {
       name: "commit",

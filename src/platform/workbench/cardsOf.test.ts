@@ -18,7 +18,7 @@ describe("the pictures of a blueprint's board, one for every node that paints", 
   it("say why there is no picture, where a node failed or was not wired", () => {
     const [, rain, lines] = cardsOf(blueprint, aKit, evaluateBlueprint(blueprint, aKit, { read: () => "" }));
     expect(rain).toEqual({ node: "bars-2", title: "Rain", problem: "height: the table has no column rain — it has year, nights" });
-    expect(lines).toEqual({ node: "lines", title: "Lines", problem: "Wire a table into it." });
+    expect(lines).toEqual({ node: "lines", title: "Lines", missing: ["table"] });
   });
 
   it("wait while the blueprint has not run", () => {

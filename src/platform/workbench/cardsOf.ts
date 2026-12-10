@@ -9,6 +9,8 @@ export interface Card {
   readonly title: string;
   readonly painting?: Painting;
   readonly problem?: string;
+  /** What it lacks a wire into, to be painted at all: the names of its inputs. */
+  readonly missing?: readonly string[];
   readonly waiting?: boolean;
 }
 
@@ -26,7 +28,7 @@ export function cardsOf(blueprint: Blueprint, kit: Kit, evaluation: Evaluation):
       const title = node.title ?? kit.kinds.get(node.kind)?.title ?? node.kind;
       if (result?.state === "done" && result.painting) return { node: node.id, title, painting: result.painting };
       if (result?.state === "failed") return { node: node.id, title, problem: result.message };
-      if (result?.state === "missing") return { node: node.id, title, problem: `Wire a ${result.pins.join(" and a ")} into it.` };
+      if (result?.state === "missing") return { node: node.id, title, missing: result.pins };
       return { node: node.id, title, waiting: true };
     });
 }

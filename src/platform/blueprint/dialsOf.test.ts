@@ -39,6 +39,11 @@ describe("the dials on a blueprint's board", () => {
     expect(dialsOf(blueprint, aKit, () => "")[2]).toMatchObject({ label: "dial", editor: { kind: "text" }, said: "hello" });
   });
 
+  it("are called, with no title and nothing to turn, what the kit calls their kind", () => {
+    const kinds = new Map([...aKit.kinds].map(([name, kind]) => [name, name === "dial" ? { ...kind, title: "Setting" } : kind]));
+    expect(dialsOf(blueprint, { ...aKit, kinds }, () => "")[2]).toMatchObject({ label: "setting", said: "hello" });
+  });
+
   it("are none, on a blueprint without one", () => {
     const empty: Blueprint = { nodes: [], wires: [] };
     expect(dialsOf(empty, aKit, () => "")).toEqual([]);

@@ -15,6 +15,7 @@ export const linesNode: NodeKind = {
   shelf: "Paint",
   summary: "A line of one column along another — and of a second, given one — or a line for each value of a third: NO2 by year, a line a station.",
   words: ["chart", "graph", "picture", "plot"],
+  plain: { title: "Line chart" },
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "x", label: "along", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },

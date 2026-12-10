@@ -7,6 +7,46 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### The blueprints in plain words, a flag (10 December 2026)
+Going over the blueprints so that anyone can use them, David preferred plain
+words to Unreal's: "caixa, ajust i resposta m'agrada més" — box, setting and
+answer, where the canvas says node, pin and wire. `features/plain` brings
+them behind `flags plain on`, or `?plain=on`: a flag a reader chooses, never
+one drawn for them. It brings words, not a bench. The workbench says
+everything through one phrasebook, `workbenchSaid`, and every word it says
+for a part of a blueprint comes from one `Vocabulary`, the canvas's own or
+the one a feature brings (`Feature.words`), so a sentence written later says
+the plain word without knowing of the flag.
+
+The words: a node is a box; what it takes, a setting, and what it gives, an
+answer; a pin, the dot at either end; a wire, a connection, and to wire, to
+connect; the canvas, the drawing; the board, the answers, and a dial on it a
+setting too, set by hand. A kind whose title is a programmer's says a plain
+one in its own file (`NodeKind.plain`, beside `words`): Keep some rows,
+Group rows, Trend: the straight line, Bar chart, Line chart, Scatter chart,
+Combine two tables, Setting; one whose summary names a node, the board or
+the canvas says it plainly too, as the dial's value does its label. Take the
+season out was plain already. The text of a blueprint keeps the kinds' own
+names, `bars`, `dial`: it is a language, and a link copied under one flag
+opens under the other.
+
+What stays as it was: the page's own words, its examples' titles and what
+they are about, which it writes for every reader; the text of a blueprint
+and its problems; what a kind says when it fails; the agent's tools; and
+the LCARS display, which keeps its own words.
+
+A test of the feature holds that nothing the workbench says in plain words
+uses node, pin, wire, canvas, dial, board, readout, output or input: every
+sentence of the phrasebook, each way it has of saying something given a
+sample there, so that one added without a sample fails; every kind and
+type of the site's kit; and the workbench itself, mounted under the flag and
+walked by hand — a run, a node chosen and every pin pointed at, the menu,
+the panels, a value put on the board, wires drawn where they cannot go,
+Undo, a node taken away, a picture with nothing to paint, the whole window —
+while the same walk without the flag hears every one of those words, so the
+walk is known to reach where they are said. The rocket's "on board" is a
+ship's.
+
 ### The stylesheets stand beside what they style, and one list names them (10 December 2026)
 The site's look was one file, `src/styles.css`, 8,872 lines that belonged to
 no box, changed in a third of the commits, and read by no check: deleting a

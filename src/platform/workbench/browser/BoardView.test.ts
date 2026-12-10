@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { Dial } from "../../blueprint/dialsOf";
 import type { Literal } from "../../blueprint/NodeKind";
+import { workbenchSaid } from "../workbenchSaid";
 import { BoardView } from "./BoardView";
 
 const turned: [string, Literal, boolean][] = [];
@@ -93,5 +94,16 @@ describe("the board beside the canvas", () => {
     view.show([], [{ node: "b", title: "Bars", problem: "height: the table has no column rain" }]);
     expect(view.element.querySelector(".bp-problem")?.textContent).toBe("height: the table has no column rain");
     expect((view.element.querySelector(".wb-empty") as HTMLElement).hidden).toBe(true);
+    view.show([], [{ node: "l", title: "Lines", missing: ["table"] }]);
+    expect(view.element.querySelector(".bp-problem")?.textContent).toBe("Wire a table into it.");
+  });
+
+  it("says what it is, how to get a picture and what a picture lacks in the words it is told, and the pictures it is told of", () => {
+    const view = new BoardView({ turn: () => {}, find: () => {}, point: () => {}, rename: () => {} }, { ...workbenchSaid, board: { ...workbenchSaid.board, label: "The answers", empty: (pictures) => `Paint ${pictures.join(" or ")}.`, lacks: (pins) => `Connect a ${pins.join("")}.` } }, ["Bar chart", "Line chart"]);
+    view.show([], []);
+    expect(view.element.getAttribute("aria-label")).toBe("The answers");
+    expect(view.element.querySelector(".wb-empty")?.textContent).toBe("Paint Bar chart or Line chart.");
+    view.show([], [{ node: "l", title: "Lines", missing: ["table"] }]);
+    expect(view.element.querySelector(".bp-problem")?.textContent).toBe("Connect a table.");
   });
 });

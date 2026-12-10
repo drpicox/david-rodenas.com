@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
+import type { Vocabulary } from "../plugin/Vocabulary";
 import { workbenchSaid } from "./workbenchSaid";
+
+/** Other words for the parts of a blueprint, as a feature may bring them. */
+const BOXES: Vocabulary = {
+  node: { a: "a box", one: "box", many: "boxes" },
+  input: { a: "a setting", one: "setting", many: "settings" },
+  output: { a: "an answer", one: "answer", many: "answers" },
+  pin: { a: "a dot", one: "dot", many: "dots" },
+  wire: { a: "a connection", one: "connection", many: "connections", verb: "connect", done: "connected", from: "to", into: "to", outOf: "from" },
+  dial: { a: "a setting", one: "setting", many: "settings", verb: "set", does: "sets", done: "set" },
+  canvas: { one: "drawing", the: "the drawing", on: "in the drawing" },
+  board: { one: "answers", the: "the answers", on: "among the answers" },
+  plainTitles: true,
+};
 
 describe("what the workbench says", () => {
   it("of a pin: its name, what flows along it and what flows now, and what dragging it does", () => {
@@ -73,5 +87,37 @@ describe("what the workbench says", () => {
   it("of what could come next: that nothing is chosen, or nothing comes after what is", () => {
     expect(workbenchSaid.next.nothingAfter("Days a year")).toBe("nothing is offered after Days a year.");
     expect(workbenchSaid.next.rest).toMatch(/^choose a node/);
+  });
+
+  it("of the bench's own parts: the button that adds a node, the canvas, the board, the menu, a node's buttons and the text", () => {
+    expect([workbenchSaid.bench.add, workbenchSaid.bench.addTitle, workbenchSaid.bench.tidyTitle, workbenchSaid.bench.canvasLabel]).toEqual(["＋ Node", "Add a node (space bar)", "Tidy the nodes, laid out again as the data flows", "The blueprint's canvas: its nodes and wires"]);
+    expect([workbenchSaid.bench.dialFoot("Girona"), workbenchSaid.bench.thisDial]).toEqual(["on the board: Girona", "This dial"]);
+    expect(workbenchSaid.board.label).toBe("The board: dials and pictures");
+    expect(workbenchSaid.board.empty(["Bars", "Lines", "Scatter"])).toBe("The pictures a blueprint paints come here. Add a node from the shelf called Paint — Bars, Lines, Scatter — and wire a table into it.");
+    expect(workbenchSaid.board.lacks(["table"])).toBe("Wire a table into it.");
+    expect(workbenchSaid.board.lacks(["table", "number"])).toBe("Wire a table and a number into it.");
+    expect(workbenchSaid.menu).toEqual({ label: "Add a node", search: "Search for a node…", searchLabel: "Search for a kind of node", listLabel: "Kinds of node", paints: "paints on the board", turned: "turned by hand" });
+    expect([workbenchSaid.nodes.rename, workbenchSaid.nodes.promote, workbenchSaid.nodes.promoteLabel("place"), workbenchSaid.nodes.unknown("weather")]).toEqual(["Rename the node", "Put it on the board, as a dial", "Put place on the board as a dial", "There is no kind of node called weather."]);
+    expect(Object.values(workbenchSaid.text).join("")).toBe('One node a line: name = kind "Title" input: value. A value that names another node, or name.output, is a wire from it; @ x y says where it stands.');
+    expect(workbenchSaid.next.shown("for each ten")).toBe("On the board: for each ten");
+  });
+
+  it("in other words for the parts of a blueprint, says those wherever it says node, pin and wire; in none, its own", () => {
+    const said = workbenchSaid.in(BOXES);
+    expect(said.begin.hand).toBe("Drag a dot to connect it; drop a connection in empty space to add what comes next. Double-click the drawing to add a box.");
+    expect(said.begin.taps).toBe("Drag a dot to connect it, or into empty space for what comes next. Tap ＋ Box to add a box.");
+    expect(said.added("Bar chart", ["Nights"])).toBe("Bar chart added, connected to Nights.");
+    expect(said.added("Setting", [], "place of Nights")).toBe("Setting added, connected to place of Nights.");
+    expect(said.wired("table of Nights", "table of Bar chart")).toBe("Connected: table of Nights to table of Bar chart.");
+    expect(said.dialled("place")).toBe("place is among the answers now, as a setting — and in the drawing, beside the box it sets.");
+    expect(said.takenAway(["Nights", "Bars"])).toBe("2 boxes taken away, with their connections. Undo brings them back.");
+    expect(said.unwiredOut("table of Nights", 2)).toBe("2 connections from table of Nights taken away. Undo brings them back.");
+    expect(said.leftAsking("Nights", "Place", true)).toBe("Nights still asks for what Place gives, which sets other settings too: set it, or Undo.");
+    expect(said.turns("Place", [])).toBe("Place sets nothing yet: connect it to a setting. It is lit in the drawing.");
+    expect(said.refused.dial).toBe("a setting is set by hand, and takes no connection");
+    expect(said.board.lacks(["table"])).toBe("Connect a table to it.");
+    expect(said.next.shown("for each ten")).toBe("Among the answers: for each ten");
+    expect(new Map(said.help).get("◉ beside a value")).toBe("puts it among the answers as a setting; ▶ on a setting plays it.");
+    expect(workbenchSaid.in(undefined)).toEqual({ ...workbenchSaid, in: undefined });
   });
 });

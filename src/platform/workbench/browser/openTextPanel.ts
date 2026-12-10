@@ -2,7 +2,7 @@ import { el } from "../../browser/el";
 import { keyboardBack } from "../../browser/keyboardBack";
 import type { Kit } from "../../blueprint/kitOf";
 import { parseBlueprint } from "../../blueprint/parseBlueprint";
-import { workbenchSaid } from "../workbenchSaid";
+import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
 
 /** What was typed into the text and not applied, and the text it was typed over: what the bench keeps of it, said here in the panel's own words, as it needs nothing of the blueprint open. */
 type Draft = { readonly typed: string; readonly over: string };
@@ -31,12 +31,12 @@ export interface TextHands {
  * only Throw away does that, which shows the blueprint's text again. Closed,
  * whichever way, it gives the keyboard back to where it was, and says so.
  */
-export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHands, closed: () => void = () => {}): () => void {
+export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHands, closed: () => void = () => {}, phrases: WorkbenchSaid = workbenchSaid): () => void {
   const area = el("textarea", { class: "wb-text-area", spellcheck: false, "aria-label": "The blueprint as text", rows: 14 });
   area.value = shown.draft?.typed ?? shown.text;
   /** The text what is typed was typed over: as the blueprint was when the typing began. */
   let over = shown.draft?.over ?? shown.text;
-  const note = el("p", { class: "wb-text-help wb-text-draft", "aria-live": "polite" }, shown.draft ? workbenchSaid.draft(shown.draft.over !== shown.text) : "");
+  const note = el("p", { class: "wb-text-help wb-text-draft", "aria-live": "polite" }, shown.draft ? phrases.draft(shown.draft.over !== shown.text) : "");
   note.hidden = !shown.draft;
   const problems = el("ul", { class: "wb-problems", "aria-live": "polite" });
   const apply = el("button", { type: "button", class: "wb-apply" }, "Apply");
@@ -46,7 +46,7 @@ export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHa
   const panel = el(
     "div",
     { class: "wb-text", role: "dialog", "aria-label": "The blueprint as text" },
-    el("p", { class: "wb-text-help" }, "One node a line: ", el("code", {}, 'name = kind "Title" input: value'), ". A value that names another node, or name.output, is a wire from it; @ x y says where it stands."),
+    el("p", { class: "wb-text-help" }, phrases.text.before, el("code", {}, phrases.text.line), phrases.text.after),
     note,
     area,
     problems,

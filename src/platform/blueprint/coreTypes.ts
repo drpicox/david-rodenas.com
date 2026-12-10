@@ -26,6 +26,7 @@ export const coreTypes: readonly PinType[] = [
   {
     name: "value",
     label: "a dial's value",
+    plain: { label: "a setting's value" },
     colour: "--bp-value",
     describe: (value) => (typeof value === "number" ? numberSaid(value) : String(value)),
     becomes: { number: (value) => Number(value), text: (value) => String(value), flag: flagOf },

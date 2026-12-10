@@ -2,12 +2,11 @@ import { el } from "../../browser/el";
 import { keyboardBack } from "../../browser/keyboardBack";
 import type { PlacedNode } from "../../blueprint/Blueprint";
 import type { NodeResult } from "../../blueprint/Evaluation";
-import { footOf } from "../../blueprint/footOf";
 import type { Kit } from "../../blueprint/kitOf";
 import type { InputPin, Literal } from "../../blueprint/NodeKind";
 import { nodeShapeOf } from "../../blueprint/nodeShapeOf";
 import type { Resolved } from "../../blueprint/resolvedEditor";
-import { workbenchSaid } from "../workbenchSaid";
+import { footSaid } from "../footSaid";
 import { type Control, controlFor } from "./controlFor";
 
 /** What a node's view is told to show: the node, what was made of it, which of its pins are wired, how each input is written, and whether it is chosen. */
@@ -37,6 +36,17 @@ export interface NodeHands {
 const DIALLED = new Set(["number", "text", "flag"]);
 
 /**
+ * What a node on the canvas says, in the words the bench is told for the
+ * parts of a blueprint: its pins, its buttons, its foot. The workbench's
+ * phrasebook says it all; it is spelled out here so a node needs no more.
+ */
+interface NodeSaid {
+  pin(pin: { readonly name: string; readonly type: string; readonly flowing?: string; readonly side: "input" | "output"; readonly hint?: string }): string;
+  readonly nodes: { readonly rename: string; readonly promote: string; promoteLabel(name: string): string; unknown(kind: string): string };
+  readonly foot: { missing(pins: readonly string[]): string; unknown(kind: string): string };
+}
+
+/**
  * One node on the canvas, as Unreal draws one: a header in its role's
  * colour, its outputs on the right, its inputs on the left, each with the
  * control that writes it while no wire does, and a foot that says what came
@@ -57,6 +67,7 @@ export class NodeView {
     private readonly kit: Kit,
     private readonly id: string,
     private readonly hands: NodeHands,
+    private readonly phrases: NodeSaid,
   ) {
     this.title = el("span", { class: "wb-title" });
     this.kindSaid = el("span", { class: "wb-kind" });
@@ -69,7 +80,7 @@ export class NodeView {
     const kind = this.kit.kinds.get(node.kind);
     if (this.kind !== node.kind) this.build(node);
     const shape = nodeShapeOf(kind);
-    const foot = said !== undefined && (result === undefined || result.state === "done") ? { said, trouble: false } : footOf(result, node.kind);
+    const foot = said !== undefined && (result === undefined || result.state === "done") ? { said, trouble: false } : footSaid(result, node.kind, this.phrases);
     this.element.className = ["wb-node", `wb-role-${kind?.role ?? "unknown"}`, selected ? "selected" : "", foot.trouble ? "trouble" : "", result?.state === "waiting" ? "waiting" : ""].filter(Boolean).join(" ");
     this.element.style.left = `${node.x}px`;
     this.element.style.top = `${node.y}px`;
@@ -106,7 +117,7 @@ export class NodeView {
     this.outs.clear();
     const colour = (type: string) => `var(${this.kit.types.get(type)?.colour ?? "--dim"})`;
     const outputs = (kind?.outputs ?? []).map((pin) => {
-      const dot = el("span", { class: "wb-pin open", "data-pin": pin.name, "data-side": "output", style: `--pin: ${colour(pin.type)}`, title: workbenchSaid.pin({ name: pin.label || pin.name, type: this.kit.types.get(pin.type)?.label ?? pin.type, side: "output" }) });
+      const dot = el("span", { class: "wb-pin open", "data-pin": pin.name, "data-side": "output", style: `--pin: ${colour(pin.type)}`, title: this.phrases.pin({ name: pin.label || pin.name, type: this.kit.types.get(pin.type)?.label ?? pin.type, side: "output" }) });
       this.outs.set(pin.name, dot);
       const look = el("button", { type: "button", class: "wb-label wb-peek", title: `Look at what it gives: ${this.kit.types.get(pin.type)?.label ?? pin.type}` }, pin.label);
       look.addEventListener("click", () => this.hands.peek(this.id, pin.name, look));
@@ -114,15 +125,15 @@ export class NodeView {
     });
     const shape = nodeShapeOf(kind);
     const inputs = (kind?.inputs ?? []).map((pin) => {
-      const dot = el("span", { class: "wb-pin open", "data-pin": pin.name, "data-side": "input", style: `--pin: ${colour(pin.type)}`, title: workbenchSaid.pin({ name: pin.label || pin.name, type: this.kit.types.get(pin.type)?.label ?? pin.type, side: "input", ...(pin.hint && { hint: pin.hint }) }) });
+      const dot = el("span", { class: "wb-pin open", "data-pin": pin.name, "data-side": "input", style: `--pin: ${colour(pin.type)}`, title: this.phrases.pin({ name: pin.label || pin.name, type: this.kit.types.get(pin.type)?.label ?? pin.type, side: "input", ...(pin.hint && { hint: pin.hint }) }) });
       const edit = el("span", { class: "wb-edit" });
       const row = el("div", { class: "wb-row wb-in", style: `height: calc(var(--bp-row) * ${shape.rows.get(pin.name) ?? 1})` }, dot, pin.label ? el("span", { class: "wb-label" }, pin.label) : null, edit);
       this.rows.set(pin.name, { row, pin: dot, edit, signature: "", control: null });
       return row;
     });
-    const rename = el("button", { type: "button", class: "wb-rename", title: "Give it a name of its own (or double-click its title)", "aria-label": "Rename the node" }, "✎");
+    const rename = el("button", { type: "button", class: "wb-rename", title: "Give it a name of its own (or double-click its title)", "aria-label": this.phrases.nodes.rename }, "✎");
     rename.addEventListener("click", () => this.renaming());
-    const header = el("header", { class: "wb-head", title: kind?.summary ?? `There is no kind of node called ${node.kind}.` }, el("span", { class: "wb-glyph", "aria-hidden": "true" }), this.title, this.kindSaid, rename);
+    const header = el("header", { class: "wb-head", title: kind?.summary ?? this.phrases.nodes.unknown(node.kind) }, el("span", { class: "wb-glyph", "aria-hidden": "true" }), this.title, this.kindSaid, rename);
     this.element.replaceChildren(header, ...outputs, ...inputs, this.foot);
   }
 
@@ -145,7 +156,7 @@ export class NodeView {
       label: input.label || input.name,
       changed: (written, done) => this.hands.write(this.id, input.name, written, done),
     });
-    const promote = DIALLED.has(input.type) && this.kit.kinds.get(node.kind)?.role !== "dial" && this.kit.kinds.get(node.kind)?.role !== "note" ? el("button", { type: "button", class: "wb-promote", title: "Put it on the board, as a dial", "aria-label": `Put ${input.label || input.name} on the board as a dial` }, "◉") : null;
+    const promote = DIALLED.has(input.type) && this.kit.kinds.get(node.kind)?.role !== "dial" && this.kit.kinds.get(node.kind)?.role !== "note" ? el("button", { type: "button", class: "wb-promote", title: this.phrases.nodes.promote, "aria-label": this.phrases.nodes.promoteLabel(input.label || input.name) }, "◉") : null;
     promote?.addEventListener("click", () => this.hands.promote(this.id, input.name));
     row.edit.replaceChildren(control.element, ...(promote ? [promote] : []));
     row.control = control;

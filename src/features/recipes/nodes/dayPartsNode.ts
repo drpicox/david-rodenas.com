@@ -23,6 +23,7 @@ export const dayPartsNode: NodeKind = {
   shelf: "Recipes",
   flag: "recipes",
   summary: "Two times of a day compared in one node: for every day the hours make up — a month of a year — the mean of the first hours and of the second, and how much the second rose over the first.",
+  plain: { summary: "Two times of a day compared in one box: for every day the hours make up — a month of a year — the mean of the first hours and of the second, and how much the second rose over the first." },
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "value", label: "of", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },

@@ -8,7 +8,7 @@ import { NodeView } from "./NodeView";
 const written: [string, string, Literal | undefined, boolean][] = [];
 const promoted: string[] = [];
 const renamed: string[] = [];
-const view = () => new NodeView(aKit, "b", { write: (node, pin, value, done) => written.push([node, pin, value, done]), promote: (_node, pin) => promoted.push(pin), rename: (_node, title) => renamed.push(title), peek: () => {} });
+const view = () => new NodeView(aKit, "b", { write: (node, pin, value, done) => written.push([node, pin, value, done]), promote: (_node, pin) => promoted.push(pin), rename: (_node, title) => renamed.push(title), peek: () => {} }, workbenchSaid);
 const columns = { kind: "choice" as const, choices: [{ value: "year", label: "year" }, { value: "nights", label: "nights" }] };
 
 describe("one node on the canvas", () => {
@@ -28,16 +28,16 @@ describe("one node on the canvas", () => {
     shown.show({ node: { id: "b", kind: "bars", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });
     const faded = aKit.kinds.get("bars")?.inputs.find((pin) => pin.name === "faded");
     expect(shown.element.querySelector('.wb-pin[data-pin="faded"]')?.getAttribute("title")).toBe(workbenchSaid.pin({ name: "faint unless", type: aKit.types.get(faded!.type)!.label, side: "input", hint: faded!.hint! }));
-    const nights = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} });
+    const nights = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} }, workbenchSaid);
     nights.show({ node: { id: "n", kind: "nights", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });
     expect(nights.element.querySelector('.wb-pin[data-side="output"]')?.getAttribute("title")).toBe(workbenchSaid.pin({ name: "table", type: "a table", side: "output" }));
-    const trend = new NodeView(aKit, "t", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} });
+    const trend = new NodeView(aKit, "t", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} }, workbenchSaid);
     trend.show({ node: { id: "t", kind: "trend", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });
     expect(trend.element.querySelector('.wb-pin[data-pin="per-ten"]')?.getAttribute("title"), "by its label, not its name").toBe(workbenchSaid.pin({ name: "for each ten", type: aKit.types.get("number")!.label, side: "output" }));
   });
 
   it("says its kind beside a title of its own, so a node called Station is seen to be a dial, and stands as wide as its kind", () => {
-    const shown = new NodeView(aKit, "where", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} });
+    const shown = new NodeView(aKit, "where", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} }, workbenchSaid);
     shown.show({ node: { id: "where", kind: "dial", x: 0, y: 0, title: "Station", values: { value: "WU" } }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });
     expect([shown.element.querySelector(".wb-title")?.textContent, shown.element.querySelector(".wb-kind")?.textContent]).toEqual(["Station", "Dial"]);
     expect(shown.element.style.width).toBe("176px");
@@ -64,7 +64,7 @@ describe("one node on the canvas", () => {
   });
 
   it("keeps showing what a list starts with, however often it is drawn again", () => {
-    const shown = new NodeView(aKit, "c", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} });
+    const shown = new NodeView(aKit, "c", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} }, workbenchSaid);
     const of = { kind: "choice" as const, choices: [{ value: "values", label: "the values" }, { value: "ranks", label: "the ranks" }] };
     const draw = () => shown.show({ node: { id: "c", kind: "correlation", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(["table"]), wiredOut: new Set(), editors: new Map([["of", of]]), selected: false });
     draw();
@@ -73,7 +73,7 @@ describe("one node on the canvas", () => {
   });
 
   it("never builds again a control a hand is in, though how its input is written changed, but shows it what the input holds now: what Undo put back", () => {
-    const shown = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} });
+    const shown = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} }, workbenchSaid);
     const draw = (values: Record<string, Literal>, max: number) => shown.show({ node: { id: "n", kind: "nights", x: 0, y: 0, values }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map([["from", { kind: "number" as const, min: 1990, max }]]), selected: false });
     draw({ from: 2015 }, 2030);
     document.body.append(shown.element);
@@ -85,7 +85,7 @@ describe("one node on the canvas", () => {
   });
 
   it("puts an input on the board, and is renamed in place", () => {
-    const shown = new NodeView(aKit, "n", { write: () => {}, promote: (_node, pin) => promoted.push(pin), rename: (_node, title) => renamed.push(title), peek: () => {} });
+    const shown = new NodeView(aKit, "n", { write: () => {}, promote: (_node, pin) => promoted.push(pin), rename: (_node, title) => renamed.push(title), peek: () => {} }, workbenchSaid);
     shown.show({ node: { id: "n", kind: "nights", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map([["from", { kind: "number" as const }]]), selected: false });
     (shown.element.querySelector(".wb-promote") as HTMLButtonElement).click();
     expect(promoted.splice(0)).toEqual(["from"]);
@@ -100,7 +100,7 @@ describe("one node on the canvas", () => {
   });
 
   it("is renamed from the keyboard with its name chosen whole, so what is typed takes its place, and gives the keyboard back to its pen on Enter or Escape", () => {
-    const shown = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: (_node, title) => renamed.push(title), peek: () => {} });
+    const shown = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: (_node, title) => renamed.push(title), peek: () => {} }, workbenchSaid);
     document.body.replaceChildren(shown.element);
     shown.show({ node: { id: "n", kind: "nights", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });
     const pen = shown.element.querySelector(".wb-rename") as HTMLButtonElement;
@@ -126,7 +126,7 @@ describe("one node on the canvas", () => {
 
   it("asks to look at what an output gives when its name is pressed", () => {
     const looked: string[] = [];
-    const shown = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: () => {}, peek: (node, pin) => looked.push(`${node}.${pin}`) });
+    const shown = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: () => {}, peek: (node, pin) => looked.push(`${node}.${pin}`) }, workbenchSaid);
     shown.show({ node: { id: "n", kind: "nights", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });
     (shown.element.querySelector(".wb-peek") as HTMLButtonElement).click();
     expect(looked).toEqual(["n.table"]);

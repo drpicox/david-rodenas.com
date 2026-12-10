@@ -4,21 +4,22 @@ import { coreNodes } from "../../blueprint/coreNodes";
 import type { Kit } from "../../blueprint/kitOf";
 import type { NodeKind } from "../../blueprint/NodeKind";
 import { type Dragged, kindsFor, type Offer } from "../kindsFor";
+import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
 
-/** The shelves in the order the menu shows them: the features' first, where the data comes in, then the ones every blueprint has. */
-function shelvesOf(offers: readonly Offer[]): string[] {
-  const core = new Set(coreNodes.map((kind) => kind.shelf));
+/** The shelves in the order the menu shows them: the features' first, where the data comes in, then the ones every blueprint has, as the kit calls them. */
+function shelvesOf(offers: readonly Offer[], kit: Kit): string[] {
+  const core = new Set(coreNodes.map((kind) => kit.kinds.get(kind.name)?.shelf ?? kind.shelf));
   const shelves = [...new Set(offers.map((offer) => offer.kind.shelf))];
   return [...shelves.filter((shelf) => !core.has(shelf)), ...shelves.filter((shelf) => core.has(shelf))];
 }
 
 /** What a kind takes and gives, each pin in the colour of what flows along it: how it can be wired, seen before it is added. */
-function pinsSaid(offer: Offer, kit: Kit): HTMLElement {
+function pinsSaid(offer: Offer, kit: Kit, phrases: WorkbenchSaid): HTMLElement {
   const { kind } = offer;
   const pin = (name: string, type: string) => el("span", { class: "wb-menu-pin" }, el("span", { class: "wb-dot", style: `--pin: var(${kit.types.get(type)?.colour ?? "--dim"})`, "aria-hidden": "true" }), name);
   const listed = (pins: readonly { name: string; label: string; type: string }[]) => pins.flatMap((each, at) => [...(at > 0 ? [", "] : []), pin(each.label || each.name, each.type)]);
-  const gives = kind.outputs.length > 0 ? ["gives ", ...listed(kind.outputs)] : kind.role === "paint" ? ["paints on the board"] : [];
-  const takes = kind.role === "dial" ? ["turned by hand"] : kind.inputs.length > 0 ? ["takes ", ...listed(kind.inputs)] : ["takes nothing"];
+  const gives = kind.outputs.length > 0 ? ["gives ", ...listed(kind.outputs)] : kind.role === "paint" ? [phrases.menu.paints] : [];
+  const takes = kind.role === "dial" ? [phrases.menu.turned] : kind.inputs.length > 0 ? ["takes ", ...listed(kind.inputs)] : ["takes nothing"];
   return el("p", { class: "wb-menu-pins" }, ...takes, ...(gives.length > 0 ? [" · ", ...gives] : []));
 }
 
@@ -54,12 +55,13 @@ export function openKindMenu(
   chose: (offer: Offer) => void,
   closed: (by?: Event) => void,
   seenIn: (kind: NodeKind) => readonly string[] = () => [],
+  phrases: WorkbenchSaid = workbenchSaid,
 ): () => void {
-  const search = el("input", { type: "search", placeholder: dragged ? `What does ${kit.types.get(dragged.type)?.label ?? dragged.type} go ${dragged.side === "output" ? "into" : "come from"}?` : "Search for a node…", "aria-label": "Search for a kind of node", spellcheck: false });
-  const list = el("ul", { role: "listbox", "aria-label": "Kinds of node" });
+  const search = el("input", { type: "search", placeholder: dragged ? `What does ${kit.types.get(dragged.type)?.label ?? dragged.type} go ${dragged.side === "output" ? "into" : "come from"}?` : phrases.menu.search, "aria-label": phrases.menu.searchLabel, spellcheck: false });
+  const list = el("ul", { role: "listbox", "aria-label": phrases.menu.listLabel });
   const about = el("div", { class: "wb-menu-about" });
   const height = where.height === undefined ? "" : ` max-height: ${Math.round(where.height)}px;`;
-  const menu = el("div", { class: where.side ? "wb-menu side" : "wb-menu", role: "dialog", "aria-label": "Add a node", style: `left: ${Math.round(where.left)}px; top: ${Math.round(where.top)}px;${height}` }, search, list, about);
+  const menu = el("div", { class: where.side ? "wb-menu side" : "wb-menu", role: "dialog", "aria-label": phrases.menu.label, style: `left: ${Math.round(where.left)}px; top: ${Math.round(where.top)}px;${height}` }, search, list, about);
   let offers: Offer[] = [];
   let lit = 0;
   const back = keyboardBack(host.ownerDocument);
@@ -70,13 +72,13 @@ export function openKindMenu(
     const offer = offers[lit];
     const seen = offer ? seenIn(offer.kind) : [];
     const more = offer && where.side ? [inputsSaid(offer, kit), ...(seen.length > 0 ? [el("p", { class: "wb-menu-seen" }, `In the examples: ${seen.join(", ")}.`)] : [])] : [];
-    about.replaceChildren(...(offer ? [el("p", {}, offer.kind.summary), pinsSaid(offer, kit), ...more] : [el("p", {}, "Nothing fits. Try other words.")]));
+    about.replaceChildren(...(offer ? [el("p", {}, offer.kind.summary), pinsSaid(offer, kit, phrases), ...more] : [el("p", {}, "Nothing fits. Try other words.")]));
     list.querySelector(`[data-at="${lit}"]`)?.scrollIntoView?.({ block: "nearest" });
   };
   const fill = () => {
     const found = kindsFor(kit, search.value, dragged);
     const query = search.value.trim();
-    offers = query ? found : shelvesOf(found).flatMap((shelf) => found.filter((offer) => offer.kind.shelf === shelf));
+    offers = query ? found : shelvesOf(found, kit).flatMap((shelf) => found.filter((offer) => offer.kind.shelf === shelf));
     const items: HTMLElement[] = [];
     let shelf = "";
     offers.forEach((offer, at) => {

@@ -13,6 +13,7 @@ import { lcarsFeature } from "./lcars/lcarsFeature";
 import { mazeFeature } from "./maze/mazeFeature";
 import { nextWordFeature } from "./next-word/nextWordFeature";
 import { packagesFeature } from "./packages/packagesFeature";
+import { plainFeature } from "./plain/plainFeature";
 import { portfolioFeature } from "./portfolio/portfolioFeature";
 import { postTestsFeature } from "./post-tests/postTestsFeature";
 import { recipesFeature } from "./recipes/recipesFeature";
@@ -74,5 +75,6 @@ export const allFeatures: readonly Feature[] = [
   writingsFeature,
   recipesFeature,
   lcarsFeature,
+  plainFeature,
   searchFeature,
 ];
