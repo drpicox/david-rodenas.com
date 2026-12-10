@@ -42,17 +42,55 @@ describe("what is offered to come next", () => {
   it("starts, after a table, with keeping some of its rows: some of each key that holds more than one value, a number from its lowest, a word by one to choose", () => {
     const offered = after(
       table(
-        [year, month, season, { name: "tn", kind: "number", unit: "°C" }],
+        [year, hour, season, { name: "no2", kind: "number", unit: "µg/m³" }],
         [
-          { year: 2008, month: 1, season: "winter", tn: 8 },
-          { year: 2007, month: 7, season: "summer", tn: 23 },
+          { year: 2008, hour: 9, season: "winter", no2: 48 },
+          { year: 2007, hour: 21, season: "summer", no2: 23 },
         ],
       ),
     );
     expect(offered.slice(0, 3)).toEqual([
       { label: "Keep some years…", kind: "keep", from: "table", into: "table", values: { column: "year", is: "at-least", value: "2007" } },
-      { label: "Keep some months…", kind: "keep", from: "table", into: "table", values: { column: "month", is: "at-least", value: "1" } },
+      { label: "Keep some hours…", kind: "keep", from: "table", into: "table", values: { column: "hour", is: "at-least", value: "9" } },
       { label: "Keep some seasons…", kind: "keep", from: "table", into: "table", values: { column: "season", is: "equals" } },
+    ]);
+  });
+
+  /**
+   * Two ways to keep the same months, one beside the other: the season says
+   * which more simply, from a list of four, and a filter of seasons is a
+   * column away from one of months. Once one season is kept, its months are
+   * what is left to keep some of.
+   */
+  it("leaves the months to the season where both hold more than one value, and offers them once the season holds one", () => {
+    const tn: Column = { name: "tn", kind: "number", unit: "°C" };
+    const keeps = (rows: Row[]) => labels(after(table([year, month, season, tn], rows))).filter((label) => label.startsWith("Keep"));
+    expect(keeps([{ year: 2007, month: 1, season: "winter", tn: 8 }, { year: 2008, month: 7, season: "summer", tn: 23 }])).toEqual(["Keep some years…", "Keep some seasons…"]);
+    expect(keeps([{ year: 2007, month: 7, season: "summer", tn: 22 }, { year: 2007, month: 8, season: "summer", tn: 23 }])).toEqual(["Keep some months…"]);
+  });
+
+  /**
+   * What the readers of the site's own months were offered before keeping
+   * some rows was offered too, and lost when it came first: the season
+   * taken out, how the night goes with the rain.
+   */
+  it("keeps every place of what else is offered after a table for it: keeping some rows comes first, and takes none of the eight", () => {
+    const months = table(
+      [year, month, season, { name: "tn", kind: "number", unit: "°C" }, { name: "tx", kind: "number", unit: "°C" }, { name: "rain", kind: "number", unit: "mm" }, { name: "whole", kind: "text" }],
+      [2007, 2008].flatMap((each) => [{ year: each, month: 1, season: "winter", tn: 8, tx: 14, rain: 40, whole: "yes" }, { year: each, month: 7, season: "summer", tn: 22, tx: 30, rain: 9, whole: each === 2008 ? "no" : "yes" }]),
+    );
+    expect(labels(after(months))).toEqual([
+      "Only what was measured whole",
+      "Keep some years…",
+      "Keep some seasons…",
+      "Heat map of tn: month by year",
+      "Trend of tn",
+      "Mean of tn by year",
+      "Mean of tn by month",
+      "Take the season out",
+      "Correlation of tn and rain",
+      "Scatter: tn against rain",
+      "Summary of tn",
     ]);
   });
 
@@ -79,16 +117,34 @@ describe("what is offered to come next", () => {
     expect(keeping("year", "sort")).toEqual(["Keep some years…", "Keep some months…"]);
   });
 
-  it("names a key in the plural as a person says it: boxes, cities, days, and years where the column says so already", () => {
+  /**
+   * A plural made by rule out of a reader's own name for a column is no word
+   * in any language: any, a year in Catalan, became anies; Jahr, Jahrs. A
+   * reader's own name is said as it is.
+   */
+  it("names a key of the site's own tables in the plural, as a person says it, however it is written, and one of a reader's own as it is, in whatever language", () => {
     const keyed = (name: string): Column => ({ name, kind: "text", key: true });
-    const offered = after(table([keyed("box"), keyed("city"), keyed("day"), keyed("years")], [{ box: "a", city: "b", day: "c", years: "d" }, { box: "e", city: "f", day: "g", years: "h" }]));
-    expect(labels(offered).slice(0, 4)).toEqual(["Keep some boxes…", "Keep some cities…", "Keep some days…", "Keep some years…"]);
+    const names = ["Station", "box", "day", "any", "Jahr"];
+    const offered = after(table(names.map(keyed), [0, 1].map((at) => Object.fromEntries(names.map((name) => [name, `${name}${at}`])))));
+    expect(labels(offered).slice(0, 5)).toEqual(["Keep some stations…", "Keep some boxes…", "Keep some days…", "Keep some rows by any…", "Keep some rows by Jahr…"]);
   });
 
-  it("offers no keeping of a statistic's table, which says something of the rows and is not rows to keep some of, nor of a column named for where something came from or goes to", () => {
+  it("offers no keeping of a statistic's table, which says something of the rows and is not rows to keep some of: Sum up's figures", () => {
+    const given = table([year, { name: "tn", kind: "number", unit: "°C" }], [{ year: 2007, tn: 21 }, { year: 2008, tn: 23 }]);
+    const figures = aKit.kinds.get("summary")!.run({ table: given }, { read: () => "" }).outputs?.["table"] as Table;
+    const summed = suggestionsFor({ nodes: [placed("s", "summary")], wires: [] }, "s", aKit, new Map([["s", done({ table: figures })]]));
+    expect([figures.columns.filter((column) => column.key).map((column) => column.name), labels(summed).filter((label) => label.startsWith("Keep"))]).toEqual([["figure"], []]);
+  });
+
+  it("offers as many as a row has room for across every output of a node: after Sum up, its six figures on the board and two of what its table could become", () => {
+    const given = table([year, { name: "tn", kind: "number", unit: "°C" }], [{ year: 2007, tn: 21 }, { year: 2008, tn: 23 }]);
+    const { outputs = {} } = aKit.kinds.get("summary")!.run({ table: given }, { read: () => "" });
+    const summed = suggestionsFor({ nodes: [placed("s", "summary")], wires: [] }, "s", aKit, new Map([["s", done(outputs)]]));
+    expect(labels(summed)).toEqual(["On the board: mean", "On the board: median", "On the board: lowest", "On the board: highest", "On the board: deviation", "On the board: count", "Summary of tn", "The ten with the most tn"]);
+  });
+
+  it("offers no keeping of a column named for where something came from or goes to: a stacked row's table, a bin's two ends", () => {
     const bins = table([{ name: "from", kind: "number", key: true }, { name: "to", kind: "number", key: true }, { name: "count", kind: "number" }], [{ from: 0, to: 5, count: 3 }, { from: 5, to: 10, count: 1 }]);
-    const binned = suggestionsFor({ nodes: [placed("h", "histogram")], wires: [] }, "h", aKit, new Map([["h", done({ table: bins })]]));
-    expect(labels(binned).filter((label) => label.startsWith("Keep"))).toEqual([]);
     const stacked = suggestionsFor({ nodes: [placed("s", "stack")], wires: [] }, "s", aKit, new Map([["s", done({ table: bins })]]));
     expect(labels(stacked).filter((label) => label.startsWith("Keep"))).toEqual([]);
   });
@@ -100,14 +156,14 @@ describe("what is offered to come next", () => {
   });
 
   it("is, after months of many years, a row a year, a heat map, and the season taken out", () => {
-    const offered = after(table([year, month, season, { name: "tn", kind: "number", unit: "°C" }]));
+    const offered = after(table([year, month, season, { name: "tn", kind: "number", unit: "°C" }], [2007, 2008].flatMap((each) => [{ year: each, month: 1, season: "winter", tn: 8 }, { year: each, month: 7, season: "summer", tn: 22 }])));
     expect(offer(offered, "Heat map of tn: month by year")).toMatchObject({ kind: "heatmap", values: { x: "month", y: "year", value: "tn" } });
     expect(offer(offered, "Mean of tn by year")).toMatchObject({ kind: "group", values: { by: "year", value: "tn", how: "mean" } });
     expect(offer(offered, "Take the season out")).toMatchObject({ kind: "season", values: { by: "month" } });
   });
 
   it("is, after the hours of every month, their mean an hour and a season, and a heat map of the day", () => {
-    const offered = after(table([month, season, hour, { name: "no2", kind: "number", unit: "µg/m³" }]));
+    const offered = after(table([month, season, hour, { name: "no2", kind: "number", unit: "µg/m³" }], [1, 7].flatMap((each) => [9, 21].map((at) => ({ month: each, season: each === 1 ? "winter" : "summer", hour: at, no2: 30 })))));
     expect(offer(offered, "Mean of no2 by hour and season")).toMatchObject({ kind: "group", values: { by: "hour", and: "season", value: "no2", how: "mean" } });
     expect(offer(offered, "Heat map of no2: month by hour")).toMatchObject({ kind: "heatmap", values: { x: "month", y: "hour", value: "no2" } });
   });
@@ -118,7 +174,7 @@ describe("what is offered to come next", () => {
   });
 
   it("is a join with another table on the canvas that shares a key, and how two measures go together", () => {
-    const heat = table([year, month, { name: "tx", kind: "number", unit: "°C" }, { name: "rain", kind: "number", unit: "mm" }]);
+    const heat = table([year, month, { name: "tx", kind: "number", unit: "°C" }, { name: "rain", kind: "number", unit: "mm" }], [{ year: 2007, month: 1, tx: 14, rain: 40 }, { year: 2008, month: 7, tx: 30, rain: 9 }]);
     const offered = after(heat, { air: table([year, month, { name: "no2", kind: "number", unit: "µg/m³" }]), names: table([{ name: "station", kind: "text", key: true }]) });
     expect(offer(offered, "Join with The air")).toEqual({ label: "Join with The air", kind: "join", from: "table", into: "left", values: {}, also: { from: { node: "air", pin: "table" }, into: "right" } });
     expect(labels(offered)).not.toContain("Join with The names");
@@ -156,9 +212,10 @@ describe("what is offered to come next", () => {
     expect(labels(offered).slice(0, 4)).toEqual(["Keep some years…", "Correlation of tx and no2", "Scatter: tx against no2", "Take the season out"]);
   });
 
-  it("sets, after two sources joined, a measure of one against a measure of the other, though both are in degrees", () => {
-    const sea: Table = { ...table([year, month, { name: "tn", kind: "number", unit: "°C" }, { name: "rain", kind: "number", unit: "mm" }, { name: "sst", kind: "number", unit: "°C", joined: true }]), credits: [{ said: "Meteocat." }, { said: "NOAA." }] };
-    expect(labels(after(sea))[0]).toBe("Correlation of tn and sst");
+  it("sets first, after two sources joined, once some of its rows can be kept, a measure of one against a measure of the other, though both are in degrees", () => {
+    const rows = [{ year: 2007, month: 1, tn: 8, rain: 40, sst: 13 }, { year: 2008, month: 7, tn: 22, rain: 9, sst: 25 }];
+    const sea: Table = { ...table([year, month, { name: "tn", kind: "number", unit: "°C" }, { name: "rain", kind: "number", unit: "mm" }, { name: "sst", kind: "number", unit: "°C", joined: true }], rows), credits: [{ said: "Meteocat." }, { said: "NOAA." }] };
+    expect(labels(after(sea)).slice(0, 3)).toEqual(["Keep some years…", "Keep some months…", "Correlation of tn and sst"]);
   });
 
   it("is, after the season taken out, the years taken out too, and never the season again", () => {

@@ -370,12 +370,15 @@ the rest in its Examples menu, keeping the reader's changes to each apart.
 What could come next after a node (`suggestionsFor`) and what an output gives
 (`peekOf`) are read off its result in node, where they are tested; the
 workbench only offers them — under the canvas, and beside an output's name.
-After a table, what comes first is keeping some of its rows — of each key
-that holds more than one value, every row at first, so that nothing changes
-until a value is chosen — since that is what a reader looks for first. A
-kind is found in the menu, at either bench, through one search (`kindsFor`),
-by its title and by the words its own file says a reader may look for it by
-(`NodeKind.words`: filter, for Keep rows; chart, for Bars). A
+After a table, what comes first is keeping some of its rows — the years
+measured whole, and some of each key that holds more than one value, the
+season speaking for the months, every row at first, so that nothing changes
+until a value is chosen — since that is what a reader looks for first; and
+it takes none of the eight places of what else is offered. A kind is found
+in the menu, at either bench, through one search (`kindsFor`), by its title,
+its name, and the words its own file may say a reader would look for it by
+(`NodeKind.words`: filter, for Keep rows; chart, for Bars), those a word
+names whole before those a word only begins. A
 kind on trial (`NodeKind.flag`) runs for everyone and is offered only to a
 reader with its flag on, which the composition hands the workbench. The
 pictures are markup, the same at build time and in the browser, keyed so

@@ -129,4 +129,12 @@ describe("the kinds of node a blueprint on the site can name", () => {
     const first = (query: string) => kindsFor(kit, query)[0]?.kind.name;
     expect(["filter", "chart", "average", "pollution", "temperature"].map(first)).toEqual(["keep", "bars", "group", "no2-months", "weather-months"]);
   });
+
+  /** What a reader who began to type a kind's own title was offered first, and added with Enter: the season taken out for sea, Your numbers for number. */
+  it("are found first, on the site, by the start of their own titles, before a kind whose name only begins with the word: the sea, the Number, Barcelona's rain; and the bars are not Barcelona's", () => {
+    const { kit } = site();
+    const first = (query: string) => kindsFor(kit, query)[0]?.kind.name;
+    expect(["sea", "number", "barcelona's"].map(first)).toEqual(["sea-months", "readout", "barcelona-rain"]);
+    expect(kindsFor(kit, "bars").map((offer) => offer.kind.name)).toEqual(["bars"]);
+  });
 });

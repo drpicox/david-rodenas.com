@@ -16,7 +16,7 @@ export interface Suggestion {
   readonly also?: { readonly from: PinRef; readonly into: string };
 }
 
-/** As many as a row of buttons has room for, the likeliest first. */
+/** As many as a row of buttons has room for, the likeliest first, besides keeping some of the rows, which comes before them and takes none of their places. */
 const MOST = 8;
 /** Types that so many inputs take that offering every taker would offer nothing. */
 const PRIMITIVE = new Set(["text", "flag", "value"]);
@@ -63,13 +63,27 @@ function joinsFor(table: Table, from: string, blueprint: Blueprint, id: string, 
 /** Columns named for where something came from or goes to — a stacked row's table, an arrow's two files, a bin's two ends — which no plural says some of. */
 const ENDS = new Set(["from", "to"]);
 
-/** A key's name as more than one of what it names, as a person says it: years, boxes, cities, days; a name that ends in s already is taken as saying so. */
-function pluralOf(name: string): string {
-  if (/s$/i.test(name)) return name;
-  if (/(?:x|z|ch|sh)$/i.test(name)) return `${name}es`;
-  if (/[^aeiou]y$/i.test(name)) return `${name.slice(0, -1)}ies`;
-  return `${name}s`;
-}
+/**
+ * The keys of the site's own tables, as a person says more than one of them.
+ * No plural is made by rule of any other name, which may be a reader's own,
+ * in their own language, where a rule makes no word: any, a year in Catalan,
+ * is not anies.
+ */
+const PLURALS: ReadonlyMap<string, string> = new Map([
+  ["year", "years"],
+  ["month", "months"],
+  ["season", "seasons"],
+  ["hour", "hours"],
+  ["day", "days"],
+  ["station", "stations"],
+  ["point", "points"],
+  ["file", "files"],
+  ["box", "boxes"],
+  ["commit", "commits"],
+]);
+
+/** What a filter of some of a key's values keeps, said: some years, some stations; and of a name of a reader's own, some rows by it, as it is. */
+const someOf = (name: string) => PLURALS.get(name.toLowerCase()) ?? `rows by ${name}`;
 
 /** Whether a column holds more than one value: of one that holds a single value, there is nothing to keep some of. */
 function varies(table: Table, column: string): boolean {
@@ -88,6 +102,12 @@ function keepingEvery(table: Table, column: Column): Record<string, Literal> {
   return lowest === undefined ? { column: column.name, is: "equals" } : { column: column.name, is: "at-least", value: String(lowest) };
 }
 
+/** What is offered after an output: keeping some of its rows, which comes first and is not counted, and the rest, of which only the likeliest have room. */
+interface Offered {
+  readonly keeps: readonly Suggestion[];
+  readonly rest: readonly Suggestion[];
+}
+
 /**
  * What is likely to come after a table, read off its columns — which say
  * which row a row is, which hold what was measured — and off the tables
@@ -98,7 +118,7 @@ function keepingEvery(table: Table, column: Column): Record<string, Literal> {
  * sources to be crossed: how a measure of one goes with a measure of the
  * other.
  */
-function afterTable(table: Table, from: string, blueprint: Blueprint, node: PlacedNode, kit: Kit, evaluation: Evaluation): Suggestion[] {
+function afterTable(table: Table, from: string, blueprint: Blueprint, node: PlacedNode, kit: Kit, evaluation: Evaluation): Offered {
   const offer = (label: string, kind: string, values: Record<string, Literal>): Suggestion[] => (kit.kinds.has(kind) ? [{ label, kind, from, into: "table", values }] : []);
   const named = (name: string) => table.columns.find((column) => column.name === name);
   const keyed = (name: string) => named(name)?.key === true;
@@ -117,8 +137,10 @@ function afterTable(table: Table, from: string, blueprint: Blueprint, node: Plac
   // Some of each key that holds more than one value; but nothing of a statistic's table, which says something of the rows and is not rows to keep some of, and after a filter not the column it keeps some of, whose value is chosen on it.
   const result = evaluation.get(node.id);
   const keptBy = node.kind === "keep" && result?.state === "done" ? result.settled["column"] : undefined;
-  const kept = kit.kinds.get(node.kind)?.role === "statistic" ? [] : keys.filter((column) => column.name !== keptBy && !ENDS.has(column.name) && varies(table, column.name));
-  const keeps = kept.flatMap((column) => offer(`Keep some ${pluralOf(column.name)}…`, "keep", keepingEvery(table, column)));
+  const varying = kit.kinds.get(node.kind)?.role === "statistic" ? [] : keys.filter((column) => column.name !== keptBy && !ENDS.has(column.name) && varies(table, column.name));
+  // The months are left to the season where both vary: it says which more simply, from a list of four, and a filter of seasons is a column away from one of months.
+  const kept = varying.filter((column) => column.name !== "month" || !varying.some((other) => other.name === "season"));
+  const keeps = kept.flatMap((column) => offer(`Keep some ${someOf(column.name)}…`, "keep", keepingEvery(table, column)));
   const [first, second] = numericKeys;
   const split = textKeys[0];
   const x = numericKeys.includes("month") ? "month" : first;
@@ -154,7 +176,7 @@ function afterTable(table: Table, from: string, blueprint: Blueprint, node: Plac
     ...offer("Show the table", "show-table", {}),
   ];
   // After keeping some of its rows, a second source standing apart on the canvas is there to be joined: that comes before anything else done to this one alone.
-  return crossed ? [...filters, ...keeps, ...crossings, ...seasons, ...joins, ...pictures, ...trends, ...groups, ...more] : [...filters, ...keeps, ...joins, ...pictures, ...trends, ...groups, ...seasons, ...crossings, ...more];
+  return { keeps: [...filters, ...keeps], rest: crossed ? [...crossings, ...seasons, ...joins, ...pictures, ...trends, ...groups, ...more] : [...joins, ...pictures, ...trends, ...groups, ...seasons, ...crossings, ...more] };
 }
 
 /** The order the kinds that take something are offered in: what it looks like first, then what it measures, then what can be made of it. */
@@ -170,28 +192,36 @@ function takers(output: OutputPin, kit: Kit): Suggestion[] {
     .map((kind) => ({ label: kind.title, kind: kind.name, from: output.name, into: kind.inputs[0]?.name ?? "", values: {} }));
 }
 
+/** What is offered after one output, by what it gives: after a table, what is read off its columns; after a number, the number on the board; after anything else, the kinds that take it. */
+function afterOutput(output: OutputPin, value: unknown, blueprint: Blueprint, node: PlacedNode, kit: Kit, evaluation: Evaluation): Offered {
+  if (output.type === "table") return afterTable(value as Table, output.name, blueprint, node, kit, evaluation);
+  if (output.type === "number") return { keeps: [], rest: [{ label: `On the board: ${output.label}`, kind: "readout", from: output.name, into: "value", values: {} }] };
+  return { keeps: [], rest: takers(output, kit) };
+}
+
 /**
  * What is likely to come after a node, offered as next steps a click adds,
  * already wired and written: what a reader would have to know the nodes to
- * find. After a table, read off its columns — some of its years, months or
- * stations kept, the years measured whole, the bars of a year, a heat map of
- * months, the mean of each hour, the season taken out, a join with a table
- * beside it; after a number, the number on the board; after anything else,
- * the kinds that take it.
+ * find. After a table, read off its columns — first some of its rows kept,
+ * the years measured whole, some of its years, seasons or stations; then the
+ * bars of a year, a heat map of months, the mean of each hour, the season
+ * taken out, a join with a table beside it; after a number, the number on
+ * the board; after anything else, the kinds that take it.
  */
 export function suggestionsFor(blueprint: Blueprint, id: string, kit: Kit, evaluation: Evaluation): readonly Suggestion[] {
   const node = blueprint.nodes.find((each) => each.id === id);
   const kind = node && kit.kinds.get(node.kind);
   const result = evaluation.get(id);
   if (!kind || result?.state !== "done") return [];
-  return kind.outputs
-    .flatMap((output): Suggestion[] => {
-      // A run made before the node became another kind gave other outputs: nothing is offered after one it did not give.
-      if (!(output.name in result.outputs)) return [];
-      const value = result.outputs[output.name];
-      if (output.type === "table") return afterTable(value as Table, output.name, blueprint, node, kit, evaluation);
-      if (output.type === "number") return [{ label: `On the board: ${output.label}`, kind: "readout", from: output.name, into: "value", values: {} }];
-      return takers(output, kit);
-    })
-    .slice(0, MOST);
+  const offered: Suggestion[] = [];
+  let room = MOST;
+  for (const output of kind.outputs) {
+    // A run made before the node became another kind gave other outputs: nothing is offered after one it did not give.
+    if (!(output.name in result.outputs)) continue;
+    const { keeps, rest } = afterOutput(output, result.outputs[output.name], blueprint, node, kit, evaluation);
+    const taken = rest.slice(0, room);
+    offered.push(...keeps, ...taken);
+    room -= taken.length;
+  }
+  return offered;
 }

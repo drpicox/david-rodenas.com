@@ -96,6 +96,20 @@ describe("a filter of the page of blueprints, worked on with the site's own data
     expect([count > 10, listed[0], listed.length]).toEqual([true, 2007, count]);
   });
 
+  /**
+   * What was offered after the site's own months before a filter was, and
+   * was pushed off the end of the row when the filters came first: the season
+   * taken out, how the night goes with the rain.
+   */
+  it("is offered first after the site's own months, some of their years and seasons kept, and pushes nothing else that is offered off the row", async () => {
+    const open = opened("One season, year by year");
+    await settle();
+    const labels = open.nextFor("months").map((offer) => offer.label);
+    const keeping = labels.filter((label) => label.startsWith("Keep") || label.startsWith("Only"));
+    expect([labels.slice(0, keeping.length), keeping.filter((label) => label.startsWith("Keep"))]).toEqual([keeping, ["Keep some years…", "Keep some seasons…"]]);
+    expect(labels).toEqual(expect.arrayContaining(["Heat map of tn: month by year", "Trend of tn", "Mean of tn by year", "Mean of tn by month", "Take the season out", "Correlation of tn and rain", "Scatter: tn against rain"]));
+  });
+
   it("keeps every row of a stretch given a test that asks for one value, until one is chosen, rather than none: five years of the lockdown's April, at least from 2017 to 2021", async () => {
     const open = opened("What the lockdown did to the evening");
     await settle();
