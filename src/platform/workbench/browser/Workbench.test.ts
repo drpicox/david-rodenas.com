@@ -178,12 +178,16 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-pointed")?.textContent, "an input whose data says nothing more").toBe(`Keep rows: ${aKit.kinds.get("keep")?.summary}`);
   });
 
-  it("takes a table the way a reader pastes one into Your own's: the first press on the table there chooses all of it, so that the paste takes its place, and Clear empties it, the keyboard left in it, the picture after it saying what it waits for", async () => {
+  it("takes a table the way a reader pastes one into Your own's: a press on the table there chooses all of it, so that the paste takes its place, and so does one after the reader went elsewhere, nothing written; Clear empties it, the keyboard left in it, the picture after it saying what it waits for", async () => {
     const { element } = bench('mine = your-data text: "year, value\\n2021, 3\\n2022, 5" @ 0 0\nbars "Your numbers" table: mine @ 400 0');
     await settle();
     const field = element.querySelector<HTMLTextAreaElement>('.wb-node[data-node="mine"] textarea')!;
     pressAsABrowserDoes(field);
     expect([document.activeElement === field, field.selectionStart, field.selectionEnd]).toEqual([true, 0, "year, value\n2021, 3\n2022, 5".length]);
+    pressAsABrowserDoes(element.querySelector(".wb-canvas")!);
+    field.setSelectionRange(5, 5);
+    pressAsABrowserDoes(field);
+    expect([document.activeElement === field, field.selectionStart, field.selectionEnd], "pressed again, having gone elsewhere").toEqual([true, 0, "year, value\n2021, 3\n2022, 5".length]);
     [...element.querySelectorAll<HTMLButtonElement>('.wb-node[data-node="mine"] button')].find((button) => button.textContent === "Clear")?.click();
     await settle();
     expect([field.value, document.activeElement === field]).toEqual(["", true]);

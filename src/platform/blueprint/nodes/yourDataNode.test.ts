@@ -97,6 +97,49 @@ describe("a paste that does not read", () => {
     expect(table.rows).toEqual([{ year: 2024, value: 1 }, { year: 2025, value: 2 }]);
   });
 
+  /**
+   * A second range pasted after the first, a caret left at the start of a
+   * line, or rows added after the sample by hand and a range pasted after
+   * them: the pasted range's first line of names stands where a row should,
+   * with as many values as a row, and was read as one — every column a
+   * column of words, and the picture after it said the table had no column
+   * of numbers.
+   */
+  it("names a line of the first line's names again, standing where a row should, as where a range is pasted after another, whether the range ends in a new line, as a spreadsheet copies one, or not", () => {
+    expect(() => ran("year\tvalue\n2019\t3\n2020\t5\nyear\tvalue\n2021\t4\n2022\t7\n")).toThrow("line 4 does not read: year value (the first line's names again)");
+    expect(() => ran("year\tvalue\n2019\t3\n2020\t5\nyear\tvalue\n2021\t4\n2022\t7")).toThrow("line 4 does not read: year value (the first line's names again)");
+    expect(() => ran("year, value\n2021, 3\n2025, 7\nYear\t Value\n2026\t9")).toThrow("line 4 does not read: Year Value (the first line's names again)");
+  });
+
+  it("names a line of other names standing among rows of numbers, as where a table of other names is pasted into this one", () => {
+    expect(() => ran("year, value\n2021, 3\nany\tvisitants\n2019\t3\n2020\t5\n2022, 5")).toThrow("line 3 does not read: any visitants (a line of names, among rows of numbers)");
+    expect(() => ran("year, value\n2021, 3\ncity\ttemp\nGirona\t15\nLleida\t17\n2022, 5")).toThrow("line 3 does not read: city temp (a line of names, among rows of numbers)");
+    expect(() => ran("year, value\n2021, 3\n\tvisitants\n2019\t3")).toThrow("line 3 does not read: visitants (a line of names, among rows of numbers)");
+  });
+
+  it("names the first line that does not read, whichever way it does not", () => {
+    expect(() => ran("year, value\n2021\nyear, value")).toThrow("line 2 does not read: 2021 (1 value, where the first line has 2 names)");
+    expect(() => ran("year, value\nyear, value\n2021")).toThrow("line 2 does not read: year, value (the first line's names again)");
+  });
+
+  /** A word where a row has a number makes the column one of words, as it did: a mark for a number not known, a total, a code. Only a whole line of names stands for one. */
+  it("still reads a row with a word where the other rows have a number, or a table whose rows are not numbered", () => {
+    const columns = (text: string) => out(text).columns.map(({ name, kind }) => `${name} ${kind}`);
+    expect(columns("year, value\n2021, 3\n2022, n/a\n2023, 5")).toEqual(["year number", "value text"]);
+    expect(columns("year, value\n2021, 3\n2022, 5\nTotal, 8")).toEqual(["year text", "value number"]);
+    expect(columns("year, rain\n2021, 400\nn/a, 300")).toEqual(["year text", "rain number"]);
+    expect(columns("city, temp\nGirona, 15\nLleida, n/a\nciutat, temperatura")).toEqual(["city text", "temp text"]);
+    expect(columns("year, note\n2021, good\nunknown, bad")).toEqual(["year text", "note text"]);
+  });
+
+  /** A spreadsheet copies a column with no name with nothing at its head: the first line ends in a tab, and the rows fill it. */
+  it("names a column the first line leaves without a name, where the rows fill it, by where it stands", () => {
+    const table = out("year\tvalue\t\n2021\t3\tx\n2022\t5\ty");
+    expect(table.columns.map((column) => column.name)).toEqual(["year", "value", "column3"]);
+    expect(table.rows).toEqual([{ year: 2021, value: 3, column3: "x" }, { year: 2022, value: 5, column3: "y" }]);
+    expect(() => ran("year\tvalue\t\n2021\t3\tx\tz")).toThrow("line 2 does not read: 2021 3 x z (4 values, where the first line has 3 names)");
+  });
+
   it("reads the paste whole once the table there is chosen whole and pasted over", () => {
     expect(out("year\tvalue\n2019\t3\n2020\t5\n2021\t4\n2022\t7").rows).toEqual([
       { year: 2019, value: 3 },

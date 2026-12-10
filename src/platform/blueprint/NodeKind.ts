@@ -25,10 +25,10 @@ export type Editor =
   /**
    * Words, on as many lines as it asks for. Pasted, it is written whole over
    * what it holds, as a table copied from a spreadsheet is: what it holds
-   * is chosen whole the first time it is reached, so that a paste takes its
-   * place, it can be cleared at a press, and empty it holds nothing, which
-   * the node asks to be given, rather than what the input starts with,
-   * unseen.
+   * is chosen whole whenever it is reached, until a hand writes in it, so
+   * that a paste takes its place, a line of it is a row however long, it
+   * can be cleared at a press, and empty it holds nothing, which the node
+   * asks to be given, rather than what the input starts with, unseen.
    */
   | { readonly kind: "text"; readonly lines?: number; readonly pasted?: boolean }
   | { readonly kind: "flag" };

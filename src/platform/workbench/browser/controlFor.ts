@@ -93,33 +93,38 @@ function hear(field: HTMLInputElement | HTMLTextAreaElement, several: boolean, t
 
 /**
  * A box a whole table is pasted into, over the one it holds, which is there
- * to be replaced: chosen whole the first time it is reached, so that a paste
- * takes its place — reached by a press too, where a browser would leave the
- * caret where the press let go, unless the hand drew a choice of its own —
- * and cleared at a press, the keyboard left in it for the paste. Empty, it
- * holds nothing, which is what it tells; where nothing is written, it shows
- * what the node reads there, which it would otherwise read unseen. A table
- * is no prose: none of its words is marked as misspelt.
+ * to be replaced: chosen whole whenever it is reached, until a hand writes
+ * in it, so that a paste takes its place however often the reader goes off
+ * to copy one and comes back — reached by a press too, where a browser
+ * would leave the caret where the press let go, unless the hand drew a
+ * choice of its own — and cleared at a press, the keyboard left in it for
+ * the paste. What a hand wrote is its own, where a press leaves the caret:
+ * whatever the box holds but what it was last given to show, the page's
+ * table or one Undo or Reset brought back. Empty, it holds nothing, which
+ * is what it tells; where nothing is written, it shows what the node reads
+ * there, which it would otherwise read unseen. A table is no prose: none of
+ * its words is marked as misspelt, and each line of the box is a row,
+ * however long, so that a line named by its number is the line counted.
  */
 function pastedFor(lines: number, value: Literal | undefined, { changed, label, settled }: ControlOptions): Control {
-  const box = el("textarea", { rows: lines, spellcheck: "false", "aria-label": label });
+  const box = el("textarea", { rows: lines, wrap: "off", spellcheck: "false", "aria-label": label });
   const clear = el("button", { type: "button", class: "wb-clear", title: "Empty it, to paste your own in its place", "aria-label": `Clear ${label}` }, "Clear");
   const whole = () => box.setSelectionRange(0, box.value.length);
-  // Whether the box was ever reached; and whether the press now on it began before it was, the one a browser ends by putting the caret where it let go.
-  let [reached, reaching] = [false, false];
+  // What the box was last given to show, which no hand wrote there; and whether the press now on it is the one that gives it the keyboard, which a browser ends by putting the caret where it let go.
+  let given: string | undefined;
+  let reaching = false;
+  const own = () => box.value !== given;
   box.addEventListener("mousedown", () => {
-    reaching = !reached;
+    reaching = !own() && box.ownerDocument.activeElement !== box;
   });
   box.addEventListener("focus", () => {
-    if (reached) return;
-    reached = true;
-    whole();
+    if (!own()) whole();
   });
   box.addEventListener("mouseup", (event) => {
-    const first = reaching;
+    const reached = reaching;
     reaching = false;
     const drawn = box.selectionStart !== box.selectionEnd && box.selectionEnd - box.selectionStart < box.value.length;
-    if (!first || drawn) return;
+    if (!reached || drawn) return;
     event.preventDefault();
     whole();
   });
@@ -137,7 +142,10 @@ function pastedFor(lines: number, value: Literal | undefined, { changed, label, 
   const show = (shown: Literal | undefined) => {
     const written = shown === undefined ? (settled ?? "") : String(shown);
     // As in any field for words: the same words written again under a hand typing would put the caret at their end.
-    if (box.value !== written) box.value = written;
+    if (box.value !== written) {
+      box.value = written;
+      given = written;
+    }
     clear.disabled = box.value === "";
   };
   show(value);

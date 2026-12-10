@@ -208,15 +208,35 @@ describe("the box a table is pasted into", () => {
   };
   const chosen = (box: HTMLTextAreaElement) => [box.selectionStart, box.selectionEnd];
 
-  it("chooses the whole table the first time it is reached, so that a paste takes its place; reached again, it leaves the caret where it is put", () => {
+  /**
+   * A reader who tapped the box, then the words above it, and the box again
+   * to paste, as one goes off to copy a table and comes back, found the
+   * caret in the middle of the sample, where the paste went: the whole
+   * table was chosen only the first time the box was reached.
+   */
+  it("chooses the whole table whenever it is reached until a hand writes in it, so that a paste takes its place however often the reader comes and goes; written in, it leaves the caret where it is put, until it is shown a table the hand did not write, as Undo brings back the one there was", () => {
     const { control, box } = pasted(TABLE);
-    expect(box.getAttribute("spellcheck"), "a table is no prose: none of its words marked as misspelt").toBe("false");
+    expect([box.getAttribute("spellcheck"), box.getAttribute("wrap")], "a table is no prose: none of its words marked as misspelt, and each line of the box a row, however long, so that a line named by its number is the line counted").toEqual(["false", "off"]);
     box.focus();
     expect(chosen(box)).toEqual([0, TABLE.length]);
     box.blur();
     box.setSelectionRange(5, 5);
     box.focus();
-    expect(chosen(box)).toEqual([5, 5]);
+    expect(chosen(box), "reached again, nothing written").toEqual([0, TABLE.length]);
+    const typed = "year\tvalue\n2019\t3";
+    box.value = typed;
+    box.dispatchEvent(new Event("input"));
+    expect(told.splice(0)).toEqual([[typed, false]]);
+    box.blur();
+    control.show(typed);
+    box.setSelectionRange(5, 5);
+    box.focus();
+    expect(chosen(box), "written in, and shown what was written").toEqual([5, 5]);
+    box.blur();
+    control.show(TABLE);
+    box.setSelectionRange(5, 5);
+    box.focus();
+    expect(chosen(box), "shown the table there was").toEqual([0, TABLE.length]);
     control.element.remove();
   });
 
@@ -232,16 +252,28 @@ describe("the box a table is pasted into", () => {
   /** A press begun somewhere else and let go on the box, which moves no caret in it. */
   const letGoOn = (box: HTMLTextAreaElement) => box.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, cancelable: true }));
 
-  /** A browser puts the caret where the press let go once the press has given the box the keyboard: the press that reached it the first time leaves the whole table chosen. */
-  it("keeps the whole table chosen when a press reached it, where the press would have left the caret, though not where the hand drew a choice of its own, nor at a press after", () => {
+  /** A browser puts the caret where the press let go once the press has given the box the keyboard: a press that reaches it leaves the whole table chosen. */
+  it("keeps the whole table chosen when a press reached it, where the press would have left the caret, though not where the hand drew a choice of its own, nor at a press on it while it has the keyboard, nor once a hand wrote in it", () => {
     const { control, box } = pasted(TABLE);
     expect(pressed(box, 9).defaultPrevented, "nothing more done with the press: the browser leaves the choice as it is").toBe(true);
     expect(chosen(box)).toEqual([0, TABLE.length]);
     pressed(box, 9);
-    expect(chosen(box), "a later press is the hand's own").toEqual([9, 9]);
+    expect(chosen(box), "a press while it has the keyboard is the hand's own").toEqual([9, 9]);
     letGoOn(box);
     expect(chosen(box), "and so is one let go on it that began elsewhere").toEqual([9, 9]);
+    box.blur();
+    expect(pressed(box, 9).defaultPrevented, "reached again by a press, nothing written").toBe(true);
+    expect(chosen(box)).toEqual([0, TABLE.length]);
+    box.value = `${TABLE}\n2026, 3`;
+    box.dispatchEvent(new Event("input"));
+    expect(told.splice(0)).toEqual([[`${TABLE}\n2026, 3`, false]]);
+    box.blur();
+    expect([pressed(box, 9).defaultPrevented, ...chosen(box)], "reached again once a hand wrote in it").toEqual([false, 9, 9]);
     control.element.remove();
+    const tapped = pasted(TABLE);
+    expect(pressed(tapped.box, 0, TABLE.length).defaultPrevented, "a finger's tap, let go with the whole table still chosen, is done with too: a browser might otherwise leave a caret where it let go").toBe(true);
+    expect(chosen(tapped.box)).toEqual([0, TABLE.length]);
+    tapped.control.element.remove();
     const drawing = pasted(TABLE);
     pressed(drawing.box, 9, 13);
     expect(chosen(drawing.box), "a choice drawn by the press that reached it").toEqual([9, 13]);

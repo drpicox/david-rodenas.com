@@ -116,6 +116,25 @@ describe("an input written by hand, in a row of a bench", () => {
     expect(told).toEqual([]);
   });
 
+  /**
+   * Clear leaves the keyboard in the box for the paste. Were the box given it
+   * only after the bench was told, a bench that showed the input written
+   * another way as it was told — what the node settles on once it holds
+   * nothing — would have built the box again with no hand in it, and the
+   * keyboard would go to a box no longer there.
+   */
+  it("keeps a box a table is pasted into, cleared, with the keyboard in it, though the bench shows the input written another way as it is told", () => {
+    const cell = el("span", { class: "cell" });
+    document.body.append(cell);
+    const input = new InputRow(cell);
+    const shown = (value: string, settled: string) =>
+      input.show({ editor: { kind: "text", lines: 5, pasted: true }, value, options: { style: "inline", label: "text", settled, changed: (written) => shown(String(written), "nothing") } });
+    shown("year, value\n2024, 1", "year, value");
+    const box = cell.querySelector("textarea");
+    [...cell.querySelectorAll("button")].find((button) => button.textContent === "Clear")?.click();
+    expect([cell.querySelector("textarea"), box?.value, document.activeElement]).toEqual([box, "", box]);
+  });
+
   it("has nothing written by hand once a wire writes the input, and is built anew when a hand writes it again", () => {
     const { cell, input, show } = row();
     show(YEARS, "2015");

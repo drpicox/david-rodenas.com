@@ -21,22 +21,70 @@ function shown(line: string): string {
   return said.length > 40 ? `${said.slice(0, 40).trimEnd()}…` : said;
 }
 
+/** Names as a reader tells them apart: Year and year, or a tab and a space between them, are the same names. */
+const named = (values: readonly string[]) => written(values).map((value) => value.toLowerCase().replace(/\s+/g, " ")).join("\t");
+
 /**
- * The values of every line after the first, which names the columns. A
- * line that cannot be a row of the table the first names — fewer values
- * than it names, or more, as where a table pasted into the middle of
- * another meets it, or where a comma is written for a decimal point in a
- * table of commas — is said, by its number as the box shows it, and as it
- * reads: where the paste went wrong, which the picture after it could not
- * say.
+ * The names of the columns, as the first line writes them: as far as its
+ * last name, or, where it ends in empty ones — a column a spreadsheet
+ * copies with nothing at its head — as far as the widest line writes, the
+ * empty ones named by where they stand; never further than the first line
+ * itself goes.
  */
-function rowsOf(lines: readonly { readonly line: string; readonly number: number }[], separator: string, names: readonly string[]): string[][] {
-  return lines.map(({ line, number }) => {
-    const values = valuesOf(line, separator);
-    const given = written(values).length;
-    if (values.length < names.length || given > names.length) throw new Error(`line ${number} does not read: ${shown(line)} (${counted(given, "value")}, where the first line has ${counted(names.length, "name")})`);
-    return values;
+function namesOf(head: readonly string[], widest: number): string[] {
+  return head.slice(0, Math.max(written(head).length, Math.min(head.length, widest))).map((name, at) => name || `column${at + 1}`);
+}
+
+/** Whether a line holds as many values as there are names: no fewer, and no more written. */
+const fitting = (values: readonly string[], names: readonly string[]) => values.length >= names.length && written(values).length <= names.length;
+
+/** A line of the text, by its number as the box shows it, and its values. */
+interface Line {
+  readonly line: string;
+  readonly number: number;
+  readonly values: readonly string[];
+}
+
+/** The columns the rows hold numbers in, where they hold anything: the rows as the site's own are, numbered, a year or another number first. */
+function numberedOf(lines: readonly Line[], names: readonly string[], aNumber: (value: string) => boolean): boolean[] {
+  const rows = lines.filter(({ values }) => fitting(values, names) && aNumber(values[0] ?? ""));
+  return names.map((_, at) => {
+    const held = rows.map(({ values }) => values[at] ?? "").filter((value) => value !== "");
+    return held.length > 0 && held.every(aNumber);
   });
+}
+
+/**
+ * The values of every line after the first, which names the columns. The
+ * first line that cannot be a row of the table is said, by its number as
+ * the box shows it, as it reads, and why: where the paste went wrong,
+ * which the picture after it could not say.
+ */
+function rowsOf(lines: readonly Line[], head: readonly string[], names: readonly string[], aNumber: (value: string) => boolean): (readonly string[])[] {
+  const numbered = numberedOf(lines, names, aNumber);
+  const aWord = (value: string) => value !== "" && !aNumber(value);
+  /**
+   * Fewer values than the first line names, or more, as where a table
+   * pasted into the middle of another meets it, or a comma is written for
+   * a decimal point in a table of commas; or a line of names where a row
+   * should stand, as where a range is pasted after another, or a table of
+   * other names into this one: the first line's own names again, or, not
+   * numbered, words in every other column the rows hold numbers in, which
+   * no row holds. A word where a row has a number is a row still, of a
+   * column of words: a mark for a number not known, a total, a code.
+   */
+  const whyNot = (values: readonly string[]): string | undefined => {
+    if (!fitting(values, names)) return `${counted(written(values).length, "value")}, where the first line has ${counted(names.length, "name")}`;
+    if (named(values) === named(head)) return "the first line's names again";
+    const words = values.filter((_, at) => at > 0 && numbered[at]);
+    if (!aNumber(values[0] ?? "") && words.length > 0 && words.every(aWord)) return "a line of names, among rows of numbers";
+    return undefined;
+  };
+  for (const { line, number, values } of lines) {
+    const why = whyNot(values);
+    if (why) throw new Error(`line ${number} does not read: ${shown(line)} (${why})`);
+  }
+  return lines.map(({ values }) => values);
 }
 
 /** A number as a table writes a year: whole, in four figures. */
@@ -78,18 +126,20 @@ export const yourDataNode: NodeKind = {
   inputs: [{ name: "text", label: "", type: "text", initial: "year, value\n2024, 1\n2025, 2", editor: { kind: "text", lines: 5, pasted: true } }],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs) => {
-    const lines = String(inputs["text"] ?? "")
+    const [head, ...body] = String(inputs["text"] ?? "")
       .split(/\r?\n/)
       .map((line, at) => ({ line, number: at + 1 }))
       .filter(({ line }) => line.trim() !== "");
-    const [head, ...body] = lines;
     const separator = separatorOf(head?.line ?? "");
     const decimalComma = separator !== ",";
-    const names = written(valuesOf(head?.line ?? "", separator)).map((name, at) => name || `column${at + 1}`);
-    if (names.length === 0) throw new Error("paste a table: a first line of names, then a line a row");
-    const cells = rowsOf(body, separator, names);
     const asNumber = (text: string) => Number(decimalComma ? text.replace(",", ".") : text);
-    const numeric = names.map((_, at) => cells.every((row) => (row[at] ?? "") === "" || Number.isFinite(asNumber(row[at] ?? ""))));
+    const aNumber = (text: string) => text !== "" && Number.isFinite(asNumber(text));
+    const lines = body.map(({ line, number }) => ({ line, number, values: valuesOf(line, separator) }));
+    const heading = valuesOf(head?.line ?? "", separator);
+    const names = namesOf(heading, lines.reduce((widest, line) => Math.max(widest, written(line.values).length), 0));
+    if (names.length === 0) throw new Error("paste a table: a first line of names, then a line a row");
+    const cells = rowsOf(lines, heading, names, aNumber);
+    const numeric = names.map((_, at) => cells.every((row) => (row[at] ?? "") === "" || aNumber(row[at] ?? "")));
     const rows = cells.map((row) => Object.fromEntries(names.map((name, at): [string, Cell] => [name, (row[at] ?? "") === "" ? null : numeric[at] ? asNumber(row[at] ?? "") : (row[at] ?? "")])));
     const years = yearsAt(names, rows);
     const columns: Column[] = names.map((name, at) => ({ name, kind: numeric[at] ? "number" : "text", ...(at === years && { key: true }) }));
