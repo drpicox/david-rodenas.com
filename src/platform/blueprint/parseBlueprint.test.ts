@@ -70,6 +70,11 @@ describe("a blueprint read from its text", () => {
     expect(blueprint.nodes.map((node) => node.values)).toEqual([{ station: "08019058", weekends: true }, { value: -2.5, digits: 1 }, { on: "year month" }]);
   });
 
+  it("reads a word as words wherever an input takes words, whatever the word, and whatever the node is wired into", () => {
+    const { blueprint } = parseBlueprint(["heat = weather-months", "fit = trend table: heat x: later", "readout value: fit.per-ten"].join("\n"), kit);
+    expect(blueprint.nodes[1]?.values).toEqual({ x: "later" });
+  });
+
   it("reads a dial's value as whatever it is wired into takes it", () => {
     const { blueprint } = parseBlueprint(["where = dial value: 08019058", "level = dial value: 25", "no2-months station: where", "readout value: level"].join("\n"), kit);
     expect(blueprint.nodes.slice(0, 2).map((node) => node.values["value"])).toEqual(["08019058", 25]);

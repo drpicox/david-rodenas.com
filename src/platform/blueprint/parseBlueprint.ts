@@ -90,8 +90,8 @@ function statementOf(tokens: readonly Token[], line: number): Statement | string
   return { line, ...(id && { id: id.text }), kind: kind.text, ...(title !== undefined && { title }), args, ...(where && { at: where }) };
 }
 
-/** A value written by hand, as its input takes it; or why it cannot be. A dial's value waits until it is known what it is wired into. */
-function literalFor(pin: InputPin, token: Token, typeLabel: string): Literal | { problem: string } | "later" {
+/** A value written by hand, as its input takes it; or why it cannot be. */
+function literalFor(pin: InputPin, token: Token, typeLabel: string): Literal | { problem: string } {
   const { text } = token;
   if (pin.type === "number") return Number.isFinite(Number(text)) && text.trim() !== "" ? Number(text) : { problem: `${pin.name} takes a number, not ${text}` };
   if (pin.type === "flag") {
@@ -100,7 +100,6 @@ function literalFor(pin: InputPin, token: Token, typeLabel: string): Literal | {
     return { problem: `${pin.name} takes yes or no, not ${text}` };
   }
   if (pin.type === "text") return text;
-  if (pin.type === "value") return "later";
   return { problem: `${pin.name} takes ${typeLabel}, wired from a node: ${text} names none` };
 }
 
@@ -177,9 +176,13 @@ export function parseBlueprint(text: string, kit: Kit): BlueprintRead {
         values[name] = value.text;
         continue;
       }
+      // A dial's value waits until it is known what it is wired into. Its input's type says so, never its word: a word can be any word, even later.
+      if (pin.type === "value") {
+        later.push({ node: id, pin: name, text: value.text });
+        continue;
+      }
       const literal = literalFor(pin, value, kit.types.get(pin.type)?.label ?? pin.type);
-      if (literal === "later") later.push({ node: id, pin: name, text: value.text });
-      else if (typeof literal === "object") problems.push({ line: statement.line, message: literal.problem });
+      if (typeof literal === "object") problems.push({ line: statement.line, message: literal.problem });
       else values[name] = literal;
     }
     return { id, kind: statement.kind, x: statement.at?.x ?? 0, y: statement.at?.y ?? 0, ...(statement.title !== undefined && { title: statement.title }), values };
