@@ -36,6 +36,11 @@ describe("what the workbench says", () => {
     expect(workbenchSaid.turns("Place", [])).toBe("Place turns nothing yet: wire it into an input. It is lit on the canvas.");
   });
 
+  it("of the way to a step that holds a picture back: which step, the picture it holds back, and that the step is lit — never that the picture comes from it", () => {
+    expect(workbenchSaid.holdsBack("Trend", "Each decade")).toBe("Trend holds Each decade back: it is the node lit on the canvas.");
+    expect(workbenchSaid.in(BOXES).holdsBack("Straight-line trend", "Each decade")).toBe("Straight-line trend holds Each decade back: it is the box lit in the drawing.");
+  });
+
   it("of a node added: what it is, and what it is wired from, or into", () => {
     expect(workbenchSaid.added("Bars", ["Days of a kind"])).toBe("Bars added, wired from Days of a kind.");
     expect(workbenchSaid.added("Join", ["Nights", "Hours", "Days"])).toBe("Join added, wired from Nights, Hours and Days.");

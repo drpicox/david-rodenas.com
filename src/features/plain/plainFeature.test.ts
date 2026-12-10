@@ -50,6 +50,7 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   notHere: [["a table cannot go into place"]],
   turns: [["Place", ["place of Nights"]], ["Place", []]],
   comesFrom: [["Nights a year", "Bar chart"]],
+  holdsBack: [["Straight-line trend", "Each decade"]],
   "foot.unknown": [["weather"]],
   "next.nothingAfter": [["Nights"]],
   "next.take": [["Bar chart"]],
@@ -129,7 +130,8 @@ function mounted(isOn: (flag: string) => boolean) {
 /**
  * Everything the workbench says, as a hand goes over it: opened, run, a node
  * chosen and every pin pointed at, the menu, the panels, a value put on the
- * board and the board pointed at, a number offered as what comes next and
+ * board and the board pointed at, and the way to the step that holds a
+ * picture back, a number offered as what comes next and
  * taken, a filter given another column its dial cannot follow, wires drawn
  * where they cannot go, Undo, a node taken away, what a node with nothing to
  * work on gives, a picture with nothing to paint, a wire drawn, chosen and
@@ -204,6 +206,10 @@ async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [stri
   for (const each of bench.querySelectorAll(".wb-dial, .bp-card")) {
     pointAt(each);
     listen("its answers pointed at");
+  }
+  for (const way of bench.querySelectorAll(".bp-problem [data-node]")) {
+    pointAt(way);
+    listen("the way to a step that holds a picture back pointed at");
   }
   choose("t");
   listen("the trend chosen");
@@ -294,6 +300,7 @@ const REACHED: readonly { readonly at: string; readonly plain: string; readonly 
   { at: "a value promoted", plain: "from is among the answers now, as a setting — and in the drawing, beside the box it sets.", canvas: "from is on the board now, as a dial — and on the canvas, beside the node it turns." },
   { at: "its answers pointed at", plain: "This setting sets nothing yet: connect it to a setting. It is lit in the drawing.", canvas: "This dial turns nothing yet: wire it into an input. It is lit on the canvas." },
   { at: "its answers pointed at", plain: "Bar chart comes from the Bar chart box lit in the drawing.", canvas: "Bars comes from the Bars node lit on the canvas." },
+  { at: "the way to a step that holds a picture back pointed at", plain: "weather holds Of the weather back: it is the box lit in the drawing.", canvas: "weather holds Of the weather back: it is the node lit on the canvas." },
   { at: "the trend chosen", plain: "Among the answers: for each ten", canvas: "On the board: for each ten" },
   { at: "a number of it taken from what comes next", plain: "Number added, connected to Straight-line trend.", canvas: "Number added, wired from Trend." },
   { at: "a filter given another column", plain: "Some years still asks for what From gives, which sets other settings too: set it, or Undo.", canvas: "Some years still asks for what From gives, which turns other inputs too: turn it, or Undo." },

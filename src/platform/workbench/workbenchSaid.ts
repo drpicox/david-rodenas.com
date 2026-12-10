@@ -134,6 +134,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     turns: (name: string, into: readonly string[]) => `${name} ${dial.does} ${into.length > 0 ? and(into) : `nothing yet: ${wire.verb} it ${wire.into} ${input.a}`}. It is lit ${canvas.on}.`,
     /** A picture of the board pointed at: the node it comes from. */
     comesFrom: (picture: string, kind: string) => `${picture} comes from the ${kind} ${node.one} lit ${canvas.on}.`,
+    /** The way to the step that holds a picture back pointed at: that step, which the picture does not come from, and the picture. */
+    holdsBack: (step: string, picture: string) => `${step} holds ${picture} back: it is the ${node.one} lit ${canvas.on}.`,
     /**
      * Why a wire a hand drew cannot be, where the blueprint's own reason names
      * its parts: the rest it says in words that name none. A dial is named as

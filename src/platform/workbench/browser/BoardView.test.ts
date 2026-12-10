@@ -12,9 +12,10 @@ import { BoardView } from "./BoardView";
 
 const turned: [string, Literal, boolean][] = [];
 const found: string[] = [];
+/** What the board pointed the bench to: a node, or none; and the way to a step, as the step and the picture it holds back. */
 const pointed: (string | null)[] = [];
 const renamed: [string, string][] = [];
-const board = () => new BoardView({ turn: (node, value, done) => turned.push([node, value, done]), find: (node) => found.push(node), point: (node) => pointed.push(node), rename: (node, title) => renamed.push([node, title]) });
+const board = () => new BoardView({ turn: (node, value, done) => turned.push([node, value, done]), find: (node) => found.push(node), point: (node, holds) => pointed.push(holds === undefined ? node : `${node}, which holds ${holds} back`), rename: (node, title) => renamed.push([node, title]) });
 const station: Dial = { node: "where", label: "Station", value: "WU", editor: { kind: "choice", choices: [{ value: "WU", label: "Badalona" }, { value: "X4", label: "el Raval" }] }, said: "Badalona", targets: [] };
 
 describe("the board beside the canvas", () => {
@@ -167,7 +168,7 @@ describe("a picture the blueprint cannot paint anew", () => {
     expect(found.splice(0)).toEqual(["fit"]);
     pointed.length = 0;
     find.dispatchEvent(new Event("pointerover", { bubbles: true }));
-    expect(pointed.splice(0), "the step it takes a reader to, lit").toEqual(["fit"]);
+    expect(pointed.splice(0), "the step it takes a reader to, lit, and told apart from where a picture comes from: the picture it holds back").toEqual(["fit, which holds r back"]);
     view.show([], [{ node: "r", title: "Each decade", painting: NUMBER(24) }]);
     expect([card.className, card.querySelector(".bp-problem")?.textContent, view.element.querySelector(".bp-readout")]).toEqual(["bp-card", "", number]);
     expect(number?.textContent).toBe("24");

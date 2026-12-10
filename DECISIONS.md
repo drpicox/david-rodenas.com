@@ -91,7 +91,9 @@ until it is mended.
 
 A picture held back says Held back: Trend cannot run — and why, in the
 words of the step itself, with Find Trend at the end, which chooses that
-step and brings it into view, on the canvas and at the display alike. The
+step and brings it into view, on the canvas and at the display alike;
+pointed at, it lights the step, and the line along the top of the canvas
+says Trend holds Each decade back, where it said the picture came from it. The
 sentence is the phrasebook's, so it says the plain title under the flag
 (Held back: Straight-line trend cannot run), and the still says the same
 before any script.

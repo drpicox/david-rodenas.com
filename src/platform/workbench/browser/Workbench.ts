@@ -162,7 +162,7 @@ export class Workbench implements Bench {
       {
         turn: (node, value, done) => this.write(node, "value", value, done),
         find: (node) => this.find(node),
-        point: (node) => this.point(node),
+        point: (node, holds) => this.point(node, holds),
         rename: (node, title) => this.edit(withTitle(this.work.now, node, title)),
       },
       phrases,
@@ -679,10 +679,16 @@ export class Workbench implements Bench {
     this.edit(blueprint);
   }
 
-  /** The node a dial or a picture of the board comes from, lit on the canvas while it is pointed at, and said beside what was done. */
-  private point(id: string | null): void {
+  /**
+   * The node a dial or a picture of the board comes from, or the step that
+   * holds a picture back, lit on the canvas while it is pointed at, and said
+   * beside what was done: the step as the one that holds the picture back,
+   * which does not come from it, whatever kind it is, one not known too.
+   */
+  private point(id: string | null, holds?: string): void {
     for (const [each, view] of this.views) view.element.classList.toggle("pointed", each === id);
     const node = id ? this.work.now.nodes.find((each) => each.id === id) : undefined;
+    if (node && holds !== undefined) return this.signs.point(this.phrases.holdsBack(this.scene.title(node.id), this.scene.title(holds)));
     const kind = node && this.setting.kit.kinds.get(node.kind);
     if (!node || !kind) return this.signs.point(null);
     const into = this.work.now.wires.filter((wire) => wire.from.node === node.id).map((wire) => this.pinSaid(wire.to.node, wire.to.pin, "input"));

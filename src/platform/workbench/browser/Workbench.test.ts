@@ -209,6 +209,25 @@ describe("a blueprint worked on in the page", () => {
     expect([...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"))).toEqual(["mine"]);
   });
 
+  /**
+   * Pointing at the way to the step that held a picture back said the step
+   * was where the picture came from, and that it came from itself: Trend
+   * comes from the Trend node lit on the canvas.
+   */
+  it("says, while the way to the step that holds a picture back is pointed at, which step that is and which picture it holds back, lit; and of the picture, still, where it comes from", async () => {
+    const { element } = bench('mine = your-data "Your numbers" text: "year, value\\n2021, 3\\n2022, 5" @ 0 0\nbars "Nights a year" table: mine @ 400 0');
+    await settle();
+    [...element.querySelectorAll<HTMLButtonElement>('.wb-node[data-node="mine"] button')].find((button) => button.textContent === "Clear")?.click();
+    await settle();
+    const lit = () => [...element.querySelectorAll(".wb-node.pointed")].map((node) => node.getAttribute("data-node"));
+    element.querySelector(".wb-board .bp-problem button")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect([element.querySelector(".wb-pointed")?.textContent, lit()]).toEqual(["Your numbers holds Nights a year back: it is the node lit on the canvas.", ["mine"]]);
+    element.querySelector(".wb-board .bp-card figcaption")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect([element.querySelector(".wb-pointed")?.textContent, lit()]).toEqual(["Nights a year comes from the Bars node lit on the canvas.", ["bars"]]);
+    element.querySelector(".wb-board")?.dispatchEvent(new Event("pointerleave"));
+    expect([element.querySelector(".wb-pointed")?.textContent, lit()], "once the pointer has gone").toEqual(["", []]);
+  });
+
   it("names, at the foot of every node a node before it holds back, and where an output of one is looked at, that node by its title, however far back it stands", async () => {
     const { element } = bench('mine = your-data "Your numbers" text: "" @ 0 0\nfit = trend table: mine @ 300 0\nreadout "Each decade" value: fit.per-ten @ 600 0');
     await settle();

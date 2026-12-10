@@ -14,8 +14,12 @@ export interface BoardHands {
   turn(node: string, value: Literal, done: boolean): void;
   /** Bring a node into view on the canvas, and choose it. */
   find(node: string): void;
-  /** Light, on the canvas, the node a dial or a picture of the board comes from; none, to light none. */
-  point(node: string | null): void;
+  /**
+   * Light, on the canvas, the node a dial or a picture of the board comes
+   * from, or the step that holds a picture back, told apart by the picture
+   * it `holds` back, which does not come from it; none, to light none.
+   */
+  point(node: string | null, holds?: string): void;
   /** A dial given a name of its own, written on the board. */
   rename(node: string, title: string): void;
 }
@@ -55,7 +59,9 @@ export class BoardView {
     // Pointing at a dial or a picture lights the node it comes from, and at the way to the step that holds a picture back, that step: which is which, on the board and on the canvas.
     this.element.addEventListener("pointerover", (event) => {
       const from = (event.target as Element | null)?.closest<HTMLElement>(".wb-dial[data-node], .bp-problem [data-node], [data-key^='card:']");
-      this.hands.point(from ? (from.dataset["node"] ?? from.dataset["key"]?.slice("card:".length) ?? null) : null);
+      const picture = from?.closest<HTMLElement>("[data-key^='card:']")?.dataset["key"]?.slice("card:".length);
+      const node = from?.dataset["node"] ?? picture ?? null;
+      this.hands.point(node, node !== picture ? picture : undefined);
     });
     this.element.addEventListener("pointerleave", () => this.hands.point(null));
   }
