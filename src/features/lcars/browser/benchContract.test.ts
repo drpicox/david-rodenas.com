@@ -164,6 +164,28 @@ describe("what the page counts on of a bench, whichever it is", () => {
     });
 
   for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} keeps what was done to each of the page's blueprints while another is open: opened again from the examples, Undo still takes back its last change`, async () => {
+      const { bench } = onAPage(make, [NIGHTS, { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" }]);
+      bench.wake();
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      const dial = () => bench.element.querySelector<HTMLSelectElement>(".wb-dial select");
+      const undo = () => bench.element.querySelector<HTMLButtonElement>('button[title^="Undo"]')!;
+      const choose = (title: string) => {
+        bench.element.querySelector<HTMLButtonElement>('button[title^="Open another"]')!.click();
+        [...bench.element.querySelectorAll<HTMLButtonElement>("[role=dialog] li button")].find((button) => button.querySelector("strong")?.textContent === title)!.click();
+      };
+      dial()!.value = "WU";
+      dial()!.dispatchEvent(new Event("change", { bubbles: true }));
+      choose("Bars");
+      expect([dial(), undo().disabled], "Bars, with nothing done to it").toEqual([null, true]);
+      choose("Nights");
+      expect([dial()?.value, undo().disabled]).toEqual(["WU", false]);
+      undo().click();
+      expect([dial()?.value, undo().disabled]).toEqual(["X4", true]);
+      bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
     it(`${name}, given the page back by the browser's Back, a phone's gesture among them, puts away the menu and the help opened on the whole window, and keeps the text open with what was typed in it`, async () => {
       const { bench } = onAPage(make);
       const pressed = (title: string) => bench.element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)!.click();

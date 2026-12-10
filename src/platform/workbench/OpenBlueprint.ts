@@ -23,6 +23,12 @@ import { workbenchSaid } from "./workbenchSaid";
 
 const NONE: Example = { title: "", slug: "", about: "", text: "" };
 
+/** What became of one of the page's blueprints on this visit to the page: the blueprint the page wrote, and every state it was in since. */
+interface Visit {
+  readonly original: Blueprint;
+  readonly history: EditHistory<Blueprint>;
+}
+
 /** What a bench keeps of the blueprint open, and beside it. */
 export interface Keeping {
   /** Whether what is kept and linked to says where the nodes stand: a bench that lays them out itself has nothing to say. */
@@ -61,6 +67,8 @@ export class OpenBlueprint {
   /** How many things have been said: the same words said again are something new to read aloud, where words still standing as the bench is drawn again are not. */
   private times = 0;
   private history: EditHistory<Blueprint>;
+  /** Each of the page's blueprints opened on this visit, as it was left, so that opened again Undo still takes back what was done to it. */
+  private readonly visits = new Map<Example, Visit>();
   private scheduled = false;
   private stopped = false;
   /** Run only once it is near the screen: a page of blueprints does not run all of them for a reader who reads the first. */
@@ -77,9 +85,10 @@ export class OpenBlueprint {
     private readonly kept: Keeping = { positions: true },
   ) {
     this.example = setting.start?.example ?? setting.examples[0] ?? NONE;
-    this.original = this.laidOut(this.example.text);
     const own = setting.start?.text ?? setting.own.get(this.example);
-    this.history = this.historyFrom(own ? this.laidOut(own) : this.original);
+    const visit = this.visit(this.example, own);
+    this.original = visit.original;
+    this.history = visit.history;
     this.said = setting.start?.said ?? (own ? workbenchSaid.kept : "");
     this.still = this.example === setting.examples[0] && !own ? setting.stillBoard : undefined;
     this.stopListening = setting.files.listen(() => this.schedule());
@@ -112,18 +121,26 @@ export class OpenBlueprint {
     return this.history.canRedo;
   }
 
-  /** One of the page's examples, opened: as the reader left it, if they did, and Reset going back to it. Says whether it was another than the one open. */
+  /**
+   * One of the page's examples, opened: as it was left on this visit, Undo
+   * still stepping back through what was done to it, or else as the reader
+   * left it on another, if they did; and Reset going back to it. Says whether
+   * it was another than the one open.
+   */
   open(example: Example): boolean {
     if (example === this.example) return false;
+    // What a hand did to the one it leaves is a step of its own, whatever it does there when it comes back.
+    this.history.close();
     this.example = example;
-    this.original = this.laidOut(example.text);
+    const known = this.visits.get(example);
+    const visit = known ?? this.visit(example, this.setting.own.get(example));
+    this.original = visit.original;
+    this.history = visit.history;
     this.still = undefined;
     // What the one before made is not this one's: a node called as one of its nodes was may be another kind of node.
     this.evaluation = new Map();
     this.runs.clear();
-    const own = this.setting.own.get(example);
-    this.history = this.historyFrom(own ? this.laidOut(own) : this.original);
-    this.say(own ? workbenchSaid.kept : workbenchSaid.opened(example.title));
+    this.say(known && this.canUndo ? workbenchSaid.resumed : this.own ? workbenchSaid.kept : workbenchSaid.opened(example.title));
     this.changed();
     this.setting.opened?.(example);
     this.wake();
@@ -331,9 +348,17 @@ export class OpenBlueprint {
     return { blueprint, said: workbenchSaid.refit(refit.was, refit.now, dials) };
   }
 
-  /** A history for one example, which knows two blueprints for one when the bench sees one, so that an edit that changes nothing seen is no step. */
-  private historyFrom(start: Blueprint): EditHistory<Blueprint> {
-    return new EditHistory(start, (one, other) => this.same(one, other));
+  /**
+   * One of the page's examples opened for the first time on this visit: as
+   * the reader left it, or a link carried it, if either did. Its history knows
+   * two blueprints for one when the bench sees one, so that an edit that
+   * changes nothing seen is no step.
+   */
+  private visit(example: Example, own: string | null | undefined): Visit {
+    const original = this.laidOut(example.text);
+    const visit = { original, history: new EditHistory(own ? this.laidOut(own) : original, (one, other) => this.same(one, other)) };
+    this.visits.set(example, visit);
+    return visit;
   }
 
   /** Whether two blueprints are one at this bench: the same nodes, where they stood, written and wired as they were, and the same beside them. */

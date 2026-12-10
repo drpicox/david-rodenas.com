@@ -103,9 +103,12 @@ describe("a module of the schematic, asked what it is", () => {
     expect(go.textContent).toBe("Station");
     go.click();
     expect(asked).toEqual([["go", "station"]]);
+    document.body.append(view.element);
+    take("place").querySelector<HTMLButtonElement>(".lc-cut")?.focus();
     view.show(shown("n"));
-    expect(take("place").classList.contains("wired")).toBe(false);
+    expect(take("place").classList.contains("wired"), "cut with the keyboard on Cut").toBe(false);
     expect(take("place").querySelector("select")).not.toBeNull();
+    view.element.remove();
   });
 
   it("asks for the conduit into a wired input to be taken out, beside where it comes from", () => {

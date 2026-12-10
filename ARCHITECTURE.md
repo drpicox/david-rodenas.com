@@ -397,9 +397,11 @@ last — the same nodes where they stood, written and wired as they were
 (`sameBlueprint`), and the same beside them, where the display put its
 modules — which is no step; and what a hand does to one input until it lets
 go, a year typed into a field and the field left, a dial dragged, is one, so
-that no Undo takes back something that changed nothing. Ctrl+Z in a field is the bench's
-Undo too (`keyCommandOf`), and a field a hand is in shows what Undo put
-back. The workbench is one view of
+that no Undo takes back something that changed nothing. Each of the
+page's examples keeps its own steps for as long as the page is open, so
+that one opened again is stepped back through as it was left. Ctrl+Z in a
+field is the bench's Undo too (`keyCommandOf`), and a field a hand is in
+shows what Undo put back. The workbench is one view of
 it, with a canvas and wires to drag, and what it decides about the canvas it
 decides in node as well: where everything of the blueprint shown stands
 (`sceneOf`, once for each blueprint), which draws the wires, finds the pin a

@@ -28,6 +28,8 @@ export const workbenchSaid = {
   // ---- what was just done, said until the next thing is
 
   kept: "As you left it: your changes are kept in this browser. Reset goes back to the page's own.",
+  /** Of one opened again on the same visit to the page, with what was done to it still to be taken back. */
+  resumed: "As you left it: Undo still takes back what you did to it, and Reset goes back to the page's own.",
   fromALink: "Opened as a link carried it. Reset goes back to the page's own.",
   opened: (title: string) => `Opened here: ${title}`,
   byAnAgent: "Written by an agent. Undo, or Reset, goes back.",

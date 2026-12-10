@@ -9,6 +9,7 @@ import { Pending } from "../blueprint/Pending";
 import { withWire } from "../blueprint/withWire";
 import type { BenchSetting } from "../plugin/Bench";
 import { OpenBlueprint } from "./OpenBlueprint";
+import { workbenchSaid } from "./workbenchSaid";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
 const anExample = (text: string, title = ""): Example => ({ title, slug: title.toLowerCase(), about: "", text });
@@ -186,9 +187,31 @@ describe("a blueprint open at a bench", () => {
     expect(shown).toEqual([MANY[1]]);
     expect(open.open(MANY[1]!)).toBe(false);
     open.open(MANY[0]!);
-    expect(open.notice).toBe("Opened here: Hot nights");
+    expect(open.notice).toBe(workbenchSaid.resumed);
     await settle();
     expect(Object.fromEntries(open.runs)).toEqual({ n: 1 });
+  });
+
+  it("keeps, for each of the page's blueprints opened on the visit, every state it was in: opened again, Undo still takes back its last change, and says so; what a hand did before it went is a step of its own", () => {
+    const { open } = opened(MANY);
+    open.write("n", "from", 2010, true);
+    open.write("n", "to", 2020, false);
+    open.open(MANY[1]!);
+    expect([open.canUndo, open.notice]).toEqual([false, "Opened here: Bars"]);
+    open.write("m", "from", 2015, true);
+    open.open(MANY[0]!);
+    expect([open.now.nodes[0]?.values, open.canUndo, open.canRedo, open.notice]).toEqual([{ from: 2010, to: 2020 }, true, false, workbenchSaid.resumed]);
+    open.write("n", "to", 2021, true);
+    open.undo();
+    expect(open.now.nodes[0]?.values, "the value typed before it went, kept as a step").toEqual({ from: 2010, to: 2020 });
+    open.undo();
+    expect(open.now.nodes[0]?.values).toEqual({ from: 2010 });
+    open.open(MANY[1]!);
+    open.undo();
+    expect([ids(open), open.now.nodes[0]?.values, open.canUndo, open.own]).toEqual([["m", "bars"], {}, false, false]);
+    open.open(MANY[0]!);
+    open.open(MANY[1]!);
+    expect([open.canRedo, open.notice], "with nothing to take back, opened as the page wrote it").toEqual([true, "Opened here: Bars"]);
   });
 
   it("keeps what is told of the last thing done, whoever tells it, through the runs that follow, until the next edit or the next thing told", async () => {
