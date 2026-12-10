@@ -388,7 +388,8 @@ browser keeps are the same for both. So are two promises to the page around
 them, which no import states and `benchContract.test.ts` holds of both. A
 key pressed on a bench is the bench's: its root carries `data-bench`, and
 the site's prompt, which takes a letter typed anywhere, leaves alone a key
-pressed there, as it does any key already answered; on the workbench's
+pressed there, as it does any key already answered, and so does the search
+that `/` opens anywhere (`searchContract.test.ts`); on the workbench's
 canvas, what a key means is decided once (`keyCommandOf`), and Tab, never
 taken, moves on. And another blueprint opened, or one an agent wrote, finds
 nothing of the last left over it: whatever a hand held there — what was

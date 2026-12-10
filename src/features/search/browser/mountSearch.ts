@@ -71,8 +71,12 @@ export function mountSearch(site: Site): () => void {
     const target = event.target as Node;
     if (!session.contains(target)) close(prompt?.form?.contains(target) ?? false);
   };
+  // Heard before anything under it hears the key, so it cannot wait to see whether a bench answered it: a key pressed on a
+  // bench is the bench's, as the prompt below holds too. On a blueprint worked full screen, the search would open behind
+  // it, unseen, and Enter there would take the reader off the page.
+  const onABench = (event: KeyboardEvent) => event.target instanceof Element && event.target.closest("[data-bench]") !== null;
   const onKey = (event: KeyboardEvent) => {
-    if (event.key !== "/" || isTyping(event) || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key !== "/" || isTyping(event) || event.metaKey || event.ctrlKey || event.altKey || onABench(event)) return;
     // Taken before the terminal's own listener, which would only type it at the prompt.
     event.preventDefault();
     event.stopImmediatePropagation();
