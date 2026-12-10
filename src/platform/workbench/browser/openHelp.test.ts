@@ -14,7 +14,7 @@ describe("how to use a bench, said where the hands are", () => {
     let closed = 0;
     openHelp(host, HELP, () => (closed += 1));
     const lines = [...host.querySelectorAll(".wb-help li strong")].map((keys) => keys.textContent);
-    expect(lines.slice(0, 3)).toEqual(["Choose a node", "Press an output's name", "Drag from a pin"]);
+    expect(lines.slice(0, 3)).toEqual(["Choose a node", "＋ on a wire", "Press an output's name"]);
     expect(host.querySelector(".wb-help")?.getAttribute("aria-label")).toBe("How to use it");
     (host.querySelector(".wb-help-close") as HTMLButtonElement).click();
     expect([host.querySelector(".wb-help"), closed]).toEqual([null, 1]);

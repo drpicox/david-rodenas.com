@@ -94,6 +94,22 @@ describe("what the workbench says", () => {
     expect(new Map<string, string>(workbenchSaid.help).get("Shift and drag")).toMatch(/Delete takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it\./);
   });
 
+  it("of a ＋ on a wire: what it puts in where, in the canvas's words and in others; and of a wire chosen, that ＋ on it puts a node in after what it carries", () => {
+    expect(workbenchSaid.bench.plus("A year a row", "Trend")).toBe("Put a node in after A year a row, on the wire into Trend");
+    expect(workbenchSaid.in(BOXES).bench.plus("A year a row", "Straight-line trend")).toBe("Put a box in after A year a row, on the connection to Straight-line trend");
+    expect(workbenchSaid.wireChosen).toBe("A wire chosen: ＋ on it puts a node in after what it carries; Delete takes it away; or drag its end off the input it goes into.");
+    expect(workbenchSaid.in(BOXES).wireChosen).toBe("A connection chosen: ＋ on it puts a box in after what it carries; Delete takes it away; or drag its end off the setting it goes into.");
+  });
+
+  it("in its help, that a ＋ on a wire puts a node in after what it carries, where it stands, what it offers, and where what is taken goes", () => {
+    const help = new Map<string, string>(workbenchSaid.help);
+    expect(help.get("＋ on a wire")).toBe(
+      "puts a node in after what the wire carries, offering only what takes that. It stands halfway along every wire out of the node chosen, along the wire chosen and along a wire pointed at. A step that changes nothing yet, a filter keeping every row, goes into the chain, and whatever read what the wire carries reads it; anything else stands beside it, wired from the same place.",
+    );
+    expect([...help.keys()].indexOf("＋ on a wire"), "next to choosing a node, which shows it").toBe(1);
+    expect(new Map<string, string>(workbenchSaid.in(BOXES).help).get("＋ on a connection")).toMatch(/^puts a box in after what the connection carries/);
+  });
+
   it("in its help, what a node drawn dashed is: one on the way to no picture of the board, which nothing done to it changes", () => {
     expect(new Map<string, string>(workbenchSaid.help).get("A node drawn dashed")).toBe("changes no answer: what it gives goes to no picture on the board, so nothing done to it changes one until it is wired on the way to one.");
     expect(new Map<string, string>(workbenchSaid.in(BOXES).help).get("A box drawn dashed")).toMatch(/^changes no answer: what it gives goes to no picture among the answers/);

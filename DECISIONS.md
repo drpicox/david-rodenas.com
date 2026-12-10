@@ -167,6 +167,25 @@ stays where it stood, rather than moving back a column, since a hand may
 have placed it since: Tidy lays the canvas out again, and Undo puts back
 both the node and the wires.
 
+A ＋ stands halfway along a wire, where a step can be put in: what Anna
+looked for in the fourth task of the study, a way to drop a filter onto the
+wire between two steps, where she copied one, dragged it aside and wired it
+in and out by hand. It stands on every wire out of the one node chosen,
+which a finger can do, on the wire chosen, and on a wire under a hand's
+pointer, which it stays on for a moment once the pointer leaves the wire,
+long enough to be reached from anywhere along it; on a coarse pointer it is
+44 px across, at any zoom, being drawn over the canvas rather than in it.
+None stands on a wire out of a dial, which is wired by hand into what it
+turns. Pressed, it opens the menu of what takes what the wire carries, and
+what is taken is put in after the wire's output by the rule the row of what
+comes next keeps (`putAfter`): into the chain where it changes nothing yet,
+so that every reader of that output reads it, not only the one the wire
+went into, since a filter on the wire into the trend alone would leave the
+chart beside it showing years the figure no longer counts; set beside
+otherwise. It stands at the middle of the wire's two ends, which is the
+middle of the wire as drawn, since a wire leaves and arrives level by the
+same reach.
+
 The page's own examples are unchanged: every step in them is already wired
 where it reads.
 

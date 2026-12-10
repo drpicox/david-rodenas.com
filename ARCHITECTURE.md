@@ -388,16 +388,23 @@ back as it was (`sameTable`; a graph, as the table of its files), as a filter
 keeping every row does until a value is chosen on it; beside the node
 otherwise, a picture, a statistic, a table grouped into other rows, the ten
 with the most, a join, a step that cannot run yet, so that no answer moves,
-or stops, that the reader did not move. Taken out again, by Delete on the
-canvas or Remove at the display, as one step (`OpenBlueprint.takeOut`), a
-node leaves what read it reading what fed it (`withoutStep`), through the
-one input of the node that was handed what it gave on, a table for a table,
-and the line says which reads what; what read a join, two tables, or a
-figure off a trend, which no input of it was handed, is left with nothing,
-as a node taken away leaves it. The canvas makes room for it as it puts it
-in (`placedAfter`): whatever stands to the right of the node moves a column
-further on, as far as the step needs and no further, and the step stands in
-the column made; the display lays its modules out itself. A node on the
+or stops, that the reader did not move. On the canvas, a ＋ halfway along a
+wire (`plusesOf`: every wire out of the one node chosen, the wire chosen,
+the wire under a hand's pointer, and none out of a dial) opens the menu of
+what takes what the wire carries, and what is taken is put in after that
+output (`putAfter`, the output named) by the same rule: into the chain
+where it changes nothing yet, whatever read the output reading it, not only
+the node the wire went into; beside it otherwise. Taken out again, by Delete
+on the canvas or Remove at the display, as one step
+(`OpenBlueprint.takeOut`), a node leaves what read it reading what fed it
+(`withoutStep`), through the one input of the node that was handed what it
+gave on, a table for a table, and the line says which reads what; what read
+a join, two tables, or a figure off a trend, which no input of it was
+handed, is left with nothing, as a node taken away leaves it. The canvas
+makes room for it as it puts it in (`placedAfter`): whatever stands to the
+right of the node moves a column further on, as far as the step needs and no
+further, and the step stands in the column made; the display lays its
+modules out itself. A node on the
 way to no picture (`reachesAnswer`, gathered by `noAnswerOf`) is drawn
 dashed wherever it is drawn, the still and the display included, and its
 foot (`footOf`) says first that it changes no answer, while the blueprint

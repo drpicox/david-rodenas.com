@@ -355,16 +355,18 @@ export class OpenBlueprint {
 
   /**
    * A node of a kind put after another, as ＋ Node does with one node chosen:
-   * wired from the first of its outputs the kind takes, into the chain where
-   * it changes nothing yet, beside it otherwise, and standing where the bench
-   * puts it. Nothing, where the kind takes nothing the node gives, and
-   * nothing is done: the bench adds it on its own.
+   * wired from the first of its outputs the kind takes — or from the one
+   * asked for, as a ＋ on a wire out of it asks, and no other — into the
+   * chain where it changes nothing yet, beside it otherwise, and standing
+   * where the bench puts it. Nothing, where the kind takes nothing the node
+   * gives there, and nothing is done: the bench adds it on its own.
    */
-  putAfter(id: string, kind: string, placed: StepPlaced = UNPLACED): Put | null {
+  putAfter(id: string, kind: string, placed: StepPlaced = UNPLACED, output?: string): Put | null {
     const now = this.history.now;
     const node: PlacedNode = { id: freshId(now, kind), kind, x: 0, y: 0, values: {} };
-    for (const output of this.setting.kit.kinds.get(now.nodes.find((each) => each.id === id)?.kind ?? "")?.outputs ?? []) {
-      const put = this.put(node, { node: id, pin: output.name }, undefined, placed);
+    const outputs = this.setting.kit.kinds.get(now.nodes.find((each) => each.id === id)?.kind ?? "")?.outputs ?? [];
+    for (const { name } of outputs.filter((each) => output === undefined || each.name === output)) {
+      const put = this.put(node, { node: id, pin: name }, undefined, placed);
       if (put) return put;
     }
     return null;

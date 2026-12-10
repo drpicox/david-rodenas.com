@@ -141,6 +141,11 @@ export function openKindMenu(
     if (item) take(Number(item.dataset["at"]));
   });
   host.append(menu);
+  // Its width is its type's, which the one who asks for it can only reckon: on a phone, a ＋ halfway along a wire near the
+  // right edge asked for it where it ran past the edge. Where it would, it opens as far to the left as it must, and no
+  // further; where what holds it has no width yet, laid out nowhere, it stands where it was asked for.
+  const over = Math.round(where.left) + menu.offsetWidth - host.clientWidth;
+  if (host.clientWidth > 0 && over > 0) menu.style.left = `${Math.max(0, Math.round(where.left) - over)}px`;
   fill();
   search.focus();
   host.ownerDocument.addEventListener("pointerdown", outside, true);

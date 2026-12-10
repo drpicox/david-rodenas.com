@@ -476,6 +476,58 @@
   pointer-events: none;
 }
 
+/*
+ * A ＋ halfway along a wire, where a step can be put in after what the wire
+ * carries. It stands over the canvas, not in it, put where its wire is
+ * through the camera the canvas is told, so that it is the size of a button
+ * however near the canvas is looked at, and a fingertip's where a finger
+ * presses it. Its layer lets every press but the ＋'s own through to the
+ * canvas under it.
+ */
+.app .wb-pluses {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.app .wb-plus {
+  position: absolute;
+  left: calc(var(--wb-x, 0px) + var(--at-x) * var(--wb-zoom, 1) * 1px);
+  top: calc(var(--wb-y, 0px) + var(--at-y) * var(--wb-zoom, 1) * 1px);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  padding: 0;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+  pointer-events: auto;
+}
+
+.app .wb-plus:hover,
+.app .wb-plus:focus-visible {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent),
+    0 1px 4px rgb(0 0 0 / 0.3);
+  outline: none;
+}
+
+@media (pointer: coarse) {
+  .app .wb-plus {
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    font-size: 24px;
+  }
+}
+
 /* A node's border is a shadow, not a border, so that its rows start where the wires think they do. */
 .app .wb-node {
   --role: var(--bp-role-step);

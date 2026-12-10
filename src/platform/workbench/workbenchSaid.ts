@@ -28,6 +28,10 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       `Choose ${node.a}`,
       `and what could come next is offered under ${canvas.the}, some of its rows kept first: a click puts it in after it. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the chain: whatever read the ${node.one} reads it, a column further on, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, stands beside it. Either way it is ${wire.done} and written.`,
     ],
+    [
+      `＋ on ${wire.a}`,
+      `puts ${node.a} in after what the ${wire.one} carries, offering only what takes that. It stands halfway along every ${wire.one} out of the ${node.one} chosen, along the ${wire.one} chosen and along ${wire.a} pointed at. A step that changes nothing yet, a filter keeping every row, goes into the chain, and whatever read what the ${wire.one} carries reads it; anything else stands beside it, ${wire.done} ${wire.from} the same place.`,
+    ],
     [`Press ${output.a}'s name`, "to look at what it gives: a table's first rows, and what its columns are."],
     [`Drag from ${pin.a}`, `to ${wire.verb} it: let go on another ${pin.one}, or in empty space to choose what comes next.`],
     [
@@ -122,10 +126,10 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     // ---- what a hand is in the middle of, said while it is
 
     choosing: `Choose ${node.a}, typing to narrow it; Escape closes the menu.`,
-    /** The menu ＋ Node opens with one node chosen, which puts what it adds in after it. */
+    /** The menu ＋ Node opens with one node chosen, or a ＋ on a wire out of it, which puts what it adds in after it. */
     choosingAfter: (title: string) => `Choose what comes after ${title}, typing to narrow it; Escape closes the menu.`,
     choosingNext: `Choose what comes next, typing to narrow it; Escape lets the ${wire.one} go.`,
-    wireChosen: `${first(wire.a)} chosen: Delete takes it away; or drag its end off the ${input.one} it goes into.`,
+    wireChosen: `${first(wire.a)} chosen: ＋ on it puts ${node.a} in after what it carries; Delete takes it away; or drag its end off the ${input.one} it goes into.`,
 
     // ---- what is under the pointer
 
@@ -188,6 +192,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       dialFoot: (value: string) => `${board.on}: ${value}`,
       /** A dial pointed at that has no title of its own. */
       thisDial: `This ${dial.one}`,
+      /** A ＋ on a wire: what it puts in, after what, on which wire. */
+      plus: (after: string, into: string) => `Put ${node.a} in after ${after}, on the ${wire.one} ${wire.into} ${into}`,
     },
     /** A node on the canvas: its buttons, and what it says when its kind is not known. */
     nodes: {

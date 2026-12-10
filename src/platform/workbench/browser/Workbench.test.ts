@@ -963,6 +963,154 @@ describe("a blueprint worked on in the page", () => {
     });
   });
 
+  /**
+   * What Anna looked for in the fourth task of the study of the blueprints,
+   * to keep only the years from 2015 on: a way to drop a new filter onto the
+   * wire between two steps. There was none; she copied a filter, dragged it
+   * aside, and wired it in and out by hand, in fifteen actions.
+   */
+  describe("a ＋ on a wire", () => {
+    const CHAIN = 'place = dial "Station" value: X4 @ -400 0\nn = nights place: place @ 0 0\nbars table: n @ 316 0\ntrend table: n y: nights @ 316 220\nreadout "Each decade" value: trend.per-ten @ 632 220';
+    /** Each node of the blueprint kept as text, by what feeds its table. */
+    const readFrom = (text: string | null | undefined) => [...(text ?? "").matchAll(/^(\w+)\b.*?\btable: (\w+)/gm)].map(([, id, from]) => `${id} ← ${from}`);
+    /** The ＋s on the canvas, by what each says it puts in where. */
+    const plusesSaid = (element: HTMLElement) => [...element.querySelectorAll<HTMLButtonElement>(".wb-plus")].map((plus) => plus.getAttribute("aria-label"));
+    /** The ＋ on the wire into a node, by the node's title. */
+    const plusInto = (element: HTMLElement, title: string) => {
+      const plus = [...element.querySelectorAll<HTMLButtonElement>(".wb-plus")].find((each) => each.title.endsWith(` into ${title}`));
+      if (!plus) throw new Error(`no ＋ on the wire into ${title}`);
+      return plus;
+    };
+    /** The wire into an input, where a pointer finds it. */
+    const hit = (element: HTMLElement, into: string) => [...element.querySelectorAll<SVGElement>(".wb-wire-hit")].find((path) => path.dataset["to"] === into)!;
+    /** A pointer, or a finger, come over something on the canvas. */
+    const over = (target: Element, pointerType = "mouse") => target.dispatchEvent(new Pointer("pointerover", { bubbles: true, pointerType } as PointerEventInit));
+    /** Words typed into the search of the menu open, and Enter, which takes what is found first. */
+    function typed(element: HTMLElement, words: string): void {
+      const search = element.querySelector(".wb-menu input") as HTMLInputElement;
+      search.value = words;
+      search.dispatchEvent(new Event("input"));
+      key(search, "Enter");
+    }
+
+    it("stands halfway along every wire out of the one node chosen, named for what it puts in where; none on the wires into it, nor out of a dial, nor once nothing is chosen", async () => {
+      const { element } = bench(CHAIN);
+      await settle();
+      expect(plusesSaid(element)).toEqual([]);
+      chooseNode(element, "n");
+      expect(plusesSaid(element)).toEqual(["Put a node in after Nights, on the wire into Bars", "Put a node in after Nights, on the wire into Trend"]);
+      const plus = element.querySelector<HTMLElement>(".wb-plus")!;
+      const from = { x: NODE.width, y: nodeShapeOf(aKit.kinds.get("nights")).outputs.get("table")!.y };
+      const to = { x: 316, y: nodeShapeOf(aKit.kinds.get("bars")).inputs.get("table")!.y };
+      expect([plus.style.getPropertyValue("--at-x"), plus.style.getPropertyValue("--at-y")].map(Number)).toEqual([(from.x + to.x) / 2, (from.y + to.y) / 2]);
+      expect(plus.textContent).toBe("＋");
+      chooseNode(element, "place");
+      expect(plusesSaid(element), "a dial, which a hand wires into what it turns").toEqual([]);
+      chooseNode(element, "trend");
+      expect(plusesSaid(element)).toEqual(["Put a node in after Trend, on the wire into Each decade"]);
+      const canvas = element.querySelector(".wb-canvas")!;
+      press(canvas, { clientX: 1200, clientY: 900 });
+      release(canvas, { clientX: 1200, clientY: 900 });
+      expect(plusesSaid(element)).toEqual([]);
+    });
+
+    it("opens where it stands the menu of what takes what the wire carries, saying after what, and puts what is taken in after it: a filter goes into the chain, whatever read the node reading it, as the line says; one Undo takes it back", async () => {
+      const { element, kept } = bench(CHAIN);
+      await settle();
+      chooseNode(element, "n");
+      plusInto(element, "Trend").click();
+      expect(status(element)).toBe("Choose what comes after Nights, typing to narrow it; Escape closes the menu.");
+      const offered = [...element.querySelectorAll<HTMLElement>(".wb-menu [data-kind]")].map((kind) => kind.dataset["kind"]);
+      expect([offered.includes("keep"), offered.includes("bars"), offered.includes("readout"), offered.includes("dial")], "only what takes a table").toEqual([true, true, false, false]);
+      typed(element, "filter");
+      expect(readFrom(kept.at(-1))).toEqual(["bars ← keep", "trend ← keep", "keep ← n"]);
+      expect(status(element)).toBe("Keep rows put after Nights: Bars and Trend now read it.");
+      expect(plusesSaid(element), "the step put in, chosen, with a ＋ on each wire out of it").toEqual(["Put a node in after Keep rows, on the wire into Bars", "Put a node in after Keep rows, on the wire into Trend"]);
+      element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Undo"]')?.click();
+      expect([kept.at(-1), element.querySelector('.wb-node[data-node="keep"]')]).toEqual([null, null]);
+    });
+
+    it("sets beside the node what would change an answer at once, wired from the output the wire leaves, of all it gives: what read it reads it as before", async () => {
+      const { element, kept } = bench(`${CHAIN}\nslope = readout "Each year" value: trend.slope @ 632 420`);
+      await settle();
+      chooseNode(element, "n");
+      plusInto(element, "Trend").click();
+      (element.querySelector('.wb-menu [data-kind="group"]') as HTMLElement).click();
+      expect([readFrom(kept.at(-1)), status(element)]).toEqual([["bars ← n", "trend ← n", "group ← n"], "Group added, wired from Nights."]);
+      chooseNode(element, "trend");
+      plusInto(element, "Each year").click();
+      expect(element.querySelector('.wb-menu [data-kind="keep"]'), "only what takes a number").toBeNull();
+      (element.querySelector('.wb-menu [data-kind="readout"]') as HTMLElement).click();
+      // The text names a node's first output by the node alone: trend, for its figure for each ten.
+      expect([kept.at(-1)?.match(/value: trend\S*/g), status(element)]).toEqual([["value: trend", "value: trend.slope", "value: trend.slope"], "Number added, wired from Trend."]);
+    });
+
+    it("stands on the wire under the pointer, saying what it does, and stays a moment once the pointer leaves the wire, and while it is on the ＋, for a hand to reach it; a finger passing over a wire stands none", async () => {
+      const { element } = bench(CHAIN);
+      await settle();
+      vi.useFakeTimers();
+      try {
+        over(hit(element, "trend\u0000table"));
+        expect(plusesSaid(element)).toEqual(["Put a node in after Nights, on the wire into Trend"]);
+        over(element.querySelector(".wb-world")!);
+        vi.advanceTimersByTime(400);
+        over(element.querySelector(".wb-plus")!);
+        expect(element.querySelector(".wb-pointed")?.textContent).toBe("Put a node in after Nights, on the wire into Trend");
+        vi.advanceTimersByTime(5000);
+        expect(plusesSaid(element), "while the pointer is on it").toHaveLength(1);
+        over(element.querySelector(".wb-world")!);
+        vi.advanceTimersByTime(5000);
+        expect(plusesSaid(element)).toEqual([]);
+        over(hit(element, "n\u0000place"));
+        expect(plusesSaid(element), "a dial's wire").toEqual([]);
+        over(hit(element, "bars\u0000table"), "touch");
+        expect(plusesSaid(element), "a finger").toEqual([]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("stands on the wire chosen, as a finger chooses it, and the line says what it does", async () => {
+      const { element } = bench(CHAIN);
+      await settle();
+      chooseWire(element, "trend\u0000table");
+      expect([plusesSaid(element), status(element)]).toEqual([["Put a node in after Nights, on the wire into Trend"], workbenchSaid.wireChosen]);
+    });
+
+    /**
+     * What a finger did on a phone: a tap on a wire at its middle chose it, the
+     * ＋ was drawn there under the finger before it lifted, and the click that
+     * ended the tap pressed the ＋, opening a menu no one had asked for.
+     */
+    it("is not pressed by the tap that drew it, choosing its wire under a finger, which hovers over nothing; a press that begins on it, or the keyboard, presses it", async () => {
+      const { element } = bench(CHAIN);
+      await settle();
+      chooseWire(element, "trend\u0000table");
+      const plus = plusInto(element, "Trend");
+      plus.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+      expect([element.querySelector(".wb-menu"), status(element)]).toEqual([null, workbenchSaid.wireChosen]);
+      pressAsABrowserDoes(plus);
+      expect(element.querySelector(".wb-menu"), "a press of its own").not.toBeNull();
+      key(element.querySelector(".wb-menu input")!, "Escape");
+      plusInto(element, "Trend").dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }));
+      expect(element.querySelector(".wb-menu"), "Enter or the space bar on it, which press it with no pointer").not.toBeNull();
+    });
+
+    it("stands none while a node is dragged, and again once it is let go, halfway along the wire where it is drawn now", async () => {
+      const { element } = bench(CHAIN);
+      await settle();
+      chooseNode(element, "n");
+      const canvas = element.querySelector(".wb-canvas")!;
+      press(element.querySelector('.wb-node[data-node="n"] .wb-head')!, { clientX: 20, clientY: 10 });
+      move(canvas, { clientX: 60, clientY: 50 });
+      expect(plusesSaid(element)).toEqual([]);
+      release(canvas, { clientX: 60, clientY: 50 });
+      expect(plusesSaid(element)).toHaveLength(2);
+      const plus = element.querySelector<HTMLElement>(".wb-plus")!;
+      expect(Number(plus.style.getPropertyValue("--at-x"))).toBe((40 + NODE.width + 316) / 2);
+    });
+  });
+
   /** What the readers who tried the blueprints could not see of a filter they had added: it kept its rows where no one looked, and nothing said so. */
   it("draws dashed every node on the way to no answer of the board, and says so at its foot, while there is an answer it could change; a note answers nothing, and is not asked to", async () => {
     const marked = (element: HTMLElement) => [...element.querySelectorAll(".wb-node.no-answer")].map((node) => node.getAttribute("data-node"));

@@ -11,7 +11,7 @@ import { movedBy } from "../../blueprint/movedBy";
 import { NODE } from "../../blueprint/NODE";
 import type { Literal } from "../../blueprint/NodeKind";
 import { noAnswerOf } from "../../blueprint/noAnswerOf";
-import { nodeShapeOf } from "../../blueprint/nodeShapeOf";
+import { nodeShapeOf, type Point } from "../../blueprint/nodeShapeOf";
 import { parseBlueprint } from "../../blueprint/parseBlueprint";
 import { peekOf } from "../../blueprint/peekOf";
 import { tag } from "../../blueprint/tag";
@@ -33,6 +33,7 @@ import { OpenBlueprint, type Put, type StepPlaced } from "../OpenBlueprint";
 import { PanelSlot } from "../PanelSlot";
 import { pinAt, type PinFound } from "../pinAt";
 import { placedAfter } from "../placedAfter";
+import { plusesOf } from "../plusesOf";
 import { refusedSaid } from "../refusedSaid";
 import { type Scene, sceneOf } from "../sceneOf";
 import { type Placing, spotFor } from "../spotFor";
@@ -64,6 +65,8 @@ const MENU = { narrow: 280, side: 580 };
 const FIT = { page: "Fit the whole blueprint into view (F)", focused: "Fit as much of the blueprint into view as can be read (F)" };
 /** How long the wheel rests, in milliseconds, before its next turn is a train of its own: a hand's turns, and the glide after them, come far closer. */
 const WHEEL_TRAIN = 200;
+/** How long, in milliseconds, the ＋ on a wire the pointer has left stays there: long enough for a hand to reach it across the canvas, from wherever along the wire it was. */
+const PLUS_STAYS = 1200;
 
 /**
  * A blueprint worked on in the page: the canvas, where its nodes stand and
@@ -94,6 +97,15 @@ export class Workbench implements Bench {
   private readonly wires: SVGSVGElement;
   private readonly nodes: HTMLElement;
   private readonly marquee: HTMLElement;
+  /** The ＋s on the wires a step can be put in on, over the canvas, at the size of a button however near it is looked at. */
+  private readonly pluses = el("div", { class: "wb-pluses" });
+  /** What the ＋s drawn were drawn for, so that they are drawn again only when that changes, and the one under the pointer, or the keyboard, is the one pressed. */
+  private plusesDrawn = "";
+  /** The wire under a hand's pointer, which a ＋ stands on; and the wait before it is let go, once the pointer has left it. */
+  private pointedWire: Wire | null = null;
+  private pointedLeft: ReturnType<typeof setTimeout> | undefined;
+  /** What the last press on the canvas began on: a ＋ is pressed only by a press that began on it, not by the tap that drew it there. */
+  private pressedOn: EventTarget | null = null;
   /** What could come after the chosen node, a click away, under the canvas. */
   private readonly next: NextRowView;
   /** The line along the top of the canvas: what was just done, and what is under the pointer. */
@@ -159,7 +171,7 @@ export class Workbench implements Bench {
     this.nodes = el("div", { class: "wb-nodes" });
     this.world = el("div", { class: "wb-world" }, this.wires, this.nodes);
     this.marquee = el("div", { class: "wb-marquee", hidden: true });
-    this.canvas = el("div", { class: "wb-canvas", tabindex: 0, role: "application", "aria-label": phrases.bench.canvasLabel }, this.world, this.marquee, el("p", { class: "wb-blank" }, this.touching() ? phrases.blank.fingers : phrases.blank.hand));
+    this.canvas = el("div", { class: "wb-canvas", tabindex: 0, role: "application", "aria-label": phrases.bench.canvasLabel }, this.world, this.pluses, this.marquee, el("p", { class: "wb-blank" }, this.touching() ? phrases.blank.fingers : phrases.blank.hand));
     this.about = el("p", { class: "bp-about wb-about" });
     this.board = new BoardView(
       {
@@ -375,6 +387,7 @@ export class Workbench implements Bench {
 
   stop(): void {
     this.work.stop();
+    clearTimeout(this.pointedLeft);
     this.forgetHand();
     this.focus.stop();
     this.roomWatched?.disconnect();
@@ -496,6 +509,58 @@ export class Workbench implements Bench {
       if (fixed) paths.push(this.path(gesture.end.side === "output" ? wirePath(fixed, gesture.at) : wirePath(gesture.at, fixed), "wb-wire dragging", kit.types.get(gesture.type)?.colour));
     }
     this.wires.replaceChildren(...paths);
+    this.drawPluses();
+  }
+
+  /**
+   * A ＋ halfway along each wire a step can be put in on — every wire out of
+   * the one node chosen, the wire chosen, the wire under the pointer — and
+   * none while a hand drags something, which it would only be in the way of.
+   * Drawn again only where they changed, so that the one a hand is pressing,
+   * or the keyboard is on, is still there when it is let go.
+   */
+  private drawPluses(): void {
+    const [chosen = null] = this.selection.size === 1 ? [...this.selection] : [];
+    const pluses = this.gesture ? [] : plusesOf(this.scene.wires, { chosen, wire: this.chosenWire, pointed: this.pointedWire }, (id) => this.work.followable(id));
+    const drawn = pluses.map(({ wire, at }) => ({ wire, at, said: this.phrases.bench.plus(this.scene.title(wire.from.node), this.scene.title(wire.to.node)) }));
+    const key = JSON.stringify(drawn);
+    if (key === this.plusesDrawn) return;
+    this.plusesDrawn = key;
+    this.pluses.replaceChildren(
+      ...drawn.map(({ wire, at, said }) => {
+        const plus = el("button", { type: "button", class: "wb-plus", title: said, "aria-label": said }, "＋");
+        // Where it stands is the blueprint's, and the stylesheet puts it on the canvas through the camera: so a pan or a zoom moves it with its wire, drawing nothing again.
+        plus.style.setProperty("--at-x", String(at.x));
+        plus.style.setProperty("--at-y", String(at.y));
+        plus.addEventListener("click", (event) => {
+          // A finger, which hovers over nothing, taps a wire to choose it, and the ＋ is drawn under it before it lifts: the
+          // click that ends the tap is the wire's. A click with no pointer, Enter or the space bar on the ＋, is the ＋'s.
+          if (event.detail > 0 && this.pressedOn !== plus) return;
+          this.plusPressed(wire, at);
+        });
+        return plus;
+      }),
+    );
+  }
+
+  /** A ＋ on a wire pressed: the menu of what takes what the wire carries, where the ＋ stands, and what is taken put in after the node the wire leaves, through that output, as what comes next is. */
+  private plusPressed(wire: Wire, at: Point): void {
+    const type = this.scene.declared(wire.from.node, wire.from.pin, "output")?.type ?? "value";
+    this.openMenu(at, { type, side: "output" }, { ...wire.from, side: "output" }, null, wire.from);
+  }
+
+  /** The wire under a hand's pointer, which a ＋ stands on at once; or none, a moment after the pointer left it, unless it came back, or reached the ＋. */
+  private pointAtWire(wire: Wire | null): void {
+    clearTimeout(this.pointedLeft);
+    this.pointedLeft = undefined;
+    if (wire) {
+      this.pointedWire = wire;
+      this.drawPluses();
+    } else if (this.pointedWire)
+      this.pointedLeft = setTimeout(() => {
+        this.pointedWire = null;
+        this.drawPluses();
+      }, PLUS_STAYS);
   }
 
   /** What could come after the one node chosen, read off what it gave. */
@@ -784,8 +849,11 @@ export class Workbench implements Bench {
     return { picture: traced.picture, lit };
   }
 
-  /** The menu of kinds, where asked: chosen, the node stands there, or as near as there is room, wired to the wire being dragged if one was. */
-  private openMenu(at: { x: number; y: number } | null, dragged: Dragged | undefined, end?: PinFound, detached?: Wire | null): void {
+  /**
+   * The menu of kinds, where asked: chosen, the node stands there, or as near as there is room, wired to the wire being dragged if one was.
+   * @param on the output a ＋ on a wire out of it asked for it after: what is taken is put in after that, as what comes next is
+   */
+  private openMenu(at: { x: number; y: number } | null, dragged: Dragged | undefined, end?: PinFound, detached?: Wire | null, on?: PinRef): void {
     this.closeMenu?.();
     const box = this.canvas.getBoundingClientRect();
     const world = at ?? this.camera.toWorld(box.width / 2 - NODE.width / 2, box.height / 4);
@@ -796,9 +864,9 @@ export class Workbench implements Bench {
     // Beside the list, what a kind does has room to be said whole; on a narrow canvas, it is said under it.
     const side = box.width >= MENU.side + 16;
     let taken = false;
-    // Asked for by ＋ Node, or the space bar, with one node chosen that something can come after: what is taken is put in after it, as what comes next is.
-    const [after] = at === null && !dragged && this.selection.size === 1 ? [...this.selection].filter((id) => this.work.followable(id)) : [];
-    this.menuSaid = dragged ? this.phrases.choosingNext : after ? this.phrases.choosingAfter(this.scene.title(after)) : this.phrases.choosing;
+    // Asked for by ＋ Node, or the space bar, with one node chosen that something can come after, or by a ＋ on a wire: what is taken is put in after it, as what comes next is.
+    const [after] = on ? [on.node] : at === null && !dragged && this.selection.size === 1 ? [...this.selection].filter((id) => this.work.followable(id)) : [];
+    this.menuSaid = after ? this.phrases.choosingAfter(this.scene.title(after)) : dragged ? this.phrases.choosingNext : this.phrases.choosing;
     this.showSigns();
     this.closeMenu = openKindMenu(
       this.canvas,
@@ -807,7 +875,7 @@ export class Workbench implements Bench {
       dragged,
       (offer) => {
         taken = true;
-        this.add(offer, world, end, after);
+        this.add(offer, world, end, after, on?.pin);
         // The node added stands on the canvas, chosen: the keyboard goes there, to work on it. Put away, the menu gave it back where it was.
         this.canvas.focus({ preventScroll: true });
       },
@@ -844,15 +912,16 @@ export class Workbench implements Bench {
 
   /**
    * A kind taken from the menu: put in after the node it was asked for
-   * after, where it takes something that node gives, as a next step is; or
+   * after, where it takes something that node gives — through the output a
+   * ＋ on a wire out of it asked for, if one did — as a next step is; or
    * its node standing where nothing else does — beside what feeds it, or what
    * it feeds, the end of the wire dragged there where it was let go; or where
    * the menu was asked for — wired to that wire, if one was dragged, and
    * chosen.
    */
-  private add(offer: Offer, at: { x: number; y: number }, end?: PinFound, after?: string): void {
+  private add(offer: Offer, at: { x: number; y: number }, end?: PinFound, after?: string, output?: string): void {
     if (after !== undefined) {
-      const put = this.work.putAfter(after, offer.kind.name, this.stood);
+      const put = this.work.putAfter(after, offer.kind.name, this.stood, output);
       if (put) return this.stepPut(put, after, []);
     }
     const now = this.work.now;
@@ -929,7 +998,10 @@ export class Workbench implements Bench {
 
   private listen(): void {
     const canvas = this.canvas;
-    canvas.addEventListener("pointerdown", (event) => this.pressed(event));
+    canvas.addEventListener("pointerdown", (event) => {
+      this.pressedOn = event.target;
+      this.pressed(event);
+    });
     canvas.addEventListener("pointermove", (event) => this.moved(event));
     canvas.addEventListener("pointerup", (event) => this.released(event));
     canvas.addEventListener("pointercancel", (event) => {
@@ -973,9 +1045,10 @@ export class Workbench implements Bench {
       { passive: false },
     );
     canvas.addEventListener("pointerover", (event) => {
-      if (!this.gesture) this.hovered(event.target);
+      if (!this.gesture) this.hovered(event.target, event.pointerType !== "touch");
     });
     canvas.addEventListener("pointerleave", () => {
+      this.pointAtWire(null);
       if (!this.gesture) this.signs.point(null);
     });
     // The canvas never scrolls, though the browser scrolls it to bring a node the keyboard reached into view: the camera
@@ -1002,7 +1075,7 @@ export class Workbench implements Bench {
 
   private pressed(event: PointerEvent): void {
     const target = event.target as Element;
-    if (target.closest(".wb-menu, .wb-edit, .wb-promote, .wb-peek, .wb-peek-panel, [contenteditable]")) return;
+    if (target.closest(".wb-menu, .wb-edit, .wb-promote, .wb-peek, .wb-peek-panel, .wb-plus, [contenteditable]")) return;
     // On a phone, the page scrolls over a canvas in the page; the blueprint is worked on on the whole window.
     if (event.pointerType === "touch" && !this.focus.open) return;
     if (event.pointerType === "touch") {
@@ -1218,15 +1291,25 @@ export class Workbench implements Bench {
     return name && hint ? this.phrases.canBe(this.scene.declared(node, name, "input")?.label ?? name, hint) : null;
   }
 
-  /** What is under the pointer on the canvas, said beside what was done: what flows along a pin or a wire, or what a node does, or what an input pointed at can be; nothing, over the menu or empty space. */
-  private hovered(target: EventTarget | null): void {
+  /**
+   * What is under the pointer on the canvas, said beside what was done: what flows along a pin or a wire, or what a node does, or what an input pointed at can be, or what a ＋ puts in where; nothing, over the menu or empty space.
+   * @param hand whether a pointer that hovers is over it, which a ＋ follows to the wire it is on; a finger passing over a wire chooses it only by a tap
+   */
+  private hovered(target: EventTarget | null, hand: boolean): void {
     const element = target as Element | null;
+    const plus = element?.closest<HTMLElement>(".wb-plus");
+    if (plus) {
+      clearTimeout(this.pointedLeft);
+      return this.signs.point(plus.title);
+    }
     const hit = element?.closest<SVGElement>(".wb-wire-hit")?.dataset["to"];
     if (hit) {
       const [node = "", pin = ""] = hit.split("\u0000");
       const wire = this.work.now.wires.find((each) => each.to.node === node && each.to.pin === pin);
+      if (hand) this.pointAtWire(wire ?? null);
       return this.signs.point(wire ? this.carried(wire) : null);
     }
+    this.pointAtWire(null);
     const pin = element?.closest<HTMLElement>(".wb-pin");
     const node = element?.closest<HTMLElement>(".wb-node")?.dataset["node"];
     const placed = node ? this.work.now.nodes.find((each) => each.id === node) : undefined;

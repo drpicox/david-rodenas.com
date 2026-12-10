@@ -623,6 +623,15 @@ describe("a blueprint open at a bench", () => {
       await settle();
       expect(never.putAfter("f", "keep")).toEqual({ added: "keep", readers: [] });
     });
+
+    it("puts a node of a kind after one output of a node, and no other, as a ＋ on a wire out of it does", async () => {
+      const { open } = await ran(READ_TWICE);
+      expect(open.putAfter("trend", "readout", undefined, "slope")).toEqual({ added: "readout-2", readers: [] });
+      expect(open.now.wires.at(-1)).toEqual({ from: { node: "trend", pin: "slope" }, to: { node: "readout-2", pin: "value" } });
+      const edits = open.now;
+      expect([open.putAfter("n", "keep", undefined, "nothing"), open.putAfter("trend", "keep", undefined, "per-ten")]).toEqual([null, null]);
+      expect(open.now, "nothing put, nothing done").toBe(edits);
+    });
   });
 
   /**

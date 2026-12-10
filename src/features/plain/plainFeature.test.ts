@@ -59,6 +59,7 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   "next.take": [["Bar chart"]],
   "next.shown": [["for each ten"]],
   "bench.dialFoot": [["Badalona"]],
+  "bench.plus": [["A year a row", "Straight-line trend"]],
   "nodes.promoteLabel": [["place"]],
   "nodes.unknown": [["weather"]],
   "board.empty": [[["Bar chart", "Line chart", "Scatter chart"]]],
@@ -183,6 +184,8 @@ async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [stri
   listen("run");
   choose("n");
   listen("Nights chosen");
+  pointAt(bench.querySelector(".wb-plus"));
+  listen("a ＋ on a wire out of Nights pointed at");
   for (const pin of bench.querySelectorAll(".wb-pin, .wb-head")) {
     pointAt(pin);
     listen("pointed at");
@@ -305,6 +308,8 @@ const REACHED: readonly { readonly at: string; readonly plain: string; readonly 
   { at: "run", plain: "there is no kind of box called weather", canvas: "there is no kind of node called weather" },
   { at: "run", plain: "among the answers: 2001", canvas: "on the board: 2001" },
   { at: "run", plain: "Held back: weather cannot run — there is no kind of box called weather", canvas: "Held back: weather cannot run — there is no kind of node called weather" },
+  { at: "Nights chosen", plain: "Put a box in after Nights, on the connection to Bar chart", canvas: "Put a node in after Nights, on the wire into Bars" },
+  { at: "a ＋ on a wire out of Nights pointed at", plain: "Put a box in after Nights, on the connection to Bar chart", canvas: "Put a node in after Nights, on the wire into Bars" },
   { at: "the menu", plain: "Choose a box, typing to narrow it; Escape closes the menu.", canvas: "Choose a node, typing to narrow it; Escape closes the menu." },
   { at: "a value promoted", plain: "from is among the answers now, as a setting — and in the drawing, beside the box it sets.", canvas: "from is on the board now, as a dial — and on the canvas, beside the node it turns." },
   { at: "its answers pointed at", plain: "This setting sets nothing yet: connect it to a setting. It is lit in the drawing.", canvas: "This dial turns nothing yet: wire it into an input. It is lit on the canvas." },
@@ -322,7 +327,8 @@ const REACHED: readonly { readonly at: string; readonly plain: string; readonly 
   { at: "taken away", plain: "Bar chart taken away, with its connections. Undo brings it back.", canvas: "Bars taken away, with its wires. Undo brings it back." },
   { at: "dragging n.table.outputs to bars.table.inputs", plain: "Let go to connect it to table of Bar chart.", canvas: "Let go to wire it into table of Bars." },
   { at: "dropped n.table.outputs on bars.table.inputs", plain: "Connected: table of Nights to table of Bar chart.", canvas: "Wired: table of Nights into table of Bars." },
-  { at: "a wire chosen", plain: "A connection chosen: Delete takes it away; or drag its end off the setting it goes into.", canvas: "A wire chosen: Delete takes it away; or drag its end off the input it goes into." },
+  { at: "a wire chosen", plain: "A connection chosen: ＋ on it puts a box in after what it carries; Delete takes it away; or drag its end off the setting it goes into.", canvas: "A wire chosen: ＋ on it puts a node in after what it carries; Delete takes it away; or drag its end off the input it goes into." },
+  { at: "a wire chosen", plain: "Put a box in after Nights, on the connection to Bar chart", canvas: "Put a node in after Nights, on the wire into Bars" },
   { at: "the wire chosen taken away", plain: "The connection to table of Bar chart taken away. Undo brings it back.", canvas: "The wire into table of Bars taken away. Undo brings it back." },
   { at: "dragging n.table.outputs to empty space", plain: "Let go on a dot to connect it, or in empty space to choose what comes next.", canvas: "Let go on a pin to wire it, or in empty space to choose what comes next." },
   { at: "dropped n.table.outputs on empty space", plain: "Choose what comes next, typing to narrow it; Escape lets the connection go.", canvas: "Choose what comes next, typing to narrow it; Escape lets the wire go." },

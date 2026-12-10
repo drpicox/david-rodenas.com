@@ -38,6 +38,14 @@ picture.
   there. A node on the way to no picture is drawn dashed, and its foot says
   it changes no answer: nothing done to it changes one until it is wired
   on the way to one.
+- **＋ on a wire** puts a node in on it, after what the wire carries. It
+  stands halfway along every wire out of the node chosen, along a wire
+  chosen, and along one under the pointer, for a moment after it leaves; on
+  a phone it is as big as a fingertip. Its menu offers only what takes what
+  the wire carries. A step that changes nothing yet, a filter keeping every
+  row, goes into the chain, and whatever read what the wire carries reads
+  it, the picture and the figure alike, so that they change together when
+  you choose; anything else stands beside, wired from the same place.
 - **Press an output's name** to look at what it gives: a table's first rows,
   and what its columns are. A wire says what it carries when pointed at.
 - **Drag from a pin** to wire it. Let go on another pin to join them, or in
