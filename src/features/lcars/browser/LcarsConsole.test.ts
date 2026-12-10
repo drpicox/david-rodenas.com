@@ -235,12 +235,13 @@ describe("a blueprint on the display of a starship", () => {
     expect(watching[0]?.over).toBe(true);
   });
 
-  it("puts an input on the board as a dial, when asked beside it", async () => {
-    const { element, module, modules } = display("n = nights from: 2010");
+  it("puts an input on the board as a dial, when asked beside it, and says so, still once it has run", async () => {
+    const { element, module, modules, status } = display("n = nights from: 2010");
     await settle();
     module("n")?.click();
     (element.querySelector('.lc-take[data-pin="from"] .lc-promote') as HTMLButtonElement).click();
     await settle();
+    expect(status()).toBe("On the board now, as a dial: turn it there.");
     expect(modules()).toEqual(["n", "from"]);
     expect(element.querySelector(".wb-dial-name")?.textContent).toBe("from");
     expect(element.querySelector('.lc-take[data-pin="from"] .lc-from')?.textContent).toBe("from");

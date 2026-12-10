@@ -372,8 +372,7 @@ export class Workbench implements Bench {
     this.selection = new Set([added]);
     this.render();
     this.reveal([added]);
-    this.work.notice = `${offer.label}: added, wired from what was chosen. What could come after it is offered in turn.`;
-    this.say();
+    this.work.tell(`${offer.label}: added, wired from what was chosen. What could come after it is offered in turn.`);
   }
 
   /** What a wire carries, in words, for whoever points at it — and, where the input takes it as something else, as what: a graph read as a table. */

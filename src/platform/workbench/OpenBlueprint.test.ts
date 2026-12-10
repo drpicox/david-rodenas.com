@@ -141,6 +141,34 @@ describe("a blueprint open at a bench", () => {
     expect(Object.fromEntries(open.runs)).toEqual({ n: 1 });
   });
 
+  it("keeps what is told of the last thing done, whoever tells it, through the runs that follow, until the next edit or the next thing told", async () => {
+    const { open, drawn } = opened("n = nights");
+    open.wake();
+    const before = drawn();
+    open.tell("Nights added.");
+    expect([open.notice, drawn()]).toEqual(["Nights added.", before + 1]);
+    await settle();
+    expect(open.notice, "once it has run").toBe("Nights added.");
+    open.tell("Wired: table of Nights into table of Bars.");
+    expect(open.notice).toBe("Wired: table of Nights into table of Bars.");
+    open.write("n", "from", 2010, true);
+    expect(open.notice, "after an edit").toBe("");
+  });
+
+  it("says Undone and Done again as it steps back and forward, and nothing more where there is nothing to step to", () => {
+    const { open, drawn } = opened("n = nights");
+    open.tell("Opened as a link carried it.");
+    const before = drawn();
+    open.undo();
+    open.redo();
+    expect([open.notice, drawn()], "nothing to step to").toEqual(["Opened as a link carried it.", before]);
+    open.write("n", "from", 2010, true);
+    open.undo();
+    expect(open.notice).toBe("Undone: Redo does it again.");
+    open.redo();
+    expect(open.notice).toBe("Done again: Undo takes it back.");
+  });
+
   it("takes a blueprint an agent wrote as an edit that can be undone", () => {
     const { open } = opened("n = nights");
     open.ask("x = nights\nbars table: x");

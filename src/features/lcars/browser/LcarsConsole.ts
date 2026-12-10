@@ -353,12 +353,6 @@ export class LcarsConsole implements Bench {
     this.status.textContent = words ?? (this.running && !this.running.held ? PRESS : this.work.notice || HINT);
   }
 
-  /** Something said of what was just done, kept as what the line says until the next edit: a run that ends a moment later would otherwise wipe it. */
-  private note(words: string): void {
-    this.work.notice = words;
-    this.say();
-  }
-
   // ---- what pressing does to the blueprint
 
   private choose(id: string | null): void {
@@ -380,17 +374,17 @@ export class LcarsConsole implements Bench {
     if (!offer) return;
     // Where it stands is the schematic's to say.
     this.choose(this.work.follow(id, offer, { x: 0, y: 0 }));
-    this.note(`${offer.label}: added, wired from what was chosen. What could come after it is offered in turn.`);
+    this.work.tell(`${offer.label}: added, wired from what was chosen. What could come after it is offered in turn.`);
   }
 
   /** An input put on the board: a dial wired into it, holding what the input holds now. */
   private promote(id: string, pin: string): void {
-    if (this.work.promote(id, pin, { x: 0, y: 0 }) !== null) this.note("On the board now, as a dial: turn it there.");
+    if (this.work.promote(id, pin, { x: 0, y: 0 }) !== null) this.work.tell("On the board now, as a dial: turn it there.");
   }
 
   private remove(id: string): void {
     this.work.edit(withoutNodes(this.work.now, [id]));
-    this.note("Taken out, with its conduits. Undo brings it back.");
+    this.work.tell("Taken out, with its conduits. Undo brings it back.");
   }
 
   /** The menu of kinds, those on trial among them only while their flag is on — and, for a conduit let go where nothing stands, only those it could feed. The one chosen is added, fed by the conduit if there is one, and chosen: where it stands is the schematic's to say. */
@@ -445,7 +439,7 @@ export class LcarsConsole implements Bench {
     const next = { ...this.work.now };
     this.stood.set(next, rows);
     this.work.edit(next);
-    this.note(words);
+    this.work.tell(words);
   }
 
   /** A hand comes down on a module, away from its ports: carried up or down, it is put on another row. Its column is the flow's to say, so it does not leave it. */
@@ -624,7 +618,7 @@ export class LcarsConsole implements Bench {
     this.running = null;
     if (!target && running.lifted) {
       this.work.edit(base);
-      return this.note("Conduit taken out. Undo brings it back.");
+      return this.work.tell("Conduit taken out. Undo brings it back.");
     }
     if (!target) {
       this.render();
@@ -635,7 +629,7 @@ export class LcarsConsole implements Bench {
     const joins = joinsOf(base, this.setting.kit, running.from, target);
     if (joins.plain) return this.join(base, joins.plain, running.lifted);
     this.render();
-    if (joins.wires.length === 0) return this.note(`Not wired: ${joins.refused}.`);
+    if (joins.wires.length === 0) return this.work.tell(`Not wired: ${joins.refused}.`);
     this.askWhich(base, joins.wires, running.lifted, where);
   }
 
@@ -645,7 +639,7 @@ export class LcarsConsole implements Bench {
     if (back) return this.render();
     this.work.edit(withWire(base, wire));
     this.choose(wire.to.node);
-    this.note(`${this.outputSaid(wire)} now feeds ${this.inputSaid(wire)} of ${this.titleOf(wire.to.node)}.`);
+    this.work.tell(`${this.outputSaid(wire)} now feeds ${this.inputSaid(wire)} of ${this.titleOf(wire.to.node)}.`);
   }
 
   /** The display asks which of the conduits that could be run is meant, where the hand let go: a pad for each, saying what it would take the place of. */
@@ -681,7 +675,7 @@ export class LcarsConsole implements Bench {
   /** The conduit into an input, taken out: the input is written by hand again. */
   private cut(node: string, pin: string): void {
     this.work.edit(withoutWires(this.work.now, { node, pin }, "input"));
-    this.note("Conduit taken out. Undo brings it back.");
+    this.work.tell("Conduit taken out. Undo brings it back.");
   }
 
   /** The conduit being run is let go of, and nothing is changed. */
@@ -699,9 +693,9 @@ export class LcarsConsole implements Bench {
     const link = this.work.link();
     try {
       await this.setting.copy(link);
-      this.note("A link to this blueprint, as it is now, is copied: whoever opens it sees it so.");
+      this.work.tell("A link to this blueprint, as it is now, is copied: whoever opens it sees it so.");
     } catch {
-      this.note(link);
+      this.work.tell(link);
     }
   }
 
