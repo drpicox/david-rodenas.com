@@ -1,4 +1,4 @@
-import type { Blueprint, PinRef, PlacedNode } from "../blueprint/Blueprint";
+import type { Blueprint, PinRef, PlacedNode, Wire } from "../blueprint/Blueprint";
 import { type Dial, dialsOf } from "../blueprint/dialsOf";
 import type { Evaluation, NodeResult } from "../blueprint/Evaluation";
 import { evaluateBlueprint } from "../blueprint/evaluateBlueprint";
@@ -15,6 +15,7 @@ import type { Table } from "../blueprint/Table";
 import { tidyBlueprint } from "../blueprint/tidyBlueprint";
 import { withDial } from "../blueprint/withDial";
 import { withNode } from "../blueprint/withNode";
+import { withoutStep } from "../blueprint/withoutStep";
 import { withStepAfter } from "../blueprint/withStepAfter";
 import { withValue } from "../blueprint/withValue";
 import { withWire } from "../blueprint/withWire";
@@ -49,6 +50,12 @@ export interface Put {
   readonly readers: readonly string[];
 }
 
+/** Where a chain was joined again as a step was taken out of it: the node that fed the step, and the nodes that read it now in its place. */
+export interface Joined {
+  readonly from: string;
+  readonly readers: readonly string[];
+}
+
 /**
  * Where a bench stands a step put in: handed the blueprint with the step in
  * it, standing nowhere yet, the outputs wired into it, the first first, the
@@ -69,6 +76,9 @@ interface Feed {
 
 /** The node a step put in is run after, on its own, handing it what it would be handed: named as no node of a blueprint can be. */
 const HANDED = "\u0000handed";
+
+/** A wire told apart from every other: by the output it leaves and the input it goes into, joined as no name can be. */
+const wireKey = (wire: Wire) => [wire.from.node, wire.from.pin, wire.to.node, wire.to.pin].join("\u0000");
 
 /** What a bench keeps of the blueprint open, and beside it. */
 export interface Keeping {
@@ -358,6 +368,24 @@ export class OpenBlueprint {
       if (put) return put;
     }
     return null;
+  }
+
+  /**
+   * Some nodes taken out, as one edit, which one Undo takes back whole: each
+   * where it stood in a chain, the chain joined again (`withoutStep`), so
+   * that a filter taken out leaves the picture and the figure after it
+   * reading what it read, where taking it away left them blank. Says where
+   * it was joined: each node that fed one taken out, and the nodes that read
+   * it now in its place; nowhere, for nodes that stood in no chain, which go
+   * as taking them away takes them, with their wires.
+   */
+  takeOut(ids: readonly string[]): readonly Joined[] {
+    const now = this.history.now;
+    const next = ids.reduce((blueprint, id) => withoutStep(blueprint, this.setting.kit, id), now);
+    const had = new Set(now.wires.map(wireKey));
+    const drawn = next.wires.filter((wire) => !had.has(wireKey(wire)));
+    this.edit(next);
+    return [...new Set(drawn.map((wire) => wire.from.node))].map((from) => ({ from, readers: [...new Set(drawn.filter((wire) => wire.from.node === from).map((wire) => wire.to.node))] }));
   }
 
   /**

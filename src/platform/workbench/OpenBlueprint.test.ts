@@ -625,6 +625,52 @@ describe("a blueprint open at a bench", () => {
     });
   });
 
+  /**
+   * The study of the blueprints found a step taken away leaving what read it
+   * with nothing to read, the picture blank and the figure gone, where the
+   * reader had only wanted it gone from the chain.
+   */
+  describe("a node taken out", () => {
+    const CHAINED = 'n = nights\nkeep table: n column: year is: at-least value: 2002\nbars "Nights a year" table: keep\ntrend table: keep y: nights\nreadout value: trend.per-ten';
+    const wiresOf = (open: OpenBlueprint) => open.now.wires.map(({ from, to }) => `${from.node}.${from.pin} → ${to.node}.${to.pin}`);
+
+    it("takes a step out of the chain it stood in, joined again, as one step: what read it reads what fed it, said by which reads what, and one Undo puts it all back", () => {
+      const { open } = opened(CHAINED);
+      const before = open.now;
+      expect(open.takeOut(["keep"])).toEqual([{ from: "n", readers: ["bars", "trend"] }]);
+      expect(wiresOf(open)).toEqual(["n.table → bars.table", "n.table → trend.table", "trend.per-ten → readout.value"]);
+      expect(ids(open)).toEqual(["n", "bars", "trend", "readout"]);
+      open.undo();
+      expect([open.now, open.canUndo]).toEqual([before, false]);
+    });
+
+    it("takes out what stood in no chain as taking it away does, joining nothing: a source, a picture, a figure's trend, a join", () => {
+      for (const [text, id, wires] of [
+        [CHAINED, "n", ["keep.table → bars.table", "keep.table → trend.table", "trend.per-ten → readout.value"]],
+        [CHAINED, "bars", ["n.table → keep.table", "keep.table → trend.table", "trend.per-ten → readout.value"]],
+        [CHAINED, "trend", ["n.table → keep.table", "keep.table → bars.table"]],
+        ["n = nights\nm = nights\nboth = join left: n right: m\nbars table: both", "both", []],
+      ] as const) {
+        const { open } = opened(text);
+        expect([open.takeOut([id]), wiresOf(open)], id).toEqual([[], wires]);
+      }
+    });
+
+    it("takes several out at once, as one step, the chain joined again past all of them", () => {
+      const { open } = opened('n = nights\nkeep table: n column: year is: at-least value: 2002\nsorted = sort table: keep by: year\nbars "Nights a year" table: sorted');
+      expect(open.takeOut(["sorted", "keep"])).toEqual([{ from: "n", readers: ["bars"] }]);
+      expect(wiresOf(open)).toEqual(["n.table → bars.table"]);
+      open.undo();
+      expect([ids(open), open.canUndo]).toEqual([["n", "keep", "sorted", "bars"], false]);
+    });
+
+    it("does nothing, and keeps no step, where nothing it is asked to take out is there", () => {
+      const { open } = opened(CHAINED);
+      const before = open.now;
+      expect([open.takeOut(["gone"]), open.now, open.canUndo]).toEqual([[], before, false]);
+    });
+  });
+
   it("says what its board holds, how each input is written, and what could come next, once it has run", async () => {
     const { open } = opened('place = dial "Station" value: X4\nn = nights place: place\nbars "Nights a year" table: n');
     open.wake();

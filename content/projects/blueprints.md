@@ -53,8 +53,13 @@ picture.
   which gives nothing, or a dial, which you wire by hand into what it is to
   turn, what you choose stands on its own.
 - **Drag a node by its title** to move it, and the canvas to move about;
-  **Ctrl and the wheel** zoom. Shift and a drag choose several; Delete takes
-  them away, and Ctrl+Z brings them back.
+  **Ctrl and the wheel** zoom. Shift and a drag choose several. **Delete**
+  takes what is chosen out and joins again the chain it stood in: whatever
+  read a filter reads what fed it, so the picture after it is drawn as it
+  was before the filter, and the line along the top says which reads what.
+  What stood in no chain, a source or a picture, goes with its wires; what
+  read a join is left with nothing, rather than one of the two tables it
+  joined. Ctrl+Z brings it back.
 - **Undo**, or Ctrl+Z, takes back the last thing done, never something
   that changed nothing: a year typed into a field is one thing, taken back
   whole, even with the keyboard still in the field; in a box of several

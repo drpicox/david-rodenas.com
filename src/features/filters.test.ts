@@ -161,4 +161,17 @@ describe("a filter put in after a table of the page of blueprints, worked on wit
     open.undo();
     expect([open.now, open.canUndo]).toEqual([before.blueprint, false]);
   });
+
+  it("taken out again, as Delete takes it out, leaves the chart and the trend reading A year a row, every year there and the figure as they were before it", async () => {
+    const open = opened("One season, year by year");
+    await settle();
+    const before = { years: yearsReadBy(open, "lines"), decade: givenBy(open, "trend", "per-ten") };
+    open.follow("years", open.nextFor("years")[0]!);
+    open.write("keep", "value", "2015", true);
+    await settle();
+    expect([yearsReadBy(open, "lines")[0], givenBy(open, "trend", "per-ten") !== before.decade]).toEqual([2015, true]);
+    expect(open.takeOut(["keep"])).toEqual([{ from: "years", readers: ["lines", "trend"] }]);
+    await settle();
+    expect([yearsReadBy(open, "lines"), yearsReadBy(open, "trend"), givenBy(open, "trend", "per-ten"), open.evaluation.get("readout")?.state]).toEqual([before.years, before.years, before.decade, "done"]);
+  });
 });

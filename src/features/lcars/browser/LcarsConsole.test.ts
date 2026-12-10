@@ -309,6 +309,22 @@ describe("a blueprint on the display of a starship", () => {
     expect(field().value, "with Alt, a letter of some keyboards: the field's").toBe("1999");
   });
 
+  it("takes a module out of the flow it stood in, with Remove or with Delete, and joins the flow again: what read it reads what fed it, as the line says; Undo puts it back", async () => {
+    const { element, module, modules, key, kept, status } = display('n = nights\nkeep table: n\nbars "Nights a year" table: keep\ntrend table: keep y: nights');
+    await settle();
+    module("keep")?.click();
+    (element.querySelector(".lc-remove") as HTMLButtonElement).click();
+    expect([modules(), kept.at(-1)]).toEqual([["n", "bars", "trend"], 'n = nights\nbars "Nights a year" table: n\ntrend table: n y: nights']);
+    expect(status()).toBe("Keep rows: taken out; Nights a year and Trend now read Nights. Undo brings it back.");
+    key("undo").click();
+    module("n")?.click();
+    press(module("n")!, "Delete");
+    expect(status(), "a module that stood in no flow, taken away with its conduits").toBe("Taken out, with its conduits. Undo brings it back.");
+    expect(kept.at(-1)).toBe('keep = keep\nbars "Nights a year" table: keep\ntrend table: keep y: nights');
+    key("help").click();
+    expect(element.querySelector(".lc-help")?.textContent, "and the help says so").toContain("Remove, or Delete, takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it;");
+  });
+
   it("keeps the keyboard on the display when the module it is on is taken away with Delete, so what is typed next is still the display's", async () => {
     const { element, module, modules } = display(NIGHTS);
     await settle();

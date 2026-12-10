@@ -56,6 +56,12 @@ describe("what the workbench says", () => {
     expect(workbenchSaid.unwiredOut("table of Nights", 2)).toBe("2 wires out of table of Nights taken away. Undo brings them back.");
   });
 
+  it("of what was taken out of a chain, joined again: what it was, and which reads what now in its place", () => {
+    expect(workbenchSaid.takenOut(["Keep rows"], [{ from: "A year a row", readers: ["The season's mean night", "Trend"] }])).toBe("Keep rows taken out: The season's mean night and Trend now read A year a row. Undo brings it back.");
+    expect(workbenchSaid.takenOut(["Keep rows", "Sort rows"], [{ from: "Nights", readers: ["Bars"] }, { from: "Days", readers: ["Lines"] }])).toBe("2 nodes taken out: Bars now reads Nights; Lines now reads Days. Undo brings them back.");
+    expect(workbenchSaid.in(BOXES).takenOut(["Keep rows", "Sort rows"], [{ from: "Nights", readers: ["Bars"] }])).toBe("2 boxes taken out: Bars now reads Nights. Undo brings them back.");
+  });
+
   it("of a wire made or refused: between what, or why not", () => {
     expect(workbenchSaid.wired("table of Nights", "table of Bars")).toBe("Wired: table of Nights into table of Bars.");
     expect(workbenchSaid.notWired("a table cannot go into value, which takes a number")).toBe("Not wired: a table cannot go into value, which takes a number.");
@@ -82,6 +88,10 @@ describe("what the workbench says", () => {
   it("in its help, that Undo takes back all that was typed into a field at once, or a line at a time and a paste at a time in a box of several lines, and that Ctrl+Z does so in the field itself", () => {
     const help = new Map<string, string>(workbenchSaid.help);
     expect(help.get("Undo, or Ctrl+Z,")).toMatch(/Ctrl\+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste;/);
+  });
+
+  it("in its help, that Delete takes what is chosen out of the chain it stood in, joined again", () => {
+    expect(new Map<string, string>(workbenchSaid.help).get("Shift and drag")).toMatch(/Delete takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it\./);
   });
 
   it("in its help, what a node drawn dashed is: one on the way to no picture of the board, which nothing done to it changes", () => {

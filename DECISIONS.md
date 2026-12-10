@@ -145,9 +145,23 @@ found the line and the canvas then named one node two ways, and the display
 said Summary of tn: added over a module called Sum up; and an offer's words
 would go stale on the node once its column was changed.
 
-Taken out again, what read it should read what fed it (`withoutStep`); it
-is written and tested, and wiring it to Delete is the next step of the
-going-over, which mends the chain where it is cut.
+Taken out again, with Delete on the canvas, or Remove or Delete at the
+display, what read it reads what fed it (`withoutStep`), as one step, which
+one Undo takes back, and the line says which reads what: Keep rows taken
+out: The season's mean night, year by year and Trend now read A year a row.
+The study found a filter taken away leaving the picture and the figure after
+it with nothing to read, blank, where the reader only wanted it gone from
+the chain. A reader is handed on only what the node was handed of the same
+kind as it gave that reader, a table for a table, through the one input
+that was: what only set the node, a dial choosing its column or its value,
+hands nothing on, and what read a join, two tables, is left with nothing,
+since which of the two it would read is a guess, and a picture of the
+weather beside the NO2 handed the weather alone would ask for a column it no
+longer has under a wire no hand drew. A node that stood in no chain, a
+source or a picture, goes with its wires, as before. What stood to its right
+stays where it stood, rather than moving back a column, since a hand may
+have placed it since: Tidy lays the canvas out again, and Undo puts back
+both the node and the wires.
 
 The page's own examples are unchanged: every step in them is already wired
 where it reads.

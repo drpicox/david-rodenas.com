@@ -388,8 +388,13 @@ back as it was (`sameTable`; a graph, as the table of its files), as a filter
 keeping every row does until a value is chosen on it; beside the node
 otherwise, a picture, a statistic, a table grouped into other rows, the ten
 with the most, a join, a step that cannot run yet, so that no answer moves,
-or stops, that the reader did not move. Taken out again (`withoutStep`),
-what read it reads what fed it. The canvas makes room for it as it puts it
+or stops, that the reader did not move. Taken out again, by Delete on the
+canvas or Remove at the display, as one step (`OpenBlueprint.takeOut`), a
+node leaves what read it reading what fed it (`withoutStep`), through the
+one input of the node that was handed what it gave on, a table for a table,
+and the line says which reads what; what read a join, two tables, or a
+figure off a trend, which no input of it was handed, is left with nothing,
+as a node taken away leaves it. The canvas makes room for it as it puts it
 in (`placedAfter`): whatever stands to the right of the node moves a column
 further on, as far as the step needs and no further, and the step stands in
 the column made; the display lays its modules out itself. A node on the

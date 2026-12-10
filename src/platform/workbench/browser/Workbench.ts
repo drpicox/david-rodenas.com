@@ -20,7 +20,6 @@ import { wirePath } from "../../blueprint/wirePath";
 import { wireRefused } from "../../blueprint/wireRefused";
 import { workedOutBy } from "../../blueprint/workedOutBy";
 import { withNode } from "../../blueprint/withNode";
-import { withoutNodes } from "../../blueprint/withoutNodes";
 import { withoutWires } from "../../blueprint/withoutWires";
 import { withTitle } from "../../blueprint/withTitle";
 import { withWire } from "../../blueprint/withWire";
@@ -654,11 +653,20 @@ export class Workbench implements Bench {
     this.fit();
   }
 
+  /**
+   * The nodes chosen taken out, each where it stood in a chain, the chain
+   * joined again, and said: which reads what now in its place, or, where
+   * none stood in one, that they went with their wires. Or else the wire
+   * chosen taken away.
+   */
   private remove(): void {
     if (this.selection.size > 0) {
       const gone = [...this.selection].map((id) => this.scene.title(id));
-      this.edit(withoutNodes(this.work.now, [...this.selection]));
-      this.work.tell(this.phrases.takenAway(gone));
+      this.preview = null;
+      const joined = this.work.takeOut([...this.selection]);
+      // Named after they were joined: the nodes on either side of what went are still there.
+      const title = (id: string) => this.scene.title(id);
+      this.work.tell(joined.length > 0 ? this.phrases.takenOut(gone, joined.map(({ from, readers }) => ({ from: title(from), readers: readers.map(title) }))) : this.phrases.takenAway(gone));
     } else if (this.chosenWire) {
       const { to } = this.chosenWire;
       this.chosenWire = null;

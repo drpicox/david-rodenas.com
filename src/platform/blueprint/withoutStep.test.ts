@@ -45,7 +45,30 @@ describe("a step taken out", () => {
     expect(without.nodes.map((node) => node.id)).toEqual(["n", "keep", "bars", "readout"]);
   });
 
-  it("feeds what read it from the first of its inputs that was fed what it takes: a join's left", () => {
+  it("hands what read a figure no setting of the step it was worked out by: a trend whose column a dial chooses, taken out, leaves its figure with nothing, not the dial's word", () => {
+    const dialled: Blueprint = {
+      nodes: [{ id: "of", kind: "dial", x: 316, y: 400, values: { value: "nights" } }, ...CHAIN.nodes],
+      wires: [{ from: { node: "of", pin: "value" }, to: { node: "trend", pin: "y" } }, ...CHAIN.wires],
+    };
+    expect(withoutStep(dialled, aKit, "trend").wires.filter((wire) => wire.to.node === "readout")).toEqual([]);
+  });
+
+  it("feeds what read it from the one input that was fed what it takes, though a dial turns another: a filter whose value is set on the board", () => {
+    const dialled: Blueprint = {
+      nodes: [{ id: "from", kind: "dial", x: -316, y: 0, values: { value: 2002 } }, ...CHAIN.nodes],
+      wires: [{ from: { node: "from", pin: "value" }, to: { node: "keep", pin: "value" } }, ...CHAIN.wires],
+    };
+    expect(withoutStep(dialled, aKit, "keep").wires).toEqual(withoutStep(CHAIN, aKit, "keep").wires);
+  });
+
+  /**
+   * A join taken out leaves what read it reading neither of the two tables
+   * it joined, rather than one of them: a picture of the months at a weather
+   * station beside the months at a measuring point, left with the weather
+   * alone, would ask for a column of NO2 it no longer has, under a wire no
+   * hand drew; left with nothing, it asks where it reads its table from.
+   */
+  it("leaves what read a join with nothing: which of the tables it joined it would read is not guessed at", () => {
     const joined: Blueprint = {
       nodes: [
         { id: "n", kind: "nights", x: 0, y: 0, values: {} },
@@ -59,7 +82,12 @@ describe("a step taken out", () => {
         { from: { node: "join", pin: "table" }, to: { node: "bars", pin: "table" } },
       ],
     };
-    expect(withoutStep(joined, aKit, "join").wires).toEqual([{ from: { node: "n", pin: "table" }, to: { node: "bars", pin: "table" } }]);
+    expect(withoutStep(joined, aKit, "join").wires).toEqual([]);
+  });
+
+  it("leaves what read it with nothing where what read it is of a kind the kit does not know, as a node whose kind was mistyped in the text, and takes the step out all the same", () => {
+    const mistyped: Blueprint = { ...CHAIN, nodes: CHAIN.nodes.map((node) => (node.id === "bars" ? { ...node, kind: "brs" } : node)) };
+    expect(withoutStep(mistyped, aKit, "keep").wires).toEqual(withoutStep(CHAIN, aKit, "keep").wires.filter((wire) => wire.to.node !== "bars"));
   });
 
   it("is the blueprint as it was where there is no such step", () => {

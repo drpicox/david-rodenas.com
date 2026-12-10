@@ -595,6 +595,35 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelectorAll(".wb-node").length).toBe(1);
   });
 
+  /**
+   * What the study of the blueprints found: a step taken away left what read
+   * it with nothing, the picture blank and the figure gone, where the reader
+   * only wanted it out of the way.
+   */
+  describe("a node taken out with Delete", () => {
+    /** Each node of the blueprint kept as text, by what feeds its table. */
+    const readFrom = (text: string | null | undefined) => [...(text ?? "").matchAll(/^(\w+)\b.*?\btable: (\w+)/gm)].map(([, id, from]) => `${id} ← ${from}`);
+
+    it("joins again the chain it stood in: what read it reads what fed it, the line says which reads what, and Ctrl+Z puts it back as it stood", () => {
+      const { element, kept } = bench("n = nights @ 0 0\nkeep table: n @ 316 0\nbars table: keep @ 632 0\ntrend table: keep y: nights @ 632 220");
+      const canvas = element.querySelector(".wb-canvas")!;
+      chooseNode(element, "keep");
+      key(canvas, "Delete");
+      expect(readFrom(kept.at(-1))).toEqual(["bars ← n", "trend ← n"]);
+      expect(element.querySelectorAll(".wb-wire").length).toBe(2);
+      expect(status(element)).toBe("Keep rows taken out: Bars and Trend now read Nights. Undo brings it back.");
+      key(canvas, "z", { metaKey: true });
+      expect([kept.at(-1), element.querySelectorAll(".wb-wire").length]).toEqual([null, 3]);
+    });
+
+    it("takes away what stood in no chain, with its wires, and says so as before", () => {
+      const { element, kept } = bench("n = nights @ 0 0\nkeep table: n @ 316 0\nbars table: keep @ 632 0");
+      chooseNode(element, "n");
+      key(element.querySelector(".wb-canvas")!, "Delete");
+      expect([readFrom(kept.at(-1)), status(element)]).toEqual([["bars ← keep"], "Nights taken away, with its wires. Undo brings it back."]);
+    });
+  });
+
   it("puts an input on the board as a dial, which turns it", async () => {
     const { element } = bench("n = nights @ 400 0\nbars table: n @ 800 0");
     await settle();

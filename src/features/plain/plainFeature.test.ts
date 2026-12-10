@@ -35,6 +35,7 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   wired: [["table of Nights", "table of Bar chart"]],
   notWired: [["a table cannot go into place, which takes some words"]],
   takenAway: [[["Nights"]], [["Nights", "Bar chart"]]],
+  takenOut: [[["Keep some rows"], [{ from: "A year a row", readers: ["Line chart", "Straight-line trend"] }]], [["Keep some rows", "Sort rows"], [{ from: "Nights", readers: ["Bar chart"] }]]],
   unwired: [["place of Nights"]],
   refit: [["keeps the rows where year is 2000", "keeps the rows where month is 7", ["Month set to 7"]]],
   dialSet: [["Month", "7"], ["Month", ""]],
@@ -266,6 +267,8 @@ async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [stri
   inMenu("Enter");
   await settle();
   listen("a filter put in after the node chosen");
+  key("Delete");
+  listen("a filter taken out");
   click("Open another");
   [...bench.querySelectorAll<HTMLElement>(".wb-examples button")].find((button) => button.querySelector("strong")?.textContent === "Alone")!.click();
   await settle();
@@ -321,6 +324,7 @@ const REACHED: readonly { readonly at: string; readonly plain: string; readonly 
   { at: "dropped n.table.outputs on empty space", plain: "Choose what comes next, typing to narrow it; Escape lets the connection go.", canvas: "Choose what comes next, typing to narrow it; Escape lets the wire go." },
   { at: "what comes next taken", plain: "Keep some rows added, connected to Nights.", canvas: "Keep rows added, wired from Nights." },
   { at: "a filter put in after the node chosen", plain: "Keep some rows put after Nights: Keep some rows now reads it.", canvas: "Keep rows put after Nights: Keep rows now reads it." },
+  { at: "a filter taken out", plain: "Keep some rows taken out: Keep some rows now reads Nights. Undo brings it back.", canvas: "Keep rows taken out: Keep rows now reads Nights. Undo brings it back." },
   { at: "another opened, which paints nothing", plain: "The pictures a blueprint paints come here. Add a box from the shelf called Paint — Bar chart, Line chart, Scatter chart — and connect a table to it.", canvas: "The pictures a blueprint paints come here. Add a node from the shelf called Paint — Bars, Lines, Scatter — and wire a table into it." },
   { at: "opened under fingers", plain: "An empty blueprint. Tap ＋ Box to add a box.", canvas: "An empty blueprint. Tap ＋ Node to add a node." },
   { at: "worked on with fingers, on the whole window", plain: "Drag a dot to connect it, or into empty space for what comes next. Tap ＋ Box to add a box.", canvas: "Drag a pin to wire it, or into empty space for what comes next. Tap ＋ Node to add a node." },
