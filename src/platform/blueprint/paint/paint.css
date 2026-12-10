@@ -149,6 +149,13 @@
   color: var(--dim);
 }
 
+/* Which way a change goes is what a reader asks of it first: said in ink, under the figure, before what it is. */
+.app .bp-readout .way {
+  margin: 0.4em 0 0;
+  font: 600 1rem/1.3 var(--text);
+  color: var(--ink);
+}
+
 .app .bp-readout .about {
   margin: 0.35em 0 0;
   font-size: 0.8rem;

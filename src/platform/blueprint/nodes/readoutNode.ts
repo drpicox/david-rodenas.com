@@ -1,8 +1,14 @@
 import type { NodeKind } from "../NodeKind";
 import { numberSaid } from "../numberSaid";
 import { readoutMarkup } from "../paint/readoutMarkup";
+import { wayOf } from "../wayOf";
 
-/** One number on the board, large: a correlation, a trend, a count. */
+/**
+ * One number on the board, large: a correlation, a trend, a count. Handed a
+ * change, as a trend's figures are, it says it with its sign, what it is for
+ * and which way it goes — +5.65 days a decade, more each decade — so that
+ * more such nights are never left to be told from fewer by a sign alone.
+ */
 export const readoutNode: NodeKind = {
   name: "readout",
   title: "Number",
@@ -18,11 +24,14 @@ export const readoutNode: NodeKind = {
     { name: "about", label: "what it is", type: "text", optional: true, editor: { kind: "text" } },
   ],
   outputs: [],
-  run: (inputs) => {
+  run: (inputs, { changeOf }) => {
     const value = Number(inputs["value"]);
-    const unit = inputs["unit"] ? String(inputs["unit"]) : undefined;
+    const change = changeOf?.("value");
+    const figure = numberSaid(value, { signed: change !== undefined });
+    const unit = [inputs["unit"] ? String(inputs["unit"]) : "", change?.per ?? ""].filter(Boolean).join(" ") || undefined;
+    const way = change && wayOf(value, change);
     const about = inputs["about"] ? String(inputs["about"]) : undefined;
     // The number is the picture: said again under it, it would say it twice.
-    return { painting: { html: readoutMarkup(value, unit, about).html }, said: `${numberSaid(value)}${unit ? ` ${unit}` : ""}` };
+    return { painting: { html: readoutMarkup({ figure, unit, way, about }).html }, said: [unit ? `${figure} ${unit}` : figure, way].filter(Boolean).join(", ") };
   },
 };

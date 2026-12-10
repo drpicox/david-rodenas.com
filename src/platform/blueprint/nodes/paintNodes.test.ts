@@ -149,4 +149,14 @@ describe("a table, and a number, on the board", () => {
     expect(shown?.caption).toBeUndefined();
     expect(said).toBe("−0.421 r");
   });
+
+  it("shows a change it is handed with its sign, what it is for and which way it goes, where the node it comes from says it is one: a trend's, a decade", () => {
+    const decade = { per: "a decade", over: "each decade" };
+    const handed = (value: number, unit?: string) => readoutNode.run({ value, ...(unit && { unit }), about: "along the straight line" }, { read: () => "", changeOf: (input) => (input === "value" ? decade : undefined) });
+    const rising = handed(5.6523, "days");
+    expect(rising.said).toBe("+5.65 days a decade, more each decade");
+    expect(rising.painting?.html).toBe('<div class="bp-readout"><span class="value">+5.65</span><span class="unit"> days a decade</span><p class="way">more each decade</p><p class="about">along the straight line</p></div>');
+    expect([handed(-0.627, "µg/m³").said, handed(0).said]).toEqual(["−0.627 µg/m³ a decade, less each decade", "0 a decade, the same each decade"]);
+    expect(painted(readoutNode, { value: 5.6523, unit: "days" }).said, "a figure that is no change has no sign").toBe("5.65 days");
+  });
 });

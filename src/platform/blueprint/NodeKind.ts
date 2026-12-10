@@ -66,6 +66,18 @@ export interface Painting {
   readonly credits?: readonly string[];
 }
 
+/**
+ * A figure read as a change, as a trend's are: what it is a change for, said
+ * after it, and when it goes one way or the other, said after which way. A
+ * decade, and each decade: +5.65 days a decade, more each decade.
+ */
+export interface Change {
+  /** What it is a change for, said after the figure and its unit: a decade; for each ten of tm. */
+  readonly per: string;
+  /** When it goes one way or the other, said after more or less: each decade; as tm rises. */
+  readonly over: string;
+}
+
 /** What one run of a node gives. */
 export interface Ran {
   readonly outputs?: Readonly<Record<string, unknown>>;
@@ -74,6 +86,8 @@ export interface Ran {
   readonly settled?: Readonly<Record<string, Literal>>;
   /** One line on what came out, for the node's foot, when its outputs do not say it best. */
   readonly said?: string;
+  /** Of the figures it gives that are changes, by output, how each is read, for whatever shows one to say it so. */
+  readonly changes?: Readonly<Record<string, Change>>;
 }
 
 /**
@@ -94,6 +108,8 @@ export interface Refit {
 /** What a node is handed besides its inputs: the files the site serves, by the path the browser asks for them at. */
 export interface RunContext {
   read(path: string): string;
+  /** How the figure a wire brings into an input is read, where the node it comes from says it is a change: a trend's, a decade. */
+  changeOf?(input: string): Change | undefined;
 }
 
 /** What a node is for, which is how it is coloured and where its results go: data coming in, a step, a statistic, a picture, a dial on the board, a note. */

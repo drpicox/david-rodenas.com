@@ -1,7 +1,7 @@
 import type { Blueprint, PlacedNode, Wire } from "./Blueprint";
 import type { Done, Evaluation, NodeResult } from "./Evaluation";
 import type { Kit } from "./kitOf";
-import type { InputPin, Literal, NodeKind, Ran, RunContext } from "./NodeKind";
+import type { Change, InputPin, Literal, NodeKind, Ran, RunContext } from "./NodeKind";
 import { Pending } from "./Pending";
 
 /** The nodes in an order where each comes after every node its wires come from, the document's order kept where nothing decides; and the ones caught in a circle, which no order can place. */
@@ -39,7 +39,7 @@ function literalAs(type: string, literal: Literal): unknown {
   return literal;
 }
 
-type Resolved = { readonly inputs: Record<string, unknown> } | { readonly result: NodeResult };
+type Resolved = { readonly inputs: Record<string, unknown>; readonly changes: Record<string, Change> } | { readonly result: NodeResult };
 
 /** What a run needs to know of the blueprint at every node: the wire into each input, and the kind of each node. */
 interface Surveyed {
@@ -54,10 +54,14 @@ const pinKey = (node: string, pin: string) => `${node}\u0000${pin}`;
  * inputs start with — or why it cannot be handed it. Only what a hand writes
  * is handed as written: words where only a wire brings what is wanted, a
  * table, are no table, and a run handed them as one threw at them, so the
- * node lacks it as though nothing were written there.
+ * node lacks it as though nothing were written there. With a figure a wire
+ * brings as it was given comes how it is read, where the node it comes from
+ * says it is a change; made into another type on its way, it is no longer
+ * that figure.
  */
 function resolve(node: PlacedNode, kind: NodeKind, { into, kindOf }: Surveyed, kit: Kit, results: ReadonlyMap<string, NodeResult>): Resolved {
   const inputs: Record<string, unknown> = {};
+  const changes: Record<string, Change> = {};
   const missing: string[] = [];
   for (const pin of kind.inputs) {
     const wire = into.get(pinKey(node.id, pin.name));
@@ -69,12 +73,14 @@ function resolve(node: PlacedNode, kind: NodeKind, { into, kindOf }: Surveyed, k
       const made = handed(upstream.outputs[wire.from.pin], given.type, pin, kit);
       if ("refused" in made) return { result: { state: "failed", inputs, message: made.refused, key: [] } };
       inputs[pin.name] = made.value;
+      const change = upstream.changes?.[wire.from.pin];
+      if (change && given.type === pin.type) changes[pin.name] = change;
     } else if (node.values[pin.name] !== undefined && kit.types.get(pin.type)?.writable === true) inputs[pin.name] = literalAs(pin.type, node.values[pin.name] as Literal);
     else if (pin.initial !== undefined) inputs[pin.name] = literalAs(pin.type, pin.initial);
     // Said by the label a reader sees on the node, not the name the text gives it: a stack lacks its first, not its a.
     else if (!pin.optional) missing.push(pin.label);
   }
-  return missing.length > 0 ? { result: { state: "missing", pins: missing } } : { inputs };
+  return missing.length > 0 ? { result: { state: "missing", pins: missing } } : { inputs, changes };
 }
 
 /**
@@ -152,16 +158,18 @@ export function evaluateBlueprint(blueprint: Blueprint, kit: Kit, context: RunCo
       results.set(node.id, keeping(resolved.result, was(node.id)));
       continue;
     }
-    const { inputs } = resolved;
-    const key = [kind, ...kind.inputs.map((pin) => inputs[pin.name])];
+    const { inputs, changes } = resolved;
+    // How a figure is read is part of what a node runs on: the same 5 is another answer read a year than a decade.
+    const key = [kind, ...kind.inputs.map((pin) => inputs[pin.name]), ...kind.inputs.map((pin) => changes[pin.name])];
     const kept = before?.get(node.id);
     if ((kept?.state === "done" || kept?.state === "failed") && same(kept.key, key)) {
       results.set(node.id, kept);
       continue;
     }
     try {
-      const ran = kind.run(inputs, context);
-      results.set(node.id, { state: "done", inputs, outputs: ran.outputs ?? {}, painting: ran.painting, settled: ran.settled ?? {}, said: saidOf(kind, ran, kit), key });
+      // Its own, since what each node is told of its figures is its own; the files are everyone's.
+      const ran = kind.run(inputs, { read: (path) => context.read(path), changeOf: (input) => changes[input] });
+      results.set(node.id, { state: "done", inputs, outputs: ran.outputs ?? {}, painting: ran.painting, settled: ran.settled ?? {}, said: saidOf(kind, ran, kit), ...(ran.changes && { changes: ran.changes }), key });
     } catch (error) {
       const unanswered: NodeResult = error instanceof Pending ? { state: "waiting", path: error.path } : { state: "failed", inputs, message: error instanceof Error ? error.message : String(error), key };
       results.set(node.id, keeping(unanswered, was(node.id)));

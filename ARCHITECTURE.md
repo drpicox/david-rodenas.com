@@ -426,7 +426,14 @@ of a type of their own, `line`), and bars and lines of the same two columns
 draw it over what they show, from the first x it was fitted through to the
 last, stopping at the edge of the frame rather than stretching it
 (`lineOver`, `fitLine`), with how much it changes each decade beside it
-(`lineSaid`), so that a picture draws the line its words promise.
+(`lineSaid`), so that a picture draws the line its words promise. A node
+may say of a figure it gives that it is a change, and how it is read
+(`Ran.changes`: a trend's for each ten, a decade, which way it goes each
+decade, from `changesAlong`); the run hands that on with the figure, to
+whatever a wire brings it to as it is (`RunContext.changeOf`), and runs a
+node again where it changed, so that a number on the board says a trend's
+change with its sign and which way it goes, +5.65 days a decade, more each
+decade (`wayOf`), and a count, or a correlation, as it always did.
 A node held back is held back by the first node back along its wires that
 is not held back itself (`evaluateBlueprint`), and its foot names that one
 by the title a reader knows it by, never the name the text gives it: it

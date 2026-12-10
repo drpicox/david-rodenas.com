@@ -1,3 +1,4 @@
+import { changesAlong } from "../changesAlong";
 import { fitOf } from "../fitOf";
 import { lineSaid } from "../lineSaid";
 import type { NodeKind } from "../NodeKind";
@@ -10,9 +11,11 @@ import { numericPairs } from "./numericPairs";
 /**
  * Which way a column goes along another — most often along the years — as
  * the slope of the straight line fitted through it: how much it changes for
- * each one of x, and for each ten, which over years is a decade; and the
- * line itself, for a picture of the same columns to draw over them. A slope
- * is a summary of a cloud of points, not a promise about the next one.
+ * each one of x, and for each ten, which over years is a decade, each
+ * figure said to be a change, so that whatever shows it says which way it
+ * goes; and the line itself, for a picture of the same columns to draw over
+ * them. A slope is a summary of a cloud of points, not a promise about the
+ * next one.
  */
 export const trendNode: NodeKind = {
   name: "trend",
@@ -46,6 +49,6 @@ export const trendNode: NodeKind = {
     }
     const [from, to] = [Math.min(...xs), Math.max(...xs)];
     const line: StraightLine = { x: x.name, y: y.name, ...(y.unit && { unit: y.unit }), slope: fit.slope, intercept: fit.intercept, from, to };
-    return { outputs: { "per-ten": fit.slope * 10, slope: fit.slope, change: fit.slope * (to - from), line }, said: lineSaid(line), settled: { x: x.name, y: y.name } };
+    return { outputs: { "per-ten": fit.slope * 10, slope: fit.slope, change: fit.slope * (to - from), line }, said: lineSaid(line), changes: changesAlong(x.name, from, to), settled: { x: x.name, y: y.name } };
   },
 };

@@ -86,7 +86,7 @@ describe("what the page counts on of a bench, whichever it is", () => {
       await settle();
       const card = () => bench.element.querySelector<HTMLElement>('.bp-card[data-key="card:readout"]');
       const number = card()?.querySelector(".bp-readout");
-      expect(number?.textContent).toBe("20");
+      expect([number?.querySelector(".value")?.textContent, number?.querySelector(".way")?.textContent], "a trend's change, with its sign and which way it goes").toEqual(["+20", "more each decade"]);
       turn(bench, "2004");
       await settle();
       expect([card()?.className, card()?.querySelector(".bp-readout")], "the number kept, greyed").toEqual(["bp-card unpainted stale", number]);

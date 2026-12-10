@@ -78,6 +78,15 @@ describe("a trend", () => {
     expect(trendNode.outputs.map((output) => [output.name, output.type])).toContainEqual(["line", "line"]);
   });
 
+  it("says how each of its figures is read as a change, so that whatever shows one can say what it is for and which way it goes", () => {
+    expect(ran(trendNode, { table: nights, y: "days" }).changes).toEqual({
+      "per-ten": { per: "a decade", over: "each decade" },
+      slope: { per: "a year", over: "each year" },
+      change: { per: "from 2000 to 2004", over: "in 2004 than in 2000" },
+    });
+    expect(ran(trendNode, { table: nights, x: "rain", y: "days" }).changes?.["per-ten"]).toEqual({ per: "for each ten of rain", over: "as rain rises" });
+  });
+
   /** Anna's trend, its filter keeping no year, said it needed at least two different years with a tn, a column's code said as a thing to have. */
   it("refuses to fit a line through fewer than two different years, saying what it needs and how many it has", () => {
     expect(() => ran(trendNode, { table: { ...nights, rows: [] }, y: "days" })).toThrow(/^a trend needs days for at least two different years, and has none$/);

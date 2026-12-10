@@ -270,3 +270,63 @@ describe("a run that cannot answer a node anew", () => {
     expect(run.get("half"), "a node of the kind it was").toMatchObject({ state: "failed", was: answered.get("half") });
   });
 });
+
+/**
+ * A number on the board was handed a trend's change each decade as a bare
+ * 5.65, and could say neither its sign nor what it was for: a reader could
+ * not tell more such nights from fewer. The node a figure comes from says how
+ * it is read, and the run hands that on with it, along its wire.
+ */
+describe("how a figure is read, handed on along its wire", () => {
+  const changing: NodeKind = {
+    name: "changing",
+    title: "Changing",
+    role: "statistic",
+    shelf: "Test",
+    summary: "a change, for as long as it is told",
+    inputs: [
+      { name: "by", label: "by", type: "number", initial: 5 },
+      { name: "per", label: "per", type: "text", initial: "a decade" },
+    ],
+    outputs: [
+      { name: "value", label: "value", type: "number" },
+      { name: "pair", label: "pair", type: "pair" },
+    ],
+    run: ({ by, per }) => ({ outputs: { value: Number(by), pair: [1, 2] }, changes: { value: { per: String(per), over: "each one" }, pair: { per: String(per), over: "each one" } } }),
+  };
+  const reading: NodeKind = {
+    name: "reading",
+    title: "Reading",
+    role: "paint",
+    shelf: "Test",
+    summary: "says a figure as it is to be read",
+    inputs: [
+      { name: "value", label: "value", type: "number", editor: { kind: "number" } },
+      { name: "table", label: "table", type: "table", optional: true },
+    ],
+    outputs: [],
+    run: ({ value }, { changeOf }) => {
+      runs.push("reading");
+      return { said: `${String(value)} ${changeOf?.("value")?.per ?? "as it is"}; the table ${changeOf?.("table")?.per ?? "as it is"}` };
+    },
+  };
+  const readingKit = kitOf([changing, reading], [...coreTypes, pair]);
+  const read = (blueprint: Blueprint, before?: ReturnType<typeof evaluateBlueprint>) => evaluateBlueprint(blueprint, readingKit, files({}), before);
+  const wired = (per: string): Blueprint => ({ nodes: [node("c", "changing", { per }), node("r", "reading")], wires: [wire("c", "value", "r", "value")] });
+
+  it("tells a node how what a wire brings it as it is is read, where the node it comes from says, and nothing of what is written on it or made into another type on its way", () => {
+    expect(done(read(wired("a decade")).get("r"))?.said).toBe("5 a decade; the table as it is");
+    const pairAsTable = wired("a decade");
+    expect(done(read({ ...pairAsTable, wires: [...pairAsTable.wires, wire("c", "pair", "r", "table")] }).get("r"))?.said, "a pair made a table on its way").toBe("5 a decade; the table as it is");
+    expect(done(read({ nodes: [node("r", "reading", { value: 5 })], wires: [] }).get("r"))?.said).toBe("5 as it is; the table as it is");
+  });
+
+  it("runs a node again where how its figure is read changed, though the figure did not, and not where neither did", () => {
+    const first = read(wired("a decade"));
+    runs.length = 0;
+    expect(done(read(wired("a decade"), first).get("r"))?.said).toBe("5 a decade; the table as it is");
+    expect(runs).toEqual([]);
+    expect(done(read(wired("a year"), first).get("r"))?.said).toBe("5 a year; the table as it is");
+    expect(runs).toEqual(["reading"]);
+  });
+});

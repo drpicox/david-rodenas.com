@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { examplesOf } from "../platform/blueprint/examplesOf";
 import { lineSaid } from "../platform/blueprint/lineSaid";
+import { numberSaid } from "../platform/blueprint/numberSaid";
 import type { StraightLine } from "../platform/blueprint/StraightLine";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { OpenBlueprint } from "../platform/workbench/OpenBlueprint";
@@ -54,5 +55,16 @@ describe("the board of Nights that do not cool, read without opening anything", 
     const years = (given(open, "whole", "table") as { rows: { year: number }[] }).rows.map((row) => row.year);
     expect([line.from, line.to], "from the first whole year to the last, and no further").toEqual([Math.min(...years), Math.max(...years)]);
     expect(painting?.caption).toContain(`, and the straight line fitted from ${line.from} to ${line.to}, ${lineSaid(line, "days")}`);
+  });
+
+  it("says its change each decade with its sign, and in words which way it goes: more such nights each decade, or fewer", async () => {
+    const open = await opened("Nights that do not cool");
+    const perTen = given(open, "trend", "per-ten") as number;
+    const html = card(open, "Each decade").painting?.html ?? "";
+    const figure = numberSaid(perTen, { signed: true });
+    expect(figure, "a sign before it, whichever way it goes").toMatch(/^[+−]/);
+    expect(html).toContain(`<span class="value">${figure}</span><span class="unit"> days a decade</span><p class="way">${perTen > 0 ? "more" : "less"} each decade</p>`);
+    const result = open.evaluation.get(card(open, "Each decade").node);
+    expect(result?.state === "done" && result.said).toBe(`${figure} days a decade, ${perTen > 0 ? "more" : "less"} each decade`);
   });
 });

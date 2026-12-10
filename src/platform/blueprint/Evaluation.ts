@@ -1,4 +1,4 @@
-import type { Literal, Painting } from "./NodeKind";
+import type { Change, Literal, Painting } from "./NodeKind";
 
 /** A node that ran: what it was handed, what it gave, and what it painted. */
 export interface Done {
@@ -9,6 +9,8 @@ export interface Done {
   readonly settled: Readonly<Record<string, Literal>>;
   /** One line on what came out. */
   readonly said: string;
+  /** How the figures it gave that are changes are read, by output, to be handed on with them. */
+  readonly changes?: Readonly<Record<string, Change>>;
   /** What it ran on, to know whether it has to run again. */
   readonly key: readonly unknown[];
 }

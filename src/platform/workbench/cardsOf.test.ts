@@ -114,7 +114,7 @@ describe("a picture a run cannot paint anew", () => {
     if (last?.state !== "done") throw new Error("the number was not worked out");
     const shown = (result: NodeResult) => cardsOf(blueprint(2000), aKit, new Map([...answered, ["readout", result]]))[0];
     const painting = cardsOf(blueprint(2000), aKit, answered)[0]?.painting;
-    expect(painting?.html).toContain(">20<");
+    expect(painting?.html).toContain(">+20<");
     expect(shown({ state: "waiting", path: "/data/x.json", was: last })).toEqual({ node: "readout", title: "Each decade", was: painting, waiting: true });
     expect(shown({ state: "missing", pins: ["value"], was: last })).toEqual({ node: "readout", title: "Each decade", was: painting, problem: "choose where it reads its value from" });
     expect(shown({ state: "failed", inputs: {}, message: "no", key: [], was: last })).toEqual({ node: "readout", title: "Each decade", was: painting, problem: "no" });

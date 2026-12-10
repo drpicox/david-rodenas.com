@@ -175,6 +175,11 @@
   font-size: 1.1rem;
 }
 
+.app .lcars .bp-readout .way {
+  color: var(--lc-orange);
+  font: bold 1.15rem/1.2 var(--lc-font);
+}
+
 .app .lcars .bp-readout .about,
 .app .lcars .bp-caption {
   color: var(--lc-peach);

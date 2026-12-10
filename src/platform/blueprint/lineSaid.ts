@@ -1,3 +1,4 @@
+import { changesAlong } from "./changesAlong";
 import { numberSaid } from "./numberSaid";
 import type { StraightLine } from "./StraightLine";
 
@@ -9,5 +10,5 @@ import type { StraightLine } from "./StraightLine";
  */
 export function lineSaid(line: StraightLine, unit = line.unit): string {
   const counted = unit ? ` ${unit}` : "";
-  return `${numberSaid(line.slope * 10, { signed: true })}${counted} ${line.x === "year" ? "a decade" : `for each ten of ${line.x}`}`;
+  return `${numberSaid(line.slope * 10, { signed: true })}${counted} ${changesAlong(line.x, line.from, line.to)["per-ten"].per}`;
 }

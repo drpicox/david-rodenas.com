@@ -33,6 +33,20 @@ of the rest; where it falls below the bars' floor, as a line through few
 nights a year does at its start, it stops at the axis rather than
 stretching the picture down to nights there cannot be.
 
+The number beside it said 5.65 days, which a reader could not tell from
+fewer. It says now +5.65 days a decade, and under it, in ink, more each
+decade. A number is handed only a figure, so the node a figure comes from
+says how it is read, and the run hands that on along the wire with it: a
+trend says each of its three figures is a change, for a decade, a year,
+or from the first year to the last, and which way it goes is said by when
+(more each decade, more in 2025 than in 2006, more as tm rises, along a
+column that is not the years). A wire, rather than words written on the
+number, because a reader who wires a trend into a number of their own
+should be told as much without writing it; and only along a wire that
+brings the figure as it was given, since one made into another type on
+its way is no longer that figure. A count, a mean or a correlation is no
+change, and is said without a sign, as before.
+
 ### How is this worked out?, under every picture of the board (10 December 2026)
 In the study of the blueprints, the third task asked which node works out
 the change each decade, and every reader, at both benches, was taken to the
