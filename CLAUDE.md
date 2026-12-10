@@ -22,6 +22,15 @@ are deliberately uncommitted, so neither will be in a fresh clone.
 **Nothing goes on a page that is not verified there.** When a figure cannot be
 traced, write the weaker sentence.
 
+**Before committing a change under `content/`, ask the claims reviewer**
+(`.claude/agents/claims-reviewer.md`), handing it the diff and where
+`SOURCES.local.md` is: a subagent that can only read, and says what is not
+traced there, what is on its list of what must never be claimed, what is
+career-facing — which needs David's yes first — and any figure written by
+hand on a page whose figures are generated. The first time an agent edits a
+page, the hook after an edit says so, and where `SOURCES.local.md` is: a
+worktree has none of its own.
+
 ## Commands
 
 - `npm test` — vitest, all of it

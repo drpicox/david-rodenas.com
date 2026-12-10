@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
 /**
@@ -21,6 +21,12 @@ import { basename, dirname, join } from "node:path";
  * in src/features/architecture and tested there: here, only what it reads and
  * writes. Whatever goes wrong, it says nothing at all — a note that cannot be
  * written is no reason to trouble an edit, still less with a stack trace.
+ *
+ * When the file is a page of the site, under content/, the agent is told
+ * instead, once, the rule that outranks the others: nothing goes on a page
+ * that is not verified in SOURCES.local.md, said where that file is, even
+ * from a worktree, where it never is; and to ask the claims reviewer before
+ * committing (contentNoteOf).
  */
 process.on("uncaughtException", () => process.exit(0));
 process.on("unhandledRejection", () => process.exit(0));
@@ -57,32 +63,42 @@ async function testedOf(src, path) {
 
 try {
   const input = JSON.parse(readFileSync(0, "utf8") || "{}");
-  const [{ sourcePathOf }, { rulesNoteOf }, { onceToEachAgent }, { compactionsIn }, { rootOf }, { notesOf }, { jsonOf }, { textOf }, { writeWhole }] = await Promise.all([
+  const [{ sourcePathOf }, { contentNoteOf }, { rulesNoteOf }, { onceToEachAgent }, { compactionsIn }, { rootOf }, { notesOf }, { gitIn }, { jsonOf }, { textOf }, { writeWhole }] = await Promise.all([
     import("../../src/features/architecture/sourcePathOf.ts"),
+    import("../../src/features/architecture/contentNoteOf.ts"),
     import("../../src/features/architecture/rulesNoteOf.ts"),
     import("../../src/features/architecture/onceToEachAgent.ts"),
     import("../../src/features/architecture/compactionsIn.ts"),
     import("./rootOf.mjs"),
     import("./notesOf.mjs"),
+    import("./gitIn.mjs"),
     import("./jsonOf.mjs"),
     import("./textOf.mjs"),
     import("./writeWhole.mjs"),
   ]);
+  // A subagent's hook is handed its session's transcript and not its own, so only the main agent's compactions can be seen.
+  const listener = () => ({ session: input.session_id, agent: input.agent_id, compactions: input.agent_id ? 0 : compactionsIn(textOf(input.transcript_path)) });
+  /** The note said, the first time this agent hears it, and remembered beside what it was told before. */
+  const tell = async (said, key, noteOf) => {
+    const { say, said: remembered } = onceToEachAgent(jsonOf(said), listener(), key);
+    if (!say) return;
+    const note = await noteOf();
+    writeWhole(said, `${JSON.stringify(remembered)}\n`);
+    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: note } }));
+  };
   const root = rootOf(input);
-  const path = root && sourcePathOf(root, input.tool_input?.file_path ?? "", real);
+  const file = input.tool_input?.file_path ?? "";
+  const path = root && sourcePathOf(root, file, real);
   if (path) {
     const { plan, notes, said, failure } = notesOf(root);
     const known = plan.read ? jsonOf(notes)?.[path] : undefined;
     const kind = typeof known === "string" ? "history" : plan.failed ? "failed" : "rules";
-    // A subagent's hook is handed its session's transcript and not its own, so only the main agent's compactions can be seen.
-    const listener = { session: input.session_id, agent: input.agent_id, compactions: input.agent_id ? 0 : compactionsIn(textOf(input.transcript_path)) };
-    const { say, said: remembered } = onceToEachAgent(jsonOf(said), listener, `${kind} ${path}`);
-    if (say) {
-      const why = plan.read ? "new" : plan.failed ? { failed: failure } : "stale";
-      const note = typeof known === "string" ? known : rulesNoteOf(path, await testedOf(join(root, "src"), path), why);
-      writeWhole(said, `${JSON.stringify(remembered)}\n`);
-      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: note } }));
-    }
+    const why = plan.read ? "new" : plan.failed ? { failed: failure } : "stale";
+    await tell(said, `${kind} ${path}`, async () => (typeof known === "string" ? known : rulesNoteOf(path, await testedOf(join(root, "src"), path), why)));
+  } else if (root) {
+    const [repository, said] = gitIn(root)("rev-parse", "--path-format=absolute", "--git-common-dir", "--git-path", "claude-said.json").split("\n");
+    const note = contentNoteOf({ root, repository, file }, { real, exists: existsSync });
+    if (note) await tell(said, "content", () => note);
   }
 } catch {
   // Silent, as above.
