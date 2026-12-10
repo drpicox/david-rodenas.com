@@ -28,13 +28,16 @@ picture.
   every one until you choose; then a picture of it, the season taken out, a
   join with another source standing apart. A click puts it in after the
   node, wired and written, and offers what could come after that. A step
-  that passes the table on, as keeping some of its rows does, goes into the
-  chain: whatever read the node reads it now, a column further on, so the
-  picture and the figure after it change together, and one Undo takes it
-  all back. A picture or a figure of it stands beside the node instead. A
-  node on the way to no picture is drawn dashed, and its foot says it
-  changes no answer: nothing done to it changes one until it is wired on
-  the way to one.
+  that changes nothing yet, as keeping some of the years does until you
+  choose them, goes into the chain: whatever read the node reads it now, a
+  column further on, so that the picture and the figure after it change
+  together when you choose; one Undo takes the step out again, with every
+  wire it took over. One that would change an answer at once, as the ten
+  with the most or the season taken out would, and a picture or a figure
+  of it, stand beside the node instead, where they change nothing that was
+  there. A node on the way to no picture is drawn dashed, and its foot says
+  it changes no answer: nothing done to it changes one until it is wired
+  on the way to one.
 - **Press an output's name** to look at what it gives: a table's first rows,
   and what its columns are. A wire says what it carries when pointed at.
 - **Drag from a pin** to wire it. Let go on another pin to join them, or in

@@ -55,7 +55,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["Drag the port a conduit arrives at", "to lift it: onto another module, or off into nothing, which takes it out."],
   ["Drag a module", "up or down its column to stand it on another row; with Alt, the arrows do it for the one chosen. Its column is the flow's to say. Tidy hands the layout back to the display."],
   ["Feed", "beside an output does the same pad by pad: the module pressed next is fed. Cut, beside an input, takes its conduit out."],
-  ["Next", "offers what could come after the module chosen: a press puts it in after it, wired and written. A step that passes a table on, as keeping some of its rows does, goes into the flow, and whatever read the module reads it; a picture or a statistic is fed beside it."],
+  ["Next", "offers what could come after the module chosen: a press puts it in after it, wired and written. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the flow: whatever read the module reads it, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, is fed beside it."],
   ["Dial", "beside a value puts it on the board; a dial is turned there, or where it is chosen."],
   ["A module ringed in dashes", "changes no answer: what it gives goes to no picture on the board, so nothing done to it changes one until a conduit takes it on the way to one."],
   ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives; Remove, or Delete, takes the one chosen away; Undo, or Ctrl+Z, brings it back."],

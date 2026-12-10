@@ -26,7 +26,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
   const help: readonly (readonly [string, string])[] = [
     [
       `Choose ${node.a}`,
-      `and what could come next is offered under ${canvas.the}, some of its rows kept first: a click puts it in after it. A step that passes a table on, as keeping some of its rows does, goes into the chain, and whatever read the ${node.one} reads it, a column further on; a picture or a statistic stands beside it. Either way it is ${wire.done} and written.`,
+      `and what could come next is offered under ${canvas.the}, some of its rows kept first: a click puts it in after it. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the chain: whatever read the ${node.one} reads it, a column further on, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, stands beside it. Either way it is ${wire.done} and written.`,
     ],
     [`Press ${output.a}'s name`, "to look at what it gives: a table's first rows, and what its columns are."],
     [`Drag from ${pin.a}`, `to ${wire.verb} it: let go on another ${pin.one}, or in empty space to choose what comes next.`],

@@ -141,21 +141,24 @@ const givenBy = (open: OpenBlueprint, id: string, pin: string) => {
  * the last.
  */
 describe("a filter put in after a table of the page of blueprints, worked on with the site's own data", () => {
-  it("is read by the chart and the trend that read the table, which then agree on the years it keeps, the figure moving with them; in one step, which one Undo takes back whole", async () => {
+  it("is read by the chart and the trend that read the table, changing nothing until a year is chosen on it; then they agree on the years it keeps, the figure moving with them; and Undo takes back the year, then the filter with every wire it took over", async () => {
     const open = opened("One season, year by year");
     await settle();
     const before = { blueprint: open.now, years: yearsReadBy(open, "lines"), decade: givenBy(open, "trend", "per-ten") };
     expect([before.years[0], yearsReadBy(open, "trend")]).toEqual([2007, before.years]);
-    const offer = open.nextFor("years")[0]!;
-    expect(open.follow("years", { ...offer, values: { ...offer.values, value: "2015" } })).toEqual({ added: "keep", readers: ["lines", "trend"] });
+    expect(open.follow("years", open.nextFor("years")[0]!)).toEqual({ added: "keep", readers: ["lines", "trend"] });
+    await settle();
+    expect([yearsReadBy(open, "lines"), givenBy(open, "trend", "per-ten")], "every year, until one is chosen").toEqual([before.years, before.decade]);
+    open.write("keep", "value", "2015", true);
     await settle();
     const years = yearsReadBy(open, "lines");
     expect([years[0], years.at(-1), yearsReadBy(open, "trend")]).toEqual([2015, before.years.at(-1), years]);
     expect([givenBy(open, "trend", "per-ten") !== before.decade, open.evaluation.get("readout")?.state]).toEqual([true, "done"]);
     expect(open.evaluation.get("readout")?.state === "done" && (open.evaluation.get("readout") as { inputs: Record<string, unknown> }).inputs["value"]).toBe(givenBy(open, "trend", "per-ten"));
     open.undo();
-    expect([open.now, open.canUndo]).toEqual([before.blueprint, false]);
     await settle();
-    expect([yearsReadBy(open, "lines"), givenBy(open, "trend", "per-ten")]).toEqual([before.years, before.decade]);
+    expect([yearsReadBy(open, "lines"), givenBy(open, "trend", "per-ten")], "the year taken back").toEqual([before.years, before.decade]);
+    open.undo();
+    expect([open.now, open.canUndo]).toEqual([before.blueprint, false]);
   });
 });

@@ -712,7 +712,7 @@ describe("a blueprint worked on in the page", () => {
     /** Each node of the blueprint kept as text, by what feeds its table. */
     const readFrom = (text: string | null | undefined) => [...(text ?? "").matchAll(/^(\w+)\b.*?\btable: (\w+)/gm)].map(([, id, from]) => `${id} ← ${from}`);
 
-    it("goes into the chain from the row of what comes next, where it passes on what it follows: what read it reads the step, which stands between them, the line says so, and one Undo takes it all back", async () => {
+    it("goes into the chain from the row of what comes next, where it changes nothing yet: what read it reads the step, which stands between them, the line says so, and one Undo takes it all back", async () => {
       const { element, kept } = bench(READ_TWICE);
       await settle();
       chooseNode(element, "n");

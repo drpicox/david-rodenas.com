@@ -1,16 +1,17 @@
 import type { Blueprint, PinRef, PlacedNode } from "../blueprint/Blueprint";
 import { type Dial, dialsOf } from "../blueprint/dialsOf";
-import type { Evaluation } from "../blueprint/Evaluation";
+import type { Evaluation, NodeResult } from "../blueprint/Evaluation";
 import { evaluateBlueprint } from "../blueprint/evaluateBlueprint";
 import type { Example } from "../blueprint/examplesOf";
 import { freshId } from "../blueprint/freshId";
 import type { Literal, NodeKind } from "../blueprint/NodeKind";
 import { parseBlueprint } from "../blueprint/parseBlueprint";
-import { passesOn } from "../blueprint/passesOn";
 import { printBlueprint } from "../blueprint/printBlueprint";
 import { type Resolved, resolvedEditor } from "../blueprint/resolvedEditor";
 import { sameBlueprint } from "../blueprint/sameBlueprint";
+import { sameTable } from "../blueprint/sameTable";
 import { type Suggestion, suggestionsFor } from "../blueprint/suggestionsFor";
+import type { Table } from "../blueprint/Table";
 import { tidyBlueprint } from "../blueprint/tidyBlueprint";
 import { withDial } from "../blueprint/withDial";
 import { withNode } from "../blueprint/withNode";
@@ -59,6 +60,15 @@ export interface Put {
 export type StepPlaced = (blueprint: Blueprint, step: { readonly id: string; readonly feeds: readonly PinRef[]; readonly into: string; readonly readers: readonly string[] }) => Blueprint;
 
 const UNPLACED: StepPlaced = (blueprint) => blueprint;
+
+/** An output wired into a step put in, and the input of the step it goes into. */
+interface Feed {
+  readonly from: PinRef;
+  readonly into: string;
+}
+
+/** The node a step put in is run after, on its own, handing it what it would be handed: named as no node of a blueprint can be. */
+const HANDED = "\u0000handed";
 
 /** What a bench keeps of the blueprint open, and beside it. */
 export interface Keeping {
@@ -324,9 +334,9 @@ export class OpenBlueprint {
 
   /**
    * A next step taken after a node, written as offered: into the chain where
-   * it passes on what it follows, beside it otherwise (`put`), standing where
-   * the bench puts it. What it is called, to be chosen in turn, and what
-   * reads it now; nothing, for an offer that no longer fits the node.
+   * it changes nothing yet, beside it otherwise (`put`), standing where the
+   * bench puts it. What it is called, to be chosen in turn, and what reads it
+   * now; nothing, for an offer that no longer fits the node.
    */
   follow(id: string, offer: Suggestion, placed: StepPlaced = UNPLACED): Put | null {
     const node: PlacedNode = { id: freshId(this.history.now, offer.kind), kind: offer.kind, x: 0, y: 0, values: offer.values };
@@ -336,9 +346,9 @@ export class OpenBlueprint {
   /**
    * A node of a kind put after another, as ＋ Node does with one node chosen:
    * wired from the first of its outputs the kind takes, into the chain where
-   * it passes on what it is given, beside it otherwise, and standing where
-   * the bench puts it. Nothing, where the kind takes nothing the node gives,
-   * and nothing is done: the bench adds it on its own.
+   * it changes nothing yet, beside it otherwise, and standing where the bench
+   * puts it. Nothing, where the kind takes nothing the node gives, and
+   * nothing is done: the bench adds it on its own.
    */
   putAfter(id: string, kind: string, placed: StepPlaced = UNPLACED): Put | null {
     const now = this.history.now;
@@ -399,38 +409,81 @@ export class OpenBlueprint {
   /**
    * A step put in after an output, as one edit, which one Undo takes back
    * whole. Into the chain (`withStepAfter`) — whatever read the output reads
-   * the step — where it passes on what it is given: run on it, it gives a
-   * table with every column of it, some of the rows kept, in another order,
-   * or with more columns beside them, as a filter, a sort or a join does, so
-   * that every picture and figure after it can still read it. Beside the
-   * output otherwise, wired from it alone: a picture, a statistic, a table
-   * made of the rows, a row a year of a row a month, which would leave a
-   * picture after it asking for a column there is no longer, or a step that
-   * cannot run yet, which would hold back every answer after it. Nothing put,
-   * where none of its inputs takes what the output gives.
+   * the step — where, put in as it is, it changes nothing yet: run on what
+   * the output gives, it gives that back as it was, as a filter does that
+   * keeps every row until a value is chosen on it, so that the picture and
+   * the figure after it move together then, and only then. Beside the output
+   * otherwise, wired from it alone: a picture, a statistic, a table made of
+   * the rows, a row a year of a row a month, the ten with the most, the files
+   * gathered into boxes, a table joined to another — which would move, or
+   * stop, an answer the reader did not move, and say nothing of it — and a
+   * step that cannot run yet, which would hold back every answer after it.
+   * Nothing put, where it takes nothing the output gives.
    */
   private put(node: PlacedNode, after: PinRef, into: string | undefined, placed: StepPlaced, also?: Suggestion["also"]): Put | null {
     const now = this.history.now;
     const spliced = withStepAfter(now, this.setting.kit, after, node, into);
     const input = spliced?.blueprint.wires.find((wire) => wire.to.node === node.id)?.to.pin;
     if (!spliced || input === undefined) return null;
-    const joined = (blueprint: Blueprint) => (also ? withWire(blueprint, { from: also.from, to: { node: node.id, pin: also.into } }) : blueprint);
-    const chained = spliced.readers.length > 0 && this.passedOn(joined(spliced.blueprint), node.id, after);
+    const feeds: Feed[] = [{ from: after, into: input }, ...(also ? [{ from: also.from, into: also.into }] : [])];
+    const out = spliced.blueprint.wires.find((wire) => wire.from.node === node.id)?.from.pin;
+    const chained = spliced.readers.length > 0 && out !== undefined && this.changesNothing(node, feeds, out);
     const readers = chained ? spliced.readers : [];
-    const blueprint = joined(chained ? spliced.blueprint : withWire(withNode(now, node), { from: after, to: { node: node.id, pin: input } }));
-    this.edit(placed(blueprint, { id: node.id, feeds: [after, ...(also ? [also.from] : [])], into: input, readers }));
+    const blueprint = chained ? spliced.blueprint : withWire(withNode(now, node), { from: after, to: { node: node.id, pin: input } });
+    const joined = also ? withWire(blueprint, { from: also.from, to: { node: node.id, pin: also.into } }) : blueprint;
+    this.edit(placed(joined, { id: node.id, feeds: feeds.map((feed) => feed.from), into: input, readers }));
     return { added: node.id, readers };
   }
 
-  /** Whether a step put in after an output, run here on what the output gives, in a run that is then let go, passes it on. */
-  private passedOn(blueprint: Blueprint, step: string, after: PinRef): boolean {
+  /**
+   * Whether a step, run once on its own on what it would be handed, gives
+   * back what the output it follows gave, as it was, read as a table: cell
+   * for cell, under the same columns. A step of anything that is no table
+   * and becomes none is never said to.
+   */
+  private changesNothing(node: PlacedNode, feeds: readonly Feed[], out: string): boolean {
+    const handed = feeds.map((feed) => this.lastGiven(feed.from));
+    const ran = handed.includes(undefined) ? undefined : this.ranAlone(node, feeds, handed);
+    const asTable = this.asTable(feeds[0]!.from);
+    return ran?.state === "done" && asTable !== undefined && sameTable(asTable(handed[0]), asTable(ran.outputs[out]));
+  }
+
+  /** How what an output gives is read as a table: a table as it is, a graph as the table of its files; anything else, not at all. */
+  private asTable(output: PinRef): ((value: unknown) => Table) | undefined {
+    const type = this.typeOf(output);
+    const becomes = type === "table" ? (value: unknown) => value : this.setting.kit.types.get(type ?? "")?.becomes?.["table"];
+    return becomes && ((value) => becomes(value) as Table);
+  }
+
+  /** What an output gave the last time its node answered: in the last run, or, where the node cannot answer anew, a station's file on its way, what it kept. */
+  private lastGiven(from: PinRef): unknown {
+    const result = this.evaluation.get(from.node);
+    const last = result?.state === "done" ? result : result?.state === "unknown" ? undefined : result?.was;
+    return last?.outputs[from.pin];
+  }
+
+  /** The type an output gives, as the kind of its node says. */
+  private typeOf(output: PinRef): string | undefined {
+    const { kit } = this.setting;
+    return kit.kinds.get(this.history.now.nodes.find((each) => each.id === output.node)?.kind ?? "")?.outputs.find((pin) => pin.name === output.pin)?.type;
+  }
+
+  /**
+   * A node run once on its own, in a run that is then let go, handed what is
+   * given here for each output wired into it, through a node that only hands
+   * it on: so that what a step put in does is known at once, run on what was
+   * last given, however long a file on its way takes to come, and nothing
+   * else runs for it.
+   */
+  private ranAlone(node: PlacedNode, feeds: readonly Feed[], handed: readonly unknown[]): NodeResult | undefined {
     const { kit, files } = this.setting;
-    const ran = evaluateBlueprint(blueprint, kit, { read: files.read }, this.evaluation);
-    const [given, gives] = [ran.get(after.node), ran.get(step)];
-    const out = blueprint.wires.find((wire) => wire.from.node === step)?.from.pin;
-    const type = kit.kinds.get(blueprint.nodes.find((each) => each.id === after.node)?.kind ?? "")?.outputs.find((pin) => pin.name === after.pin)?.type;
-    if (given?.state !== "done" || gives?.state !== "done" || out === undefined || type === undefined) return false;
-    return passesOn(type, given.outputs[after.pin], gives.outputs[out]);
+    const pins = feeds.map((feed, at) => ({ name: String(at), label: "", type: this.typeOf(feed.from) ?? "" }));
+    const hands: NodeKind = { name: HANDED, title: "", role: "source", shelf: "", summary: "", inputs: [], outputs: pins, run: () => ({ outputs: Object.fromEntries(handed.map((value, at) => [String(at), value])) }) };
+    const alone: Blueprint = {
+      nodes: [{ id: HANDED, kind: HANDED, x: 0, y: 0, values: {} }, node],
+      wires: feeds.map((feed, at) => ({ from: { node: HANDED, pin: String(at) }, to: { node: node.id, pin: feed.into } })),
+    };
+    return evaluateBlueprint(alone, { kinds: new Map(kit.kinds).set(HANDED, hands), types: kit.types }, { read: files.read }).get(node.id);
   }
 
   /**

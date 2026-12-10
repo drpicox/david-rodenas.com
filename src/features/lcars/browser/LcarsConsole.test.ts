@@ -195,7 +195,7 @@ describe("a blueprint on the display of a starship", () => {
   });
 
   /** The fourth task of the study of the blueprints, at the display as at the canvas: a filter added after a table it read stood apart, and the answers stayed as they were. */
-  it("puts what Next offers into the flow where it passes on what it follows: what read the module reads it, said, and one Undo takes it all back", async () => {
+  it("puts what Next offers into the flow where it changes nothing yet: what read the module reads it, said, and one Undo takes it all back", async () => {
     const { element, module, kept, status, key } = display("n = nights\nbars table: n\ntrend table: n y: nights");
     await settle();
     module("n")?.click();

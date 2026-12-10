@@ -6,6 +6,7 @@ import type { Example } from "../blueprint/examplesOf";
 import { kitOf } from "../blueprint/kitOf";
 import type { NodeKind } from "../blueprint/NodeKind";
 import { Pending } from "../blueprint/Pending";
+import type { Suggestion } from "../blueprint/suggestionsFor";
 import { withWire } from "../blueprint/withWire";
 import type { BenchSetting } from "../plugin/Bench";
 import { OpenBlueprint } from "./OpenBlueprint";
@@ -436,7 +437,7 @@ describe("a blueprint open at a bench", () => {
    */
   describe("a step put in after a node", () => {
     const READ_TWICE = 'n = nights\nbars "Nights a year" table: n\ntrend table: n y: nights\nreadout value: trend.per-ten';
-    const KEEP = { label: "Keep some years…", kind: "keep", from: "table", into: "table", values: { column: "year", is: "at-least", value: "2002" } };
+    const KEEP = { label: "Keep some years…", kind: "keep", from: "table", into: "table", values: { column: "year", is: "at-least", value: "2000" } };
     const wiresOf = (open: OpenBlueprint) => open.now.wires.map(({ from, to }) => `${from.node}.${from.pin} → ${to.node}.${to.pin}`);
     const ran = async (text: string) => {
       const made = opened(text);
@@ -445,22 +446,55 @@ describe("a blueprint open at a bench", () => {
       return made;
     };
 
-    it("goes into the chain where it passes on what it follows, a table with every column of it: what read the table reads the step, in one step, which one Undo takes back whole", async () => {
+    it("goes into the chain where, put in as it is offered, it gives back what it follows as it was, a filter keeping every year until one is chosen: what read the table reads the step, in one step, which one Undo takes back whole", async () => {
       const { open } = await ran(READ_TWICE);
       const before = open.now;
       expect(open.follow("n", KEEP)).toEqual({ added: "keep", readers: ["bars", "trend"] });
       expect(wiresOf(open)).toEqual(["keep.table → bars.table", "keep.table → trend.table", "trend.per-ten → readout.value", "n.table → keep.table"]);
+      open.undo();
+      expect([open.now, open.canUndo]).toEqual([before, false]);
+    });
+
+    it("moves the picture and the figure after it together once a value is chosen on it, where they read it", async () => {
+      const { open } = await ran(READ_TWICE);
+      open.follow("n", KEEP);
       await settle();
       const nightsOf = (id: string) => {
         const result = open.evaluation.get(id);
         return result?.state === "done" ? (result.inputs["table"] as { rows: readonly { year: number }[] }).rows.map((row) => row.year) : [];
       };
+      expect([nightsOf("bars"), nightsOf("trend")], "every year, until one is chosen").toEqual([
+        [2000, 2001, 2002, 2003, 2004],
+        [2000, 2001, 2002, 2003, 2004],
+      ]);
+      open.write("keep", "value", "2002", true);
+      await settle();
       expect([nightsOf("bars"), nightsOf("trend")], "the picture and the trend read the years kept, and agree").toEqual([
         [2002, 2003, 2004],
         [2002, 2003, 2004],
       ]);
-      open.undo();
-      expect([open.now, open.canUndo]).toEqual([before, false]);
+    });
+
+    /**
+     * What the review of the step that goes into the chain found: put in
+     * where it changed what it was given, the ten with the most nights made
+     * the trend after it one of ten scattered years, the files gathered into
+     * boxes left the picture after them asking for a file, and a table joined
+     * to another lost a correlation its rows; and nothing said so.
+     */
+    it("is set beside what it follows where, put in as it is offered, it would change at once what read it — some rows left out, the most first, a table joined to another — so that no answer moves, or stops, that the reader did not move", async () => {
+      const changing: readonly Suggestion[] = [
+        { ...KEEP, label: "Keep some years from 2002", values: { ...KEEP.values, value: "2002" } },
+        { label: "The ten with the most nights", kind: "top", from: "table", into: "table", values: { by: "nights", count: 10 } },
+        { label: "Join with Nights", kind: "join", from: "table", into: "left", values: {}, also: { from: { node: "m", pin: "table" }, into: "right" } },
+      ];
+      for (const offer of changing) {
+        const { open } = await ran(`${READ_TWICE}\nm = nights from: 2001`);
+        const wires = open.now.wires;
+        const put = open.follow("n", offer);
+        expect(put?.readers, offer.label).toEqual([]);
+        expect(open.now.wires.slice(0, wires.length), offer.label).toEqual(wires);
+      }
     });
 
     it("is set beside what it follows where it makes something else of it, a picture, a statistic, a table made of its rows, or cannot run yet: wired from it, and nothing that read it moved", async () => {
@@ -479,29 +513,43 @@ describe("a blueprint open at a bench", () => {
       }
     });
 
-    it("joins what a join sets beside it, wherever it goes", async () => {
+    it("joins what a join sets beside it, wherever it goes, and stands it after both", async () => {
       const { open } = await ran(`${READ_TWICE}\nm = nights from: 2001`);
       const join = { label: "Join with Nights", kind: "join", from: "table", into: "left", values: {}, also: { from: { node: "m", pin: "table" }, into: "right" } };
-      expect(open.follow("n", join)?.readers).toEqual(["bars", "trend"]);
+      const handed: unknown[] = [];
+      open.follow("n", join, (blueprint, step) => {
+        handed.push(step);
+        return blueprint;
+      });
       expect(wiresOf(open).filter((wire) => wire.endsWith("join.left") || wire.endsWith("join.right"))).toEqual(["n.table → join.left", "m.table → join.right"]);
+      expect(handed).toEqual([{ id: "join", feeds: [{ node: "n", pin: "table" }, { node: "m", pin: "table" }], into: "left", readers: [] }]);
     });
 
     it("stands where the bench puts it, which is handed what it follows, the input it goes into and what reads it now, and may move what else it has to", async () => {
-      const { open } = await ran(`${READ_TWICE}\nm = nights from: 2001`);
+      const { open } = await ran(READ_TWICE);
       const barsAt = () => open.now.nodes.find((node) => node.id === "bars")?.x;
       const stood = barsAt();
       const handed: unknown[] = [];
-      open.follow("n", { label: "Join with Nights", kind: "join", from: "table", into: "left", values: {}, also: { from: { node: "m", pin: "table" }, into: "right" } }, (blueprint, step) => {
+      open.follow("n", KEEP, (blueprint, step) => {
         handed.push(step);
         return { ...blueprint, nodes: blueprint.nodes.map((node) => (node.id === step.id ? { ...node, x: 316 } : node.id === "bars" ? { ...node, x: 5000 } : node)) };
       });
-      expect(handed).toEqual([{ id: "join", feeds: [{ node: "n", pin: "table" }, { node: "m", pin: "table" }], into: "left", readers: ["bars", "trend"] }]);
-      expect([open.now.nodes.find((node) => node.id === "join")?.x, barsAt()]).toEqual([316, 5000]);
+      expect(handed).toEqual([{ id: "keep", feeds: [{ node: "n", pin: "table" }], into: "table", readers: ["bars", "trend"] }]);
+      expect([open.now.nodes.find((node) => node.id === "keep")?.x, barsAt()]).toEqual([316, 5000]);
       open.undo();
       expect(barsAt(), "what moved to make room, taken back with it").toBe(stood);
     });
 
-    it("puts a node of any kind after a node, as ＋ Node does with one chosen: wired from the first of its outputs the kind takes, into the chain where it passes that on; nothing, where the kind takes nothing the node gives", async () => {
+    it("is set beside what it follows where that is no table, nor becomes one, though it gives back what it was given: whether a step changes nothing is told of the tables a picture or a figure reads", async () => {
+      const same: NodeKind = { name: "same", title: "The same", role: "step", shelf: "Test", summary: "a number as it is", inputs: [{ name: "value", label: "value", type: "number" }], outputs: [{ name: "value", label: "value", type: "number" }], run: ({ value }) => ({ outputs: { value } }) };
+      const { open } = opened(READ_TWICE, { kit: kitOf([...aKit.kinds.values(), same], [...aKit.types.values()]) });
+      open.wake();
+      await settle();
+      expect(open.putAfter("trend", "same")).toEqual({ added: "same", readers: [] });
+      expect(wiresOf(open)).toContain("trend.per-ten → readout.value");
+    });
+
+    it("puts a node of any kind after a node, as ＋ Node does with one chosen: wired from the first of its outputs the kind takes, into the chain where it changes nothing yet; nothing, where the kind takes nothing the node gives", async () => {
       const { open } = await ran(READ_TWICE);
       expect(open.putAfter("n", "keep")).toEqual({ added: "keep", readers: ["bars", "trend"] });
       expect(open.now.nodes.at(-1)).toMatchObject({ kind: "keep", values: {} });
@@ -510,6 +558,45 @@ describe("a blueprint open at a bench", () => {
       const edits = open.now;
       expect([open.putAfter("bars", "keep"), open.putAfter("n", "nights"), open.putAfter("gone", "keep")]).toEqual([null, null, null]);
       expect(open.now, "nothing put, nothing done").toBe(edits);
+    });
+
+    /**
+     * What the review of the step that goes into the chain found on a slow
+     * line: the station turned, and a filter put in before its file came was
+     * set beside, where a moment later it would have gone into the chain.
+     */
+    it("is judged, while what it follows waits for a file, on what that last gave: put in, what read it reads the step once the file comes; and set beside where it has never given anything", async () => {
+      const here = new Set(["/data/far-2000.json"]);
+      let arrived = () => {};
+      const nights = aKit.kinds.get("nights") as NodeKind;
+      const far: NodeKind = { ...nights, name: "far", run: (inputs, context) => (context.read(`/data/far-${inputs["from"]}.json`), nights.run(inputs, context)) };
+      const kit = kitOf([...aKit.kinds.values(), far], [...aKit.types.values()]);
+      const files = {
+        read: (path: string) => {
+          if (!here.has(path)) throw new Pending(path);
+          return "";
+        },
+        listen: (listener: () => void) => {
+          arrived = listener;
+          return () => {};
+        },
+      };
+      const { open } = opened("f = far\nbars table: f\ntrend table: f y: nights", { kit, files });
+      open.wake();
+      await settle();
+      open.write("f", "from", 2010, true);
+      await settle();
+      expect(open.evaluation.get("f")?.state).toBe("waiting");
+      expect(open.putAfter("f", "keep")).toEqual({ added: "keep", readers: ["bars", "trend"] });
+      here.add("/data/far-2010.json");
+      arrived();
+      await settle();
+      const bars = open.evaluation.get("bars");
+      expect(bars?.state === "done" && (bars.inputs["table"] as { rows: readonly { year: number }[] }).rows.map((row) => row.year)).toEqual([2010, 2011, 2012, 2013, 2014]);
+      const never = opened("f = far from: 1999\nbars table: f", { kit, files }).open;
+      never.wake();
+      await settle();
+      expect(never.putAfter("f", "keep")).toEqual({ added: "keep", readers: [] });
     });
   });
 

@@ -25,14 +25,28 @@ whole: the filter, and every wire it took over.
 Into the chain, or beside: the kinds say what they take and give, so a step
 that takes a table and gives a table could go in by type alone, but a group
 of the months by year, put in before a picture of the months, would leave it
-asking for a column there is no longer. So the step is run once on what the
-node gives, in a run that is then let go, and goes in only where it passes
-that on: a table with every column of it, some of the rows kept, in another
-order, or with columns beside them — a filter, a sort, a formula, a join.
-Otherwise, and for a picture or a statistic, it is set beside the node, as
-every step was before. A step that cannot run yet, a formula with nothing
-written in it, stays beside too: put in the chain, it would hold back every
-answer after it until it was written.
+asking for a column there is no longer. The review of this step found more,
+on the page's own blueprints, where it first went in wherever it kept every
+column: the ten with the most NO2, put in before the join of Patterns of heat
+and NO2, left a correlation with no row to go through and moved three others
+without a word; the ten with the most nights made the trend of One season one
+of ten scattered years, still said to be fitted through the years; the files
+gathered into boxes left the picture of the files asking for a file. So a
+step goes in only where it changes nothing yet: run once on its own, on what
+the node last gave, in a run that is then let go, it has to give that back
+as it was, every row and every column, in the same order (`sameTable`; a
+graph, as the table of its files) — as a filter does that keeps every row
+until a value is chosen on it, which is what the row of what comes next
+offers first. The picture and the figure after it then move together when
+the value is chosen, and nothing moves, or stops, that the reader did not
+move. Anything else — a picture, a statistic, a table made of the rows, the
+ten with the most, the season taken out, a join, which brings columns of
+its own, a step that cannot run yet — is set beside the node, as every step
+was before, and drawn dashed until it is wired on the way to an answer. It
+is judged on what the node last gave, not only on what it gives now: a
+station turned, whose file is still on its way, has nothing to give yet,
+and a filter put in then would be set beside where a moment later it would
+have gone in.
 
 Where it stands: on the canvas, whatever stands to the right of the node
 moves a column further on, as far as the step needs and no further, and the

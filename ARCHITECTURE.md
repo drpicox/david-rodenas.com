@@ -379,11 +379,13 @@ until a value is chosen — since that is what a reader looks for first; and
 it takes none of the eight places of what else is offered. What is taken
 there, or from the menu with one node chosen, is put in after that node
 (`OpenBlueprint.follow`, `putAfter`), at either bench, as one step: into the
-chain (`withStepAfter`), whatever read the node reading it, where run once on
-what the node gives it passes that on, a table with every column of it
-(`passesOn`) — a filter, a sort, a join; beside the node otherwise, a
-picture, a statistic, a table grouped into other rows, a step that cannot
-run yet, so that nothing that worked stops. Taken out again (`withoutStep`),
+chain (`withStepAfter`), whatever read the node reading it, where it changes
+nothing yet — run once on its own, on what the node last gave, it gives that
+back as it was (`sameTable`; a graph, as the table of its files), as a filter
+keeping every row does until a value is chosen on it; beside the node
+otherwise, a picture, a statistic, a table grouped into other rows, the ten
+with the most, a join, a step that cannot run yet, so that no answer moves,
+or stops, that the reader did not move. Taken out again (`withoutStep`),
 what read it reads what fed it. The canvas makes room for it as it puts it
 in (`placedAfter`): whatever stands to the right of the node moves a column
 further on, as far as the step needs and no further, and the step stands in
