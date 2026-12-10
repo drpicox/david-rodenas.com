@@ -202,7 +202,15 @@ read a join, two tables, is left with nothing, since which of the two it
 would read is a guess, and a picture of the weather beside the NO2 handed
 the weather alone would ask for a column it no longer has under a wire no
 hand drew. A node that stood in no chain, a
-source or a picture, goes with its wires, as before. What stood to its right
+source or a picture, goes with its wires, as before. A dial that turned
+nothing but what is taken out goes with it, in the same step, and the line
+names it: Only one season taken out: Only the months measured whole now
+reads Weather by month; Season, which turned nothing else, went with it.
+The review of Delete found the Season dial left on the board over a chart of
+every month, saying summer, and Changed at least left over every file: a
+dial that turns nothing is a sign that says what is no longer so. A dial
+that turns something else too stays; one chosen with what goes is taken out
+as anything chosen is. What stood to its right
 stays where it stood, rather than moving back a column, since a hand may
 have placed it since: Tidy lays the canvas out again, and Undo puts back
 both the node and the wires.

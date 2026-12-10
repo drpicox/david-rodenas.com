@@ -170,7 +170,7 @@ describe("a filter put in after a table of the page of blueprints, worked on wit
     open.write("keep", "value", "2015", true);
     await settle();
     expect([yearsReadBy(open, "lines")[0], givenBy(open, "trend", "per-ten") !== before.decade]).toEqual([2015, true]);
-    expect(open.takeOut(["keep"])).toEqual([{ from: "years", readers: ["lines", "trend"] }]);
+    expect(open.takeOut(["keep"])).toEqual({ joined: [{ from: "years", readers: ["lines", "trend"] }], dials: [] });
     await settle();
     expect([yearsReadBy(open, "lines"), yearsReadBy(open, "trend"), givenBy(open, "trend", "per-ten"), open.evaluation.get("readout")?.state]).toEqual([before.years, before.years, before.decade, "done"]);
   });

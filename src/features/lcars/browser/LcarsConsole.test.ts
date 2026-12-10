@@ -276,11 +276,11 @@ describe("a blueprint on the display of a starship", () => {
     expect(modules()).toEqual(["place", "n", "bars"]);
     module("n")?.click();
     press(module("n")!, "Delete");
-    expect(modules()).toEqual(["place", "bars"]);
+    expect(modules(), "the dial that turned it, and nothing else, gone with it").toEqual(["bars"]);
     press(element, "z", { ctrlKey: true });
     expect(modules()).toEqual(["place", "n", "bars"]);
     key("redo").click();
-    expect(modules()).toEqual(["place", "bars"]);
+    expect(modules()).toEqual(["bars"]);
   });
 
   it("takes back, at one press of Undo, a year typed into a field of the module asked and the field left; or with Ctrl+Z in the field itself, which keeps the keyboard and shows what it held", async () => {
@@ -322,7 +322,31 @@ describe("a blueprint on the display of a starship", () => {
     expect(status(), "a module that stood in no flow, taken away with its conduits").toBe("Taken out, with its conduits. Undo brings it back.");
     expect(kept.at(-1)).toBe('keep = keep\nbars "Nights a year" table: keep\ntrend table: keep y: nights');
     key("help").click();
-    expect(element.querySelector(".lc-help")?.textContent, "and the help says so").toContain("Remove, or Delete, takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it;");
+    expect(element.querySelector(".lc-help")?.textContent, "and the help says so").toContain("Remove, or Delete, takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it;");
+  });
+
+  /** What the review of Delete found at the display as on the canvas: the filter of the season taken out, SEASON stayed on the board, turning nothing. */
+  it("takes out with a module, in the same step, a dial that turned nothing else, which the board then no longer shows, as the line says; Undo brings both back", async () => {
+    const { element, module, modules, key, status } = display('from = dial "From" value: 2002\nn = nights\nkeep table: n column: year is: at-least value: from\nbars "Nights a year" table: keep');
+    await settle();
+    const dials = () => [...element.querySelectorAll(".wb-board .wb-dial-name")].map((name) => name.textContent);
+    expect(dials()).toEqual(["From"]);
+    module("keep")?.click();
+    (element.querySelector(".lc-remove") as HTMLButtonElement).click();
+    expect([modules(), status()]).toEqual([["n", "bars"], "Keep rows: taken out; Nights a year now reads Nights; From, which turned nothing else, went with it. Undo brings them back."]);
+    await settle();
+    expect(dials()).toEqual([]);
+    key("undo").click();
+    await settle();
+    expect([modules(), dials()]).toEqual([["from", "n", "keep", "bars"], ["From"]]);
+    module("n")?.click();
+    press(module("n")!, "Delete");
+    expect(status(), "a module that stood in no flow, taken away with its conduits").toBe("Taken out, with its conduits. Undo brings it back.");
+    const away = display('place = dial "Station" value: X4\nn = nights place: place\nbars table: n');
+    await settle();
+    away.module("n")?.click();
+    press(away.module("n")!, "Delete");
+    expect(away.status()).toBe("Taken out, with its conduits, and Station, which turned nothing else. Undo brings them back.");
   });
 
   it("keeps the keyboard on the display when the module it is on is taken away with Delete, so what is typed next is still the display's", async () => {

@@ -62,6 +62,19 @@ describe("what the workbench says", () => {
     expect(workbenchSaid.in(BOXES).takenOut(["Keep rows", "Sort rows"], [{ from: "Nights", readers: ["Bars"] }])).toBe("2 boxes taken out: Bars now reads Nights. Undo brings them back.");
   });
 
+  it("of what was taken out, or away, with the dials that turned nothing else, which went with it: each named", () => {
+    expect(workbenchSaid.takenOut(["Only one season"], [{ from: "Weather by month", readers: ["Only the months measured whole"] }], ["Season"])).toBe(
+      "Only one season taken out: Only the months measured whole now reads Weather by month; Season, which turned nothing else, went with it. Undo brings them back.",
+    );
+    expect(workbenchSaid.takenOut(["Keep rows", "Sort rows"], [{ from: "Nights", readers: ["Bars"] }], ["From", "To"])).toBe("2 nodes taken out: Bars now reads Nights; From and To, which turned nothing else, went with them. Undo brings them back.");
+    expect(workbenchSaid.takenAway(["Weather days"], ["Station", "Kind of day"])).toBe("Weather days taken away, with its wires, and Station and Kind of day, which turned nothing else. Undo brings them back.");
+    expect(workbenchSaid.takenAway(["Nights", "Bars"], ["From"])).toBe("2 nodes taken away, with their wires, and From, which turned nothing else. Undo brings them back.");
+    expect(workbenchSaid.in(BOXES).takenOut(["Only one season"], [{ from: "Weather by month", readers: ["Only the months measured whole"] }], ["Season"])).toBe(
+      "Only one season taken out: Only the months measured whole now reads Weather by month; Season, which set nothing else, went with it. Undo brings them back.",
+    );
+    expect(workbenchSaid.in(BOXES).takenAway(["Weather days"], ["Station"])).toBe("Weather days taken away, with its connections, and Station, which set nothing else. Undo brings them back.");
+  });
+
   it("of a wire made or refused: between what, or why not", () => {
     expect(workbenchSaid.wired("table of Nights", "table of Bars")).toBe("Wired: table of Nights into table of Bars.");
     expect(workbenchSaid.notWired("a table cannot go into value, which takes a number")).toBe("Not wired: a table cannot go into value, which takes a number.");
@@ -90,8 +103,9 @@ describe("what the workbench says", () => {
     expect(help.get("Undo, or Ctrl+Z,")).toMatch(/Ctrl\+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste;/);
   });
 
-  it("in its help, that Delete takes what is chosen out of the chain it stood in, joined again", () => {
-    expect(new Map<string, string>(workbenchSaid.help).get("Shift and drag")).toMatch(/Delete takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it\./);
+  it("in its help, that Delete takes what is chosen out of the chain it stood in, joined again, and with it a dial that turned nothing else", () => {
+    expect(new Map<string, string>(workbenchSaid.help).get("Shift and drag")).toMatch(/Delete takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it\./);
+    expect(new Map<string, string>(workbenchSaid.in(BOXES).help).get("Shift and drag")).toMatch(/whatever read it reads what fed it, and a setting that set nothing else goes with it\./);
   });
 
   it("of a ＋ on a wire: what it puts in where, in the canvas's words and in others; and of a wire chosen, that ＋ on it puts a node in after what it carries", () => {

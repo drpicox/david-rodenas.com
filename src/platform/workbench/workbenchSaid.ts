@@ -40,7 +40,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     ],
     ["Double-click, or the space bar,", `to add any ${node.one}, which the space bar and ${add} put in after the one chosen, as what comes next is, unless that is a picture or ${dial.asNode ?? dial.a}: type what it is called, or what it does in your own words — filter, chart, average.`],
     [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; Ctrl and the wheel zoom; F fits it all; on the whole window, as much of it as can be read, from where its data comes in, or around what is chosen.`],
-    ["Shift and drag", "chooses several. Delete takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it. Ctrl+D copies them, Ctrl+Z undoes."],
+    ["Shift and drag", `chooses several. Delete takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it, and ${dial.a} that ${dial.done} nothing else goes with it. Ctrl+D copies them, Ctrl+Z undoes.`],
     ["Undo, or Ctrl+Z,", "takes back the last thing done, Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste; Redo, or Ctrl+Shift+Z, does it again."],
     [`Alt and a click on ${pin.a}`, `lets go of its ${wire.many}; so does dragging ${wire.a} off its ${input.one} into empty space.`],
     ["◉ beside a value", `puts it ${board.on} as ${dial.a}; ▶ on ${dial.a} plays it.`],
@@ -100,11 +100,19 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     dialled: (name: string) => `${name} is ${board.on} now, as ${dial.a} — and ${canvas.on}, beside the ${node.one} it ${dial.does}.`,
     wired: (from: string, into: string) => `${first(wire.done)}: ${from} ${wire.into} ${into}.`,
     notWired: (why: string) => `Not ${wire.done}: ${why}.`,
-    takenAway: (what: readonly string[]) =>
-      what.length === 1 ? `${what[0]} taken away, with its ${wire.many}. Undo brings it back.` : `${what.length} ${node.many} taken away, with their ${wire.many}. Undo brings them back.`,
-    /** Some nodes taken out of the chains they stood in, joined again: what they were, and, for each node that fed one, which read it now in its place. */
-    takenOut: (what: readonly string[], joined: readonly { readonly from: string; readonly readers: readonly string[] }[]) =>
-      `${what.length === 1 ? what[0] : `${what.length} ${node.many}`} taken out: ${joined.map(({ from, readers }) => `${and(readers)} now ${readers.length === 1 ? "reads" : "read"} ${from}`).join("; ")}. Undo brings ${what.length === 1 ? "it" : "them"} back.`,
+    /** Some nodes taken away, with their wires, and the dials that went with them, having turned nothing else. */
+    takenAway: (what: readonly string[], dials: readonly string[] = []) => {
+      const went = dials.length > 0 ? `, and ${and(dials)}, which ${dial.done} nothing else` : "";
+      return what.length === 1
+        ? `${what[0]} taken away, with its ${wire.many}${went}. Undo brings ${dials.length > 0 ? "them" : "it"} back.`
+        : `${what.length} ${node.many} taken away, with their ${wire.many}${went}. Undo brings them back.`;
+    },
+    /** Some nodes taken out of the chains they stood in, joined again: what they were, for each node that fed one, which read it now in its place, and the dials that went with them, having turned nothing else. */
+    takenOut: (what: readonly string[], joined: readonly { readonly from: string; readonly readers: readonly string[] }[], dials: readonly string[] = []) => {
+      const one = what.length === 1;
+      const went = dials.length > 0 ? `; ${and(dials)}, which ${dial.done} nothing else, went with ${one ? "it" : "them"}` : "";
+      return `${one ? what[0] : `${what.length} ${node.many}`} taken out: ${joined.map(({ from, readers }) => `${and(readers)} now ${readers.length === 1 ? "reads" : "read"} ${from}`).join("; ")}${went}. Undo brings ${one && dials.length === 0 ? "it" : "them"} back.`;
+    },
     unwired: (into: string) => `The ${wire.one} ${wire.into} ${into} taken away. Undo brings it back.`,
     /**
      * A node's other inputs written again because one was, as its kind says,

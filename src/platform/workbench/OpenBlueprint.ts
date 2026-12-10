@@ -15,6 +15,7 @@ import type { Table } from "../blueprint/Table";
 import { tidyBlueprint } from "../blueprint/tidyBlueprint";
 import { withDial } from "../blueprint/withDial";
 import { withNode } from "../blueprint/withNode";
+import { withoutNodes } from "../blueprint/withoutNodes";
 import { withoutStep } from "../blueprint/withoutStep";
 import { withStepAfter } from "../blueprint/withStepAfter";
 import { withValue } from "../blueprint/withValue";
@@ -54,6 +55,12 @@ export interface Put {
 export interface Joined {
   readonly from: string;
   readonly readers: readonly string[];
+}
+
+/** What went as some nodes were taken out: where a chain was joined again, and the dials that went with them, having turned nothing else. */
+export interface TakenOut {
+  readonly joined: readonly Joined[];
+  readonly dials: readonly string[];
 }
 
 /**
@@ -386,18 +393,31 @@ export class OpenBlueprint {
    * Some nodes taken out, as one edit, which one Undo takes back whole: each
    * where it stood in a chain, the chain joined again (`withoutStep`), so
    * that a filter taken out leaves the picture and the figure after it
-   * reading what it read, where taking it away left them blank. Says where
-   * it was joined: each node that fed one taken out, and the nodes that read
-   * it now in its place; nowhere, for nodes that stood in no chain, which go
-   * as taking them away takes them, with their wires.
+   * reading what it read, where taking it away left them blank; and with
+   * them every dial that turned nothing else, which would stand on the board
+   * turning nothing, beside pictures that no longer hear it. Says where it
+   * was joined — each node that fed one taken out, and the nodes that read it
+   * now in its place, nowhere for nodes that stood in no chain, which go as
+   * taking them away takes them, with their wires — and which dials went.
    */
-  takeOut(ids: readonly string[]): readonly Joined[] {
+  takeOut(ids: readonly string[]): TakenOut {
     const now = this.history.now;
-    const next = ids.reduce((blueprint, id) => withoutStep(blueprint, this.setting.kit, id), now);
+    const { kit } = this.setting;
+    const out = new Set(ids);
+    const turnsOnlyWhatGoes = (dial: string) => {
+      const turned = now.wires.filter((wire) => wire.from.node === dial);
+      return turned.length > 0 && turned.every((wire) => out.has(wire.to.node));
+    };
+    const dials = now.nodes.filter((node) => !out.has(node.id) && kit.kinds.get(node.kind)?.role === "dial" && turnsOnlyWhatGoes(node.id)).map((node) => node.id);
+    const next = withoutNodes(
+      ids.reduce((blueprint, id) => withoutStep(blueprint, kit, id), now),
+      dials,
+    );
     const had = new Set(now.wires.map(wireKey));
     const drawn = next.wires.filter((wire) => !had.has(wireKey(wire)));
     this.edit(next);
-    return [...new Set(drawn.map((wire) => wire.from.node))].map((from) => ({ from, readers: [...new Set(drawn.filter((wire) => wire.from.node === from).map((wire) => wire.to.node))] }));
+    const joined = [...new Set(drawn.map((wire) => wire.from.node))].map((from) => ({ from, readers: [...new Set(drawn.filter((wire) => wire.from.node === from).map((wire) => wire.to.node))] }));
+    return { joined, dials };
   }
 
   /**

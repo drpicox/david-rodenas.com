@@ -67,7 +67,8 @@ picture.
   was before the filter, and the line along the top says which reads what.
   What stood in no chain, a source or a picture, goes with its wires; what
   read a join is left with nothing, rather than one of the two tables it
-  joined. Ctrl+Z brings it back.
+  joined. A dial that turned nothing else goes with it, rather than stand
+  on the board turning nothing. Ctrl+Z brings it all back.
 - **Undo**, or Ctrl+Z, takes back the last thing done, never something
   that changed nothing: a year typed into a field is one thing, taken back
   whole, even with the keyboard still in the field; in a box of several

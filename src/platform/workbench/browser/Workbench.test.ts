@@ -622,6 +622,32 @@ describe("a blueprint worked on in the page", () => {
       key(element.querySelector(".wb-canvas")!, "Delete");
       expect([readFrom(kept.at(-1)), status(element)]).toEqual([["bars ← keep"], "Nights taken away, with its wires. Undo brings it back."]);
     });
+
+    /**
+     * What the review of Delete found in One season: the filter of the season
+     * taken out, its Season dial stayed on the board, turning nothing, over a
+     * chart that now drew every month.
+     */
+    it("takes with it a dial that turned nothing else, which the board no longer shows, and says so; Ctrl+Z brings both back", async () => {
+      const dials = (element: HTMLElement) => [...element.querySelectorAll(".wb-board .wb-dial-name")].map((name) => name.textContent);
+      const { element, kept } = bench('from = dial "From" value: 2002 @ -400 0\nn = nights @ 0 0\nkeep table: n column: year is: at-least value: from @ 316 0\nbars table: keep @ 632 0');
+      await settle();
+      expect(dials(element)).toEqual(["From"]);
+      const canvas = element.querySelector(".wb-canvas")!;
+      chooseNode(element, "keep");
+      key(canvas, "Delete");
+      expect(status(element)).toBe("Keep rows taken out: Bars now reads Nights; From, which turned nothing else, went with it. Undo brings them back.");
+      expect([readFrom(kept.at(-1)), element.querySelector('.wb-node[data-node="from"]')]).toEqual([["bars ← n"], null]);
+      await settle();
+      expect(dials(element)).toEqual([]);
+      key(canvas, "z", { metaKey: true });
+      await settle();
+      expect([kept.at(-1), dials(element)]).toEqual([null, ["From"]]);
+      const away = bench('place = dial "Station" value: X4 @ -400 0\nn = nights place: place @ 0 0\nbars table: n @ 400 0').element;
+      chooseNode(away, "n");
+      key(away.querySelector(".wb-canvas")!, "Delete");
+      expect(status(away), "a source taken away, with the dial that turned it").toBe("Nights taken away, with its wires, and Station, which turned nothing else. Undo brings them back.");
+    });
   });
 
   it("puts an input on the board as a dial, which turns it", async () => {

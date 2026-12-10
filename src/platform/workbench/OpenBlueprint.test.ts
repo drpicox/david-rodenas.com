@@ -658,7 +658,7 @@ describe("a blueprint open at a bench", () => {
     it("takes a step out of the chain it stood in, joined again, as one step: what read it reads what fed it, said by which reads what, and one Undo puts it all back", () => {
       const { open } = opened(CHAINED);
       const before = open.now;
-      expect(open.takeOut(["keep"])).toEqual([{ from: "n", readers: ["bars", "trend"] }]);
+      expect(open.takeOut(["keep"])).toEqual({ joined: [{ from: "n", readers: ["bars", "trend"] }], dials: [] });
       expect(wiresOf(open)).toEqual(["n.table → bars.table", "n.table → trend.table", "trend.per-ten → readout.value"]);
       expect(ids(open)).toEqual(["n", "bars", "trend", "readout"]);
       open.undo();
@@ -673,13 +673,13 @@ describe("a blueprint open at a bench", () => {
         ["n = nights\nm = nights\nboth = join left: n right: m\nbars table: both", "both", []],
       ] as const) {
         const { open } = opened(text);
-        expect([open.takeOut([id]), wiresOf(open)], id).toEqual([[], wires]);
+        expect([open.takeOut([id]), wiresOf(open)], id).toEqual([{ joined: [], dials: [] }, wires]);
       }
     });
 
     it("takes several out at once, as one step, the chain joined again past all of them", () => {
       const { open } = opened('n = nights\nkeep table: n column: year is: at-least value: 2002\nsorted = sort table: keep by: year\nbars "Nights a year" table: sorted');
-      expect(open.takeOut(["sorted", "keep"])).toEqual([{ from: "n", readers: ["bars"] }]);
+      expect(open.takeOut(["sorted", "keep"])).toEqual({ joined: [{ from: "n", readers: ["bars"] }], dials: [] });
       expect(wiresOf(open)).toEqual(["n.table → bars.table"]);
       open.undo();
       expect([ids(open), open.canUndo]).toEqual([["n", "keep", "sorted", "bars"], false]);
@@ -688,7 +688,35 @@ describe("a blueprint open at a bench", () => {
     it("does nothing, and keeps no step, where nothing it is asked to take out is there", () => {
       const { open } = opened(CHAINED);
       const before = open.now;
-      expect([open.takeOut(["gone"]), open.now, open.canUndo]).toEqual([[], before, false]);
+      expect([open.takeOut(["gone"]), open.now, open.canUndo]).toEqual([{ joined: [], dials: [] }, before, false]);
+    });
+
+    /**
+     * What the review of Delete found: in One season, the filter of the
+     * season taken out, the board still showed the Season dial, turning
+     * nothing, over a chart of every month, where it had chosen the summer.
+     */
+    it("takes out with it, in the same step, a dial that turned nothing else, which would stand on the board turning nothing, and says which; a dial that turns something else too stays", () => {
+      const { open } = opened('from = dial "From" value: 2002\nn = nights\nkeep table: n column: year is: at-least value: from\nbars "Nights a year" table: keep');
+      const before = open.now;
+      expect(open.takeOut(["keep"])).toEqual({ joined: [{ from: "n", readers: ["bars"] }], dials: ["from"] });
+      expect([ids(open), wiresOf(open)]).toEqual([["n", "bars"], ["n.table → bars.table"]]);
+      open.undo();
+      expect([open.now, open.canUndo]).toEqual([before, false]);
+      const shared = opened('from = dial "From" value: 2002\nn = nights from: from\nkeep table: n column: year is: at-least value: from\nbars "Nights a year" table: keep');
+      expect(shared.open.takeOut(["keep"]).dials).toEqual([]);
+      expect(ids(shared.open)).toEqual(["from", "n", "bars"]);
+      const away = opened('place = dial "Station" value: X4\nn = nights place: place\nbars table: n');
+      expect(away.open.takeOut(["n"]), "a source taken away, with what turned it").toEqual({ joined: [], dials: ["place"] });
+      expect(ids(away.open)).toEqual(["bars"]);
+      const chosen = opened('place = dial "Station" value: X4\nn = nights place: place\nbars table: n');
+      expect(chosen.open.takeOut(["n", "place"]).dials, "a dial chosen with it is among what is taken out, not said again").toEqual([]);
+    });
+
+    it("names once a node that read what was taken out twice, as a join of a table with itself", () => {
+      const { open } = opened("n = nights\nkeep table: n\nboth = join left: keep right: keep\nbars table: both");
+      expect(open.takeOut(["keep"]).joined).toEqual([{ from: "n", readers: ["both"] }]);
+      expect(wiresOf(open)).toEqual(["n.table → both.left", "n.table → both.right", "both.table → bars.table"]);
     });
   });
 

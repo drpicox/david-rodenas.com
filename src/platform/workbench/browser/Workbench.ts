@@ -721,18 +721,24 @@ export class Workbench implements Bench {
 
   /**
    * The nodes chosen taken out, each where it stood in a chain, the chain
-   * joined again, and said: which reads what now in its place, or, where
-   * none stood in one, that they went with their wires. Or else the wire
-   * chosen taken away.
+   * joined again, and with them the dials that turned nothing else, and
+   * said: which reads what now in its place, or, where none stood in one,
+   * that they went with their wires, and which dials went too. Or else the
+   * wire chosen taken away.
    */
   private remove(): void {
     if (this.selection.size > 0) {
-      const gone = [...this.selection].map((id) => this.scene.title(id));
       this.preview = null;
-      const joined = this.work.takeOut([...this.selection]);
-      // Named after they were joined: the nodes on either side of what went are still there.
-      const title = (id: string) => this.scene.title(id);
-      this.work.tell(joined.length > 0 ? this.phrases.takenOut(gone, joined.map(({ from, readers }) => ({ from: title(from), readers: readers.map(title) }))) : this.phrases.takenAway(gone));
+      // Named as the blueprint stood before: what goes is not there to be named once it has gone.
+      const scene = this.scene;
+      const title = (id: string) => scene.title(id);
+      const gone = [...this.selection].map(title);
+      const { joined, dials } = this.work.takeOut([...this.selection]);
+      this.work.tell(
+        joined.length > 0
+          ? this.phrases.takenOut(gone, joined.map(({ from, readers }) => ({ from: title(from), readers: readers.map(title) })), dials.map(title))
+          : this.phrases.takenAway(gone, dials.map(title)),
+      );
     } else if (this.chosenWire) {
       const { to } = this.chosenWire;
       this.chosenWire = null;

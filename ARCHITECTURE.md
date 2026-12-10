@@ -401,7 +401,8 @@ on the canvas or Remove at the display, as one step
 went — a table for a table, the graph of the source for the table of its
 files — fed by anything but a dial, and the line says which reads what; what
 read a join, two tables, or a figure off a trend, which no input of it was
-handed, is left with nothing, as a node taken away leaves it. The canvas
+handed, is left with nothing, as a node taken away leaves it; and a dial
+that turned nothing else goes in the same step, and is said. The canvas
 makes room for it as it puts it in (`placedAfter`): whatever stands to the
 right of the node moves a column further on, as far as the step needs and no
 further, and the step stands in the column made; the display lays its

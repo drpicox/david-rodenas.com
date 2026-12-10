@@ -63,7 +63,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["Next", "offers what could come after the module chosen: a press puts it in after it, wired and written. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the flow: whatever read the module reads it, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, is fed beside it."],
   ["Dial", "beside a value puts it on the board; a dial is turned there, or where it is chosen."],
   ["A module ringed in dashes", "changes no answer: what it gives goes to no picture on the board, so nothing done to it changes one until a conduit takes it on the way to one."],
-  ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives, unless that is a picture or a dial; Remove, or Delete, takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it; Undo, or Ctrl+Z, brings it back."],
+  ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives, unless that is a picture or a dial; Remove, or Delete, takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it; Undo, or Ctrl+Z, brings it back."],
   ["Undo, or Ctrl+Z,", "takes back the last thing done, Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste; Redo, or Ctrl+Shift+Z, does it again."],
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
   ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
@@ -601,14 +601,18 @@ export class LcarsConsole implements Bench {
   /**
    * A module taken out, and where it stood in the flow, the flow joined
    * again, as the canvas joins its chain: what read it reads what fed it,
-   * which is said; where it stood in none, it goes with its conduits.
+   * which is said; where it stood in none, it goes with its conduits. A dial
+   * that turned nothing else goes with it, and is said too.
    */
   private remove(id: string): void {
-    const what = this.titleOf(id);
-    const [joined] = this.work.takeOut([id]);
-    if (!joined) return this.work.tell("Taken out, with its conduits. Undo brings it back.");
-    const readers = joined.readers.map((reader) => this.titleOf(reader));
-    this.work.tell(`${what}: taken out; ${and(readers)} now ${readers.length === 1 ? "reads" : "read"} ${this.titleOf(joined.from)}. Undo brings it back.`);
+    // Named as the blueprint stood before: what goes is not there to be named once it has gone.
+    const named = new Map(this.work.now.nodes.map((node) => [node.id, this.titleOf(node.id)]));
+    const title = (each: string) => named.get(each) ?? each;
+    const { joined, dials } = this.work.takeOut([id]);
+    const back = `Undo brings ${dials.length > 0 ? "them" : "it"} back.`;
+    if (joined.length === 0) return this.work.tell(`Taken out, with its conduits${dials.length > 0 ? `, and ${and(dials.map(title))}, which turned nothing else` : ""}. ${back}`);
+    const reading = joined.map(({ from, readers }) => `${and(readers.map(title))} now ${readers.length === 1 ? "reads" : "read"} ${title(from)}`);
+    this.work.tell(`${title(id)}: taken out; ${reading.join("; ")}${dials.length > 0 ? `; ${and(dials.map(title))}, which turned nothing else, went with it` : ""}. ${back}`);
   }
 
   /**
