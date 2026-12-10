@@ -17,7 +17,11 @@ says what it does in a sentence its own file writes (`NodeKind.sentence`),
 beside its title and its plain title, since whoever owns a kind knows what
 it does. A sentence says what the step does to the rows it is handed, not
 what its inputs are called: Keep the rows where {column} {is}[ {value}];
-Fit a straight line through {y} along {x}. A blank names one of the kind's
+Fit a straight line through {y} along {x}. It is a claim about what the
+step does, so where the step does it only so, it says so: the bars are
+drawn with the fitted line from {line} where they stand one {x} after
+another, since the line is left out over bars in another order, or with
+one missing between two. A blank names one of the kind's
 own inputs, and is filled with what it holds; a part in brackets is said
 only where every input it names holds something, so that Keep the rows
 where year has a value says no value it does not ask for. The table the

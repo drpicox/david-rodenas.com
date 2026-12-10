@@ -161,7 +161,7 @@ describe("the steps of every blueprint a page writes, each said in its kind's se
       days: "Count the torrid nights each year at Badalona - Museu",
       whole: "Keep the rows where whole equals yes",
       trend: "Fit a straight line through days along year",
-      bars: "Draw a bar for each year, as tall as days, faint unless whole, with the fitted line from Trend",
+      bars: "Draw a bar for each year, as tall as days, faint unless whole, with the fitted line from Trend where they stand one year after another",
       readout: expect.stringMatching(/^Show −?\d+(\.\d+)? days, the change along the straight line fitted through the whole years$/),
     });
   });
