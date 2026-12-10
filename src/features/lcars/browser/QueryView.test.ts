@@ -82,7 +82,7 @@ describe("a module of the schematic, asked what it is", () => {
     expect(take("place").querySelector("select")).not.toBe(place);
   });
 
-  it("never builds again a control a hand is in, though how its input is written changed, but shows it what the input holds now: what Undo put back", () => {
+  it("never builds again a field a hand is typing in, though where its numbers run changed, but shows it what the input holds now: what Undo put back", () => {
     const { view, shown, take } = query("n = nights from: 2015");
     view.show(shown("n"));
     document.body.append(view.element);
@@ -91,6 +91,18 @@ describe("a module of the schematic, asked what it is", () => {
     const asked = shown("n", "n = nights");
     view.show({ ...asked, editors: new Map([...asked.editors, ["from", { kind: "number", min: 1990, max: 2025 }]]) });
     expect([take("from").querySelector('input[type="number"]'), field.value, document.activeElement]).toEqual([field, "", field]);
+    view.element.remove();
+  });
+
+  it("builds again a list the keyboard is in once Undo writes its input another way, and leaves the keyboard in it, showing what the input holds: a list of stations shown another's would show nothing", () => {
+    const { view, shown, take } = query("n = nights place: X4");
+    view.show(shown("n"));
+    document.body.append(view.element);
+    take("place").querySelector("select")?.focus();
+    const asked = shown("n", "n = nights place: B1");
+    view.show({ ...asked, editors: new Map([...asked.editors, ["place", { kind: "choice", choices: [{ value: "B1", label: "Barcelona" }, { value: "G1", label: "Girona" }] }]]) });
+    const list = take("place").querySelector("select")!;
+    expect([list.value, list.selectedIndex, document.activeElement]).toEqual(["B1", 0, list]);
     view.element.remove();
   });
 

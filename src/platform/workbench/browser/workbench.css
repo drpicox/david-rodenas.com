@@ -672,6 +672,11 @@
   color: var(--dim);
 }
 
+/* Where a dial's control stands, built again when what it turns is written another way: it lays nothing out of its own. */
+.app .wb-dial-control {
+  display: contents;
+}
+
 .app .wb-dial select,
 .app .wb-dial input[type="text"],
 .app .wb-dial input[type="number"] {

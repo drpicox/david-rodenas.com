@@ -72,7 +72,7 @@ describe("one node on the canvas", () => {
     expect((shown.element.querySelector('select[aria-label="of"]') as HTMLSelectElement).value).toBe("values");
   });
 
-  it("never builds again a control a hand is in, though how its input is written changed, but shows it what the input holds now: what Undo put back", () => {
+  it("never builds again a field a hand is typing in, though where its numbers run changed, but shows it what the input holds now: what Undo put back", () => {
     const shown = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} }, workbenchSaid);
     const draw = (values: Record<string, Literal>, max: number) => shown.show({ node: { id: "n", kind: "nights", x: 0, y: 0, values }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map([["from", { kind: "number" as const, min: 1990, max }]]), selected: false });
     draw({ from: 2015 }, 2030);
@@ -81,6 +81,19 @@ describe("one node on the canvas", () => {
     field.focus();
     draw({}, 2025);
     expect([shown.element.querySelector('input[aria-label="from"]'), field.value, document.activeElement]).toEqual([field, "", field]);
+    shown.element.remove();
+  });
+
+  it("builds again a list the keyboard is in once Undo writes its input another way, and leaves the keyboard in it, showing what the input holds: a list of years shown yes would show nothing", () => {
+    const shown = new NodeView(aKit, "c", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} }, workbenchSaid);
+    const draw = (of: string, choices: readonly string[]) =>
+      shown.show({ node: { id: "c", kind: "correlation", x: 0, y: 0, values: { of } }, result: undefined, wiredIn: new Set(["table"]), wiredOut: new Set(), editors: new Map([["of", { kind: "choice" as const, choices: choices.map((value) => ({ value, label: value })) }]]), selected: false });
+    draw("2015", ["2007", "2015", "2025"]);
+    document.body.append(shown.element);
+    shown.element.querySelector<HTMLSelectElement>('select[aria-label="of"]')?.focus();
+    draw("yes", ["yes", "no"]);
+    const list = shown.element.querySelector<HTMLSelectElement>('select[aria-label="of"]')!;
+    expect([list.value, list.selectedIndex, document.activeElement]).toEqual(["yes", 0, list]);
     shown.element.remove();
   });
 

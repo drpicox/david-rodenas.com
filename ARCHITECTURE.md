@@ -411,8 +411,14 @@ go, a year typed into a field and the field left, a dial dragged, is one, so
 that no Undo takes back something that changed nothing. Each of the
 page's examples keeps its own steps for as long as the page is open, so
 that one opened again is stepped back through as it was left. Ctrl+Z in a
-field is the bench's Undo too (`keyCommandOf`), and a field a hand is in
-shows what Undo put back. The workbench is one view of
+field is the bench's Undo too (`keyCommandOf`), and the control a hand is
+in shows what Undo put back: every input written by hand, in a node, in the
+module the display is asked about, as a dial of the board, is drawn by one
+row (`InputRow`), which keeps a field a hand is typing in, written the same
+way, and builds again, the keyboard handed to it, a list, a box or a
+slider once its input is written another way, where it would show nothing
+it offers. What a node and the display's query agree on of it, which no
+import between them says, `inputContract.test.ts` holds. The workbench is one view of
 it, with a canvas and wires to drag, and what it decides about the canvas it
 decides in node as well: where everything of the blueprint shown stands
 (`sceneOf`, once for each blueprint), which draws the wires, finds the pin a

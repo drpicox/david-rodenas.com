@@ -7,7 +7,7 @@ import type { InputPin, Literal } from "../../blueprint/NodeKind";
 import { nodeShapeOf } from "../../blueprint/nodeShapeOf";
 import type { Resolved } from "../../blueprint/resolvedEditor";
 import { footSaid } from "../footSaid";
-import { type Control, controlFor } from "./controlFor";
+import { InputRow } from "./InputRow";
 
 /** What a node's view is told to show: the node, what was made of it, which of its pins are wired, how each input is written, and whether it is chosen. */
 export interface NodeShown {
@@ -50,8 +50,8 @@ interface NodeSaid {
  * One node on the canvas, as Unreal draws one: a header in its role's
  * colour, its outputs on the right, its inputs on the left, each with the
  * control that writes it while no wire does, and a foot that says what came
- * out. It is built once and told what to show again and again; a control a
- * hand is in is never rebuilt under it.
+ * out. It is built once and told what to show again and again; a field a
+ * hand is typing in is never built again under it (`InputRow`).
  */
 export class NodeView {
   readonly element: HTMLElement;
@@ -59,7 +59,7 @@ export class NodeView {
   /** The kind, said beside a title of the node's own, so a node called "Station" is still seen to be a dial. */
   private readonly kindSaid: HTMLElement;
   private readonly foot: HTMLElement;
-  private readonly rows = new Map<string, { row: HTMLElement; pin: HTMLElement; edit: HTMLElement; signature: string; control: Control | null }>();
+  private readonly rows = new Map<string, { row: HTMLElement; pin: HTMLElement; input: InputRow }>();
   private readonly outs = new Map<string, HTMLElement>();
   private kind = "";
 
@@ -99,13 +99,8 @@ export class NodeView {
       row.pin.classList.toggle("open", !wired);
       row.row.classList.toggle("wired", wired);
       const editor = editors.get(input.name);
-      if (wired || !editor) {
-        row.edit.replaceChildren();
-        row.control = null;
-        row.signature = "";
-        continue;
-      }
-      this.showControl(node, input, row, editor, settled[input.name]);
+      if (wired || !editor) row.input.clear();
+      else this.showControl(node, input, row.input, editor, settled[input.name]);
     }
   }
 
@@ -128,7 +123,7 @@ export class NodeView {
       const dot = el("span", { class: "wb-pin open", "data-pin": pin.name, "data-side": "input", style: `--pin: ${colour(pin.type)}`, title: this.phrases.pin({ name: pin.label || pin.name, type: this.kit.types.get(pin.type)?.label ?? pin.type, side: "input", ...(pin.hint && { hint: pin.hint }) }) });
       const edit = el("span", { class: "wb-edit" });
       const row = el("div", { class: "wb-row wb-in", style: `height: calc(var(--bp-row) * ${shape.rows.get(pin.name) ?? 1})` }, dot, pin.label ? el("span", { class: "wb-label" }, pin.label) : null, edit);
-      this.rows.set(pin.name, { row, pin: dot, edit, signature: "", control: null });
+      this.rows.set(pin.name, { row, pin: dot, input: new InputRow(edit) });
       return row;
     });
     const rename = el("button", { type: "button", class: "wb-rename", title: "Give it a name of its own (or double-click its title)", "aria-label": this.phrases.nodes.rename }, "✎");
@@ -137,30 +132,30 @@ export class NodeView {
     this.element.replaceChildren(header, ...outputs, ...inputs, this.foot);
   }
 
-  /** The control of one input, built again only when how it is written changed, and never while a hand is in it. */
-  private showControl(node: PlacedNode, input: InputPin, row: { edit: HTMLElement; signature: string; control: Control | null }, editor: Resolved, settled: Literal | undefined): void {
-    const signature = JSON.stringify([editor, settled ?? null]);
+  /** The control of one input, and beside it, where a dial can stand for it, a button that puts it on the board. */
+  private showControl(node: PlacedNode, input: InputPin, row: InputRow, editor: Resolved, settled: Literal | undefined): void {
     // A list or a box shows what the input starts with; a field is left empty, saying it in grey, so that rubbing it out goes back to it.
     const picked = editor.kind === "choice" || editor.kind === "flag";
-    const value = node.values[input.name] ?? (picked ? input.initial : undefined);
-    // A control a hand is in is not built again under it, only told what the input holds now, which Undo may have changed.
-    if (row.control && (row.signature === signature || row.edit.contains(row.edit.ownerDocument.activeElement))) {
-      row.control.show(value);
-      return;
-    }
     const shownSettled = settled ?? input.initial;
-    const control = controlFor(editor, value, {
-      style: "inline",
-      optional: input.optional === true || (!picked && input.initial !== undefined),
-      ...(shownSettled !== undefined && { settled: String(shownSettled) }),
-      label: input.label || input.name,
-      changed: (written, done) => this.hands.write(this.id, input.name, written, done),
+    const label = input.label || input.name;
+    const role = this.kit.kinds.get(node.kind)?.role;
+    const promote = () => {
+      const button = el("button", { type: "button", class: "wb-promote", title: this.phrases.nodes.promote, "aria-label": this.phrases.nodes.promoteLabel(label) }, "◉");
+      button.addEventListener("click", () => this.hands.promote(this.id, input.name));
+      return [button];
+    };
+    row.show({
+      editor,
+      value: node.values[input.name] ?? (picked ? input.initial : undefined),
+      options: {
+        style: "inline",
+        optional: input.optional === true || (!picked && input.initial !== undefined),
+        ...(shownSettled !== undefined && { settled: String(shownSettled) }),
+        label,
+        changed: (written, done) => this.hands.write(this.id, input.name, written, done),
+      },
+      ...(DIALLED.has(input.type) && role !== "dial" && role !== "note" && { beside: promote }),
     });
-    const promote = DIALLED.has(input.type) && this.kit.kinds.get(node.kind)?.role !== "dial" && this.kit.kinds.get(node.kind)?.role !== "note" ? el("button", { type: "button", class: "wb-promote", title: this.phrases.nodes.promote, "aria-label": this.phrases.nodes.promoteLabel(input.label || input.name) }, "◉") : null;
-    promote?.addEventListener("click", () => this.hands.promote(this.id, input.name));
-    row.edit.replaceChildren(control.element, ...(promote ? [promote] : []));
-    row.control = control;
-    row.signature = signature;
   }
 
   /**

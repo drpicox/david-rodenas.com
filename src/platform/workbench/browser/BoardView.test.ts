@@ -60,6 +60,32 @@ describe("the board beside the canvas", () => {
     expect((select as HTMLSelectElement).value).toBe("X4");
   });
 
+  it("builds again a dial the keyboard is on once Undo has it turn something else, and leaves the keyboard on it: a slider of months shown summer said NaN", () => {
+    const view = board();
+    document.body.replaceChildren(view.element);
+    const season: Dial = { node: "season", label: "Season", value: 7, editor: { kind: "number", min: 1, max: 12, step: 1 }, said: "7", targets: [] };
+    view.show([season], []);
+    view.element.querySelector<HTMLInputElement>('input[type="range"]')?.focus();
+    view.show([{ ...season, value: "summer", editor: { kind: "choice", choices: [{ value: "winter", label: "winter" }, { value: "summer", label: "summer" }] }, said: "summer" }], []);
+    const list = view.element.querySelector("select")!;
+    expect([list.value, view.element.querySelector("output"), document.activeElement]).toEqual(["summer", null, list]);
+    expect(view.element.querySelectorAll(".wb-dial").length, "one dial still, under its name").toBe(1);
+    expect(view.element.querySelector(".wb-dial-name")?.textContent).toBe("Season");
+    document.body.replaceChildren();
+  });
+
+  it("follows a dial given another name, on its name and its control, the keyboard left where it was", () => {
+    const view = board();
+    document.body.replaceChildren(view.element);
+    view.show([station], []);
+    const select = view.element.querySelector("select") as HTMLSelectElement;
+    select.focus();
+    view.show([{ ...station, label: "Where" }], []);
+    expect([view.element.querySelector(".wb-dial-name")?.textContent, view.element.querySelector(".wb-rename")?.getAttribute("aria-label"), view.element.querySelector("select")?.getAttribute("aria-label")]).toEqual(["Where", "Rename Where", "Where"]);
+    expect(document.activeElement).toBe(view.element.querySelector("select"));
+    document.body.replaceChildren();
+  });
+
   it("shows every picture under its node's title, which finds the node", () => {
     const view = board();
     view.show([], [{ node: "b", title: "Nights a year", painting: { html: "<svg><rect data-key=\"bar:1\" height=\"3\"></rect></svg>", caption: "nights by year", credits: ["Meteocat."] } }]);

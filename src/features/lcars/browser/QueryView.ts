@@ -7,7 +7,7 @@ import { peekOf } from "../../../platform/blueprint/peekOf";
 import type { Resolved } from "../../../platform/blueprint/resolvedEditor";
 import { tag } from "../../../platform/blueprint/tag";
 import { el } from "../../../platform/browser/el";
-import { type Control, controlFor } from "../../../platform/workbench/browser/controlFor";
+import { InputRow } from "../../../platform/workbench/browser/InputRow";
 import { morphInto } from "../../../platform/workbench/browser/morphInto";
 
 /** What the query is told to show of the module chosen. */
@@ -51,7 +51,8 @@ const DIALLED = new Set(["number", "text", "flag"]);
  * takes that conduit out — what it gives, with a look at it and a pad that
  * runs a conduit from it, and pads for what could come next. Everything a node
  * of the workbench carries on its own face is here instead, so the schematic
- * stays a diagram. A control a hand is in is never rebuilt under it.
+ * stays a diagram. A field a hand is typing in is never built again under
+ * it (`InputRow`).
  */
 export class QueryView {
   readonly element: HTMLElement;
@@ -62,7 +63,8 @@ export class QueryView {
   private readonly takes = el("dl", { class: "lc-takes" });
   private readonly gives = el("dl", { class: "lc-gives" });
   private readonly next = el("div", { class: "lc-next", role: "toolbar", "aria-label": "What could come next" });
-  private readonly rows = new Map<string, { row: HTMLElement; value: HTMLElement; signature: string; control: Control | null }>();
+  /** Each input's row: where its value is written, or said to come from; and what was last said there of where it comes from. */
+  private readonly rows = new Map<string, { row: HTMLElement; input: InputRow; from: string }>();
   private shown: { id: string; kind: string } | null = null;
   private offered = "";
 
@@ -126,7 +128,7 @@ export class QueryView {
         const value = el("dd", {});
         const dot = el("i", { class: "lc-port", style: `--pin: var(${this.kit.types.get(pin.type)?.colour ?? "--dim"})`, "aria-hidden": "true" });
         const row = el("div", { class: "lc-take", "data-pin": pin.name, title: `${this.kit.types.get(pin.type)?.label ?? pin.type}${pin.hint ? ` — ${pin.hint}` : ""}` }, el("dt", {}, dot, pin.label || pin.name), value);
-        this.rows.set(pin.name, { row, value, signature: "", control: null });
+        this.rows.set(pin.name, { row, input: new InputRow(value), from: "" });
         return row;
       }),
     );
@@ -134,40 +136,44 @@ export class QueryView {
   }
 
   /** A wired input says where it comes from, as a pad that goes there, with one beside it that takes the conduit out. */
-  private showFrom(node: PlacedNode, input: InputPin, row: { value: HTMLElement; signature: string; control: Control | null }, from: { node: string; said: string }): void {
-    const signature = `from:${from.node}:${from.said}`;
-    if (row.signature === signature) return;
+  private showFrom(node: PlacedNode, input: InputPin, row: { input: InputRow; from: string }, from: { node: string; said: string }): void {
+    const said = `${from.node}:${from.said}`;
+    if (row.from === said) return;
     const go = el("button", { type: "button", class: "lc-from", title: "Go to the module it comes from" }, from.said);
     go.addEventListener("click", () => this.hands.go(from.node));
     const cut = el("button", { type: "button", class: "lc-cut", title: "Take this conduit out: the input is written by hand again", "aria-label": `Take out the conduit into ${input.label || input.name}` }, "Cut");
     cut.addEventListener("click", () => this.hands.cut(node.id, input.name));
-    row.value.replaceChildren(go, cut);
-    row.control = null;
-    row.signature = signature;
+    row.input.clear();
+    row.input.element.append(go, cut);
+    row.from = said;
   }
 
-  /** The control of one input, built again only when how it is written changed, and never while a hand is in it. */
-  private showControl(node: PlacedNode, input: InputPin, row: { value: HTMLElement; signature: string; control: Control | null }, editor: Resolved, settled: Literal | undefined): void {
-    const signature = JSON.stringify([editor, settled ?? null]);
+  /** The control of one input, and beside it, where a dial can stand for it, a pad that puts it on the board. */
+  private showControl(node: PlacedNode, input: InputPin, row: { input: InputRow; from: string }, editor: Resolved, settled: Literal | undefined): void {
+    // Where it came from is said no longer, and is said again once it comes from something again.
+    row.from = "";
     // A list or a box shows what the input starts with; a field is left empty, saying it in grey, so that rubbing it out goes back to it.
     const picked = editor.kind === "choice" || editor.kind === "flag";
-    const value = node.values[input.name] ?? (picked ? input.initial : undefined);
-    // A control a hand is in is not built again under it, only told what the input holds now, which Undo may have changed.
-    if (row.control && (row.signature === signature || row.value.contains(row.value.ownerDocument.activeElement))) return row.control.show(value);
     const shownSettled = settled ?? input.initial;
-    const control = controlFor(editor, value, {
-      style: "inline",
-      optional: input.optional === true || (!picked && input.initial !== undefined),
-      ...(shownSettled !== undefined && { settled: String(shownSettled) }),
-      label: input.label || input.name,
-      changed: (written, done) => this.hands.write(node.id, input.name, written, done),
-    });
+    const label = input.label || input.name;
     const role = this.kit.kinds.get(node.kind)?.role;
-    const promote = DIALLED.has(input.type) && role !== "dial" && role !== "note" ? el("button", { type: "button", class: "lc-promote", title: "Put it on the board, as a dial", "aria-label": `Put ${input.label || input.name} on the board as a dial` }, "Dial") : null;
-    promote?.addEventListener("click", () => this.hands.promote(node.id, input.name));
-    row.value.replaceChildren(control.element, ...(promote ? [promote] : []));
-    row.control = control;
-    row.signature = signature;
+    const promote = () => {
+      const pad = el("button", { type: "button", class: "lc-promote", title: "Put it on the board, as a dial", "aria-label": `Put ${label} on the board as a dial` }, "Dial");
+      pad.addEventListener("click", () => this.hands.promote(node.id, input.name));
+      return [pad];
+    };
+    row.input.show({
+      editor,
+      value: node.values[input.name] ?? (picked ? input.initial : undefined),
+      options: {
+        style: "inline",
+        optional: input.optional === true || (!picked && input.initial !== undefined),
+        ...(shownSettled !== undefined && { settled: String(shownSettled) }),
+        label,
+        changed: (written, done) => this.hands.write(node.id, input.name, written, done),
+      },
+      ...(DIALLED.has(input.type) && role !== "dial" && role !== "note" && { beside: promote }),
+    });
   }
 
   /** What each output gives, with a look at it: a table's first rows, a number as it is. */

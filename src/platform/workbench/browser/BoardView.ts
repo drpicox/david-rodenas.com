@@ -5,7 +5,7 @@ import type { Literal } from "../../blueprint/NodeKind";
 import { tag } from "../../blueprint/tag";
 import type { Card } from "../cardsOf";
 import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
-import { type Control, controlFor } from "./controlFor";
+import { InputRow } from "./InputRow";
 import { morphInto } from "./morphInto";
 
 /** What the board asks of whoever holds the blueprint. */
@@ -30,7 +30,8 @@ export class BoardView {
   private readonly dials = el("div", { class: "wb-dials" });
   private readonly cards = el("div", { class: "wb-cards" });
   private readonly empty: HTMLElement;
-  private readonly controls = new Map<string, { element: HTMLElement; control: Control; signature: string }>();
+  /** Each dial, by the node it is: its name, the pen that renames it, and the row it is turned in. */
+  private readonly controls = new Map<string, { element: HTMLElement; name: HTMLElement; rename: HTMLElement; input: InputRow }>();
 
   /**
    * @param phrases the words it says: the canvas's, or those the bench is told
@@ -108,7 +109,7 @@ export class BoardView {
     name.addEventListener("keydown", key);
   }
 
-  /** A control for each dial, built again only when how it is turned changed, and never under a hand. */
+  /** A control for each dial, under its name, built again only when how it is turned changed: a field a hand types in, never under it (`InputRow`). */
   private showDials(dials: readonly Dial[]): void {
     const wanted = new Set(dials.map((dial) => dial.node));
     for (const [node, kept] of this.controls)
@@ -117,23 +118,23 @@ export class BoardView {
         this.controls.delete(node);
       }
     dials.forEach((dial, at) => {
-      const signature = JSON.stringify([dial.label, dial.editor]);
       let kept = this.controls.get(dial.node);
-      if (kept && kept.signature !== signature && !kept.element.contains(kept.element.ownerDocument.activeElement)) {
-        kept.element.remove();
-        kept = undefined;
-      }
       if (!kept) {
-        const control = controlFor(dial.editor, dial.value, { style: "dial", label: dial.label, changed: (value, done) => value !== undefined && this.hands.turn(dial.node, value, done) });
-        const name = el("span", { class: "wb-dial-name" }, dial.label);
-        const rename = el("button", { type: "button", class: "wb-rename", title: this.phrases.board.renameDial, "aria-label": `Rename ${dial.label}` }, "✎");
+        const name = el("span", { class: "wb-dial-name" });
+        const rename = el("button", { type: "button", class: "wb-rename", title: this.phrases.board.renameDial }, "✎");
         rename.addEventListener("click", (event) => {
           event.preventDefault();
           this.renaming(dial.node, name);
         });
-        kept = { element: el("div", { class: "wb-dial", "data-node": dial.node }, el("span", { class: "wb-dial-head" }, name, rename), control.element), control, signature };
+        // The control stands in the dial as if it were one of its own children: the cell is the row's, and lays nothing out.
+        const input = new InputRow(el("span", { class: "wb-dial-control" }));
+        kept = { element: el("div", { class: "wb-dial", "data-node": dial.node }, el("span", { class: "wb-dial-head" }, name, rename), input.element), name, rename, input };
         this.controls.set(dial.node, kept);
-      } else kept.control.show(dial.value);
+      }
+      // A name being written where it stands is the hand's until it lets go.
+      if (kept.name.getAttribute("contenteditable") !== "true") kept.name.textContent = dial.label;
+      kept.rename.setAttribute("aria-label", `Rename ${dial.label}`);
+      kept.input.show({ editor: dial.editor, value: dial.value, options: { style: "dial", label: dial.label, changed: (value, done) => value !== undefined && this.hands.turn(dial.node, value, done) } });
       if (this.dials.children[at] !== kept.element) this.dials.insertBefore(kept.element, this.dials.children[at] ?? null);
     });
   }
