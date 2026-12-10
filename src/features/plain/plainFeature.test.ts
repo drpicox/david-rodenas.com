@@ -59,7 +59,7 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   "nodes.promoteLabel": [["place"]],
   "nodes.unknown": [["weather"]],
   "board.empty": [[["Bar chart", "Line chart", "Scatter chart"]]],
-  "board.heldBack": [["Straight-line trend", "a trend needs at least two different years with a tn"], ["Straight-line trend", ""]],
+  "board.heldBack": [["Straight-line trend", "a trend needs tn for at least two different years, and has none"], ["Straight-line trend", ""]],
   "board.find": [["Straight-line trend"]],
 };
 

@@ -90,7 +90,7 @@ describe("what the page counts on of a bench, whichever it is", () => {
       turn(bench, "2004");
       await settle();
       expect([card()?.className, card()?.querySelector(".bp-readout")], "the number kept, greyed").toEqual(["bp-card unpainted stale", number]);
-      expect(card()?.querySelector(".bp-problem")?.textContent).toBe("Held back: Trend cannot run — a trend needs at least two different years with a nights Find Trend");
+      expect(card()?.querySelector(".bp-problem")?.textContent).toBe("Held back: Trend cannot run — a trend needs nights for at least two different years, and has only 2004 Find Trend");
       expect(bench.element.querySelector(".wb-board")?.textContent).not.toMatch(/fetching/i);
       card()?.querySelector<HTMLButtonElement>(".bp-problem button")?.click();
       expect(bench.element.querySelector('.wb-node.selected, .lc-module[aria-pressed="true"]')?.getAttribute("data-node"), "the step, chosen").toBe("fit");

@@ -146,7 +146,7 @@ describe("the board beside the canvas", () => {
  */
 describe("a picture the blueprint cannot paint anew", () => {
   const NUMBER = (value: number) => ({ html: `<div class="bp-readout"><span class="value">${value}</span></div>`, caption: "along the straight line" });
-  const TREND = { node: "fit", title: "Trend", kind: "trend", result: { state: "failed" as const, inputs: {}, message: "a trend needs at least two different years with a nights", key: [] } };
+  const TREND = { node: "fit", title: "Trend", kind: "trend", result: { state: "failed" as const, inputs: {}, message: "a trend needs nights for at least two different years, and has only 2004", key: [] } };
 
   it("keeps the last one there was where it stood, greyed, under which step before it cannot run, and why, with a way to that step; and is drawn again in colour where it stands once it can be", () => {
     const view = board();
@@ -157,7 +157,7 @@ describe("a picture the blueprint cannot paint anew", () => {
     expect(card.className).toBe("bp-card unpainted stale");
     expect(view.element.querySelector(".bp-readout"), "the same number, kept where it stood").toBe(number);
     expect(card.querySelector(".bp-caption")?.textContent).toBe("along the straight line");
-    expect(card.querySelector(".bp-problem")?.textContent).toBe("Held back: Trend cannot run — a trend needs at least two different years with a nights Find Trend");
+    expect(card.querySelector(".bp-problem")?.textContent).toBe("Held back: Trend cannot run — a trend needs nights for at least two different years, and has only 2004 Find Trend");
     const find = card.querySelector(".bp-problem button") as HTMLButtonElement;
     expect(find.textContent).toBe("Find Trend");
     find.click();
@@ -197,7 +197,7 @@ describe("a picture the blueprint cannot paint anew", () => {
     const view = board();
     view.show([], cardsOf(blueprint, aKit, evaluation));
     const said = still.querySelector(".bp-problem")?.textContent;
-    expect(said).toBe("Held back: The slope cannot run — a trend needs at least two different years with a nights");
+    expect(said).toBe("Held back: The slope cannot run — a trend needs nights for at least two different years, and has only 2004");
     expect(view.element.querySelector(".bp-problem")?.textContent).toBe(`${said} Find The slope`);
   });
 

@@ -37,7 +37,11 @@ export const trendNode: NodeKind = {
     const y = pickColumn(table, inputs["y"] as string | undefined, "of", { numeric: true, measured: true, besides: [x.name] });
     const { xs, ys } = numericPairs(table, x.name, y.name);
     const fit = fitOf(xs, ys);
-    if (!Number.isFinite(fit.slope)) throw new Error(`a trend needs at least two different ${x.name}s with a ${y.name}`);
+    if (!Number.isFinite(fit.slope)) {
+      // No line goes through one point, nor through none: what it needs, and how far short of it the table falls.
+      const [only] = new Set(xs);
+      throw new Error(`a trend needs ${y.name} for at least two different ${x.name}s, and has ${only === undefined ? "none" : `only ${numberSaid(only)}`}`);
+    }
     const perTen = fit.slope * 10;
     const unit = y.unit ? ` ${y.unit}` : "";
     const said = x.name === "year" ? `${signed(perTen)}${unit} a decade` : `${signed(perTen)}${unit} for each ten of ${x.name}`;

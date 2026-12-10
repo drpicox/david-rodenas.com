@@ -35,7 +35,7 @@ describe("a blueprint's board, before any script", () => {
    */
   it("says, of a picture held back, which step before it cannot run, however far back, by its title, and why", () => {
     const held = board(['n = nights "Hot nights"', "some = keep table: n column: year is: at-least value: 2004", 'fit = trend "The slope" table: some y: nights', 'readout "Each decade" value: fit.per-ten'].join("\n"));
-    expect(held).toContain('<p class="bp-problem">Held back: The slope cannot run — a trend needs at least two different years with a nights</p>');
+    expect(held).toContain('<p class="bp-problem">Held back: The slope cannot run — a trend needs nights for at least two different years, and has only 2004</p>');
     expect(held).not.toMatch(/waits for|Fetching/);
     expect(board("u = weather\nfit = trend table: u\nreadout value: fit.per-ten")).toContain('<p class="bp-problem">Held back: weather cannot run — there is no kind of node called weather</p>');
     const { blueprint } = parseBlueprint("fit = trend\nreadout value: fit.per-ten", aKit);

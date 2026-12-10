@@ -68,6 +68,13 @@ describe("a trend", () => {
     expect(outputs?.["per-ten"]).toBeCloseTo(20.29, 1);
     expect(said).toBe("+20.29 nights a decade");
   });
+
+  /** Anna's trend, its filter keeping no year, said it needed at least two different years with a tn, a column's code said as a thing to have. */
+  it("refuses to fit a line through fewer than two different years, saying what it needs and how many it has", () => {
+    expect(() => ran(trendNode, { table: { ...nights, rows: [] }, y: "days" })).toThrow(/^a trend needs days for at least two different years, and has none$/);
+    expect(() => ran(trendNode, { table: { ...nights, rows: nights.rows.slice(1, 2) }, y: "days" })).toThrow(/^a trend needs days for at least two different years, and has only 2001$/);
+    expect(() => ran(trendNode, { table: { ...nights, rows: nights.rows.slice(2, 4) }, y: "days" }), "a year with no days is none").toThrow(/^a trend needs days for at least two different years, and has only 2002$/);
+  });
 });
 
 describe("a histogram", () => {
