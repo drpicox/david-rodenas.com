@@ -57,6 +57,24 @@ give, from one place, so that the dial and the table cannot disagree. It
 says the kind's own threshold: where a node moves it, its foot and its
 column say where to.
 
+The dial of the station offered every station, and every long series, and
+either stood the years of every station on one another in one row of
+bars, a jumble that said nothing. A choice that pools many series says so,
+and a picture of one series, bars and lines not split, says it is one; a
+dial whose node is drawn, however far along, as one series leaves such
+choices out of its list, unless one is what it is set to, since a list
+must show what it holds. The rule is the wires', not the data's: a step
+that groups the rows of every station into one a year would make the
+picture readable again, and the dial still leaves the choice out; every
+example that offered it there was about one station, or one point, and a
+reader who wants every one at once wires a picture that can show them, a
+line for each, or a scatter. The node's own list, at either bench, still
+offers them all. And a picture of one series handed a table where an x
+comes more than once, however it got there, is refused in words, naming
+what tells the rows apart: each year comes more than once: choose one
+station; or, for lines, or a line for each station; or, where nothing
+does, group the rows by year first.
+
 ### How is this worked out?, under every picture of the board (10 December 2026)
 In the study of the blueprints, the third task asked which node works out
 the change each decade, and every reader, at both benches, was taken to the

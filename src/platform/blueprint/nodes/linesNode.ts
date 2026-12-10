@@ -3,6 +3,7 @@ import { linePlot } from "../paint/linePlot";
 import { pickColumn } from "../pickColumn";
 import type { Table } from "../Table";
 import { cellLabel } from "./cellLabel";
+import { comesAgain } from "./comesAgain";
 import { inOrderOf } from "./inOrderOf";
 import { creditLines } from "./creditLines";
 import { lineOver } from "./lineOver";
@@ -17,6 +18,7 @@ export const linesNode: NodeKind = {
   summary: "A line of one column along another — and of a second, given one — or a line for each value of a third: NO2 by year, a line a station.",
   words: ["chart", "graph", "picture", "plot"],
   plain: { title: "Line chart" },
+  oneSeries: { unless: "split" },
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "x", label: "along", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },
@@ -32,6 +34,8 @@ export const linesNode: NodeKind = {
     const y = pickColumn(table, inputs["y"] as string | undefined, "of", { numeric: true, measured: true, besides: [x.name] });
     const split = inputs["split"] ? pickColumn(table, inputs["split"] as string, "a line for each") : undefined;
     const and = inputs["and"] && !split ? pickColumn(table, inputs["and"] as string, "and of", { numeric: true }) : undefined;
+    const again = split ? undefined : comesAgain(table, x, numericPairs(table, x.name, y.name).rows);
+    if (again) throw new Error(`each ${x.name} comes more than once: ${again.apart ? `choose one ${again.apart.name}, or a line for each ${again.apart.name}` : `group the rows by ${x.name} first`}`);
     const lineOf = (name: string, rows: Table["rows"], column: string) => {
       const { xs, ys } = numericPairs({ ...table, rows }, x.name, column);
       return { name, points: xs.map((px, at) => [px, ys[at] ?? 0] as const).sort((a, b) => a[0] - b[0]) };

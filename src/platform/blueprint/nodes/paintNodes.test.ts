@@ -46,11 +46,19 @@ describe("bars", () => {
 
   it("refuse more bars than can be seen", () => {
     const many: Table = { ...years, rows: Array.from({ length: 300 }, (_, at) => ({ station: "WU", year: at, days: at, whole: "yes" })) };
-    expect(() => painted(barsNode, { table: many })).toThrow("300 rows would be 300 bars: group them, or keep the top ones, first");
+    expect(() => painted(barsNode, { table: many, x: "year" })).toThrow("300 rows would be 300 bars: group them, or keep the top ones, first");
   });
 
   it("choose their columns when left to them, and say which they chose", () => {
-    expect(painted(barsNode, { table: years }).settled).toEqual({ x: "station", y: "days" });
+    const one: Table = { ...years, columns: years.columns.filter((column) => column.name !== "station"), rows: years.rows.slice(0, 3).map(({ station: _, ...row }) => row) };
+    expect(painted(barsNode, { table: one }).settled).toEqual({ x: "year", y: "days" });
+  });
+
+  /** Every station's years, side by side, stood on one another in one row of bars: no reader could tell one station's from another's. */
+  it("refuse a table where an x comes more than once, saying what tells the rows apart, to choose one of", () => {
+    expect(() => painted(barsNode, { table: years, x: "year", y: "days" })).toThrow(/^each year comes more than once: choose one station$/);
+    const pasted: Table = { columns: [{ name: "year", kind: "number" }, { name: "days", kind: "number" }], rows: [{ year: 2024, days: 1 }, { year: 2024, days: 2 }] };
+    expect(() => painted(barsNode, { table: pasted }), "where nothing tells them apart").toThrow(/^each year comes more than once: group the rows by year first$/);
   });
 });
 
@@ -88,6 +96,12 @@ describe("lines", () => {
     const { html, caption } = painting(linesNode, { table: years, x: "year", y: "days", split: "station" });
     expect(html.match(/data-key="line:[^"]+"/g)).toEqual(['data-key="line:WU"', 'data-key="line:X4"']);
     expect(caption).toBe("days along year, a line for each station");
+  });
+
+  it("refuse, not split, a table where an x they draw comes more than once, saying what tells the rows apart, to choose one of or split them by", () => {
+    expect(() => painted(linesNode, { table: years, x: "year", y: "days" })).toThrow(/^each year comes more than once: choose one station, or a line for each station$/);
+    const gaps: Table = { ...years, rows: years.rows.filter((row) => row["station"] === "WU" || row["days"] === null) };
+    expect(painted(linesNode, { table: gaps, x: "year", y: "days" }).painting, "a row with nothing to draw draws no point").toBeDefined();
   });
 });
 

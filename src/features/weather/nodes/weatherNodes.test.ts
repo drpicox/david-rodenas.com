@@ -103,6 +103,7 @@ describe("the stations a weather node reads", () => {
     const choices = weatherStationChoice.kind === "choice" ? weatherStationChoice.choices : [];
     expect(choices.map((choice) => choice.value)).toEqual([...weatherStations.map(({ code }) => code), "all", ...climateSeries.map(({ code }) => code), "all-series"]);
     expect(choices.find((choice) => choice.value === "all-series")?.label).toBe("every long series");
+    expect(choices.filter((choice) => choice.pools).map((choice) => choice.label), "what pools many series at once, to be left out of a dial where one series is drawn").toEqual(["every station", "every long series"]);
   });
 });
 

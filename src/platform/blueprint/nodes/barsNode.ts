@@ -3,6 +3,7 @@ import { barPlot } from "../paint/barPlot";
 import { pickColumn } from "../pickColumn";
 import type { Table } from "../Table";
 import { cellLabel } from "./cellLabel";
+import { comesAgain } from "./comesAgain";
 import { creditLines } from "./creditLines";
 import { lineOver } from "./lineOver";
 
@@ -19,6 +20,7 @@ export const barsNode: NodeKind = {
   summary: "A bar a row, as tall as a column: the nights of each year, the files of each box.",
   words: ["chart", "graph", "picture", "plot"],
   plain: { title: "Bar chart" },
+  oneSeries: {},
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "x", label: "x", type: "text", optional: true, editor: { kind: "column", of: "table" } },
@@ -31,6 +33,8 @@ export const barsNode: NodeKind = {
     const table = inputs["table"] as Table;
     const x = pickColumn(table, inputs["x"] as string | undefined, "x");
     const y = pickColumn(table, inputs["y"] as string | undefined, "height", { numeric: true, measured: true, besides: [x.name] });
+    const again = comesAgain(table, x, table.rows);
+    if (again) throw new Error(`each ${x.name} comes more than once: ${again.apart ? `choose one ${again.apart.name}` : `group the rows by ${x.name} first`}`);
     if (table.rows.length > MOST) throw new Error(`${table.rows.length} rows would be ${table.rows.length} bars: group them, or keep the top ones, first`);
     const faded = inputs["faded"] ? pickColumn(table, inputs["faded"] as string, "faint unless") : undefined;
     const over = lineOver(inputs["line"], x, y, "bars");

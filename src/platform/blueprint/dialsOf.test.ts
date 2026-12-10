@@ -55,6 +55,19 @@ describe("the dials on a blueprint's board", () => {
     expect(dialsOf(blueprint, aKit, () => "")[1], "a dial that is no choice").not.toHaveProperty("about");
   });
 
+  /** Turned to every station, the first example's bars stood every station's years on one another, a jumble no reader could read. */
+  it("leave out of their list what pools many series at once, where what they turn is drawn as one series; but never what they are set to", () => {
+    const kinds = new Map([...aKit.kinds].map(([name, kind]) => [name, name === "nights" ? { ...kind, inputs: kind.inputs.map((pin) => (pin.name === "place" ? { ...pin, editor: { kind: "choice" as const, choices: [{ value: "WU", label: "Badalona" }, { value: "X4", label: "el Raval" }, { value: "all", label: "every place", pools: true }] } } : pin)) } : kind]));
+    const pooling = { ...aKit, kinds };
+    const offered = (lines: readonly string[]) => {
+      const editor = dialsOf(parseBlueprint(lines.join("\n"), pooling).blueprint, pooling, () => "")[0]?.editor;
+      return editor?.kind === "choice" ? editor.choices.map((choice) => choice.label) : [];
+    };
+    expect(offered(["where = dial value: X4", "n = nights place: where", "k = keep table: n", 'bars "Nights" table: k'])).toEqual(["Badalona", "el Raval"]);
+    expect(offered(["where = dial value: X4", "n = nights place: where", "scatter table: n"]), "a scatter draws every place's dots apart").toEqual(["Badalona", "el Raval", "every place"]);
+    expect(offered(["where = dial value: all", "n = nights place: where", 'bars "Nights" table: n'])).toEqual(["Badalona", "el Raval", "every place"]);
+  });
+
   it("are none, on a blueprint without one", () => {
     const empty: Blueprint = { nodes: [], wires: [] };
     expect(dialsOf(empty, aKit, () => "")).toEqual([]);

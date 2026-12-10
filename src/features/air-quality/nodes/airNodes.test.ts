@@ -58,6 +58,7 @@ describe("the measuring points a NO2 node reads", () => {
 
   it("are offered by name, and the days by what they are", () => {
     expect(no2StationChoice.kind === "choice" && no2StationChoice.choices[0]).toEqual({ value: "08019004", label: "Barcelona (Poblenou)" });
+    expect(no2StationChoice.kind === "choice" && no2StationChoice.choices.filter((choice) => choice.pools).map((choice) => choice.label), "what pools many series at once").toEqual(["every measuring point"]);
     expect(no2DaysChoice.kind === "choice" && no2DaysChoice.choices.map((choice) => choice.value)).toEqual(["all", "workdays", "weekends"]);
   });
 });

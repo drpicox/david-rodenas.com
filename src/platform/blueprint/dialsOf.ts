@@ -2,6 +2,7 @@ import type { Blueprint, PinRef } from "./Blueprint";
 import type { Evaluation } from "./Evaluation";
 import type { Kit } from "./kitOf";
 import type { Literal } from "./NodeKind";
+import { reachesOneSeries } from "./reachesOneSeries";
 import { type Resolved, resolvedEditor } from "./resolvedEditor";
 import { saidBy } from "./saidBy";
 
@@ -25,7 +26,8 @@ export interface Dial {
  * choice; it is called what it is titled, or else what that input is called,
  * or else what the kit calls a dial; and says what the value chosen is,
  * where the list says, so that a reader is not left to guess what torrid
- * nights are from their name.
+ * nights are from their name. A list offers nothing that pools many series
+ * — every station — where what the dial turns is drawn as one series.
  */
 export function dialsOf(blueprint: Blueprint, kit: Kit, read: (path: string) => string, evaluation?: Evaluation): Dial[] {
   const byId = new Map(blueprint.nodes.map((node) => [node.id, node]));
@@ -36,8 +38,11 @@ export function dialsOf(blueprint: Blueprint, kit: Kit, read: (path: string) => 
       const first = targets[0];
       const target = first && byId.get(first.node);
       const pin = target && kit.kinds.get(target.kind)?.inputs.find((input) => input.name === first.pin);
-      const editor: Resolved = target && pin ? resolvedEditor(target, pin, kit, read, evaluation, "board") : { kind: "text" };
+      const resolved: Resolved = target && pin ? resolvedEditor(target, pin, kit, read, evaluation, "board") : { kind: "text" };
       const value = node.values["value"] ?? 0;
+      // Every station, pooled into a picture of one series, stands their years on one another: not offered there, unless it is what the dial is set to.
+      const pooled = resolved.kind === "choice" && resolved.choices.some((choice) => choice.pools) && reachesOneSeries(blueprint, kit, targets.map((each) => each.node));
+      const editor: Resolved = pooled && resolved.kind === "choice" ? { ...resolved, choices: resolved.choices.filter((choice) => !choice.pools || choice.value === String(value)) } : resolved;
       const about = editor.kind === "choice" ? editor.choices.find((choice) => choice.value === String(value))?.about : undefined;
       return { node: node.id, label: node.title ?? pin?.label ?? kit.kinds.get(node.kind)?.title.toLowerCase() ?? "dial", value, editor, said: saidBy(editor, value), ...(about && { about }), targets };
     });

@@ -437,7 +437,16 @@ decade (`wayOf`), and a count, or a correlation, as it always did. A
 choice may say what it is where its name does not (`Choice.about`, the
 kinds of day saying what each counts, `dayKindSaid`), and a dial that
 chooses it says so under it, on both benches' board and in the still
-(`dialsOf`): torrid nights, the daily minimum at least 25 °C.
+(`dialsOf`): torrid nights, the daily minimum at least 25 °C. A choice
+that pools many series in one table, side by side, says so
+(`Choice.pools`: every station, every measuring point, every point of the
+sea), and a picture of one series says it is one (`NodeKind.oneSeries`:
+bars, and lines unless they are split); a dial whose node is drawn, however
+far along its wires, as one series (`reachesOneSeries`) leaves those choices
+out of its list, unless one is what it is set to, and a picture of one series
+handed a table where an x comes more than once is refused in words, naming
+what tells the rows apart (`comesAgain`): each year comes more than once:
+choose one station.
 A node held back is held back by the first node back along its wires that
 is not held back itself (`evaluateBlueprint`), and its foot names that one
 by the title a reader knows it by, never the name the text gives it: it

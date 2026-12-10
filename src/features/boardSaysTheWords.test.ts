@@ -66,6 +66,14 @@ describe("the board of Nights that do not cool, read without opening anything", 
     expect(kind()).toMatchObject({ said: "frost days", about: "the daily minimum below 0 °C" });
   });
 
+  it("offers on the dial of the station no choice that would stand every station's years on one another in one row of bars", async () => {
+    const open = await opened("Nights that do not cool");
+    const station = open.dials().find((dial) => dial.label === "Station");
+    const offered = station?.editor.kind === "choice" ? station.editor.choices.map((choice) => choice.label) : [];
+    expect(offered).toContain("Badalona - Museu");
+    expect(offered.filter((label) => /^every /.test(label))).toEqual([]);
+  });
+
   it("says its change each decade with its sign, and in words which way it goes: more such nights each decade, or fewer", async () => {
     const open = await opened("Nights that do not cool");
     const perTen = given(open, "trend", "per-ten") as number;

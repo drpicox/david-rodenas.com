@@ -46,6 +46,7 @@ describe("the points a node of the sea reads", () => {
 
   it("are offered by name, north to south, and all of them together last", () => {
     expect(seaPointChoice.kind === "choice" && seaPointChoice.choices.map((choice) => choice.label)).toEqual(["Off L'Estartit", "Off Barcelona", "Off Tarragona", "Off the Ebre delta", "every point"]);
+    expect(seaPointChoice.kind === "choice" && seaPointChoice.choices.filter((choice) => choice.pools).map((choice) => choice.label), "what pools many series at once").toEqual(["every point"]);
   });
 });
 

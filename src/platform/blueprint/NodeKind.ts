@@ -7,6 +7,8 @@ export interface Choice {
   readonly label: string;
   /** What it is, in a line, where its name does not say: said under a dial that chooses it. The daily minimum at least 25 °C. */
   readonly about?: string;
+  /** Whether it pools many series in one table, side by side — every station — which a dial leaves out where what it turns is drawn as one series. */
+  readonly pools?: boolean;
 }
 
 /**
@@ -160,6 +162,13 @@ export interface NodeKind {
    * a chart of a table, works out what it shows itself, and says nothing.
    */
   readonly shows?: string;
+  /**
+   * A picture of one series, a mark for each x — bars, a line — which a
+   * table of many series side by side jumbles, every station's years stood
+   * on one another; unless the input named, where there is one, splits them.
+   * A dial whose node it is drawn from offers nothing that pools many.
+   */
+  readonly oneSeries?: { readonly unless?: string };
   readonly inputs: readonly InputPin[];
   readonly outputs: readonly OutputPin[];
   /** Handed every input, settled; throws, in words, what it could not do. */
