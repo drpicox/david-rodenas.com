@@ -51,6 +51,56 @@
   min-width: 0;
 }
 
+/*
+ * The line along the top of the canvas: on its left what was just done, or
+ * refused, said until the next thing is, or else how to begin; on its right
+ * what is under the pointer. One line each, whole in a title where it has no
+ * room, so that pointing at things never changes the canvas's size; and held
+ * at the top of the window while any of the canvas is on screen, where it is
+ * read as a hand works further down.
+ */
+.app .wb-signs {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  gap: 1.2em;
+  height: 1.9rem;
+  padding: 0 0.7em;
+  border: 1px solid var(--rule);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: var(--paper);
+  font-size: 0.78rem;
+  line-height: 1.9rem;
+}
+
+.app .wb-status,
+.app .wb-pointed {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app .wb-status {
+  flex: 1 1 auto;
+  color: var(--ink);
+}
+
+/* Only how to begin: said quieter than something that happened. */
+.app .wb-status.resting {
+  color: var(--dim);
+}
+
+.app .wb-pointed {
+  flex: 0 1 auto;
+  max-width: 55%;
+  color: var(--dim);
+  text-align: right;
+}
+
 /* In the page, the board comes first, its pictures side by side where they fit: a reader reads the answer, then how it is wired, on a canvas as wide as the page allows. */
 .app .wb-board {
   order: -1;
@@ -99,8 +149,9 @@
   position: relative;
   height: 28rem;
   overflow: hidden;
+  /* What stands on the canvas, its menu among it, stays under the line held along its top. */
+  isolation: isolate;
   border: 1px solid var(--rule);
-  border-radius: 6px;
   background-color: var(--sunken);
   background-image:
     linear-gradient(color-mix(in srgb, var(--rule) 45%, transparent) 1px, transparent 1px),
@@ -122,8 +173,9 @@
   cursor: grabbing;
 }
 
+/* Drawn inside its edge: the line along its top and the row under it stand against it. */
 .app .wb-canvas:focus-visible {
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .app .wb-blank {
@@ -448,14 +500,6 @@
   }
 }
 
-.app .wb-status {
-  min-height: 1.4em;
-  margin: 0.35em 0 0;
-  font-size: 0.78rem;
-  color: var(--dim);
-  text-align: left;
-}
-
 .app .wb-board .wb-find {
   all: unset;
   cursor: pointer;
@@ -626,35 +670,36 @@
   font-style: italic;
 }
 
-/* What could come after the chosen node, a click away: along the foot of the canvas, over it, in as many lines as it needs. */
+/*
+ * What could come after the chosen node, a click away: a row under the
+ * canvas, where it covers nothing on it, and one line, which scrolls
+ * sideways where there are more offers than it holds, so the canvas keeps
+ * its size whatever is chosen.
+ */
 .app .wb-next {
-  position: absolute;
-  z-index: 4;
-  right: 8px;
-  bottom: 8px;
-  left: 8px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.35em 0.4em;
-  max-height: 5.6em;
-  overflow-y: auto;
-  padding: 0.35em 0.5em;
+  gap: 0.4em;
+  min-height: 2.3rem;
+  padding: 0.25rem 0.6em;
+  overflow-x: auto;
+  overflow-y: hidden;
   border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  background: var(--paper);
   white-space: nowrap;
-  cursor: default;
-}
-
-.app .wb-next[hidden] {
-  display: none;
+  scrollbar-width: thin;
 }
 
 .app .wb-next-said {
   flex: none;
   font: 11px var(--mono);
+  color: var(--dim);
+}
+
+.app .wb-next-rest {
+  font-size: 0.74rem;
   color: var(--dim);
 }
 
@@ -807,6 +852,11 @@
   touch-action: none;
 }
 
+.app .workbench.full .wb-signs,
+.app .workbench.full .wb-next {
+  flex: none;
+}
+
 .app .workbench.full .wb-board {
   order: 0;
   overflow-y: auto;
@@ -881,6 +931,17 @@ body.wb-full-open {
 
   .app .wb-canvas {
     height: 20rem;
+  }
+}
+
+/* Under fingers, a canvas in the page is only looked at, the page scrolling over it: nothing is chosen there, so nothing comes next, until it is opened full screen. */
+@media (pointer: coarse) {
+  .app .workbench:not(.full) .wb-next {
+    display: none;
+  }
+
+  .app .workbench:not(.full) .wb-canvas {
+    border-radius: 0 0 6px 6px;
   }
 }
 

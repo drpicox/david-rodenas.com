@@ -18,8 +18,8 @@ import { withWire } from "../blueprint/withWire";
 import type { BenchSetting } from "../plugin/Bench";
 import { type Card, cardsOf } from "./cardsOf";
 import { EditHistory } from "./EditHistory";
+import { workbenchSaid } from "./workbenchSaid";
 
-const KEPT = "As you left it: your changes are kept in this browser. Reset goes back to the page's own.";
 const NONE: Example = { title: "", slug: "", about: "", text: "" };
 
 /**
@@ -64,7 +64,7 @@ export class OpenBlueprint {
     this.original = this.laidOut(this.example.text);
     const own = setting.start?.text ?? setting.own.get(this.example);
     this.history = new EditHistory(own ? this.laidOut(own) : this.original);
-    this.said = setting.start?.said ?? (own ? KEPT : "");
+    this.said = setting.start?.said ?? (own ? workbenchSaid.kept : "");
     this.still = this.example === setting.examples[0] && !own ? setting.stillBoard : undefined;
     this.stopListening = setting.files.listen(() => this.schedule());
   }
@@ -102,7 +102,7 @@ export class OpenBlueprint {
     this.runs.clear();
     const own = this.setting.own.get(example);
     this.history = new EditHistory(own ? this.laidOut(own) : this.original);
-    this.said = own ? KEPT : `Opened here: ${example.title}`;
+    this.said = own ? workbenchSaid.kept : workbenchSaid.opened(example.title);
     this.changed();
     this.setting.opened?.(example);
     this.wake();
@@ -112,7 +112,7 @@ export class OpenBlueprint {
   /** A blueprint written by someone else — an agent — taken as an edit, so that Undo and Reset still work. */
   ask(text: string): void {
     this.history.push(this.laidOut(text));
-    this.said = "Written by an agent. Undo, or Reset, goes back.";
+    this.said = workbenchSaid.byAnAgent;
     this.changed();
     this.wake();
   }
@@ -156,20 +156,20 @@ export class OpenBlueprint {
   undo(): void {
     if (!this.history.canUndo) return;
     this.history.undo();
-    this.said = "Undone: Redo does it again.";
+    this.said = workbenchSaid.undone;
     this.changed();
   }
 
   redo(): void {
     if (!this.history.canRedo) return;
     this.history.redo();
-    this.said = "Done again: Undo takes it back.";
+    this.said = workbenchSaid.redone;
     this.changed();
   }
 
   reset(): void {
     this.history.push(this.original);
-    this.said = "Back to the blueprint as the page wrote it.";
+    this.said = workbenchSaid.backToThePage;
     this.changed();
   }
 

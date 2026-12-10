@@ -6,6 +6,7 @@ import type { BenchMaker } from "../../plugin/Bench";
 import { hashOf } from "../hashOf";
 import { linkCodeOf } from "../linkCodeOf";
 import { textOfLinkCode } from "../textOfLinkCode";
+import { workbenchSaid } from "../workbenchSaid";
 import { FilesInBrowser } from "./FilesInBrowser";
 import { KeptBlueprints } from "./KeptBlueprints";
 import { Workbench } from "./Workbench";
@@ -71,7 +72,7 @@ export function mountWorkbench(kit: Kit, isOn: (flag: string) => boolean = () =>
       kit,
       files,
       examples: held.flat(),
-      start: { ...(asked && { example: asked }), ...(linked && { text: linked, said: "Opened as a link carried it. Reset goes back to the page's own." }) },
+      start: { ...(asked && { example: asked }), ...(linked && { text: linked, said: workbenchSaid.fromALink }) },
       ...(still && { stillBoard: still }),
       own: { get: (example) => kept.get(keyOf(example)), set: (example, text) => (text === null ? kept.forget(keyOf(example)) : kept.set(keyOf(example), text)) },
       // The address says which is open, so that it is the one a reload, or a copied address, opens.

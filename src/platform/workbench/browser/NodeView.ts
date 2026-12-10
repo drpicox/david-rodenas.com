@@ -7,6 +7,7 @@ import type { Kit } from "../../blueprint/kitOf";
 import type { InputPin, Literal } from "../../blueprint/NodeKind";
 import { nodeShapeOf } from "../../blueprint/nodeShapeOf";
 import type { Resolved } from "../../blueprint/resolvedEditor";
+import { workbenchSaid } from "../workbenchSaid";
 import { type Control, controlFor } from "./controlFor";
 
 /** What a node's view is told to show: the node, what was made of it, which of its pins are wired, how each input is written, and whether it is chosen. */
@@ -105,7 +106,7 @@ export class NodeView {
     this.outs.clear();
     const colour = (type: string) => `var(${this.kit.types.get(type)?.colour ?? "--dim"})`;
     const outputs = (kind?.outputs ?? []).map((pin) => {
-      const dot = el("span", { class: "wb-pin open", "data-pin": pin.name, "data-side": "output", style: `--pin: ${colour(pin.type)}`, title: `${pin.label}: ${this.kit.types.get(pin.type)?.label ?? pin.type}` });
+      const dot = el("span", { class: "wb-pin open", "data-pin": pin.name, "data-side": "output", style: `--pin: ${colour(pin.type)}`, title: workbenchSaid.pin({ name: pin.label || pin.name, type: this.kit.types.get(pin.type)?.label ?? pin.type, side: "output" }) });
       this.outs.set(pin.name, dot);
       const look = el("button", { type: "button", class: "wb-label wb-peek", title: `Look at what it gives: ${this.kit.types.get(pin.type)?.label ?? pin.type}` }, pin.label);
       look.addEventListener("click", () => this.hands.peek(this.id, pin.name, look));
@@ -113,7 +114,7 @@ export class NodeView {
     });
     const shape = nodeShapeOf(kind);
     const inputs = (kind?.inputs ?? []).map((pin) => {
-      const dot = el("span", { class: "wb-pin open", "data-pin": pin.name, "data-side": "input", style: `--pin: ${colour(pin.type)}`, title: `${pin.label}: ${this.kit.types.get(pin.type)?.label ?? pin.type}${pin.hint ? ` — ${pin.hint}` : ""}` });
+      const dot = el("span", { class: "wb-pin open", "data-pin": pin.name, "data-side": "input", style: `--pin: ${colour(pin.type)}`, title: workbenchSaid.pin({ name: pin.label || pin.name, type: this.kit.types.get(pin.type)?.label ?? pin.type, side: "input", ...(pin.hint && { hint: pin.hint }) }) });
       const edit = el("span", { class: "wb-edit" });
       const row = el("div", { class: "wb-row wb-in", style: `height: calc(var(--bp-row) * ${shape.rows.get(pin.name) ?? 1})` }, dot, pin.label ? el("span", { class: "wb-label" }, pin.label) : null, edit);
       this.rows.set(pin.name, { row, pin: dot, edit, signature: "", control: null });

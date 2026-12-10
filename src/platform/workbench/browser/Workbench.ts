@@ -30,13 +30,16 @@ import { OpenBlueprint } from "../OpenBlueprint";
 import { pinAt, type PinFound } from "../pinAt";
 import { type Scene, sceneOf } from "../sceneOf";
 import { type Placing, spotFor } from "../spotFor";
+import { workbenchSaid } from "../workbenchSaid";
 import { BoardView } from "./BoardView";
+import { NextRowView } from "./NextRowView";
 import { NodeView } from "./NodeView";
 import { openExamples } from "./openExamples";
 import { openHelp } from "./openHelp";
 import { openKindMenu } from "./openKindMenu";
 import { openPeek } from "./openPeek";
 import { openTextPanel } from "./openTextPanel";
+import { SignLineView } from "./SignLineView";
 
 /** Where a workbench stands, and what it is handed: what any bench is. */
 export type WorkbenchSetting = BenchSetting;
@@ -50,10 +53,6 @@ type Gesture =
 const SVG = "http://www.w3.org/2000/svg";
 /** How wide the menu is with its words beside its list, and how wide a canvas has to be to have room for it. */
 const MENU = { narrow: 280, side: 580 };
-const HINT = {
-  fine: "Drag a pin to wire it; drop a wire in empty space to add what comes next. Double-click the canvas to add a node.",
-  touch: "Open it full screen to work on it with your fingers.",
-};
 
 /**
  * A blueprint worked on in the page: the canvas, where its nodes stand and
@@ -78,10 +77,12 @@ export class Workbench implements Bench {
   private readonly wires: SVGSVGElement;
   private readonly nodes: HTMLElement;
   private readonly marquee: HTMLElement;
-  /** What could come after the chosen node, a click away. */
-  private readonly next: HTMLElement;
-  private nextShown = "";
-  private readonly status: HTMLElement;
+  /** What could come after the chosen node, a click away, under the canvas. */
+  private readonly next = new NextRowView((chosen, label) => this.follow(chosen, label));
+  /** The line along the top of the canvas: what was just done, and what is under the pointer. */
+  private readonly signs = new SignLineView();
+  /** What the menu open asks for, said while it is open. */
+  private menuSaid: string | null = null;
   private readonly about: HTMLElement;
   private readonly board: BoardView;
   private readonly views = new Map<string, NodeView>();
@@ -113,9 +114,7 @@ export class Workbench implements Bench {
     this.nodes = el("div", { class: "wb-nodes" });
     this.world = el("div", { class: "wb-world" }, this.wires, this.nodes);
     this.marquee = el("div", { class: "wb-marquee", hidden: true });
-    this.next = el("div", { class: "wb-next", role: "toolbar", "aria-label": "What could come next" });
-    this.canvas = el("div", { class: "wb-canvas", tabindex: 0, role: "application", "aria-label": "The blueprint's canvas: its nodes and wires" }, this.world, this.marquee, this.next, el("p", { class: "wb-blank" }, "An empty blueprint. Double-click here, or press the space bar, to add a node."));
-    this.status = el("p", { class: "wb-status", "aria-live": "polite" });
+    this.canvas = el("div", { class: "wb-canvas", tabindex: 0, role: "application", "aria-label": "The blueprint's canvas: its nodes and wires" }, this.world, this.marquee, el("p", { class: "wb-blank" }, workbenchSaid.blank));
     this.about = el("p", { class: "bp-about wb-about" });
     this.board = new BoardView({
       turn: (node, value, done) => this.write(node, "value", value, done),
@@ -152,7 +151,7 @@ export class Workbench implements Bench {
       this.buttons.full,
     );
     // Marked a bench, so the site's prompt, which takes a letter typed anywhere, leaves the keys pressed here to it.
-    this.element = el("div", { class: "workbench", "data-bench": "workbench" }, bar, this.about, el("div", { class: "wb-main" }, el("div", { class: "wb-stage" }, this.canvas, this.status), this.board.element));
+    this.element = el("div", { class: "workbench", "data-bench": "workbench" }, bar, this.about, el("div", { class: "wb-main" }, el("div", { class: "wb-stage" }, this.signs.element, this.canvas, this.next.element), this.board.element));
     // The stylesheet draws a node at the sizes a wire is drawn to: it is told them, so the two cannot drift apart.
     for (const [name, size] of Object.entries(NODE)) this.element.style.setProperty(`--bp-${name}`, `${size}px`);
 
@@ -169,7 +168,6 @@ export class Workbench implements Bench {
     this.work.open(example);
     this.tellAbout();
     this.fit();
-    this.say();
   }
 
   /**
@@ -199,6 +197,8 @@ export class Workbench implements Bench {
    * whatever was done to it since.
    */
   private dropGesture(): void {
+    // Where a wire being dragged would go is said no longer.
+    if (this.gesture?.kind === "wire") this.signs.point(null);
     this.gesture = null;
     this.preview = null;
     this.marquee.hidden = true;
@@ -218,7 +218,6 @@ export class Workbench implements Bench {
     this.forgetHand();
     this.work.ask(text);
     this.fit();
-    this.say();
   }
 
   /** Near the screen: run the blueprint, and from now on whenever it changes. */
@@ -319,7 +318,7 @@ export class Workbench implements Bench {
     this.buttons.undo.disabled = !this.work.canUndo;
     this.buttons.redo.disabled = !this.work.canRedo;
     this.buttons.reset.disabled = !this.work.own;
-    if (!this.gesture) this.say();
+    this.showSigns();
     if (keyboard) keyboardKept(this.element, this.canvas);
   }
 
@@ -345,22 +344,11 @@ export class Workbench implements Bench {
     this.wires.replaceChildren(...paths);
   }
 
-  /** What could come after the one node chosen, read off what it gave: built again only when that changes, so a button is never pulled from under a hand. */
+  /** What could come after the one node chosen, read off what it gave. */
   private offerNext(): void {
     const [chosen] = this.selection.size === 1 ? [...this.selection] : [];
-    const offered = chosen ? this.work.nextFor(chosen) : [];
-    const shown = `${chosen}\u0000${offered.map((each) => each.label).join("\u0000")}`;
-    this.next.hidden = offered.length === 0;
-    if (shown === this.nextShown) return;
-    this.nextShown = shown;
-    this.next.replaceChildren(
-      el("span", { class: "wb-next-said" }, "Next:"),
-      ...offered.map((offer) => {
-        const take = el("button", { type: "button", title: `Add it, wired from what is chosen: ${this.setting.kit.kinds.get(offer.kind)?.title ?? offer.kind}` }, offer.label);
-        take.addEventListener("click", () => chosen && this.follow(chosen, offer.label));
-        return take;
-      }),
-    );
+    const offered = chosen ? this.work.nextFor(chosen).map((offer) => ({ label: offer.label, kind: this.setting.kit.kinds.get(offer.kind)?.title ?? offer.kind })) : [];
+    this.next.show(chosen ? { id: chosen, title: this.titleOf(chosen) } : null, offered);
   }
 
   /** A next step taken: its node added a column to the right of the one it follows, where nothing stands, wired from it, written as offered, and chosen — so what could come after it is offered in turn. */
@@ -370,9 +358,8 @@ export class Workbench implements Bench {
     const feeds = [{ node: id, pin: offer.from }, ...(offer.also ? [offer.also.from] : [])];
     const added = this.work.follow(id, offer, spotFor(this.scene, { after: feeds, into: offer.into }, nodeShapeOf(this.setting.kit.kinds.get(offer.kind))));
     this.selection = new Set([added]);
-    this.render();
     this.reveal([added]);
-    this.work.tell(`${offer.label}: added, wired from what was chosen. What could come after it is offered in turn.`);
+    this.work.tell(workbenchSaid.added(offer.label, feeds.map((feed) => this.titleOf(feed.node))));
   }
 
   /** What a wire carries, in words, for whoever points at it — and, where the input takes it as something else, as what: a graph read as a table. */
@@ -384,8 +371,7 @@ export class Workbench implements Bench {
     const out = kindOf(wire.from.node)?.outputs.find((pin) => pin.name === wire.from.pin)?.type ?? "value";
     const into = kindOf(wire.to.node)?.inputs.find((pin) => pin.name === wire.to.pin)?.type;
     const type = kit.types.get(out);
-    const read = into && into !== out ? `, read here as ${kit.types.get(into)?.label ?? into}` : "";
-    return `${type?.label ?? out}: ${type ? type.describe(result.outputs[wire.from.pin]) : ""}${read}`;
+    return workbenchSaid.carries(type?.label ?? out, type ? type.describe(result.outputs[wire.from.pin]) : "", into && into !== out ? (kit.types.get(into)?.label ?? into) : undefined);
   }
 
   /** What one output of a node gives, beside it: what it is in words, its first rows, and what its columns are. */
@@ -423,9 +409,22 @@ export class Workbench implements Bench {
     this.applyCamera();
   }
 
-  /** The line under the canvas: what was just done or refused, or how to begin. */
-  private say(words?: string): void {
-    this.status.textContent = words ?? (this.work.notice || (this.touching() && !this.full() ? HINT.touch : HINT.fine));
+  /** The line along the top of the canvas: what a hand is in the middle of, or what was just done or refused, or how to begin. */
+  private showSigns(): void {
+    this.signs.show({ told: this.work.notice, guide: this.menuSaid ?? (this.chosenWire ? workbenchSaid.wireChosen : null), fingers: this.touching() && !this.full() });
+  }
+
+  /** What a node is called on the canvas: its own title, or its kind's. */
+  private titleOf(id: string): string {
+    const node = this.work.now.nodes.find((each) => each.id === id);
+    return node?.title ?? this.setting.kit.kinds.get(node?.kind ?? "")?.title ?? node?.kind ?? id;
+  }
+
+  /** A pin, as a person names it: its label, and the node it is on. */
+  private pinSaid(node: string, pin: string, side: "input" | "output"): string {
+    const kind = this.setting.kit.kinds.get(this.work.now.nodes.find((each) => each.id === node)?.kind ?? "");
+    const declared = (side === "input" ? kind?.inputs : kind?.outputs)?.find((each) => each.name === pin);
+    return `${declared?.label || pin} of ${this.titleOf(node)}`;
   }
 
   // ---- what hands do to the blueprint
@@ -446,9 +445,8 @@ export class Workbench implements Bench {
     const dial = this.work.promote(id, pin, spotFor(this.scene, { before: { node: id, pin }, out: "value" }, nodeShapeOf(kit.kinds.get("dial"))));
     if (dial === null) return;
     this.selection = new Set([dial]);
-    this.render();
     this.reveal([dial, id]);
-    this.say(`${input.label || pin} is on the board now, as a dial — and on the canvas, beside the node it turns.`);
+    this.work.tell(workbenchSaid.dialled(input.label || pin));
   }
 
   private tidy(): void {
@@ -457,11 +455,22 @@ export class Workbench implements Bench {
   }
 
   private remove(): void {
-    if (this.selection.size > 0) this.edit(withoutNodes(this.work.now, [...this.selection]));
-    else if (this.chosenWire) {
-      this.edit(withoutWires(this.work.now, this.chosenWire.to, "input"));
+    if (this.selection.size > 0) {
+      const gone = [...this.selection].map((id) => this.titleOf(id));
+      this.edit(withoutNodes(this.work.now, [...this.selection]));
+      this.work.tell(workbenchSaid.takenAway(gone));
+    } else if (this.chosenWire) {
+      const { to } = this.chosenWire;
       this.chosenWire = null;
+      this.unwire(to);
     }
+  }
+
+  /** The wire into an input taken away, and said, so that what Undo would bring back is known. */
+  private unwire(to: { readonly node: string; readonly pin: string }): void {
+    const said = workbenchSaid.unwired(this.pinSaid(to.node, to.pin, "input"));
+    this.edit(withoutWires(this.work.now, to, "input"));
+    this.work.tell(said);
   }
 
   private duplicate(): void {
@@ -471,17 +480,14 @@ export class Workbench implements Bench {
     this.edit(blueprint);
   }
 
-  /** The node a dial or a picture of the board comes from, lit on the canvas while it is pointed at, and said. */
+  /** The node a dial or a picture of the board comes from, lit on the canvas while it is pointed at, and said beside what was done. */
   private point(id: string | null): void {
     for (const [each, view] of this.views) view.element.classList.toggle("pointed", each === id);
     const node = id ? this.work.now.nodes.find((each) => each.id === id) : undefined;
     const kind = node && this.setting.kit.kinds.get(node.kind);
-    if (!node || !kind) return this.say();
-    const into = this.work.now.wires.filter((wire) => wire.from.node === node.id).map((wire) => {
-      const target = this.work.now.nodes.find((each) => each.id === wire.to.node);
-      return `${wire.to.pin} of ${target?.title ?? this.setting.kit.kinds.get(target?.kind ?? "")?.title ?? wire.to.node}`;
-    });
-    this.say(kind.role === "dial" ? `${node.title ?? "This dial"} turns ${into.join(" and ") || "nothing yet: wire it into an input"}. It is lit on the canvas.` : `${node.title ?? kind.title} comes from the ${kind.title} node lit on the canvas.`);
+    if (!node || !kind) return this.signs.point(null);
+    const into = this.work.now.wires.filter((wire) => wire.from.node === node.id).map((wire) => `${wire.to.pin} of ${this.titleOf(wire.to.node)}`);
+    this.signs.point(kind.role === "dial" ? workbenchSaid.turns(node.title ?? "This dial", into) : workbenchSaid.comesFrom(node.title ?? kind.title, kind.title));
   }
 
   /** A node brought into the middle of the view and chosen: what a picture's title on the board does. */
@@ -507,7 +513,8 @@ export class Workbench implements Bench {
     // Beside the list, what a kind does has room to be said whole; on a narrow canvas, it is said under it.
     const side = box.width >= MENU.side + 16;
     let taken = false;
-    this.say(dragged ? "Choose what comes next, typing to narrow it; Escape lets the wire go." : "Choose a node, typing to narrow it; Escape closes the menu.");
+    this.menuSaid = dragged ? workbenchSaid.choosingNext : workbenchSaid.choosing;
+    this.showSigns();
     this.closeMenu = openKindMenu(
       this.canvas,
       this.offeredKit(),
@@ -521,8 +528,9 @@ export class Workbench implements Bench {
       },
       () => {
         this.closeMenu = null;
+        this.menuSaid = null;
         // A wire pulled off its input and dropped where nothing was chosen is let go: that is how a wire is taken away by hand.
-        if (!taken && detached) this.edit(withoutWires(this.work.now, detached.to, "input"));
+        if (!taken && detached) this.unwire(detached.to);
         else if (!taken) this.preview = null;
         this.render();
       },
@@ -554,9 +562,12 @@ export class Workbench implements Bench {
     const node: PlacedNode = { id, kind: offer.kind.name, ...spotFor(this.scene, placing, nodeShapeOf(offer.kind)), values: {} };
     let next = withNode(now, node);
     if (end && offer.pin) next = withWire(next, end.side === "output" ? { from: { node: end.node, pin: end.pin }, to: { node: id, pin: offer.pin } } : { from: { node: id, pin: offer.pin }, to: { node: end.node, pin: end.pin } });
+    const wired = end && offer.pin ? end : undefined;
+    const said = workbenchSaid.added(offer.kind.title, wired?.side === "output" ? [this.titleOf(wired.node)] : [], wired?.side === "input" ? this.pinSaid(wired.node, wired.pin, "input") : undefined);
     this.selection = new Set([id]);
     this.edit(next);
     this.reveal([id]);
+    this.work.tell(said);
   }
 
   /** Some nodes brought into view, the canvas moved no more than it has to: a node added out of sight is a node not added, for whoever is looking. */
@@ -581,9 +592,9 @@ export class Workbench implements Bench {
     const link = this.work.link();
     try {
       await this.setting.copy(link);
-      this.say("A link to this blueprint, as it is now, is copied: whoever opens it sees it so.");
+      this.work.tell(workbenchSaid.linkCopied);
     } catch {
-      this.say(link);
+      this.work.tell(link);
     }
   }
 
@@ -617,7 +628,7 @@ export class Workbench implements Bench {
     this.buttons.full.title = full ? "Back to the page (Esc)" : "Work on it full screen (Esc to come back)";
     // Fitted once the stylesheet has given the canvas its new size.
     setTimeout(() => this.fit(), 0);
-    this.say();
+    this.showSigns();
   }
 
   // ---- hands on the canvas
@@ -661,6 +672,9 @@ export class Workbench implements Bench {
     canvas.addEventListener("pointerover", (event) => {
       if (!this.gesture) this.hovered(event.target);
     });
+    canvas.addEventListener("pointerleave", () => {
+      if (!this.gesture) this.signs.point(null);
+    });
     // The canvas never scrolls, though the browser scrolls it to bring a node the keyboard reached into view: the camera
     // moves there instead, since a hand's press is read through the camera, and would land that far from what it pressed.
     canvas.addEventListener("scroll", () => {
@@ -690,7 +704,7 @@ export class Workbench implements Bench {
 
   private pressed(event: PointerEvent): void {
     const target = event.target as Element;
-    if (target.closest(".wb-menu, .wb-edit, .wb-promote, .wb-peek, .wb-peek-panel, .wb-next, [contenteditable]")) return;
+    if (target.closest(".wb-menu, .wb-edit, .wb-promote, .wb-peek, .wb-peek-panel, [contenteditable]")) return;
     // On a phone, the page scrolls over a canvas in the page; the blueprint is worked on full screen.
     if (event.pointerType === "touch" && !this.full()) return;
     if (event.pointerType === "touch") {
@@ -703,6 +717,8 @@ export class Workbench implements Bench {
     }
     if (event.button !== 0) return;
     this.closeMenu?.();
+    // What was said of the last thing done is said until the next: a press begins it.
+    if (this.work.notice) this.work.tell("");
     const at = this.pointOf(event);
     const pin = target.closest<HTMLElement>(".wb-pin");
     const nodeElement = target.closest<HTMLElement>(".wb-node");
@@ -720,7 +736,6 @@ export class Workbench implements Bench {
       const [node = "", pinName = ""] = hit.dataset["to"].split("\u0000");
       this.chosenWire = this.work.now.wires.find((wire) => wire.to.node === node && wire.to.pin === pinName) ?? null;
       this.selection.clear();
-      this.say("A wire chosen: Delete takes it away; or drag its end off the input it goes into.");
     } else if (event.shiftKey) {
       this.gesture = { kind: "marquee", from: at, at, base: new Set(this.selection) };
     } else {
@@ -805,7 +820,8 @@ export class Workbench implements Bench {
       gesture.at = at;
       const target = pinAt(this.scene, at);
       const wire = target && this.wireBetween(gesture.end, target);
-      this.say(target && wire ? (wireRefused(this.blueprint, this.setting.kit, wire) ?? `Let go to wire it into ${target.pin}.`) : "Let go on a pin to wire it, or in empty space to choose what comes next.");
+      const refused = wire && wireRefused(this.blueprint, this.setting.kit, wire);
+      this.signs.point(!wire ? workbenchSaid.letGo : refused ? workbenchSaid.notHere(refused) : workbenchSaid.letGoInto(this.pinSaid(wire.to.node, wire.to.pin, "input")));
       this.drawWires();
     } else {
       gesture.at = at;
@@ -838,6 +854,8 @@ export class Workbench implements Bench {
     } else if (gesture.kind === "move" && gesture.moved) {
       this.edit(movedBy(gesture.before, gesture.ids, Math.round(this.pointOf(event).x - gesture.from.x), Math.round(this.pointOf(event).y - gesture.from.y)));
     } else if (gesture.kind === "wire") {
+      // Where the wire would go is said no longer: the hand has let go of it.
+      this.signs.point(null);
       const at = this.pointOf(event);
       const target = pinAt(this.scene, at);
       const wire = target && this.wireBetween(gesture.end, target);
@@ -845,9 +863,12 @@ export class Workbench implements Bench {
         const refused = wireRefused(this.blueprint, this.setting.kit, wire);
         if (refused) {
           this.preview = null;
-          this.render();
-          this.say(`Not wired: ${refused}.`);
-        } else this.edit(withWire(this.blueprint, wire));
+          this.work.tell(workbenchSaid.notWired(refused));
+        } else {
+          // Wired into what is shown, which a wire pulled off another input is no longer in.
+          this.edit(withWire(this.blueprint, wire));
+          this.work.tell(workbenchSaid.wired(this.pinSaid(wire.from.node, wire.from.pin, "output"), this.pinSaid(wire.to.node, wire.to.pin, "input")));
+        }
       } else if (target && target.node === gesture.end.node && target.pin === gesture.end.pin) {
         this.preview = null;
         this.render();
@@ -902,23 +923,28 @@ export class Workbench implements Bench {
     this.render();
   }
 
-  /** The line under the canvas says what is under the pointer: what flows out of a pin, or what a node does. */
+  /** What is under the pointer on the canvas, said beside what was done: what flows along a pin or a wire, or what a node does; nothing, over the menu or empty space. */
   private hovered(target: EventTarget | null): void {
     const element = target as Element | null;
+    const hit = element?.closest<SVGElement>(".wb-wire-hit")?.dataset["to"];
+    if (hit) {
+      const [node = "", pin = ""] = hit.split("\u0000");
+      const wire = this.work.now.wires.find((each) => each.to.node === node && each.to.pin === pin);
+      return this.signs.point(wire ? this.carried(wire) : null);
+    }
     const pin = element?.closest<HTMLElement>(".wb-pin");
     const node = element?.closest<HTMLElement>(".wb-node")?.dataset["node"];
-    if (!node) return this.say();
-    const placed = this.work.now.nodes.find((each) => each.id === node);
+    const placed = node ? this.work.now.nodes.find((each) => each.id === node) : undefined;
     const kind = placed && this.setting.kit.kinds.get(placed.kind);
-    if (!kind) return this.say();
-    if (!pin) return this.say(`${kind.title}: ${kind.summary}`);
+    if (!node || !kind) return this.signs.point(null);
+    if (!pin) return this.signs.point(workbenchSaid.node(kind.title, kind.summary));
     const name = pin.dataset["pin"] ?? "";
     const result = this.work.evaluation.get(node);
-    const output = pin.dataset["side"] === "output";
-    const declared = (output ? kind.outputs : kind.inputs).find((each) => each.name === name);
+    const side = pin.dataset["side"] === "output" ? "output" : "input";
+    const declared = (side === "output" ? kind.outputs : kind.inputs).find((each) => each.name === name);
     const type = declared && this.setting.kit.types.get(declared.type);
-    const value = result?.state === "done" ? (output ? result.outputs[name] : result.inputs[name]) : undefined;
-    const flowing = value !== undefined && type ? `: ${type.describe(value)}` : "";
-    this.say(`${declared?.label || name}, ${type?.label ?? "a value"}${flowing}. ${output ? "Drag it to an input, or into empty space for what comes next." : "Drag a wire into it, or out of it for what could feed it."}${declared && "hint" in declared && declared.hint ? ` ${declared.hint}.` : ""}`);
+    const value = result?.state === "done" ? (side === "output" ? result.outputs[name] : result.inputs[name]) : undefined;
+    const hint = declared && "hint" in declared ? declared.hint : undefined;
+    this.signs.point(workbenchSaid.pin({ name: declared?.label || name, type: type?.label ?? "a value", side, ...(value !== undefined && type && { flowing: type.describe(value) }), ...(hint && { hint }) }));
   }
 }

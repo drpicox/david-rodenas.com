@@ -1,0 +1,85 @@
+/** Some names said as a person says them: one, two and three, or "A, B and C". */
+const and = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? ""));
+/** Words written to follow others, said as a sentence of their own. */
+const sentence = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}.`;
+
+/**
+ * Everything the workbench says, in one place: what was just done, what a
+ * hand is in the middle of, how to begin, what is under the pointer, what
+ * could come next, and the help. Each sentence is said in more than one
+ * place — a pin's title on the canvas and the line along its top, the line
+ * and the help — and here it is said once, so the two cannot drift apart,
+ * and a test can read it as a reader would. It takes plain facts, names and
+ * words, and needs nothing of what a blueprint is.
+ */
+export const workbenchSaid = {
+  /** How to begin, while there is nothing else to say: with a hand, or, on a canvas in the page, with fingers, which scroll the page there. */
+  begin: {
+    hand: "Drag a pin to wire it; drop a wire in empty space to add what comes next. Double-click the canvas to add a node.",
+    fingers: "Open it full screen to work on it with your fingers.",
+  },
+  blank: "An empty blueprint. Double-click here, or press the space bar, to add a node.",
+
+  // ---- what was just done, said until the next thing is
+
+  kept: "As you left it: your changes are kept in this browser. Reset goes back to the page's own.",
+  fromALink: "Opened as a link carried it. Reset goes back to the page's own.",
+  opened: (title: string) => `Opened here: ${title}`,
+  byAnAgent: "Written by an agent. Undo, or Reset, goes back.",
+  backToThePage: "Back to the blueprint as the page wrote it.",
+  undone: "Undone: Redo does it again.",
+  redone: "Done again: Undo takes it back.",
+  /** A node added: what it is, and the nodes it is wired from — or the input it is wired into, for one that feeds it. */
+  added: (what: string, from: readonly string[], into?: string) => (from.length > 0 ? `${what} added, wired from ${and(from)}.` : into ? `${what} added, wired into ${into}.` : `${what} added.`),
+  dialled: (input: string) => `${input} is on the board now, as a dial — and on the canvas, beside the node it turns.`,
+  wired: (output: string, input: string) => `Wired: ${output} into ${input}.`,
+  notWired: (why: string) => `Not wired: ${why}.`,
+  takenAway: (what: readonly string[]) => (what.length === 1 ? `${what[0]} taken away, with its wires. Undo brings it back.` : `${what.length} nodes taken away, with their wires. Undo brings them back.`),
+  unwired: (input: string) => `The wire into ${input} taken away. Undo brings it back.`,
+  linkCopied: "A link to this blueprint, as it is now, is copied: whoever opens it sees it so.",
+
+  // ---- what a hand is in the middle of, said while it is
+
+  choosing: "Choose a node, typing to narrow it; Escape closes the menu.",
+  choosingNext: "Choose what comes next, typing to narrow it; Escape lets the wire go.",
+  wireChosen: "A wire chosen: Delete takes it away; or drag its end off the input it goes into.",
+
+  // ---- what is under the pointer
+
+  node: (title: string, summary: string) => `${title}: ${summary}`,
+  /** A pin: its name, what flows along it — and what flows now, once the blueprint has run — what dragging it does, and how its input is written. */
+  pin: ({ name, type, flowing, side, hint }: { readonly name: string; readonly type: string; readonly flowing?: string; readonly side: "input" | "output"; readonly hint?: string }) =>
+    `${name}, ${type}${flowing ? `: ${flowing}` : ""}. ${side === "output" ? "Drag it to an input, or into empty space for what comes next." : "Drag a wire into it, or out of it for what could feed it."}${hint ? ` ${sentence(hint)}` : ""}`,
+  /** A wire: what it carries, and, where the input reads it as something else, as what. */
+  carries: (type: string, described: string, readAs?: string) => `${type}: ${described}${readAs ? `, read here as ${readAs}` : ""}`,
+  letGoInto: (input: string) => `Let go to wire it into ${input}.`,
+  letGo: "Let go on a pin to wire it, or in empty space to choose what comes next.",
+  notHere: (why: string) => `Not here: ${why}.`,
+  /** A dial of the board pointed at: the inputs of the canvas it turns. */
+  turns: (dial: string, into: readonly string[]) => `${dial} turns ${into.length > 0 ? and(into) : "nothing yet: wire it into an input"}. It is lit on the canvas.`,
+  /** A picture of the board pointed at: the node it comes from. */
+  comesFrom: (picture: string, kind: string) => `${picture} comes from the ${kind} node lit on the canvas.`,
+
+  // ---- what could come next, under the canvas
+
+  next: {
+    said: "Next:",
+    rest: "choose a node, and what could come after it is offered here.",
+    nothingAfter: (title: string) => `nothing is offered after ${title}.`,
+    take: (kind: string) => `Add it, wired from what is chosen: ${kind}`,
+  },
+
+  /** What the hands do, said where the hands are, first what helps most. */
+  help: [
+    ["Choose a node", "and what could come next is offered under the canvas: a click adds it to its right, where nothing else stands, wired and written."],
+    ["Press an output's name", "to look at what it gives: a table's first rows, and what its columns are."],
+    ["Drag from a pin", "to wire it: let go on another pin, or in empty space to choose what comes next."],
+    ["Double-click, or the space bar,", "to add any node."],
+    ["Drag a node by its title", "to move it, and the canvas to move about; Ctrl and the wheel zoom; F fits it all."],
+    ["Shift and drag", "chooses several; Delete takes them away, Ctrl+D copies them, Ctrl+Z undoes."],
+    ["Alt and a click on a pin", "lets go of its wires; so does dragging a wire off its input into empty space."],
+    ["◉ beside a value", "puts it on the board as a dial; ▶ on a dial plays it."],
+    ["Double-click a title", "to rename the node; a picture's title on the board finds its node."],
+    ["The line along the top", "says what was just done, or why it could not be, until the next thing is; and, on its right, what is under the pointer."],
+  ] as const satisfies readonly (readonly [string, string])[],
+};

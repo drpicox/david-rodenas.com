@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../blueprint/aKit";
 import type { Literal } from "../../blueprint/NodeKind";
+import { workbenchSaid } from "../workbenchSaid";
 import { NodeView } from "./NodeView";
 
 const written: [string, string, Literal | undefined, boolean][] = [];
@@ -20,6 +21,19 @@ describe("one node on the canvas", () => {
     expect(element.querySelector(".wb-title")?.textContent).toBe("Bars");
     expect([...element.querySelectorAll(".wb-in .wb-label")].map((label) => label.textContent)).toEqual(["table", "x", "height", "faint unless"]);
     expect(element.querySelector(".wb-foot")?.textContent).toBe("wire or write: table");
+  });
+
+  it("titles each pin with what the line along the top of the canvas says of it, but for what flows along it now", () => {
+    const shown = view();
+    shown.show({ node: { id: "b", kind: "bars", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });
+    const faded = aKit.kinds.get("bars")?.inputs.find((pin) => pin.name === "faded");
+    expect(shown.element.querySelector('.wb-pin[data-pin="faded"]')?.getAttribute("title")).toBe(workbenchSaid.pin({ name: "faint unless", type: aKit.types.get(faded!.type)!.label, side: "input", hint: faded!.hint! }));
+    const nights = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} });
+    nights.show({ node: { id: "n", kind: "nights", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });
+    expect(nights.element.querySelector('.wb-pin[data-side="output"]')?.getAttribute("title")).toBe(workbenchSaid.pin({ name: "table", type: "a table", side: "output" }));
+    const trend = new NodeView(aKit, "t", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} });
+    trend.show({ node: { id: "t", kind: "trend", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });
+    expect(trend.element.querySelector('.wb-pin[data-pin="per-ten"]')?.getAttribute("title"), "by its label, not its name").toBe(workbenchSaid.pin({ name: "for each ten", type: aKit.types.get("number")!.label, side: "output" }));
   });
 
   it("says its kind beside a title of its own, so a node called Station is seen to be a dial, and stands as wide as its kind", () => {

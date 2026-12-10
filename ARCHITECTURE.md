@@ -390,7 +390,13 @@ wire is let go on (`pinAt`) and says what a rectangle takes in; where a node
 added stands (`spotFor`) — a column to the right of what feeds it, or to the
 left of the input it turns, then down or up to the nearest place where it
 stands on no other (`freeSpot`); and how far the view moves to bring it in
-sight, no further than it has to (`Camera`). A feature can bring another behind a
+sight, no further than it has to (`Camera`). What was just done is told to
+the blueprint open (`OpenBlueprint.tell`), by either bench, and kept until
+the next edit, so a run that ends a moment later does not wipe it; the line
+along the top of the canvas says that, or what a hand is in the middle of,
+and apart from it what is under the pointer (`statusOf`), in words kept in
+one phrasebook (`workbenchSaid`) that the help and the pins' titles read
+too. A feature can bring another behind a
 flag (`Feature.benches`, chosen by `benchOf` each time a place is filled):
 `lcars` lays the same blueprint out as a schematic on a grid (`schematicOf`:
 the tidying's columns, a row for every module and for every conduit that

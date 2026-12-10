@@ -194,6 +194,51 @@ describe("a blueprint worked on in the page", () => {
     expect(readout).toBeTruthy();
   });
 
+  it("says why a wire was refused until the next press, however the pointer moves on and whenever the run ends", async () => {
+    const { element } = bench("n = nights @ 0 0\nreadout @ 400 0");
+    await settle();
+    const canvas = element.querySelector(".wb-canvas")!;
+    const status = () => element.querySelector(".wb-status")?.textContent;
+    press(element.querySelector('.wb-node[data-node="n"] .wb-pin[data-side="output"]')!, pinPoint(element, "n", "table", "outputs"));
+    const at = nodeShapeOf(aKit.kinds.get("readout")).inputs.get("value")!;
+    move(canvas, { clientX: 400 + at.x, clientY: at.y });
+    expect(element.querySelector(".wb-pointed")?.textContent, "while the wire is over the pin").toBe("Not here: a table cannot go into value, which takes a number.");
+    release(canvas, { clientX: 400 + at.x, clientY: at.y });
+    const refused = "Not wired: a table cannot go into value, which takes a number.";
+    expect([status(), element.querySelector(".wb-pointed")?.textContent]).toEqual([refused, ""]);
+    element.querySelector('.wb-node[data-node="n"] .wb-head')?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect([status(), element.querySelector(".wb-pointed")?.textContent], "the pointer on a node").toEqual([refused, `Nights: ${aKit.kinds.get("nights")?.summary}`]);
+    canvas.dispatchEvent(new Event("pointerleave"));
+    await settle();
+    expect([status(), element.querySelector(".wb-pointed")?.textContent], "the pointer gone, and a run ended").toEqual([refused, ""]);
+    press(canvas, { clientX: 300, clientY: 300 });
+    release(canvas, { clientX: 300, clientY: 300 });
+    expect(element.querySelector(".wb-status")?.classList.contains("resting"), "the next press").toBe(true);
+  });
+
+  it("says, of a pin under the pointer, what it is and what dragging it does, and, once the blueprint has run, what flows along it", async () => {
+    const { element } = bench("n = nights @ 0 0");
+    const pin = element.querySelector('.wb-node[data-node="n"] .wb-pin[data-side="output"]')!;
+    pin.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(element.querySelector(".wb-pointed")?.textContent, "before it has run").toBe("table, a table. Drag it to an input, or into empty space for what comes next.");
+    await settle();
+    pin.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(element.querySelector(".wb-pointed")?.textContent).toBe("table, a table: 5 rows · year, nights. Drag it to an input, or into empty space for what comes next.");
+  });
+
+  it("keeps what the menu asks for while the pointer goes over the menu, and says what was added from it, wired from what", () => {
+    const { element } = bench("n = nights @ 0 0");
+    const canvas = element.querySelector(".wb-canvas")!;
+    press(element.querySelector(".wb-pin[data-side=output]")!, pinPoint(element, "n", "table", "outputs"));
+    release(canvas, { clientX: 520, clientY: 300 });
+    expect(element.querySelector(".wb-status")?.textContent).toBe("Choose what comes next, typing to narrow it; Escape lets the wire go.");
+    const bars = element.querySelector<HTMLElement>('.wb-menu [data-kind="bars"]')!;
+    bars.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(element.querySelector(".wb-status")?.textContent, "the pointer over the menu").toBe("Choose what comes next, typing to narrow it; Escape lets the wire go.");
+    bars.click();
+    expect(element.querySelector(".wb-status")?.textContent).toBe("Bars added, wired from Nights.");
+  });
+
   it("offers, for a wire dropped in empty space, what it could go into, and stands the chosen node there, wired", () => {
     const { element } = bench("n = nights @ 0 0");
     const canvas = element.querySelector(".wb-canvas")!;
@@ -216,6 +261,19 @@ describe("a blueprint worked on in the page", () => {
     release(canvas, { clientX: 300, clientY: 400 });
     key(element.querySelector(".wb-menu input")!, "Escape");
     expect(element.querySelectorAll(".wb-wire").length).toBe(0);
+    expect(element.querySelector(".wb-status")?.textContent).toBe("The wire into table of Bars taken away. Undo brings it back.");
+  });
+
+  it("moves a wire pulled off its input onto another input, where it then goes alone, and says so", () => {
+    const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0\nscatter = scatter @ 400 300");
+    const canvas = element.querySelector(".wb-canvas")!;
+    press(element.querySelector('.wb-node[data-node="bars"] .wb-pin[data-side="input"]')!, pinPoint(element, "bars", "table", "inputs"));
+    const into = pinPoint(element, "scatter", "table", "inputs");
+    move(canvas, into);
+    expect(element.querySelector(".wb-pointed")?.textContent, "while it is over the input").toBe("Let go to wire it into table of Scatter.");
+    release(canvas, into);
+    expect([...element.querySelectorAll(".wb-wire-hit")].map((hit) => hit.getAttribute("data-to")?.replace("\u0000", "."))).toEqual(["scatter.table"]);
+    expect([element.querySelector(".wb-status")?.textContent, element.querySelector(".wb-pointed")?.textContent]).toEqual(["Wired: table of Nights into table of Scatter.", ""]);
   });
 
   it("moves a node dragged by its title, as one step to undo", () => {
@@ -248,7 +306,10 @@ describe("a blueprint worked on in the page", () => {
     const { element } = bench("n = nights @ 400 0\nbars table: n @ 800 0");
     await settle();
     (element.querySelector('.wb-node[data-node="n"] .wb-promote') as HTMLButtonElement).click();
-    expect(element.querySelector(".wb-status")?.textContent).toBe("from is on the board now, as a dial — and on the canvas, beside the node it turns.");
+    const said = "from is on the board now, as a dial — and on the canvas, beside the node it turns.";
+    expect(element.querySelector(".wb-status")?.textContent).toBe(said);
+    await settle();
+    expect(element.querySelector(".wb-status")?.textContent, "still, once the blueprint has run").toBe(said);
     const dial = element.querySelector<HTMLElement>('.wb-node[data-node="from"]')!;
     expect(dial.style.left).toBe(`${400 - NODE.dial - 48}px`);
     expect(Number.parseFloat(dial.style.top) + NODE.header + NODE.row / 2).toBe(nodeShapeOf(aKit.kinds.get("nights")).inputs.get("from")!.y);
@@ -314,7 +375,8 @@ describe("a blueprint worked on in the page", () => {
     offered()[0]?.click();
     await settle();
     expect(element.querySelector(".wb-board .bp-readout")).not.toBeNull();
-    expect(element.querySelector<HTMLElement>(".wb-next")?.hidden).toBe(true);
+    expect(offered()).toEqual([]);
+    expect(element.querySelector(".wb-next")?.textContent, "the row stays, under the canvas, saying so").toMatch(/^Next:nothing is offered after /);
   });
 
   it("offers a kind on trial only while its flag is on, and runs it either way", async () => {
@@ -387,7 +449,9 @@ describe("a blueprint worked on in the page", () => {
     await settle();
     element.querySelector(".wb-board .wb-dial")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
     expect(element.querySelector('.wb-node[data-node="where"]')?.classList.contains("pointed")).toBe(true);
-    expect(element.querySelector(".wb-status")?.textContent).toBe("Place turns place of Nights. It is lit on the canvas.");
+    expect(element.querySelector(".wb-pointed")?.textContent).toBe("Place turns place of Nights. It is lit on the canvas.");
+    element.querySelector(".wb-board")?.dispatchEvent(new Event("pointerleave"));
+    expect(element.querySelector(".wb-pointed")?.textContent, "once the pointer has gone").toBe("");
   });
 
   it("opens any of the page's blueprints, says what it is about, and Reset goes back to it", () => {
@@ -512,14 +576,15 @@ describe("what a hand held in one blueprint, once another is opened or written b
     expect(open()).toEqual([]);
   });
 
-  it("lets go of a wire being drawn, or a rectangle being dragged, when an agent writes one: no pin is left lit, and no rectangle drawn", () => {
+  it("lets go of a wire being drawn, or a rectangle being dragged, when an agent writes one: no pin is left lit, nothing said of where the wire would go, and no rectangle drawn", () => {
     const { workbench, element } = bench([ONE]);
     const canvas = element.querySelector(".wb-canvas")!;
     press(element.querySelector('.wb-node[data-node="n"] .wb-pin[data-side="output"]')!, { clientX: 300 + NODE.width, clientY: 40 });
     move(canvas, { clientX: 500, clientY: 300 });
     expect(element.querySelectorAll(".wb-pin.fits").length).toBeGreaterThan(0);
+    expect(element.querySelector(".wb-pointed")?.textContent).toBe("Let go on a pin to wire it, or in empty space to choose what comes next.");
     workbench.ask(TWO.text);
-    expect([canvas.classList.contains("wiring"), element.querySelectorAll(".wb-pin.fits, .wb-pin.held").length]).toEqual([false, 0]);
+    expect([canvas.classList.contains("wiring"), element.querySelectorAll(".wb-pin.fits, .wb-pin.held").length, element.querySelector(".wb-pointed")?.textContent]).toEqual([false, 0, ""]);
     release(canvas, { clientX: 500, clientY: 300 });
     press(canvas, { clientX: -10, clientY: -10 }, { shiftKey: true });
     move(canvas, { clientX: 400, clientY: 400 });

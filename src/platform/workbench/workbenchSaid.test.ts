@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { workbenchSaid } from "./workbenchSaid";
+
+describe("what the workbench says", () => {
+  it("of a pin: its name, what flows along it and what flows now, and what dragging it does", () => {
+    expect(workbenchSaid.pin({ name: "table", type: "a table", flowing: "5 rows · year, nights", side: "output" })).toBe("table, a table: 5 rows · year, nights. Drag it to an input, or into empty space for what comes next.");
+    expect(workbenchSaid.pin({ name: "from", type: "a number", side: "input", hint: "the first year counted" })).toBe("from, a number. Drag a wire into it, or out of it for what could feed it. The first year counted.");
+  });
+
+  it("of a wire: what it carries, and, where the input reads it as something else, as what", () => {
+    expect(workbenchSaid.carries("a table", "5 rows · year, nights")).toBe("a table: 5 rows · year, nights");
+    expect(workbenchSaid.carries("a graph", "4 nodes", "a table")).toBe("a graph: 4 nodes, read here as a table");
+  });
+
+  it("of a dial: what it turns, or that it turns nothing yet", () => {
+    expect(workbenchSaid.turns("Place", ["place of Nights", "place of Days"])).toBe("Place turns place of Nights and place of Days. It is lit on the canvas.");
+    expect(workbenchSaid.turns("Place", [])).toBe("Place turns nothing yet: wire it into an input. It is lit on the canvas.");
+  });
+
+  it("of a node added: what it is, and what it is wired from, or into", () => {
+    expect(workbenchSaid.added("Bars", ["Days of a kind"])).toBe("Bars added, wired from Days of a kind.");
+    expect(workbenchSaid.added("Join", ["Nights", "Hours", "Days"])).toBe("Join added, wired from Nights, Hours and Days.");
+    expect(workbenchSaid.added("Dial", [], "place of Nights")).toBe("Dial added, wired into place of Nights.");
+    expect(workbenchSaid.added("Nights", [])).toBe("Nights added.");
+  });
+
+  it("of what was taken away: what it was, and that Undo brings it back", () => {
+    expect(workbenchSaid.takenAway(["Days of a kind"])).toBe("Days of a kind taken away, with its wires. Undo brings it back.");
+    expect(workbenchSaid.takenAway(["Nights", "Bars"])).toBe("2 nodes taken away, with their wires. Undo brings them back.");
+    expect(workbenchSaid.unwired("place of Nights")).toBe("The wire into place of Nights taken away. Undo brings it back.");
+  });
+
+  it("of a wire made or refused: between what, or why not", () => {
+    expect(workbenchSaid.wired("table of Nights", "table of Bars")).toBe("Wired: table of Nights into table of Bars.");
+    expect(workbenchSaid.notWired("a table cannot go into value, which takes a number")).toBe("Not wired: a table cannot go into value, which takes a number.");
+    expect(workbenchSaid.notHere("a table cannot go into value, which takes a number")).toBe("Not here: a table cannot go into value, which takes a number.");
+  });
+
+  it("of what could come next: that nothing is chosen, or nothing comes after what is", () => {
+    expect(workbenchSaid.next.nothingAfter("Days a year")).toBe("nothing is offered after Days a year.");
+    expect(workbenchSaid.next.rest).toMatch(/^choose a node/);
+  });
+});

@@ -39,6 +39,10 @@ picture.
   them away, and Ctrl+Z brings them back.
 - **◉**, beside a value, puts it on the board as a dial. The title of every
   picture on the board finds its node.
+- **The line along the top of the canvas** says what was just done, or why
+  it could not be — a node added, a wire refused — until you do the next
+  thing, and, on its right, what is under the pointer. It stays at the top
+  of the window while any of the canvas is on screen.
 - **Examples** opens any of the twenty below; **Full screen** gives the
   editor the whole window; **Text** shows the blueprint as text, to read, to
   copy, or to write by hand.
