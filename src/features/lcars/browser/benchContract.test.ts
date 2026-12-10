@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
+import type { Example } from "../../../platform/blueprint/examplesOf";
 import { Site } from "../../../platform/content/Site";
 import { renderDocument } from "../../../platform/page/renderDocument";
 import type { Bench, BenchMaker } from "../../../platform/plugin/Bench";
@@ -14,21 +15,21 @@ import { LcarsConsole } from "./LcarsConsole";
  * or this display behind its flag — and whoever puts one there asks no more
  * of it than a bench. So what the page around it counts on has to hold of
  * both, and nothing joins them to say so: each is written apart, and each
- * once kept a promise the other broke. These are those promises, held of
- * both, where breaking one fails.
+ * has broken these promises in its own way. Here they are held of both,
+ * where breaking one fails.
  */
 const BENCHES: Readonly<Record<string, BenchMaker>> = { "the workbench": (setting) => new Workbench(setting), "the display": (setting) => new LcarsConsole(setting) };
 const site = new Site([{ file: "index.md", markdown: "---\ntitle: Home\n---\n# Home\n\nHello." }]);
 const NIGHTS = { title: "Nights", slug: "nights", about: "", text: 'place = dial "Station" value: X4\nn = nights place: place\nbars "Nights a year" table: n' };
 
-/** The page the build writes, its prompt wired as the composition root wires it, and a bench on it. */
-function onAPage(make: BenchMaker): { bench: Bench; prompt: HTMLInputElement } {
+/** The page the build writes, its prompt wired as the composition root wires it, and a bench on it with the page's blueprints. */
+function onAPage(make: BenchMaker, examples: readonly Example[] = [NIGHTS]): { bench: Bench; prompt: HTMLInputElement } {
   const home = site.at("/");
   if (!home) throw new Error("no page at /");
   const html = renderDocument(site, home, { origin: "https://example.com" });
   document.replaceChild(document.adoptNode(new DOMParser().parseFromString(html, "text/html").documentElement), document.documentElement);
   mountTerminal(site, "/");
-  const bench = make({ kit: aKit, files: new FilesInBrowser(async () => ""), examples: [NIGHTS], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+  const bench = make({ kit: aKit, files: new FilesInBrowser(async () => ""), examples, own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
   document.querySelector("main")?.append(bench.element);
   const prompt = document.querySelector<HTMLInputElement>(".terminal form.prompt input");
   if (!prompt) throw new Error("no prompt on the page");
@@ -52,5 +53,20 @@ describe("what the page counts on of a bench, whichever it is", () => {
           where.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
           expect(document.activeElement, `${JSON.stringify(key)} on ${where.className}`).not.toBe(prompt);
         }
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} opens another blueprint, or one an agent wrote, with nothing of the last left over it: the last one's text, applied there, would write it back`, () => {
+      const bars = { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" };
+      const { bench } = onAPage(make, [NIGHTS, bars]);
+      const text = () => bench.element.querySelector(".wb-text");
+      const writeIt = () => bench.element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]')?.click();
+      writeIt();
+      expect(text(), "the text, open").not.toBeNull();
+      bench.open(bars);
+      expect(text(), "once another is opened").toBeNull();
+      writeIt();
+      bench.ask("x = nights");
+      expect(text(), "once an agent wrote one").toBeNull();
     });
 });

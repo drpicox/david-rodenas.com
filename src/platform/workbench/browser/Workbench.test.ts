@@ -399,6 +399,59 @@ describe("a blueprint worked on in the page", () => {
   });
 });
 
+describe("what a hand held in one blueprint, once another is opened or written by an agent", () => {
+  const ONE = anExample('place = dial "Station" value: X4 @ 0 0\nn = nights place: place @ 300 0\nbars "Nights a year" table: n @ 700 0', "One");
+  const TWO = anExample('place = dial "Station" value: X4 @ 0 0\nn = nights place: place @ 300 0', "Two");
+  /** The wire into an input, chosen as a hand chooses it: pressed. */
+  const chooseWire = (element: HTMLElement, into: string) => {
+    const hit = [...element.querySelectorAll<SVGElement>(".wb-wire-hit")].find((path) => path.dataset["to"] === into);
+    if (!hit) throw new Error(`no wire into ${into}`);
+    hit.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0 }));
+    hit.dispatchEvent(new Pointer("pointerup", { bubbles: true, button: 0 }));
+  };
+
+  it("lets go of a wire chosen in the last one: Delete takes nothing from the one opened next", () => {
+    const { workbench, element } = bench([ONE, TWO]);
+    chooseWire(element, "n\u0000place");
+    expect(element.querySelector(".wb-wire.chosen")).not.toBeNull();
+    workbench.open(TWO);
+    key(element.querySelector(".wb-canvas")!, "Delete");
+    expect(element.querySelectorAll(".wb-wire").length).toBe(1);
+  });
+
+  it("lets go of the nodes chosen in the last one, and puts away what was open over it: the menu, a look at an output, the text, the help", async () => {
+    const { workbench, element } = bench([ONE, TWO]);
+    await settle();
+    const canvas = element.querySelector(".wb-canvas")!;
+    press(element.querySelector('.wb-node[data-node="n"] .wb-head')!, { clientX: 320, clientY: 10 });
+    release(canvas, { clientX: 320, clientY: 10 });
+    (element.querySelector('.wb-node[data-node="n"] .wb-peek') as HTMLButtonElement).click();
+    (element.querySelector('button[title^="The blueprint as text"]') as HTMLButtonElement).click();
+    (element.querySelector(".wb-help-button") as HTMLButtonElement).click();
+    key(canvas, " ");
+    const held = [".wb-node.selected", ".wb-menu", ".wb-peek-panel", ".wb-text", ".wb-help"];
+    const open = () => held.filter((selector) => element.querySelector(selector) !== null);
+    expect(open()).toEqual(held);
+    workbench.open(TWO);
+    expect(open()).toEqual([]);
+  });
+
+  it("does so when an agent writes one too, and a node being dragged when it came is not dragged back into it", () => {
+    const { workbench, element } = bench([ONE]);
+    const canvas = element.querySelector(".wb-canvas")!;
+    chooseWire(element, "n\u0000place");
+    workbench.ask(TWO.text);
+    key(canvas, "Delete");
+    expect(element.querySelectorAll(".wb-wire").length).toBe(1);
+    press(element.querySelector('.wb-node[data-node="n"] .wb-head')!, { clientX: 320, clientY: 10 });
+    move(canvas, { clientX: 370, clientY: 40 });
+    workbench.ask("x = nights @ 500 500");
+    move(canvas, { clientX: 420, clientY: 80 });
+    release(canvas, { clientX: 420, clientY: 80 });
+    expect([...element.querySelectorAll<HTMLElement>(".wb-node")].map((node) => [node.dataset["node"], node.style.left, node.style.top])).toEqual([["x", "500px", "500px"]]);
+  });
+});
+
 describe("the keyboard on the canvas", () => {
   it("lets Tab and Shift+Tab move on from the canvas, as anywhere on the web, and opens nothing", () => {
     const { element } = bench("n = nights @ 0 0");

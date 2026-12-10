@@ -218,9 +218,7 @@ export class LcarsConsole implements Bench {
   /** One of the page's examples, open here: as the reader left it, if they did, and Reset going back to it. */
   open(example: Example): void {
     if (example === this.work.example) return;
-    this.closeMenu?.();
-    this.element.querySelector(".wb-examples")?.remove();
-    this.chosen = null;
+    this.forgetHand();
     // Where the modules of one blueprint were put is nothing to another.
     this.last = NOWHERE;
     this.work.open(example);
@@ -229,8 +227,27 @@ export class LcarsConsole implements Bench {
 
   /** A blueprint written by someone else — an agent — shown as an edit, so that Undo and Reset still work. */
   ask(text: string): void {
+    this.forgetHand();
     this.work.ask(text);
     this.say();
+  }
+
+  /**
+   * Whatever a hand held in the blueprint open, let go of before another
+   * takes its place: a conduit being run, or asked for at a pad; a module
+   * chosen, carried or pointed at; the menu, a question, a panel open over
+   * the display. None of it means anything in the next: a conduit asked for
+   * in one fed whatever module was pressed next in the other.
+   */
+  private forgetHand(): void {
+    this.letGo?.();
+    this.closeMenu?.();
+    for (const panel of this.element.querySelectorAll(".wb-examples, .wb-text, .lc-help")) panel.remove();
+    this.running = null;
+    this.moving = null;
+    this.pointed = null;
+    this.chosen = null;
+    this.swallow = false;
   }
 
   wake(): void {
@@ -243,8 +260,7 @@ export class LcarsConsole implements Bench {
   stop(): void {
     this.work.stop();
     this.watched?.disconnect();
-    this.letGo?.();
-    this.closeMenu?.();
+    this.forgetHand();
     document.body.classList.remove("lc-full-open");
   }
 

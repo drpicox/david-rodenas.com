@@ -532,6 +532,38 @@ describe("a conduit run by hand on the display of a starship", () => {
     point(module("bars")!, "pointerup", 300, 20);
     expect(keys(element)).toEqual([]);
   });
+
+  it("is let go of, with the help and the module chosen, when another of the page's blueprints opens: the next module pressed there is chosen, not fed", async () => {
+    const two = anExample('place = dial "Station" value: X4\nn = nights place: place', "Two");
+    const { element, module, key, status } = display([anExample(NIGHTS, "One"), two]);
+    await settle();
+    module("n")?.click();
+    (element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement).click();
+    key("help").click();
+    expect(status()).toBe("Press the module it should feed: those that can take it are lit. Escape lets it go.");
+    (element.querySelector(".lc-flip-on") as HTMLButtonElement).click();
+    expect(element.querySelector(".lc-title")?.textContent).toBe("Two");
+    expect([element.querySelector(".lc-world")?.classList.contains("joining"), element.querySelectorAll(".lc-module.takes, .lc-module.chosen").length, element.querySelector(".lc-help")]).toEqual([false, 0, null]);
+    expect(status()).not.toContain("Press the module it should feed");
+    const before = keys(element);
+    module("place")?.click();
+    expect(keys(element)).toEqual(before);
+    expect(module("place")?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("is let go of when an agent writes another blueprint over the one it was asked for in", async () => {
+    const { console, element, module, key, status } = display(NIGHTS);
+    await settle();
+    module("n")?.click();
+    (element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement).click();
+    key("help").click();
+    console.ask('place = dial "Station" value: X4\nn = nights place: place\nshow-table');
+    expect(status()).toBe("Written by an agent. Undo, or Reset, goes back.");
+    expect(element.querySelector(".lc-help")).toBeNull();
+    const before = keys(element);
+    module("show-table")?.click();
+    expect(keys(element)).toEqual(before);
+  });
 });
 
 describe("a module moved by hand on the display of a starship", () => {
@@ -609,6 +641,20 @@ describe("a module moved by hand on the display of a starship", () => {
     carry(module("bars"), 2)();
     module("bars")?.click();
     expect(module("bars")?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("is let go of when an agent writes another blueprint while it is carried: letting go then moves nothing in the new one", async () => {
+    const { console, module, status, key } = display(FAN);
+    await settle();
+    const letGo = carry(module("bars"), Number.parseFloat(module("show-table")?.style.top ?? ""));
+    expect(module("bars")?.classList.contains("moving")).toBe(true);
+    console.ask(FAN);
+    expect(module("bars")?.classList.contains("moving")).toBe(false);
+    letGo();
+    expect(status()).toBe("Written by an agent. Undo, or Reset, goes back.");
+    expect(Number.parseFloat(module("bars")?.style.top ?? "")).toBe(0);
+    key("undo").click();
+    expect(key("undo").disabled).toBe(true);
   });
 
   it("is not carried by a finger, which moves the page", async () => {

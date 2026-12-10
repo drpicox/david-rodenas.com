@@ -161,14 +161,30 @@ export class Workbench implements Bench {
   /** One of the page's examples, open here: as the reader left it, if they did, and Reset going back to it. */
   open(example: Example): void {
     if (example === this.work.example) return;
-    this.closeMenu?.();
-    this.element.querySelector(".wb-examples")?.remove();
-    this.preview = null;
-    this.selection.clear();
+    this.forgetHand();
     this.work.open(example);
     this.tellAbout();
     this.fit();
     this.say();
+  }
+
+  /**
+   * Whatever a hand held in the blueprint open, let go of before another
+   * takes its place: nodes or a wire chosen, a drag under way, the menu, a
+   * look at an output, a panel open over it. None of it means anything in
+   * the next: a wire still chosen there was taken away by the next Delete,
+   * and a drag let go of there wrote the last blueprint back over it.
+   */
+  private forgetHand(): void {
+    this.closeMenu?.();
+    this.closePeek?.();
+    for (const panel of this.element.querySelectorAll(".wb-examples, .wb-text, .wb-help")) panel.remove();
+    this.gesture = null;
+    this.preview = null;
+    this.marquee.hidden = true;
+    this.clearFits();
+    this.selection.clear();
+    this.chosenWire = null;
   }
 
   /** What the example open is called, and what it is about, above the canvas. */
@@ -181,7 +197,7 @@ export class Workbench implements Bench {
 
   /** A blueprint written by someone else — an agent — put on the canvas as an edit, so that Undo and Reset still work. */
   ask(text: string): void {
-    this.preview = null;
+    this.forgetHand();
     this.work.ask(text);
     this.fit();
     this.say();
@@ -204,8 +220,7 @@ export class Workbench implements Bench {
 
   stop(): void {
     this.work.stop();
-    this.closeMenu?.();
-    this.closePeek?.();
+    this.forgetHand();
     document.body.classList.remove("wb-full-open");
   }
 
