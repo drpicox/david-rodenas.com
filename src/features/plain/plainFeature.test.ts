@@ -201,7 +201,9 @@ describe("the blueprints in plain words", () => {
       ...[...kit.types.values()].map((type) => [type.name, type.label] as const),
     ];
     expect(said.filter(([, words]) => jargonIn(words)).map(([name, words]) => `${name}: ${words}`)).toEqual([]);
-    expect(["keep", "group", "trend", "bars", "lines", "join", "dial"].map((name) => kit.kinds.get(name)?.title)).toEqual(["Keep some rows", "Group rows", "Trend: the straight line", "Bar chart", "Line chart", "Combine two tables", "Setting"]);
+    expect(["keep", "group", "trend", "bars", "lines", "join", "dial"].map((name) => kit.kinds.get(name)?.title)).toEqual(["Keep some rows", "Group rows", "Straight-line trend", "Bar chart", "Line chart", "Combine two tables", "Setting"]);
+    // The bench writes a colon after a title, as it says what a kind does or what a next step adds: a title is read whole before it.
+    expect([...kit.kinds.values()].filter((kind) => kind.title.includes(":")).map((kind) => kind.title)).toEqual([]);
   });
 
   it("are what the workbench says under the flag, wherever a hand goes on it; the blueprint's own text, and its examples, are the page's", async () => {

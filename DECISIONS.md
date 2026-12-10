@@ -24,12 +24,13 @@ connect; the canvas, the drawing; the board, the answers, and a dial on it a
 setting too, set by hand, which in the drawing, where a box's settings take
 connections, is the Setting box it stands in, which takes none. A kind whose
 title is a programmer's says a plain one in its own file (`NodeKind.plain`,
-beside `words`): Keep some rows, Group rows, Trend: the straight line, Bar
-chart, Line chart, Scatter chart, Combine two tables, Setting; one whose
-summary names a node, the board or the canvas says it plainly too, as the
-dial's value does its label. Take the season out was plain already. The text
-of a blueprint keeps the kinds' own names, `bars`, `dial`: it is a language,
-and a link copied under one flag opens under the other.
+beside `words`): Keep some rows, Group rows, Straight-line trend, Bar chart,
+Line chart, Scatter chart, Combine two tables, Setting, none of them with a
+colon, which the bench writes after a title; one whose summary names a node,
+the board or the canvas says it plainly too, as the dial's value does its
+label. Take the season out was plain already. The text of a blueprint keeps
+the kinds' own names, `bars`, `dial`: it is a language, and a link copied
+under one flag opens under the other.
 
 What stays as it was: the page's own words, its examples' titles and what
 they are about, which it writes for every reader; the text of a blueprint
