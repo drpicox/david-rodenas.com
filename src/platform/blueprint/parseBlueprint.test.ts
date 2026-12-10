@@ -96,6 +96,38 @@ describe("a blueprint read from its text", () => {
     expect(blueprint.nodes.map((node) => node.id)).toEqual(["weather-months", "readout", "a"]);
   });
 
+  it("says what is wrong with a line it cannot read as a node, and on which line, counting comments and blank lines, and makes no node of it", () => {
+    const { blueprint, problems } = parseBlueprint(
+      [
+        "# what a hand might write",
+        'weather-months "Heat at the Fabra',
+        "",
+        "heat.max = weather-months",
+        "weather-months @ 40",
+        "weather-months @ 40 120 station: D5",
+        "weather-months station:",
+        "weather-months D5",
+        "heat = weather-months station: D5",
+      ].join("\n"),
+      kit,
+    );
+    expect(problems).toEqual([
+      { line: 2, message: "a quote is not closed" },
+      { line: 4, message: "heat.max cannot name a node: a name is letters, digits and dashes" },
+      { line: 5, message: "@ ends a line with where the node stands: @ 40 120" },
+      { line: 6, message: "@ ends a line with where the node stands: @ 40 120" },
+      { line: 7, message: "station: has no value" },
+      { line: 8, message: "D5 is not an input and its value, as in: station: D5" },
+    ]);
+    expect(blueprint.nodes.map((node) => node.id)).toEqual(["heat"]);
+  });
+
+  it("says so when an input that takes yes or no is written anything else, and reads the rest of its line", () => {
+    const { blueprint, problems } = parseBlueprint("no2-months station: 08019058 weekends: maybe", kit);
+    expect(problems).toEqual([{ line: 1, message: "weekends takes yes or no, not maybe" }]);
+    expect(blueprint.nodes[0]?.values).toEqual({ station: "08019058" });
+  });
+
   it("says so when what an input takes can only come along a wire, and the value names no node", () => {
     const { blueprint, problems } = parseBlueprint("join left: heat", kit);
     expect(problems).toEqual([{ line: 1, message: "left takes a table, wired from a node: heat names none" }]);

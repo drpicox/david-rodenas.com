@@ -1,4 +1,11 @@
+import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
+import type { Blueprint } from "../platform/blueprint/Blueprint";
+import type { Kit } from "../platform/blueprint/kitOf";
+import type { InputPin, NodeKind } from "../platform/blueprint/NodeKind";
+import { parseBlueprint } from "../platform/blueprint/parseBlueprint";
+import { printBlueprint } from "../platform/blueprint/printBlueprint";
+import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { siteCommands } from "../platform/shell/commands/siteCommands";
 import { allFeatures } from "./allFeatures";
 
@@ -19,5 +26,90 @@ describe("the features the site installs", () => {
     expect(programs.filter((name, index) => programs.indexOf(name) !== index)).toEqual([]);
     const places = allFeatures.flatMap((feature) => Object.keys(feature.apps ?? {}));
     expect(places.filter((name, index) => places.indexOf(name) !== index)).toEqual([]);
+  });
+});
+
+/**
+ * A kind of node is written once and met everywhere: as a line of a
+ * blueprint's text, a box on a bench, a step of the still the build draws.
+ * Nothing checks what a feature's kinds promise until a reader meets one, so
+ * it is said here of every kind the site has, the frame's, each feature's and
+ * each program's, and holds while the engine is changed under them.
+ */
+describe("the kinds of node a blueprint on the site can name", () => {
+  const site = (): { kit: Kit; kinds: NodeKind[] } => {
+    const kit = blueprintKitOf(allFeatures);
+    return { kit, kinds: [...kit.kinds.values()] };
+  };
+  const editorOf = (pin: InputPin) => (typeof pin.editor === "object" ? pin.editor : undefined);
+
+  it("are each called by a name of their own, which a blueprint's text could not tell from another's", () => {
+    expect(site).not.toThrow();
+  });
+
+  it("can each be written in a blueprint's text and read back as itself: each input written as it starts, or else wired, and each thing it gives wired on, all by name", () => {
+    const { kit, kinds } = site();
+    const unread = kinds.flatMap((kind) => {
+      // Kinds there are none of give and take whatever is wired, so every pin can be named on a wire of its own.
+      const blueprint: Blueprint = {
+        nodes: [
+          { id: "before", kind: "before", x: 0, y: 0, values: {} },
+          { id: kind.name, kind: kind.name, x: 0, y: 0, values: Object.fromEntries(kind.inputs.flatMap((pin) => (pin.initial === undefined ? [] : [[pin.name, pin.initial]]))) },
+          { id: "after", kind: "after", x: 0, y: 0, values: {} },
+        ],
+        wires: [
+          ...kind.inputs.filter((pin) => pin.initial === undefined).map((pin) => ({ from: { node: "before", pin: pin.name }, to: { node: kind.name, pin: pin.name } })),
+          ...kind.outputs.map((pin) => ({ from: { node: kind.name, pin: pin.name }, to: { node: "after", pin: pin.name } })),
+        ],
+      };
+      const read = parseBlueprint(printBlueprint(blueprint, kit, { positions: false }), kit);
+      return read.problems.length === 0 && isDeepStrictEqual(read.blueprint, blueprint) ? [] : [kind.name];
+    });
+    expect(unread).toEqual([]);
+  });
+
+  it("name each input once, and each output once: the text, and a wire, find one by its name", () => {
+    const twice = site().kinds.flatMap((kind) =>
+      [kind.inputs, kind.outputs].flatMap((pins) => pins.filter((pin, at) => pins.findIndex((other) => other.name === pin.name) !== at).map((pin) => `${kind.name}.${pin.name}`)),
+    );
+    expect(twice).toEqual([]);
+  });
+
+  it("take and give only what flows along the wires the site has", () => {
+    const { kit, kinds } = site();
+    const strange = kinds.flatMap((kind) => [...kind.inputs, ...kind.outputs].filter((pin) => !kit.types.has(pin.type)).map((pin) => `${kind.name}.${pin.name}: ${pin.type}`));
+    expect(strange).toEqual([]);
+  });
+
+  it("each say in a line what they do, for the menu", () => {
+    expect(site().kinds.filter((kind) => kind.summary.length < 20).map((kind) => kind.name)).toEqual([]);
+  });
+
+  it("pick a column, or a value of one, only of a table an input of their own takes, or of what becomes one; and a value by a column and a test of their own", () => {
+    const { kit, kinds } = site();
+    const astray = kinds.flatMap((kind) => {
+      const takes = (name: string) => kind.inputs.find((pin) => pin.name === name);
+      const tabled = (name: string) => {
+        const type = takes(name)?.type;
+        return type !== undefined && (type === "table" || kit.types.get(type)?.becomes?.["table"] !== undefined);
+      };
+      return kind.inputs.flatMap((pin) => {
+        const editor = editorOf(pin);
+        if (editor?.kind === "column" && !tabled(editor.of)) return [`${kind.name}.${pin.name}: a column of ${editor.of}`];
+        if (editor?.kind === "values" && (!tabled(editor.of) || !takes(editor.column) || !takes(editor.test))) return [`${kind.name}.${pin.name}: a value of ${editor.of}, by ${editor.column} and ${editor.test}`];
+        return [];
+      });
+    });
+    expect(astray).toEqual([]);
+  });
+
+  it("start an input that is one of a list at one of its choices, which the list then shows chosen", () => {
+    const strays = site().kinds.flatMap((kind) =>
+      kind.inputs.flatMap((pin) => {
+        const editor = editorOf(pin);
+        return editor?.kind === "choice" && pin.initial !== undefined && !editor.choices.some((choice) => choice.value === String(pin.initial)) ? [`${kind.name}.${pin.name}: ${pin.initial}`] : [];
+      }),
+    );
+    expect(strays).toEqual([]);
   });
 });
