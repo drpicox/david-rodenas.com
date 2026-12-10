@@ -61,24 +61,25 @@ const setIn = (css: string, prefix: string) => new Set([...css.matchAll(new RegE
 const readIn = (css: string, prefix: string) => new Set([...css.matchAll(new RegExp(`var\\(\\s*(${prefix}[\\w-]+)`, "g"))].map((found) => found[1] ?? ""));
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
-/** A number kept in a file that never comes, so that what is drawn from it waits. */
+/** A number kept in a file that never comes, so that what is drawn from it waits; and another that does, until it is asked for in one that never comes. */
 const NEVER = "/data/never.txt";
+const NOW = "/data/now.txt";
 const fetched: NodeKind = {
   name: "fetched",
   title: "Fetched",
   role: "source",
   shelf: "Test",
   summary: "a number kept in a file",
-  inputs: [],
+  inputs: [{ name: "file", label: "file", type: "text", initial: NEVER }],
   outputs: [{ name: "value", label: "value", type: "number" }],
-  run: (_inputs, { read }) => ({ outputs: { value: Number(read(NEVER)) } }),
+  run: ({ file }, { read }) => ({ outputs: { value: Number(read(String(file))) } }),
 };
 const kit = kitOf([...aKit.kinds.values(), fetched], [...aKit.types.values()]);
 /**
  * A dial a slider turns, a table, a column that says what it is, a picture, a table and a figure painted, two
  * series and their legend, a fitted line, a table with more rows than it shows, a number with its unit and what
  * it is, a picture waiting for a file, a picture with nothing to paint, and a filter that keeps a stretch of years,
- * written as two lists.
+ * written as two lists; and a number painted, kept while the file it is drawn from is asked for anew.
  */
 const EVERYTHING: Example = {
   title: "Everything",
@@ -97,6 +98,8 @@ const EVERYTHING: Example = {
     'readout "Waiting" value: w',
     'bars "Nothing yet"',
     'k = keep "Some years" table: n column: year is: between value: "2001 2003"',
+    `c = fetched file: "${NOW}"`,
+    'readout "Again" value: c',
   ].join("\n"),
 };
 const BARS: Example = { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" };
@@ -105,11 +108,13 @@ const BARS: Example = { title: "Bars", slug: "bars", about: "", text: "m = night
 const benches: LcarsConsole[] = [];
 /** The display with a blueprint on it, opened as a reader opens it, and every rule of the frame's it met and property written on anything it showed on the way. */
 async function shown(): Promise<{ met: Set<string>; properties: Set<string> }> {
-  const files = new FilesInBrowser((path) => (path === NEVER ? new Promise<string>(() => {}) : Promise.resolve("")));
+  const files = new FilesInBrowser((path) => (path.includes("never") ? new Promise<string>(() => {}) : Promise.resolve("")));
   const bench = new LcarsConsole({ kit, files, examples: [EVERYTHING, BARS], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
   benches.push(bench);
   document.body.replaceChildren(bench.element);
   bench.wake();
+  // A run, and another once the files it asked for that come are here.
+  await settle();
   await settle();
   const met = new Set<string>();
   const properties = new Set<string>();
@@ -141,6 +146,10 @@ async function shown(): Promise<{ met: Set<string>; properties: Set<string> }> {
   press('button[title^="The blueprint as text"]');
   key("Escape");
   press('button[title^="Help"]');
+  // The number painted, its file asked for anew, which never comes: kept, greyed, while it is on its way.
+  bench.ask(EVERYTHING.text.replace(NOW, "/data/never-again.txt"));
+  await settle();
+  look();
   return { met, properties };
 }
 

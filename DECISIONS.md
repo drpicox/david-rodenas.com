@@ -85,9 +85,13 @@ Only the board shows it: a foot, a look at an output and a module's tabs
 say what is now, not what was. The grey comes a beat late, a third of a
 second, so that a run quick enough is not seen to grey at all, and at once
 for a reader who asked for less motion. While a file comes, the words stand
-on the picture rather than above it, so that it does not jump down and back
-up; a step that cannot run is said above it, in the colour of trouble,
-until it is mended.
+on the card's top edge, by its title — at the LCARS display, whose title is
+the bar along its top, on its bracket's foot — rather than above the
+picture, which would jump down and back up, or on it, where they hid half
+of the number they kept in view; a step that cannot run is said above it,
+in the colour of trouble, until it is mended. The way to that step wraps
+as the words around it do, and under a finger is as tall as a finger
+without moving a line.
 
 A picture held back says Held back: Trend cannot run — and why, in the
 words of the step itself, with Find Trend at the end, which chooses that

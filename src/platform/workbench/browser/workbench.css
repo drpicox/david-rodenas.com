@@ -264,20 +264,28 @@
   transition-delay: 0.3s;
 }
 
-/* While a file comes, what is said stands on the last picture, not above it, so that the picture does not jump down and back up; over it, though the grey makes a layer of the picture; a beat late, as the grey. */
+/*
+ * While a file comes, what is said stands on the card's top edge, at its
+ * right, by the title: not above the last picture, which would jump down and
+ * back up, nor on it, where it hid half of the number it kept in view. It
+ * covers the edge and the room around the title, and the title only where
+ * it runs right across the card. Over the edge, though the grey makes a
+ * layer of the picture; a beat late, as the grey.
+ */
 .app .wb-cards .bp-card.stale.waiting .bp-problem {
   position: absolute;
   z-index: 1;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
+  top: 0;
+  right: 0.85em;
+  translate: 0 -50%;
   width: max-content;
-  max-width: 85%;
+  max-width: calc(100% - 1.7em);
   margin: 0;
-  padding: 0.2em 0.8em;
+  padding: 0.1em 0.75em;
   border: 1px solid var(--rule);
   border-radius: 1em;
   background: var(--paper);
+  line-height: 1.3;
   text-align: center;
   animation: wb-late 0.15s ease-out 0.3s both;
 }
@@ -293,20 +301,36 @@
   display: none;
 }
 
-/* The way to the step that holds a picture back, at the end of what says so: a link's look, in the colour of the words around it. */
+/* The way to the step that holds a picture back, at the end of what says so: a link's look, in the colour of the words around it, and wrapping as they do, where a long title would run out of the card. */
 .app .wb-board .wb-held {
   padding: 0;
   border: 0;
   background: none;
   color: inherit;
   font-size: inherit;
+  text-align: inherit;
   text-decoration: underline;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
+/* Lit only under a pointer that hovers: a finger's tap would leave it lit, as if it were still pointed at. */
 .app .wb-board .wb-held:hover {
   background: none;
-  color: var(--accent);
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .app .wb-board .wb-held:hover {
+    color: var(--accent);
+  }
+}
+
+/* As tall as a finger, where a finger presses it, without moving a line of the words it stands in: the room it reaches into above and below is given back. */
+@media (pointer: coarse) {
+  .app .wb-board .wb-held {
+    padding-block: 1em;
+    margin-block: -1em;
+  }
 }
 
 .app .wb-board .wb-empty {

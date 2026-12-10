@@ -190,6 +190,14 @@
   color: var(--lc-bell);
 }
 
+/* While a file comes, what is said stands on the bracket's foot, at its right, opposite the stub: its top is the bar the title runs along, which the words would cover. */
+.app .lcars .wb-cards .bp-card.stale.waiting .bp-problem {
+  top: auto;
+  right: 0;
+  bottom: 0;
+  translate: 0 50%;
+}
+
 .app .lcars .bp-table table {
   width: auto;
   font: inherit;
