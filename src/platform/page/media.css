@@ -1,0 +1,129 @@
+/*
+ * A phone. The column already fits — it is 37rem with a 1rem gutter and it
+ * gives way — so there is little to say here: only the two places that ask
+ * for more room than a narrow screen has.
+ *
+ * 640px, not 40rem: inside a media query `rem` is the browser's 16px, not this
+ * page's 17.6px, and two units with the same name and different lengths is a
+ * bug waiting to be written.
+ */
+@media (max-width: 640px) {
+  /*
+   * The apps break out of the column with `100vw`, which counts the scrollbar
+   * the page cannot use. There is no room to break out of a full-width column
+   * anyway, so here they simply fill it.
+   */
+  .app {
+    --wide: 100%;
+    margin-left: 0;
+  }
+
+  /*
+   * The 2019 measure was drawn for a 37rem column. In 20rem the same numbers
+   * spend the whole first screen before a sentence starts, so three of them
+   * give way: the air above, the title, and the quote's own gutters.
+   */
+  /*
+   * Nine names beside a world make a column six lines tall. Here the world
+   * and the first line of the session share the first row, and what `ls`
+   * printed takes the whole width underneath. `display: contents` lets the
+   * grid place the line and the listing separately although they arrive in
+   * one box.
+   */
+  .site-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: 0.9rem;
+    row-gap: 0.1rem;
+    padding: 1.4rem 0 2.2rem;
+  }
+
+  .session {
+    display: contents;
+  }
+
+  .mark {
+    margin: 0;
+    grid-area: 1 / 1;
+  }
+
+  .site-header .ran {
+    grid-area: 1 / 2;
+    /* `@drpicox ~ $ ls` is nineteen columns; a phone has them. It stays one line. */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .theme-toggle {
+    margin: 0;
+    grid-area: 1 / 3;
+  }
+
+  .site-header nav {
+    grid-column: 1 / -1;
+    margin-top: 0.4rem;
+  }
+
+  .planet {
+    font-size: 0.19rem;
+  }
+
+  /* The headline's longest line is twenty-five columns and breaks where the author broke it, so it must fit a phone whole. */
+  h1 {
+    font-size: 1.35rem;
+  }
+
+  /* Nineteen characters of name leave no room beside them for a title; the name takes its own line. */
+  .listing {
+    grid-template-columns: 1fr;
+  }
+
+  .listing .title,
+  .listing .summary {
+    grid-column: 1;
+  }
+
+  blockquote {
+    margin: 1.8em 0.6em;
+    font-size: 1.3rem;
+  }
+
+  /* A 9rem picture floated in a 20rem column leaves a gutter of words. It stands on its own instead. */
+  p > img.large {
+    float: none;
+    display: block;
+    width: min(14rem, 100%);
+    margin: 0.2em auto 1.2em;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* On paper there is nobody to type, and no colours to switch. */
+@media print {
+  .js .terminal,
+  .theme-toggle {
+    display: none;
+  }
+
+  .container {
+    max-width: none;
+    padding: 0;
+  }
+
+  a {
+    color: inherit;
+  }
+}

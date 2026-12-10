@@ -1,0 +1,68 @@
+/* ---- Gherkin Genie: a scenario, the steps it wishes for, and the run ---- */
+
+.app .genie {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: 0.8em 1.2em;
+  align-items: start;
+}
+
+/* The files are code, read from the left, whatever the figure around them does. */
+.app .genie .genie-source {
+  margin: 0 0 0.8em;
+  font-size: 0.78rem;
+  text-align: left;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.app .genie-output {
+  text-align: left;
+}
+
+.app .genie-output .kata-bar {
+  margin-top: 0;
+}
+
+.app pre.genie-wished {
+  margin: 0;
+}
+
+/* The words to edit lie over their coloured copy: the same box, the same letters, the same place.
+   The textarea keeps the caret and the selection; its own letters are transparent, so the colours show. */
+.app .genie-editor {
+  display: grid;
+  margin: 0 0 0.8em;
+}
+
+.app .genie-editor > .genie-source {
+  grid-area: 1 / 1;
+  margin: 0;
+  overflow: auto;
+  white-space: pre;
+  line-height: 1.5;
+}
+
+.app .genie-editor > pre.genie-colours {
+  pointer-events: none;
+  border-color: transparent;
+  overflow: hidden;
+}
+
+/* Code inside a file is the file's own size: the coloured copy must match the letters above it. */
+.app .genie-source code {
+  font: inherit;
+}
+
+.app .genie-editor > textarea.genie-source {
+  position: relative;
+  color: transparent;
+  background: transparent;
+  caret-color: var(--ink);
+  resize: none;
+}
+
+.app .genie-editor > textarea.genie-source::selection {
+  color: transparent;
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}

@@ -1,0 +1,111 @@
+/* The blueprint drawn, under its board, before any script: a picture of the canvas, wider than the column if it has to be. */
+.app .bp-drawn {
+  margin: 1.2em 0 0;
+  padding: 0.6em;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--sunken);
+  overflow-x: auto;
+}
+
+.app .bp-drawn figcaption {
+  font-size: 0.75rem;
+  color: var(--dim);
+}
+
+.app svg.bp-diagram {
+  min-width: 36rem;
+}
+
+.app svg.bp-diagram text {
+  font: 11px var(--mono);
+  fill: var(--dim);
+}
+
+.app svg.bp-diagram .bp-wire {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.app svg.bp-diagram .bp-node { --role: var(--bp-role-step); }
+.app svg.bp-diagram .bp-role-source { --role: var(--bp-role-source); }
+.app svg.bp-diagram .bp-role-statistic { --role: var(--bp-role-statistic); }
+.app svg.bp-diagram .bp-role-paint { --role: var(--bp-role-paint); }
+.app svg.bp-diagram .bp-role-dial { --role: var(--bp-role-dial); }
+.app svg.bp-diagram .bp-role-note { --role: var(--bp-role-note); }
+
+.app svg.bp-diagram .body {
+  fill: var(--paper);
+  stroke: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.app svg.bp-diagram .bp-role-note .body {
+  fill: color-mix(in srgb, var(--role) 12%, var(--paper));
+}
+
+.app svg.bp-diagram .head {
+  fill: color-mix(in srgb, var(--role) 16%, var(--paper));
+}
+
+.app svg.bp-diagram .title {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.app svg.bp-diagram .pin {
+  stroke-width: 2;
+}
+
+.app svg.bp-diagram .pin.open {
+  fill: var(--paper);
+}
+
+.app svg.bp-diagram .value.written,
+.app svg.bp-diagram .note-text {
+  fill: var(--ink);
+}
+
+.app svg.bp-diagram .value.initial,
+.app svg.bp-diagram .value.settled {
+  font-style: italic;
+}
+
+.app svg.bp-diagram .value.missing,
+.app svg.bp-diagram .foot.trouble {
+  fill: var(--warn);
+}
+
+.app svg.bp-diagram .bp-node.trouble .body {
+  stroke: var(--warn);
+}
+
+.app .bp-text summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--dim);
+}
+
+.app .bp-text pre {
+  overflow-x: auto;
+  font-size: 0.78rem;
+}
+
+/* A place that holds many blueprints writes every one out, each under its title, and says what the one shown is about. */
+.app .bp-text > p {
+  margin: 0.3em 0;
+  font-size: 0.82rem;
+}
+
+.app .bp-about {
+  margin: 0 0 0.6rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.app .bp-about strong {
+  margin-right: 0.3em;
+}
+
+.app .bp-about[hidden] {
+  display: none;
+}

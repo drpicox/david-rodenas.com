@@ -1,0 +1,24 @@
+/* ---- the player: pause what moves, go on, or play it again ---- */
+
+.app button.player,
+.slides button.player {
+  flex: none;
+  width: 1.8em;
+  height: 1.8em;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dim);
+  font: 0.75rem var(--mono);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.app button.player:hover,
+.app button.player:focus-visible,
+.slides button.player:hover,
+.slides button.player:focus-visible {
+  color: var(--ink);
+  border-color: var(--dim);
+}

@@ -1,0 +1,158 @@
+/* ---- search: the header says `search` where it said `ls`, and the prompt below says it too ---- */
+
+/* The search beside `ls`, and the key at the end of the prompt bar: the key is no use without a keyboard. */
+.search-open {
+  margin-left: 1.5ch;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.search-open:hover,
+.terminal .search-key:hover {
+  color: var(--accent);
+}
+
+.search-open kbd,
+.terminal .search-key kbd {
+  font: inherit;
+}
+
+.terminal .search-key {
+  flex: none;
+  margin-left: auto;
+  padding: 0 0.45em;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .search-open kbd,
+  .terminal .search-key kbd {
+    display: none;
+  }
+}
+
+.site-header .search-line,
+.site-header .found-here {
+  display: none;
+}
+
+.session.searching > .ran:not(.search-line),
+.session.searching > nav {
+  display: none;
+}
+
+.session.searching > .found-here {
+  display: block;
+}
+
+/* The line is the session's own, `search` where `ls` was; the box takes what the line leaves, down to nothing on a phone. */
+.session.searching > .search-line {
+  display: flex;
+  align-items: baseline;
+  gap: 1ch;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  max-width: 40ch;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  caret-color: var(--accent);
+  font: inherit;
+}
+
+.found-here {
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+  line-height: 1.6;
+}
+
+.found {
+  list-style: none;
+  margin: 0.2rem 0 0;
+  padding: 0;
+}
+
+/* The one Enter would follow is lit as a line under the cursor is, with the accent at its edge. */
+.found li {
+  margin: 0 -0.5rem;
+  padding: 0.15rem 0.5rem;
+  border-left: 2px solid transparent;
+}
+
+.found li.chosen {
+  background: var(--sunken);
+  border-left-color: var(--accent);
+}
+
+.found a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.found a:hover {
+  text-decoration: underline;
+}
+
+.found .hint {
+  color: var(--dim);
+}
+
+.found .said {
+  display: block;
+  padding-left: 2ch;
+  overflow: hidden;
+  color: var(--dim);
+  font-family: var(--text);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The words found are the page's ink, bold, as grep marks them. */
+.found mark {
+  background: none;
+  color: var(--ink);
+  font-weight: bold;
+}
+
+.found-here .none,
+.found-here .more {
+  margin: 0.2rem 0 0;
+  color: var(--dim);
+}
+
+/* What search prints at the prompt is read as grep's is: the line that says the words dimmed under the page's path. */
+.screen pre.found .said {
+  color: var(--dim);
+}
+
+/* On a phone the header is a grid of the world, the session's first line and the half-moon; the search takes the line's place, and what it finds the listing's. */
+@media (max-width: 640px) {
+  .session.searching > .search-line {
+    grid-area: 1 / 2;
+  }
+
+  .session.searching > .found-here {
+    grid-column: 1 / -1;
+    margin-top: 0.4rem;
+  }
+
+  .found .said {
+    white-space: normal;
+  }
+}

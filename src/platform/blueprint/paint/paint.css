@@ -1,0 +1,160 @@
+/* ---- the pictures a blueprint paints ---- */
+
+.app .bp-plot {
+  overflow: visible;
+}
+
+.app .bp-plot text {
+  font: 10px var(--mono);
+  fill: var(--dim);
+}
+
+.app .bp-plot .axis {
+  stroke: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.app .bp-plot .axis-name {
+  fill: var(--ink);
+  font-size: 10.5px;
+}
+
+.app .bp-plot .bar {
+  fill: var(--accent);
+  transition: y 0.35s ease, height 0.35s ease, x 0.35s ease, width 0.35s ease;
+}
+
+.app .bp-plot .bar.faded {
+  fill: color-mix(in srgb, var(--accent) 28%, var(--paper));
+}
+
+.app .bp-plot .series {
+  --series: var(--bp-c0);
+}
+
+.app .bp-plot .series.bp-s1 { --series: var(--bp-c1); }
+.app .bp-plot .series.bp-s2 { --series: var(--bp-c2); }
+.app .bp-plot .series.bp-s3 { --series: var(--bp-c3); }
+.app .bp-plot .series.bp-s4 { --series: var(--bp-c4); }
+.app .bp-plot .series.bp-s5 { --series: var(--bp-c5); }
+.app .bp-plot .series.bp-s6 { --series: var(--bp-c6); }
+.app .bp-plot .series.bp-s7 { --series: var(--bp-c7); }
+
+.app .bp-plot .line {
+  fill: none;
+  stroke: var(--series);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.app .bp-plot .dot {
+  fill: var(--series, var(--bp-c0));
+  fill-opacity: 0.8;
+  transition: cx 0.35s ease, cy 0.35s ease;
+}
+
+.app .bp-plot .fit {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  opacity: 0.7;
+  transition: x1 0.35s ease, y1 0.35s ease, x2 0.35s ease, y2 0.35s ease;
+}
+
+.app .bp-plot .legend rect {
+  fill: var(--series);
+}
+
+.app .bp-plot .legend text {
+  fill: var(--ink);
+}
+
+.app .bp-plot .cell {
+  transition: fill 0.35s ease;
+}
+
+.app .bp-picture svg.architecture .ball[class*="bp-s"] {
+  fill: var(--series);
+}
+
+.app .bp-picture svg.tangle .thread {
+  fill: none;
+  stroke: var(--accent-soft);
+  stroke-width: 0.7;
+  opacity: 0.4;
+}
+
+.app .bp-picture svg.tangle .ball {
+  fill: var(--accent);
+  stroke: var(--paper);
+  stroke-width: 0.6;
+}
+
+.app .bp-picture svg.tangle .ball.test {
+  fill: var(--hl-string);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .bp-plot * {
+    transition: none !important;
+  }
+}
+
+.app .bp-table {
+  overflow-x: auto;
+}
+
+.app .bp-table table {
+  border-collapse: collapse;
+  width: 100%;
+  font: 11.5px/1.4 var(--mono);
+}
+
+.app .bp-table th,
+.app .bp-table td {
+  padding: 0.25em 0.7em;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.app .bp-table th {
+  color: var(--dim);
+  font-weight: 600;
+}
+
+.app .bp-table .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.app .bp-table .unit {
+  font-weight: normal;
+}
+
+.app .bp-table .more {
+  margin: 0.4em 0 0;
+  font-size: 0.72rem;
+  color: var(--dim);
+}
+
+.app .bp-readout {
+  padding: 0.3em 0 0.2em;
+}
+
+.app .bp-readout .value {
+  font: 600 2.3rem/1 var(--text);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.app .bp-readout .unit {
+  font-size: 1rem;
+  color: var(--dim);
+}
+
+.app .bp-readout .about {
+  margin: 0.35em 0 0;
+  font-size: 0.8rem;
+  color: var(--dim);
+}

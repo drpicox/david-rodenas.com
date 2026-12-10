@@ -1,0 +1,266 @@
+/* ---- open data: the heat map is a table, and the colour is one number a cell ---- */
+
+.app figure.no2 {
+  margin: 0;
+}
+
+.app figure figcaption {
+  margin-bottom: 0.8em;
+  text-align: left;
+  font-size: 0.85rem;
+  color: var(--dim);
+}
+
+.app figure figcaption strong {
+  color: var(--ink);
+}
+
+/*
+ * One hue in two steps, from the paper through --heat to --heat-top: further
+ * from the surface is more, in either theme. Two steps because the accent
+ * alone is too near the paper in one theme or the other, and the half of the
+ * scale where a city's air actually lives needs room to differ.
+ */
+
+.app table.heat {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 1px;
+  table-layout: fixed;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.app table.heat th {
+  font-weight: normal;
+  color: var(--dim);
+}
+
+.app table.heat th[scope="row"] {
+  width: 2.2em;
+  text-align: right;
+  padding-right: 0.4em;
+}
+
+.app table.heat td {
+  height: 1.55em;
+  padding: 0;
+  text-align: center;
+  color: var(--ink);
+  background: color-mix(
+    in oklab,
+    var(--heat-top) calc(max(0, var(--v) - 0.5) * 200%),
+    color-mix(in oklab, var(--heat) calc(min(1, var(--v) * 2) * 100%), var(--paper))
+  );
+  border-radius: 1px;
+}
+
+.app table.heat td.deep {
+  color: var(--paper);
+}
+
+.app table.heat td.none {
+  background: var(--sunken);
+}
+
+.app table.heat td:hover {
+  outline: 1px solid var(--ink);
+}
+
+.app .scale {
+  width: min(22rem, 100%);
+  margin: 0.8em 0 1.6em auto;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--dim);
+}
+
+.app .scale .ramp {
+  height: 0.6em;
+  background: linear-gradient(to right in oklab, var(--paper), var(--heat) 50%, var(--heat-top));
+  border: 1px solid var(--rule);
+}
+
+.app .scale .ticks {
+  display: flex;
+  justify-content: space-between;
+}
+
+.app figure h4 {
+  margin: 0 0 0.3em;
+  text-align: left;
+  font-size: 0.85rem;
+  color: var(--dim);
+}
+
+.app svg.years .bar {
+  fill: var(--accent-soft);
+  opacity: 0.45;
+}
+
+.app svg.years .bar.chosen {
+  fill: var(--accent);
+  opacity: 1;
+}
+
+.app svg.years .bar.partial {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+.app svg.years .hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.app svg.years .hit:hover {
+  fill: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+
+.app svg.years line.reference {
+  stroke: var(--warn);
+  stroke-dasharray: 4 3;
+}
+
+.app svg.years text.reference {
+  fill: var(--warn);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
+}
+
+/* ---- the weather: the same table and the same bars, and a warm ramp for heat ---- */
+
+.app figure.weather {
+  margin: 0;
+}
+
+.app .dials select {
+  display: block;
+  width: 100%;
+  margin-top: 0.2em;
+}
+
+.app figure.weather svg.years .bar {
+  opacity: 1;
+  fill: var(--accent);
+}
+
+.app figure.weather svg.years .bar.partial {
+  fill: none;
+}
+
+.app svg.years .dot {
+  fill: var(--accent);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.app svg.years .dot.partial {
+  fill: var(--paper);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+.app svg.years polyline.line {
+  stroke: var(--accent-soft);
+  stroke-width: 1.5;
+}
+
+.app svg.years line.span {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.app svg.years text.span {
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
+}
+
+.app table.heat.warm {
+  --heat: var(--heat-warm);
+  --heat-top: var(--heat-warm-top);
+}
+
+.app table.heat.calendar th[scope="row"] {
+  width: 3.2em;
+}
+
+.app figure + h4,
+.app figure svg.years,
+.app figure table.heat {
+  margin-bottom: 1.6em;
+}
+
+.app p.record {
+  font-size: 0.85rem;
+  color: var(--dim);
+}
+
+.app p.source {
+  font-size: 0.78rem;
+  color: var(--dim);
+}
+
+/* A chart of years is drawn 720 units wide; on a phone a unit is half a pixel, and the labels need to grow to stay read. */
+@media (max-width: 40rem) {
+  .app svg.years text {
+    font-size: 17px;
+  }
+}
+
+/*
+ * The NO2 table is graded good to bad in colours that mean the same in either
+ * theme, so what is written on them is black or white and not the page's ink.
+ */
+.app table.heat.graded td {
+  color: #10131a;
+}
+
+.app table.heat.graded td.deep {
+  color: #ffffff;
+}
+
+.app table.heat.graded td.none {
+  background: var(--sunken);
+}
+
+.app .scale .ticks.words {
+  justify-content: space-between;
+}
+
+.app figure.no2 svg.years .bar {
+  fill: var(--bar, var(--accent-soft));
+  opacity: 0.35;
+}
+
+.app figure.no2 svg.years .bar.chosen {
+  opacity: 1;
+}
+
+.app figure.no2 svg.years .bar.partial {
+  fill: none;
+  stroke: var(--bar, var(--accent));
+  stroke-width: 1.5;
+}
+
+/* The year still running: grey, because more of it is to come — not an outline, which is a year with holes in it. */
+.app svg.years .bar.running,
+.app figure.weather svg.years .bar.running,
+.app figure.no2 svg.years .bar.running {
+  fill: color-mix(in oklab, var(--ink) 28%, transparent);
+  stroke: none;
+  opacity: 1;
+}
+
+.app figure.no2 svg.years line.reference {
+  stroke: var(--ink);
+}
+
+.app figure.no2 svg.years text.reference {
+  fill: var(--ink);
+}

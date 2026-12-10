@@ -1,0 +1,162 @@
+/* ---- the programs on the pages ---- */
+
+/* A program is wider than a paragraph. It steps out of the column, up to 60rem, and centres itself. */
+.app {
+  --wide: min(60rem, 100vw - 2rem);
+  width: var(--wide);
+  margin: 0 0 2em calc((100% - var(--wide)) / 2);
+  font-size: 0.9rem;
+}
+
+.app .charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 1em 1.5em;
+}
+
+.app .dials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: 0.6em 1.2em;
+  margin-bottom: 1.2em;
+}
+
+.app .dials label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--dim);
+}
+
+.app .dials label output {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.app .dials input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 0.2em 0 0;
+  accent-color: var(--accent);
+}
+
+.app .figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.6em;
+  margin-bottom: 1.2em;
+}
+
+.app .figures div {
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--rule);
+  border-radius: 0.25em;
+  padding: 0.6em 0.8em;
+  font-size: 0.78rem;
+  color: var(--dim);
+}
+
+.app .figures strong {
+  display: block;
+  font-size: 1.3rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.app .figures .clean {
+  border-left-color: var(--accent);
+}
+
+.app .figures .debt {
+  border-left-color: var(--warn);
+}
+
+.app .chart {
+  margin-bottom: 1.2em;
+  border: 1px solid var(--rule);
+  border-radius: 0.25em;
+  padding: 0.8em;
+}
+
+.app .charts > .week,
+.app .maps > div {
+  border: 1px solid var(--rule);
+  border-radius: 0.25em;
+  padding: 0.8em;
+}
+
+.app .chart h4 {
+  margin: 0 0 0.3em;
+  font-size: 0.85rem;
+  color: var(--dim);
+}
+
+.app svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.app svg text {
+  font-size: 10px;
+  fill: var(--dim);
+}
+
+.app svg .grid {
+  stroke: var(--rule);
+}
+
+.app svg .clean {
+  stroke: var(--accent);
+  fill: var(--accent);
+}
+
+.app svg .debt {
+  stroke: var(--warn);
+  fill: var(--warn);
+}
+
+.app svg .line {
+  fill: none;
+  stroke-width: 2;
+}
+
+.app .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 1em;
+  align-items: center;
+  margin-bottom: 0.8em;
+  font-size: 0.85rem;
+}
+
+.app select,
+.app input[type="text"],
+.app input[type="number"] {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.15em 0.4em;
+  border: 1px solid var(--rule);
+  border-radius: 0.2em;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.app input[type="number"] {
+  width: 4.5em;
+}
+
+.app button {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.25em 0.7em;
+  border: 1px solid var(--accent);
+  border-radius: 0.2em;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.app button:hover {
+  background: var(--accent);
+  color: var(--paper);
+}

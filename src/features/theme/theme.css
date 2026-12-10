@@ -1,0 +1,13 @@
+/* The theme's choices: the one in force stands out, the others are there to press. */
+pre.choices strong {
+  color: var(--accent);
+}
+
+pre.choices a {
+  color: var(--dim);
+  text-decoration: none;
+}
+
+pre.choices a:hover {
+  color: var(--ink);
+}

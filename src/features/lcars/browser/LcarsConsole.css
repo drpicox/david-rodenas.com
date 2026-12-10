@@ -1,0 +1,465 @@
+/* ---- lcars: the blueprints as a starship's display, a trial behind a flag ---- */
+
+/*
+ * The display is black glass whatever paper the page is on, as a panel of a
+ * starship is, and it speaks in one tall narrow face, in capitals. There is
+ * no web font on this site, so the face is the narrowest each system has:
+ * DIN or Helvetica condensed on a Mac or an iPhone, Bahnschrift on Windows,
+ * Roboto condensed on Android. Its colours are the warm ones of the 24th century's panels — the
+ * grey of the later ships left out — and the site's own are said again
+ * inside it, so that everything a blueprint paints follows: a bar is orange
+ * here because the accent is.
+ */
+.app .lcars {
+  --lc-orange: #ff9933;
+  --lc-gold: #ffcc66;
+  --lc-peach: #ffcc99;
+  --lc-lilac: #cc99cc;
+  --lc-bell: #9999cc;
+  --lc-violet: #9c9cff;
+  --lc-ice: #99ccff;
+  --lc-rose: #cc6699;
+  --lc-red: #cc6666;
+  --lc-alert: #ff4a2e;
+  --lc-green: #8fd6a3;
+  --lc-white: #f6f4ff;
+  --lc-font: "Antonio", "Swiss911 UCm BT", "DIN Condensed", "HelveticaNeue-CondensedBold", "Avenir Next Condensed", "Bahnschrift", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", "Liberation Sans Narrow", sans-serif;
+  --lc-side: 7.25rem;
+  --lc-bar: 1.3rem;
+  --lc-gap: 0.28rem;
+  --lc-inner: 1.5rem;
+
+  --paper: #000;
+  --sunken: #0b0b12;
+  --ink: var(--lc-peach);
+  --lead: var(--lc-peach);
+  --dim: var(--lc-bell);
+  --rule: #2c2c44;
+  --accent: var(--lc-orange);
+  --accent-soft: var(--lc-bell);
+  --warn: var(--lc-alert);
+  --hl-string: var(--lc-green);
+  --arrow-in: var(--lc-gold);
+  --heat: var(--lc-orange);
+  --heat-top: var(--lc-peach);
+  --heat-warm: var(--lc-orange);
+  --heat-warm-top: #ffe9cf;
+  --bp-number: var(--lc-green);
+  --bp-text: var(--lc-rose);
+  --bp-flag: var(--lc-red);
+  --bp-table: var(--lc-ice);
+  --bp-graph: var(--lc-orange);
+  --bp-value: var(--lc-gold);
+  --bp-heat: var(--lc-orange);
+  --bp-warm: var(--lc-orange);
+  --bp-cold: var(--lc-ice);
+  --bp-role-dial: var(--lc-gold);
+  --bp-role-source: var(--lc-orange);
+  --bp-role-step: var(--lc-bell);
+  --bp-role-statistic: var(--lc-lilac);
+  --bp-role-paint: var(--lc-peach);
+  --bp-role-note: #8d7a9a;
+  --bp-c0: var(--lc-orange);
+  --bp-c1: var(--lc-violet);
+  --bp-c2: var(--lc-ice);
+  --bp-c3: var(--lc-rose);
+  --bp-c4: var(--lc-gold);
+  --bp-c5: var(--lc-green);
+  --bp-c6: var(--lc-lilac);
+  --bp-c7: var(--lc-white);
+
+  position: relative;
+  padding: 1rem 1.1rem 1.1rem 1rem;
+  /* Clipped to the glass: what opens over the decks dims the display behind it, and none of the page around it. */
+  overflow: clip;
+  border-radius: 1.3rem;
+  background: #000;
+  color: var(--lc-peach);
+  color-scheme: dark;
+  font-family: var(--lc-font);
+  font-stretch: condensed;
+  font-size: 1rem;
+  font-weight: bold;
+  line-height: 1.2;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.app .lcars p {
+  margin: 0;
+}
+
+.app .lcars button {
+  padding: 0.22em 1em 0.1em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lc-key, var(--lc-peach));
+  color: #000;
+  font: inherit;
+  font-size: 0.9rem;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.app .lcars button:hover {
+  filter: brightness(1.18);
+}
+
+.app .lcars button:active {
+  background: var(--lc-white);
+}
+
+.app .lcars button:disabled {
+  opacity: 0.3;
+  filter: none;
+  cursor: default;
+}
+
+.app .lcars :focus-visible {
+  outline: 2px solid var(--lc-white);
+  outline-offset: 2px;
+}
+
+/* What is written by hand: the right half of a pill, the half a label is the left of. */
+.app .lcars select,
+.app .lcars input[type="text"],
+.app .lcars input[type="number"],
+.app .lcars input[type="search"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  height: 1.5rem;
+  padding: 0.16em 0.9em 0 0.5em;
+  border: 0;
+  border-radius: 0 999px 999px 0;
+  background: var(--lc-peach);
+  color: #000;
+  font: inherit;
+  font-size: 0.9rem;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.app .lcars select {
+  appearance: none;
+  padding-right: 1.7em;
+  background-image: linear-gradient(45deg, transparent 50%, #000 50%), linear-gradient(-45deg, transparent 50%, #000 50%);
+  background-position: calc(100% - 0.95em) 54%, calc(100% - 0.6em) 54%;
+  background-size: 0.36em 0.36em;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.app .lcars input::placeholder {
+  color: rgb(0 0 0 / 0.45);
+}
+
+.app .lcars input[type="checkbox"] {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--lc-orange);
+}
+
+.app .lcars textarea {
+  box-sizing: border-box;
+  width: 100%;
+  border: 0;
+  border-left: 0.5rem solid var(--lc-bell);
+  background: var(--sunken);
+  color: var(--lc-peach);
+  font: 12px/1.5 var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---- the frame: two blocks, each an elbow and a bar, with a column of pads down the lower one ---- */
+
+.app .lc-top,
+.app .lc-main {
+  display: grid;
+  grid-template-columns: var(--lc-side) minmax(0, 1fr);
+}
+
+.app .lc-main {
+  grid-template-rows: auto 1fr;
+  margin-top: calc(var(--lc-gap) * 1.6);
+}
+
+.app .lc-top-side {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-height: 3.2rem;
+  padding: 0.3rem 0.6rem 0.1rem;
+  border-top-left-radius: 1rem;
+  background: var(--lc-lilac);
+  color: #000;
+  font-size: 0.95rem;
+}
+
+.app .lc-top-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem 2rem;
+  align-items: start;
+  padding: 0 0 0.5rem 1.3rem;
+}
+
+/* An elbow: a block as wide as the column of pads, swept round a corner into the bar; the corner inside it is cut out of it, in black. */
+.app .lc-elbow {
+  position: relative;
+  grid-column: 1;
+  width: calc(var(--lc-side) + var(--lc-inner));
+  height: calc(var(--lc-bar) + var(--lc-inner));
+}
+
+.app .lc-elbow::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: var(--lc-inner);
+  height: var(--lc-inner);
+  background: #000;
+}
+
+.app .lc-top > .lc-elbow {
+  border-bottom-left-radius: 3.4rem 2.8rem;
+  background: var(--lc-lilac);
+}
+
+.app .lc-top > .lc-elbow::after {
+  top: 0;
+  border-bottom-left-radius: var(--lc-inner);
+}
+
+.app .lc-main > .lc-elbow {
+  border-top-left-radius: 3.4rem 2.8rem;
+  background: var(--lc-orange);
+}
+
+.app .lc-main > .lc-elbow::after {
+  bottom: 0;
+  border-top-left-radius: var(--lc-inner);
+}
+
+.app .lc-bar {
+  display: flex;
+  grid-column: 2;
+  gap: var(--lc-gap);
+  height: var(--lc-bar);
+  margin-left: calc(var(--lc-inner) + var(--lc-gap));
+}
+
+.app .lc-top > .lc-bar {
+  align-self: end;
+}
+
+.app .lc-rail {
+  display: flex;
+  flex: 1;
+  gap: var(--lc-gap);
+  min-width: 0;
+}
+
+.app .lc-rail:last-child:not(:first-child) {
+  flex: 0 1 auto;
+}
+
+.app .lc-rail i {
+  flex: 0 1 3.4rem;
+  min-width: 0.4rem;
+  background: var(--lc-bell);
+}
+
+.app .lc-rail i.wide {
+  flex: 1 1 6rem;
+}
+
+.app .lc-rail i.thin {
+  flex-basis: 0.9rem;
+}
+
+.app .lc-rail i.a { background: var(--lc-lilac); }
+.app .lc-rail i.b { background: var(--lc-peach); }
+.app .lc-rail i.c { background: var(--lc-orange); }
+.app .lc-rail i.d { background: var(--lc-violet); }
+
+.app .lc-main .lc-rail i.c.wide {
+  background: var(--lc-orange);
+}
+
+/* A light for each module of the blueprint, lit as it answers. */
+.app .lc-lights {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.24rem;
+  max-width: 45%;
+  padding: 0 0.3rem;
+  overflow: hidden;
+}
+
+.app .lc-lights i {
+  flex: none;
+  width: 0.36rem;
+  height: 0.36rem;
+  border-radius: 50%;
+  background: #33334d;
+}
+
+.app .lc-lights i.done { background: var(--lc-white); }
+.app .lc-lights i.waiting { background: var(--lc-gold); animation: lc-wait 0.9s steps(2, jump-none) infinite; }
+.app .lc-lights i.failed,
+.app .lc-lights i.missing,
+.app .lc-lights i.unknown { background: var(--lc-alert); }
+
+/* What the display is of: called large, in the corner a starship's panels say what they are, and said beside it. */
+.app .lc-headline {
+  grid-column: 2;
+  max-width: 26rem;
+  text-align: right;
+}
+
+.app .lc-title {
+  color: var(--lc-orange);
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.3rem);
+  line-height: 0.98;
+  letter-spacing: 0.02em;
+}
+
+.app .lc-sub {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  color: var(--lc-bell);
+  font-size: 0.95rem;
+}
+
+.app .lcars .lc-flip {
+  padding: 0.2em 0.75em 0.1em;
+  background: var(--lc-bell);
+  font-size: 0.72rem;
+}
+
+.app .lc-about {
+  grid-column: 1;
+  grid-row: 1;
+  max-width: 52rem;
+  color: var(--lc-peach);
+  font-size: 0.92rem;
+  line-height: 1.32;
+  letter-spacing: 0.045em;
+}
+
+/* ---- the pads down the side ---- */
+
+.app .lc-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-gap);
+  padding-top: var(--lc-gap);
+}
+
+.app .lcars .lc-key {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-height: 2.15rem;
+  padding: 0.25rem 0.6rem 0.08rem;
+  border-radius: 0;
+  background: var(--lc-key, var(--lc-peach));
+  font-size: 0.95rem;
+  line-height: 1;
+  text-align: right;
+}
+
+.app .lc-key-code {
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+.app .lc-key-code:empty {
+  display: none;
+}
+
+.app .lcars .lc-key-examples { --lc-key: var(--lc-gold); min-height: 3.1rem; }
+.app .lcars .lc-key-add { --lc-key: var(--lc-peach); }
+.app .lcars .lc-key-undo { --lc-key: var(--lc-bell); }
+.app .lcars .lc-key-redo { --lc-key: var(--lc-bell); }
+.app .lcars .lc-key-reset { --lc-key: var(--lc-red); }
+.app .lcars .lc-key-tidy { --lc-key: var(--lc-peach); }
+.app .lcars .lc-key-text { --lc-key: var(--lc-lilac); }
+.app .lcars .lc-key-link { --lc-key: var(--lc-lilac); }
+.app .lcars .lc-key-help { --lc-key: var(--lc-violet); }
+.app .lcars .lc-key-flow { --lc-key: var(--lc-ice); }
+.app .lcars .lc-key-full { --lc-key: var(--lc-orange); min-height: 2.8rem; }
+
+/* A pad that holds something on is lit while it does, and low once it is let go. */
+.app .lcars .lc-key[aria-pressed="false"] {
+  background: color-mix(in srgb, var(--lc-key) 38%, #000);
+}
+
+/* The block the pads end in: as tall as the display has room for, and carrying how many modules and conduits it shows. */
+.app .lc-fill {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-height: 3rem;
+  padding: 0.3rem 0.6rem 0.5rem;
+  border-bottom-left-radius: 1rem;
+  background: var(--lc-bell);
+  color: #000;
+  font-size: 0.8rem;
+}
+
+/* ---- the decks: the schematic, the module asked, the board ---- */
+
+.app .lc-body {
+  position: relative;
+  min-width: 0;
+  padding: 0.9rem 0 0 1.3rem;
+}
+
+.app .lc-deck {
+  min-width: 0;
+  margin: 0 0 1.1rem;
+}
+
+.app .lc-deck[hidden] {
+  display: none;
+}
+
+.app .lcars .lc-deck-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.6rem;
+  color: var(--lc-bell);
+  font-size: 0.85rem;
+  font-weight: inherit;
+  line-height: 1.1;
+}
+
+.app .lcars .lc-deck-head::after {
+  content: "";
+  flex: 1;
+  order: 1;
+  height: 0.16rem;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.app .lc-deck-name {
+  flex: none;
+  padding: 0.2rem 0.7rem 0.06rem 1.1rem;
+  border-radius: 999px 0 0 999px;
+  background: var(--lc-bell);
+  color: #000;
+}

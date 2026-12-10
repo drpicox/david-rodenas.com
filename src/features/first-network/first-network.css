@@ -1,0 +1,112 @@
+/* My first neural network: a grid to draw on, and what the network makes of it. */
+.app .letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em 2em;
+  align-items: flex-start;
+  margin-bottom: 0.8em;
+}
+
+.app .letters .grid {
+  display: grid;
+  grid-template-columns: repeat(5, 2.4rem);
+  grid-auto-rows: 2.4rem;
+  gap: 3px;
+}
+
+.app .letters button.cell {
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper);
+}
+
+.app .letters button.cell[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.app .letters button.cell:hover {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 35%, var(--paper));
+}
+
+.app .letters .reading {
+  flex: 1 1 14rem;
+}
+
+.app .letters .reading p {
+  margin: 0 0 0.6em;
+}
+
+.app .letters table.answers {
+  border-collapse: collapse;
+  font-family: var(--mono);
+}
+
+.app .letters table.answers th {
+  width: 1.6em;
+  text-align: left;
+  font-weight: normal;
+  color: var(--dim);
+}
+
+.app .letters table.answers tr.best th {
+  color: var(--accent);
+  font-weight: bold;
+}
+
+.app .letters table.answers td.sure {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.78rem;
+  color: var(--dim);
+}
+
+.app .letters table.answers .bar {
+  height: 0.7em;
+  /* Every bar on one scale: a sure answer is the whole width. */
+  width: calc(var(--p) * min(14rem, 40vw));
+  min-width: 2px;
+  background: var(--accent-soft);
+}
+
+.app .letters table.answers tr.best .bar {
+  background: var(--accent);
+}
+
+.app .taught label {
+  white-space: nowrap;
+}
+
+/* The visitor's own letters: a name to give the drawing, and a quiet cross to forget one. */
+.app .row.own {
+  align-items: center;
+}
+
+.app .row.own input[type="text"] {
+  width: 4em;
+  margin: 0 0.5em;
+  font-family: var(--mono);
+}
+
+.app .row.own .error {
+  flex-basis: 100%;
+  margin: 0.3em 0 0;
+  color: var(--warn);
+  font-size: 0.85rem;
+}
+
+.app .taught button.forget {
+  margin-left: 0.25em;
+  padding: 0 0.35em;
+  border: none;
+  background: none;
+  color: var(--dim);
+  line-height: 1;
+}
+
+.app .taught button.forget:hover {
+  color: var(--warn);
+}

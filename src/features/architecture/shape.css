@@ -1,0 +1,334 @@
+/* ---- what the tangle shows: its groups, its bridges, how far a change could reach ---- */
+
+.app svg.groups text.group {
+  font-size: 11px;
+  fill: var(--ink);
+}
+
+.app svg.groups .part.frame,
+.app .changes-legend .key.frame {
+  fill: var(--accent);
+  background: var(--accent);
+}
+
+.app svg.groups .part.feature,
+.app .changes-legend .key.feature {
+  fill: var(--accent-soft);
+  background: var(--accent-soft);
+}
+
+.app svg.groups .part.root,
+.app .changes-legend .key.root {
+  fill: var(--dim);
+  background: var(--dim);
+}
+
+.app table.bridges {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.app table.bridges th,
+.app table.bridges td {
+  padding: 0.3em 0.5em;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+}
+
+.app table.bridges thead th {
+  font-weight: normal;
+  font-size: 0.75rem;
+  color: var(--dim);
+}
+
+.app table.bridges td:nth-child(n + 2),
+.app table.bridges th:nth-child(n + 2) {
+  text-align: right;
+}
+
+.app table.bridges code {
+  font-size: 0.78rem;
+}
+
+.app svg.reach .reach {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.app .changes-legend .key.dot {
+  border-radius: 50%;
+}
+
+.app .changes-legend .key.dot.above {
+  background: var(--heat-warm);
+}
+
+.app .changes-legend .key.dot.below {
+  background: var(--accent);
+}
+
+.app .changes-legend .key.dot.even {
+  background: var(--accent-soft);
+  opacity: 0.55;
+}
+
+/* ---- the ratchet: each measure it holds, over the history, and where it stands ---- */
+
+.app table.ratchet {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.app table.ratchet th,
+.app table.ratchet td {
+  padding: 0.45em 0.6em;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: middle;
+}
+
+.app table.ratchet thead th {
+  font-weight: normal;
+  font-size: 0.75rem;
+  color: var(--dim);
+}
+
+.app table.ratchet .ratchet-counts {
+  font-size: 0.75rem;
+  color: var(--dim);
+}
+
+.app table.ratchet td:nth-child(2) {
+  width: 36%;
+}
+
+.app table.ratchet td.held,
+.app table.ratchet td.now {
+  font-size: 1.3rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* What the ratchet holds is the band's colour, what the source measures the line's: the two numbers read as the two marks. */
+.app table.ratchet td.held {
+  color: var(--accent-soft);
+}
+
+.app table.ratchet thead th:nth-child(n + 3) {
+  text-align: right;
+}
+
+.app svg.ratchet-line {
+  display: block;
+  width: 100%;
+  min-width: 6rem;
+}
+
+.app svg.ratchet-line polyline {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.app svg.ratchet-line .measured {
+  stroke: var(--accent);
+}
+
+/* The ratchet holds the line: a band under it, stepping where the file was changed. */
+.app svg.ratchet-line .held-band {
+  fill: none;
+  stroke: var(--accent-soft);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.45;
+}
+
+.app svg.ratchet-line .after {
+  stroke: var(--dim);
+  opacity: 0.35;
+}
+
+.app svg.ratchet-line .began {
+  stroke: var(--dim);
+  stroke-dasharray: 3 2;
+}
+
+.app svg.ratchet-line .now {
+  fill: var(--accent);
+}
+
+.app .changes-legend .key.ratchet-measured {
+  height: 2px;
+  vertical-align: 0.3em;
+  background: var(--accent);
+}
+
+.app .changes-legend .key.ratchet-held {
+  height: 0.55em;
+  border-radius: 0.3em;
+  background: var(--accent-soft);
+  opacity: 0.6;
+}
+
+/* On a phone each measure takes two lines: what it is, then how it went and the two numbers, each saying which it is. */
+@media (max-width: 40rem) {
+  .app table.ratchet thead {
+    display: none;
+  }
+
+  .app table.ratchet tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 0.9em;
+    padding: 0.5em 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .app table.ratchet td {
+    padding: 0.15em 0;
+    border-bottom: 0;
+  }
+
+  .app table.ratchet td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .app table.ratchet td:nth-child(2) {
+    width: auto;
+  }
+
+  .app table.ratchet td.held::before,
+  .app table.ratchet td.now::before {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: normal;
+    color: var(--dim);
+  }
+
+  .app table.ratchet td.held::before {
+    content: "held";
+  }
+
+  .app table.ratchet td.now::before {
+    content: "measured";
+  }
+}
+
+.app .ratchet-log-title {
+  margin: 0.8em 0 0.2em;
+  font-size: 0.75rem;
+  color: var(--dim);
+  text-align: left;
+}
+
+.app ol.ratchet-log {
+  margin: 0 0 0.6em;
+  padding-left: 1.4em;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.app ol.ratchet-log li {
+  margin: 0.2em 0;
+}
+
+/* ---- the network: how its degrees are spread, in the colours of the arrows, and it against a random one ---- */
+
+/* Two drawings: side by side where there is room, the second under the first where there is not, each then as big as it can be. */
+.app .network-drawings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1em 2.5em;
+}
+
+.app svg.network.tails {
+  flex: 1 1 24rem;
+  max-width: 32rem;
+}
+
+.app svg.network.chance {
+  flex: 0 1 15rem;
+  max-width: 17rem;
+}
+
+.app svg.network .frame {
+  fill: none;
+  stroke: var(--rule);
+}
+
+.app svg.network text {
+  font-size: 10px;
+  fill: var(--dim);
+}
+
+.app svg.network .tail {
+  fill: none;
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+.app svg.network .tail.in,
+.app svg.network .dot.in {
+  stroke: var(--arrow-in);
+}
+
+.app svg.network .tail.out,
+.app svg.network .dot.out {
+  stroke: var(--accent);
+}
+
+.app svg.network .dot {
+  stroke-width: 2;
+  fill: var(--paper);
+}
+
+.app svg.network .dot.in {
+  fill: var(--arrow-in);
+}
+
+.app svg.network text.end {
+  fill: var(--ink);
+}
+
+.app svg.network .side-title,
+.app svg.network .pair {
+  fill: var(--ink);
+}
+
+.app svg.network .side-title {
+  font-weight: 600;
+}
+
+.app svg.network .bar.mine {
+  fill: var(--accent);
+}
+
+.app svg.network .bar.chance {
+  fill: var(--dim);
+  opacity: 0.5;
+}
+
+.app svg.network text.hero {
+  font-size: 26px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.app .changes-legend .key.needed-by {
+  background: var(--arrow-in);
+  border-radius: 50%;
+}
+
+.app .changes-legend .key.needing {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}

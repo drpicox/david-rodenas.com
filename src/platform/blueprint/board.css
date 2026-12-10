@@ -1,0 +1,55 @@
+/* ---- the board: dials and pictures, before a script and after ---- */
+
+.app .bp-card {
+  margin: 0 0 1em;
+  padding: 0.7em 0.85em 0.65em;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.app .bp-card figcaption {
+  margin: 0 0 0.35em;
+  font: 600 0.84rem/1.3 var(--text);
+  color: var(--ink);
+}
+
+.app .bp-caption {
+  margin: 0.35em 0 0;
+  font-size: 0.75rem;
+  color: var(--dim);
+}
+
+.app .bp-credits {
+  margin: 0.15em 0 0;
+  font-size: 0.7rem;
+  font-style: italic;
+  color: var(--dim);
+}
+
+.app .bp-problem {
+  margin: 0.3em 0;
+  font-size: 0.8rem;
+  color: var(--warn);
+}
+
+.app .bp-card.waiting .bp-problem {
+  color: var(--dim);
+}
+
+.app .bp-dials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.6em;
+  margin: 0 0 1em;
+  font-size: 0.82rem;
+}
+
+.app .bp-dial dt {
+  color: var(--dim);
+}
+
+.app .bp-dial dd {
+  margin: 0;
+  font-weight: 600;
+}

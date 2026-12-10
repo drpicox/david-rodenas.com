@@ -1,0 +1,249 @@
+/* ---- the module asked ---- */
+
+.app .lcars .lc-query .lc-deck-head {
+  color: var(--lc-white);
+}
+
+.app .lc-query .lc-deck-name {
+  background: var(--lc-white);
+}
+
+.app .lc-query-name {
+  font-size: 1.15rem;
+}
+
+.app .lc-query-kind {
+  color: var(--lc-bell);
+}
+
+.app .lc-query-kind:empty {
+  display: none;
+}
+
+.app .lcars .lc-remove {
+  order: 2;
+  background: var(--lc-red);
+}
+
+.app .lc-query-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.9fr);
+  gap: 0.9rem 1.8rem;
+  align-items: start;
+}
+
+.app .lc-query-summary {
+  color: var(--lc-peach);
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.app .lc-query-said {
+  margin-top: 0.5rem !important;
+  color: var(--lc-orange);
+  font-size: 1.05rem;
+}
+
+.app .lc-query-said.trouble {
+  color: var(--lc-alert);
+}
+
+.app .lc-takes,
+.app .lc-gives {
+  min-width: 0;
+  margin: 0;
+}
+
+.app .lc-gives[hidden] {
+  display: none;
+}
+
+.app .lc-take {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 38%) minmax(0, 1fr);
+  gap: 0.2rem;
+  margin: 0 0 0.2rem;
+}
+
+.app .lcars dt {
+  margin: 0;
+  font: inherit;
+}
+
+.app .lc-take dt,
+.app .lc-give dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-sizing: border-box;
+  min-height: 1.5rem;
+  padding: 0.16rem 0.6rem 0 0.75rem;
+  overflow: hidden;
+  border-radius: 999px 0 0 999px;
+  background: var(--lc-bell);
+  color: #000;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.app .lc-take dd {
+  display: flex;
+  gap: 0.2rem;
+  min-width: 0;
+  margin: 0;
+}
+
+/* The colour of what an input takes, or an output gives: the colour of the conduit that would carry it. */
+.app .lc-port {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.12rem;
+  border: 2px solid #000;
+  border-radius: 50%;
+  background: var(--pin);
+}
+
+.app .lcars .lc-take dd select,
+.app .lcars .lc-take dd input[type="text"],
+.app .lcars .lc-take dd input[type="number"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.app .lcars .lc-take dd textarea {
+  flex: 1;
+  min-height: 4.5rem;
+}
+
+.app .lcars .lc-from {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0 999px 999px 0;
+  background: var(--lc-ice);
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app .lc-from::before {
+  content: "◀ ";
+  font-size: 0.7em;
+}
+
+.app .lcars .lc-promote {
+  flex: none;
+  padding-inline: 0.7em;
+  background: var(--lc-gold);
+  font-size: 0.72rem;
+}
+
+/* Beside where a wired input comes from, the pad that takes its conduit out. */
+.app .lcars .lc-cut {
+  flex: none;
+  padding-inline: 0.6em 0.8em;
+  border-radius: 0 999px 999px 0;
+  background: var(--lc-red);
+  font-size: 0.72rem;
+}
+
+.app .lcars .lc-take.wired .lc-from {
+  border-radius: 0;
+}
+
+.app .lcars .lc-take:has(.lc-promote) dd > :first-child {
+  border-radius: 0;
+}
+
+.app .lc-give {
+  margin: 0 0 0.5rem;
+}
+
+.app .lc-give dt {
+  display: inline-flex;
+  padding-right: 0;
+  background: var(--lc-lilac);
+}
+
+/* At the end of what an output is called, the pad that runs a conduit from it: lit while one is being run. */
+.app .lcars .lc-feed {
+  align-self: stretch;
+  margin: -0.16rem 0 0 0.3rem;
+  padding: 0.16rem 0.7em 0;
+  border-left: var(--lc-gap) solid #000;
+  border-radius: 0;
+  background: var(--lc-gold);
+  font-size: 0.72rem;
+}
+
+.app .lcars .lc-feed[aria-pressed="true"] {
+  background: var(--lc-white);
+  animation: lc-wait 0.7s steps(2, jump-none) infinite alternate;
+}
+
+.app .lc-give dd {
+  min-width: 0;
+  margin: 0.3rem 0 0;
+}
+
+.app .lcars .bp-peek-said {
+  color: var(--lc-peach);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.app .lcars .bp-peek > p,
+.app .lcars .bp-peek-columns {
+  margin: 0.35rem 0 0;
+  color: var(--lc-bell);
+  font-size: 0.78rem;
+}
+
+.app .lcars .bp-peek-columns {
+  padding: 0;
+  list-style: none;
+}
+
+.app .lcars .bp-peek-columns strong {
+  color: var(--lc-peach);
+  font-weight: inherit;
+}
+
+.app .lc-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-gap);
+  margin-top: 0.9rem;
+}
+
+.app .lc-next[hidden] {
+  display: none;
+}
+
+.app .lc-next-said {
+  margin-right: 0.4rem;
+  color: var(--lc-bell);
+  font-size: 0.85rem;
+}
+
+.app .lcars .lc-next button {
+  border-radius: 0;
+  background: var(--lc-gold);
+}
+
+.app .lcars .lc-next button:nth-child(3n) { background: var(--lc-peach); }
+.app .lcars .lc-next button:nth-child(3n + 1) { background: var(--lc-lilac); }
+
+.app .lcars .lc-next button:nth-child(2) {
+  border-radius: 999px 0 0 999px;
+}
+
+.app .lcars .lc-next button:last-child {
+  border-radius: 0 999px 999px 0;
+}
+
+.app .lcars .lc-next button:nth-child(2):last-child {
+  border-radius: 999px;
+}

@@ -1,0 +1,92 @@
+/* ---- the shell's listings: a name, and what it is after a #, cut to what fits ---- */
+
+/*
+ * A line under a line, as a terminal prints them. They share their class with
+ * the page's listing of names and titles, which is a grid of two columns, and
+ * in it every other line of `ls`, `find` or `grep` was set beside the one
+ * before, squeezed into what the longest left.
+ */
+.screen pre.listing {
+  display: block;
+  border-top: 0;
+}
+
+.screen pre.listing .line {
+  display: block;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A grep hit is read for its words, so it may wrap; a listing is read for its names, so it may not. */
+.screen pre.listing.wrap .line {
+  white-space: pre-wrap;
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+}
+
+.screen pre.listing .hint {
+  color: var(--dim);
+}
+
+.screen pre.listing mark {
+  background: none;
+  color: var(--ink);
+  font-weight: bold;
+}
+
+/* help: two columns where they fit, one where they do not, and no line ever wraps mid-word into the wrong column. */
+.screen dl.help {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.15em 1.5em;
+  margin: 0.3em 0 0.8em;
+}
+
+.screen dl.help dt,
+.screen dl.help dd {
+  margin: 0;
+}
+
+.screen dl.help dt a {
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.screen dl.help dd {
+  color: var(--dim);
+}
+
+/* A flag's switch reads like the theme's row of choices: the one in force stands out, the other is there to press. */
+.screen dl.flags dt {
+  font-family: var(--mono);
+  color: var(--ink);
+}
+
+.screen dl.flags .switch {
+  margin-left: 0.6em;
+}
+
+.screen dl.flags .switch strong {
+  color: var(--accent);
+}
+
+.screen dl.flags .switch a {
+  color: var(--dim);
+}
+
+.screen dl.flags dd {
+  font-family: var(--text);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 40rem) {
+  .screen dl.help {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .screen dl.help dd {
+    margin: 0 0 0.5em 1.5em;
+  }
+}

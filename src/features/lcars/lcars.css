@@ -1,0 +1,142 @@
+/*
+ * The display's stylesheets, each beside what it styles, in the order the
+ * cascade needs them. What is left here is said of the whole display, and so
+ * comes after them all.
+ */
+@import "./browser/LcarsConsole.css";
+@import "./schematic.css";
+@import "./browser/openChoice.css";
+@import "./browser/QueryView.css";
+@import "./browser/frameSkin.css"; /* the frame's board and panels, as the display has them */
+
+/* ---- the whole window, and a narrow one ---- */
+
+/* The frame stays where it is and the decks move inside it, as on a panel: the pads are always under the hand. */
+.app .lcars.full {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+}
+
+.app .lcars.full .lc-main {
+  flex: 1;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+
+.app .lcars.full .lc-side {
+  overflow: hidden;
+}
+
+.app .lcars.full .lc-body {
+  padding-right: 0.4rem;
+  overflow-y: auto;
+  scrollbar-color: var(--lc-bell) #000;
+  scrollbar-width: thin;
+}
+
+body.lc-full-open {
+  overflow: hidden;
+}
+
+/* With the window to itself, the board stands beside the schematic and what is asked of it. */
+@media (min-width: 72rem) {
+  .app .lcars.full .lc-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    column-gap: 2rem;
+    align-content: start;
+  }
+
+  .app .lcars.full .lc-deck {
+    grid-column: 1;
+  }
+
+  .app .lcars.full .lc-readings {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .app .lcars.full .lc-status {
+    grid-column: 1 / -1;
+  }
+
+  .app .lcars.full .lc-query-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+
+  .app .lcars.full .lc-gives {
+    grid-column: 1 / -1;
+  }
+
+  /* The board's column is narrow there: a number beside a number, a picture as wide as the column. */
+  .app .lcars.full .wb-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 100%), 1fr));
+  }
+
+  .app .lcars.full .wb-cards .bp-card:has(.bp-painting > :not(.bp-readout)) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 56rem) {
+  .app .lc-query-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .app .lcars {
+    --lc-side: 4.6rem;
+    --lc-inner: 1rem;
+    padding: 0.6rem 0.6rem 0.8rem 0.5rem;
+    border-radius: 0.8rem;
+  }
+
+  .app .lc-top-body,
+  .app .lc-body {
+    padding-left: 0.7rem;
+  }
+
+  .app .lc-top-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app .lc-headline,
+  .app .lc-about {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .app .lcars .lc-key {
+    padding-inline: 0.35rem;
+    font-size: 0.8rem;
+  }
+
+  .app .lcars .wb-examples,
+  .app .lcars .wb-text,
+  .app .lc-help {
+    left: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .lcars *,
+  .app .lcars *::before,
+  .app .lcars *::after {
+    animation: none !important;
+  }
+
+  /* Nothing flows, so there is nothing for a pad to hold on. */
+  .app .lcars .lc-stream,
+  .app .lcars .lc-key-flow {
+    display: none;
+  }
+
+  .app .lcars .lc-module {
+    transition: none;
+  }
+}

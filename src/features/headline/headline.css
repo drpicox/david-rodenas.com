@@ -1,0 +1,47 @@
+/*
+ * The home headline is typed over by the headline feature. It keeps the
+ * room of the three lines it opened with, so the page under it does not
+ * jump as a shorter line is typed; and its cursor is a block of its own ink
+ * at the end of the text, solid while a hand is on the keys and blinking
+ * while it waits, as a terminal's is.
+ */
+h1.typing {
+  min-height: calc(3 * 1.2em);
+  /* Balanced lines would be re-broken at every character typed, and the words would shuffle; they break where they must. */
+  text-wrap: wrap;
+}
+
+/*
+ * Where a headline leads somewhere, the words are the link, in their own
+ * ink and without a line under them — a heading underlined reads as a
+ * mistake. What says it leads somewhere is the arrow after the cursor, in
+ * the soft accent, which takes the full accent under a hand.
+ */
+h1.typing a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1.typing a::after {
+  content: "\2192";
+  margin-left: 0.6ch;
+  color: var(--accent-soft);
+  font-weight: 400;
+}
+
+h1.typing a:hover::after {
+  color: var(--accent);
+}
+
+h1 .caret {
+  display: inline-block;
+  width: 0.5ch;
+  height: 0.9em;
+  margin-left: 0.1ch;
+  vertical-align: -0.08em;
+  background: currentColor;
+}
+
+h1 .caret.idle {
+  animation: blink 1.1s step-end infinite;
+}

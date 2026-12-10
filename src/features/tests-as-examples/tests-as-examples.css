@@ -1,0 +1,54 @@
+/* ---- a test is an example: the same tests, three dispatchers ---- */
+
+.app .dispatcher-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.2em;
+  margin-bottom: 0.8em;
+  font-size: 0.85rem;
+}
+
+.app .dispatcher-run {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 0.8em 1.2em;
+}
+
+.app .said-change {
+  margin: 0 0 0.8em;
+  font-size: 0.85rem;
+}
+
+.app .test-results {
+  margin: 0 0 0.8em;
+  padding: 0;
+  list-style: none;
+}
+
+.app .test-results li {
+  margin: 0 0 0.35em;
+  padding-left: 1.3em;
+  position: relative;
+  font-size: 0.8rem;
+}
+
+.app .test-results li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--hl-string);
+}
+
+.app .test-results li.red::before {
+  background: var(--warn);
+}
+
+.app .test-results .said {
+  display: block;
+  font: 0.75rem var(--mono);
+  color: var(--warn);
+}

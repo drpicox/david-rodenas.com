@@ -1,0 +1,5 @@
+/* ---- a list of points, each a bold line: room before the next, so each one reads as one ---- */
+
+main p:has(> strong:first-child):not(h2 + p) {
+  margin-top: 2.4em;
+}

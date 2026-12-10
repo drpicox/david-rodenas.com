@@ -1,0 +1,1056 @@
+/* Full screen, the canvas needs the room: two lines of it, and the rest where the pointer rests. */
+.app .workbench.full .wb-about {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  flex-shrink: 0;
+}
+
+/* Where a link to one of a place's blueprints lands: the top of the place, whichever is open. */
+.app .wb-anchor {
+  display: block;
+  scroll-margin-top: 1rem;
+}
+
+/* ---- the workbench: a blueprint worked on, in the page ---- */
+
+.app .workbench {
+  position: relative;
+}
+
+.app .wb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  margin: 0 0 0.5em;
+}
+
+.app .wb-bar button {
+  padding: 0.2em 0.65em;
+  font-size: 0.78rem;
+}
+
+.app .wb-bar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  background: none;
+  color: var(--accent);
+}
+
+.app .wb-bar .wb-full-button {
+  margin-left: auto;
+}
+
+.app .wb-main {
+  display: grid;
+  gap: 1em 1.4em;
+}
+
+.app .wb-stage {
+  min-width: 0;
+}
+
+/* In the page, the board comes first, its pictures side by side where they fit: a reader reads the answer, then how it is wired, on a canvas as wide as the page allows. */
+.app .wb-board {
+  order: -1;
+  min-width: 0;
+}
+
+.app .wb-cards,
+.app .bp-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  grid-auto-flow: row dense;
+  gap: 1em;
+  align-items: start;
+}
+
+/* A picture takes two columns where there are two, a number one: three numbers stand beside a chart instead of under it. Whatever a program paints is a picture too. */
+@media (min-width: 40rem) {
+  .app .wb-cards .bp-card:has(.bp-painting > :not(.bp-readout)),
+  .app .bp-board .bp-card:has(.bp-painting > :not(.bp-readout)) {
+    grid-column: span 2;
+  }
+}
+
+/* A painting wider than its card, as a program's table can be, scrolls inside it rather than running over the next. */
+.app .bp-painting {
+  overflow-x: auto;
+}
+
+.app .bp-board > .bp-dials,
+.app .wb-cards > .bp-dials {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.app .wb-cards .bp-card,
+.app .bp-board .bp-card {
+  margin: 0;
+}
+
+.app .wb-board .wb-empty {
+  margin: 0 0 1em;
+}
+
+.app .wb-canvas {
+  --wb-cell: calc(24px * var(--wb-zoom, 1));
+  position: relative;
+  height: 28rem;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background-color: var(--sunken);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--rule) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--rule) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size:
+    var(--wb-cell) var(--wb-cell),
+    var(--wb-cell) var(--wb-cell),
+    calc(var(--wb-cell) * 5) calc(var(--wb-cell) * 5),
+    calc(var(--wb-cell) * 5) calc(var(--wb-cell) * 5);
+  background-position: var(--wb-x, 0) var(--wb-y, 0);
+  cursor: grab;
+  touch-action: pan-y;
+  outline: none;
+}
+
+.app .wb-canvas:active {
+  cursor: grabbing;
+}
+
+.app .wb-canvas:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.app .wb-blank {
+  display: none;
+  position: absolute;
+  inset: 42% 1rem auto;
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--dim);
+  pointer-events: none;
+}
+
+.app .wb-canvas.blank .wb-blank {
+  display: block;
+}
+
+.app .wb-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.app .wb-wires {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.app .wb-wire {
+  fill: none;
+  stroke: var(--pin, var(--dim));
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.app .wb-wire.idle {
+  opacity: 0.45;
+  stroke-dasharray: 6 5;
+}
+
+.app .wb-wire.chosen {
+  stroke-width: 4.5;
+}
+
+.app .wb-wire.dragging {
+  opacity: 0.85;
+  stroke-dasharray: 5 4;
+}
+
+.app .wb-wire-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.app .wb-marquee {
+  position: absolute;
+  border: 1px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  pointer-events: none;
+}
+
+/* A node's border is a shadow, not a border, so that its rows start where the wires think they do. */
+.app .wb-node {
+  --role: var(--bp-role-step);
+  position: absolute;
+  width: var(--bp-width);
+  box-sizing: border-box;
+  border-radius: 7px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent), 0 2px 3px rgb(0 0 0 / 0.07), 0 8px 18px rgb(0 0 0 / 0.07);
+  font: 11.5px/1.2 var(--mono);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app .wb-node.wb-role-source { --role: var(--bp-role-source); }
+.app .wb-node.wb-role-statistic { --role: var(--bp-role-statistic); }
+.app .wb-node.wb-role-paint { --role: var(--bp-role-paint); }
+.app .wb-node.wb-role-dial { --role: var(--bp-role-dial); }
+.app .wb-node.wb-role-note { --role: var(--bp-role-note); background: color-mix(in srgb, var(--role) 12%, var(--paper)); }
+.app .wb-menu .wb-role-source { --role: var(--bp-role-source); }
+.app .wb-menu .wb-role-step { --role: var(--bp-role-step); }
+.app .wb-menu .wb-role-statistic { --role: var(--bp-role-statistic); }
+.app .wb-menu .wb-role-paint { --role: var(--bp-role-paint); }
+.app .wb-menu .wb-role-dial { --role: var(--bp-role-dial); }
+.app .wb-menu .wb-role-note { --role: var(--bp-role-note); }
+
+.app .wb-node.selected {
+  box-shadow: 0 0 0 2px var(--accent), 0 2px 3px rgb(0 0 0 / 0.07), 0 10px 22px rgb(0 0 0 / 0.12);
+}
+
+.app .wb-node.trouble {
+  box-shadow: 0 0 0 1px var(--warn), 0 2px 3px rgb(0 0 0 / 0.07), 0 8px 18px rgb(0 0 0 / 0.07);
+}
+
+.app .wb-node.trouble.selected {
+  box-shadow: 0 0 0 2px var(--warn), 0 2px 3px rgb(0 0 0 / 0.07), 0 10px 22px rgb(0 0 0 / 0.12);
+}
+
+.app .wb-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: var(--bp-header);
+  box-sizing: border-box;
+  padding: 0 10px;
+  border-top: 3px solid var(--role);
+  border-bottom: 1px solid color-mix(in srgb, var(--role) 30%, var(--rule));
+  border-radius: 7px 7px 0 0;
+  background: color-mix(in srgb, var(--role) 14%, var(--paper));
+  cursor: move;
+}
+
+.app .wb-glyph {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--role);
+}
+
+.app .wb-title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  outline: none;
+}
+
+.app .wb-title[contenteditable] {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+  border-bottom: 1px dashed var(--accent);
+}
+
+.app .wb-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--bp-row);
+  box-sizing: border-box;
+  padding: 0 12px;
+}
+
+.app .wb-out {
+  justify-content: flex-end;
+}
+
+.app .wb-label {
+  flex: none;
+  max-width: 88px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim);
+}
+
+.app .wb-row.wired .wb-label {
+  color: var(--ink);
+}
+
+.app .wb-edit {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.app .wb-edit select,
+.app .wb-edit input[type="text"],
+.app .wb-edit input[type="number"] {
+  width: auto;
+  max-width: 124px;
+  height: 19px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  font: 11px var(--mono);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.app .wb-edit input[type="number"] {
+  width: 72px;
+}
+
+.app .wb-edit input[type="text"] {
+  width: 110px;
+}
+
+.app .wb-edit input::placeholder {
+  color: var(--dim);
+  font-style: italic;
+}
+
+.app .wb-edit input[type="checkbox"] {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.app .wb-row:has(textarea) {
+  align-items: stretch;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.app .wb-row:has(textarea) .wb-edit {
+  flex: 1;
+  margin-left: 0;
+}
+
+.app .wb-edit textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
+  padding: 3px 5px;
+  font: 11px/1.4 var(--mono);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.app .wb-role-note .wb-edit textarea {
+  border-color: transparent;
+  background: transparent;
+  font-family: var(--text);
+  font-size: 12px;
+}
+
+.app .wb-node .wb-promote {
+  border: none;
+  padding: 0 2px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--dim);
+  opacity: 0;
+  background: none;
+}
+
+.app .wb-node .wb-promote:hover {
+  color: var(--bp-role-dial);
+  background: none;
+}
+
+.app .wb-row:hover .wb-promote,
+.app .wb-promote:focus-visible {
+  opacity: 1;
+}
+
+.app .wb-pin {
+  position: absolute;
+  top: calc(var(--bp-row) / 2 - 5.5px);
+  width: 11px;
+  height: 11px;
+  box-sizing: border-box;
+  border: 2px solid var(--pin);
+  border-radius: 50%;
+  background: var(--pin);
+  cursor: crosshair;
+  transition: transform 0.1s ease;
+}
+
+.app .wb-pin.open {
+  background: var(--paper);
+}
+
+.app .wb-in .wb-pin {
+  left: -5.5px;
+}
+
+.app .wb-out .wb-pin {
+  right: -5.5px;
+}
+
+.app .wb-pin:hover {
+  transform: scale(1.4);
+}
+
+.app .wb-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--bp-foot);
+  box-sizing: border-box;
+  padding: 0 10px;
+  border-top: 1px dashed var(--rule);
+  font-size: 10.5px;
+  line-height: var(--bp-foot);
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app .wb-node.trouble .wb-foot {
+  color: var(--warn);
+}
+
+.app .wb-node.waiting .wb-foot {
+  animation: wb-waiting 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes wb-waiting {
+  to {
+    opacity: 0.4;
+  }
+}
+
+.app .wb-status {
+  min-height: 1.4em;
+  margin: 0.35em 0 0;
+  font-size: 0.78rem;
+  color: var(--dim);
+  text-align: left;
+}
+
+.app .wb-board .wb-find {
+  all: unset;
+  cursor: pointer;
+}
+
+.app .wb-board .wb-find:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.app .wb-dials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 0.6em 1.2em;
+  margin: 0 0 1em;
+}
+
+.app .wb-dials:empty {
+  display: none;
+}
+
+.app .wb-dial {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  font-size: 0.8rem;
+  color: var(--dim);
+}
+
+.app .wb-dial select,
+.app .wb-dial input[type="text"],
+.app .wb-dial input[type="number"] {
+  max-width: 100%;
+}
+
+.app .wb-slider {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.app .wb-slider input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.app .wb-slider output {
+  min-width: 3.5em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.app .wb-empty {
+  font-size: 0.8rem;
+  color: var(--dim);
+}
+
+/* The menu a node is added from, where it was asked for. */
+.app .wb-menu {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: 18rem;
+  max-height: 26rem;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+  font: 12px var(--mono);
+  cursor: default;
+}
+
+.app .wb-menu input[type="search"] {
+  margin: 0.5em;
+  padding: 0.3em 0.5em;
+  font: 12px var(--mono);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.app .wb-menu ul[role="listbox"] {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0.35em 0.35em;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.app .wb-menu .wb-shelf {
+  padding: 0.7em 0.5em 0.2em;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.app .wb-menu [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.3em 0.5em;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.app .wb-menu [aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--paper));
+}
+
+.app .wb-menu-about {
+  flex: none;
+  min-height: 3.4em;
+  margin: 0;
+  padding: 0.5em 0.75em;
+  border-top: 1px solid var(--rule);
+  font: 11.5px/1.35 var(--text);
+  color: var(--dim);
+}
+
+/* Where the canvas has room, what the lit kind does stands beside the list, as tall as the menu, and is said whole. */
+.app .wb-menu.side {
+  display: grid;
+  grid-template-columns: 17.5rem minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 580px;
+}
+
+.app .wb-menu.side input[type="search"] {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.app .wb-menu.side ul[role="listbox"] {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.app .wb-menu.side .wb-menu-about {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  overflow-y: auto;
+  padding: 0.75em 0.9em;
+  border-top: none;
+  border-left: 1px solid var(--rule);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.app .wb-menu-inputs {
+  margin: 0.7em 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+}
+
+.app .wb-menu-inputs li {
+  margin: 0 0 0.3em;
+}
+
+.app .wb-menu-seen {
+  margin-top: 0.7em !important;
+  font-style: italic;
+}
+
+/* What could come after the chosen node, a click away: along the foot of the canvas, over it, in as many lines as it needs. */
+.app .wb-next {
+  position: absolute;
+  z-index: 4;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em 0.4em;
+  max-height: 5.6em;
+  overflow-y: auto;
+  padding: 0.35em 0.5em;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.app .wb-next[hidden] {
+  display: none;
+}
+
+.app .wb-next-said {
+  flex: none;
+  font: 11px var(--mono);
+  color: var(--dim);
+}
+
+.app .wb-next button {
+  flex: none;
+  padding: 0.15em 0.65em;
+  border-radius: 999px;
+  font-size: 0.74rem;
+}
+
+/* An output's name is pressed to look at what it gives: a table's first rows, what its columns are. */
+.app .wb-peek {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+
+.app .wb-peek:hover,
+.app .wb-peek:focus-visible {
+  background: none;
+  color: var(--ink);
+  text-decoration-style: solid;
+}
+
+.app .wb-peek-panel {
+  position: absolute;
+  z-index: 7;
+  width: 390px;
+  max-width: calc(100% - 8px);
+  max-height: 300px;
+  overflow: auto;
+  padding: 0.6em 0.8em 0.7em;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+  font: 12px/1.4 var(--text);
+  cursor: default;
+}
+
+.app .wb-peek-title {
+  margin: 0 0 0.35em;
+  font-weight: 600;
+}
+
+.app .wb-peek-panel .wb-help-close {
+  float: right;
+  margin: -0.2em -0.3em 0 0.5em;
+  border: none;
+  padding: 0 0.3em;
+}
+
+.app .bp-peek > p {
+  margin: 0 0 0.45em;
+}
+
+.app .bp-peek-said {
+  font: 11.5px var(--mono);
+  color: var(--dim);
+}
+
+.app .bp-peek-columns {
+  margin: 0.55em 0 0;
+  padding-left: 1.1em;
+  font-size: 11.5px;
+  color: var(--dim);
+}
+
+.app .bp-peek-columns strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The blueprint as text, over the workbench. */
+.app .wb-text {
+  position: absolute;
+  z-index: 6;
+  inset: 2.6rem 0.5rem auto;
+  padding: 0.8em;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+}
+
+.app .wb-text-help {
+  margin: 0 0 0.5em;
+  font-size: 0.8rem;
+  color: var(--dim);
+}
+
+.app .wb-text-area {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5em;
+  font: 12px/1.5 var(--mono);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--sunken);
+  color: var(--ink);
+  white-space: pre;
+}
+
+.app .wb-problems {
+  margin: 0.4em 0;
+  padding-left: 1.2em;
+  font-size: 0.78rem;
+  color: var(--warn);
+}
+
+.app .wb-text-buttons {
+  display: flex;
+  gap: 0.4em;
+}
+
+/* Full screen: the workbench over the page, the canvas as big as the window allows and the board beside it. */
+.app .workbench.full {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem;
+  background: var(--paper);
+}
+
+.app .workbench.full .wb-main {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) min(27rem, 38%);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.app .workbench.full .wb-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.app .workbench.full .wb-canvas {
+  flex: 1;
+  height: auto;
+  touch-action: none;
+}
+
+.app .workbench.full .wb-board {
+  order: 0;
+  overflow-y: auto;
+}
+
+.app .workbench.full .wb-cards {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 40rem) {
+  .app .workbench.full .wb-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
+body.wb-full-open {
+  overflow: hidden;
+}
+
+/* A dial is turned by hand, or on the board: nothing is wired into it, so it shows no pin to wire. */
+.app .wb-role-dial .wb-in .wb-pin {
+  display: none;
+}
+
+.app .wb-slider .wb-play {
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.app .wb-help {
+  position: absolute;
+  z-index: 7;
+  top: 2.4rem;
+  right: 0.5rem;
+  max-width: 26rem;
+  padding: 0.8em 1em 0.6em;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+  font-size: 0.8rem;
+}
+
+.app .wb-help ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.app .wb-help li {
+  margin: 0 0 0.35em;
+}
+
+.app .wb-help .wb-help-close {
+  float: right;
+  margin: -0.3em -0.4em 0 0.5em;
+  border: none;
+  padding: 0 0.3em;
+}
+
+/* On a phone a picture is drawn a third of its size: its words are drawn bigger to make up for it, and the canvas, there to be opened full screen, takes less of the page. */
+@media (max-width: 40rem) {
+  .app .bp-plot text,
+  .app .bp-plot .axis-name {
+    font-size: 15px;
+  }
+
+  .app .wb-canvas {
+    height: 20rem;
+  }
+}
+
+/* While a wire is dragged, what it could go into is lit and the rest steps back, as in Unreal: what fits where, seen before it is tried. */
+.app .wb-canvas.wiring .wb-pin {
+  opacity: 0.25;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.app .wb-canvas.wiring .wb-pin.fits,
+.app .wb-canvas.wiring .wb-pin.held {
+  opacity: 1;
+  transform: scale(1.35);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pin) 30%, transparent);
+}
+
+.app .wb-canvas.wiring .wb-node:not(:has(.wb-pin.fits, .wb-pin.held)) {
+  opacity: 0.55;
+}
+
+/* A node's kind, beside a title of its own: "Station", a dial. */
+.app .wb-kind {
+  flex: none;
+  margin-left: auto;
+  font-weight: normal;
+  font-size: 10px;
+  color: var(--dim);
+}
+
+.app .wb-kind:empty {
+  display: none;
+}
+
+/* What a kind takes and gives, in the menu, each pin in its colour. */
+.app .wb-menu-about p {
+  margin: 0;
+}
+
+.app .wb-menu-pins {
+  margin-top: 0.35em !important;
+  font: 10.5px/1.6 var(--mono);
+}
+
+.app .wb-menu-pin {
+  white-space: nowrap;
+}
+
+.app .wb-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 3px 0 1px;
+  border-radius: 50%;
+  background: var(--pin);
+  vertical-align: middle;
+}
+
+.app .wb-examples {
+  position: absolute;
+  z-index: 7;
+  top: 2.4rem;
+  left: 0.5rem;
+  max-width: 28rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 0.7em 0.9em;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+  font-size: 0.82rem;
+}
+
+.app .wb-examples p {
+  margin: 0 0 0.5em;
+  color: var(--dim);
+}
+
+.app .wb-examples ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app .wb-examples li button {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.25em;
+  text-align: left;
+  border-color: transparent;
+}
+
+.app .wb-examples li button.current {
+  border-color: var(--rule);
+}
+
+/* Each by its title, and the start of what it is about: the whole of it is said over the canvas once it is open. */
+.app .wb-examples li button strong {
+  display: block;
+}
+
+.app .wb-examples li button span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--dim);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.app .wb-examples .wb-help-close {
+  float: right;
+  margin: -0.2em -0.3em 0 0.5em;
+  border: none;
+  padding: 0 0.3em;
+}
+
+/* The node a dial or a picture of the board comes from, while it is pointed at. */
+.app .wb-node.pointed {
+  box-shadow: 0 0 0 3px var(--bp-role-dial), 0 10px 24px rgb(0 0 0 / 0.16);
+}
+
+.app .wb-node.pointed:not(.wb-role-dial) {
+  box-shadow: 0 0 0 3px var(--role), 0 10px 24px rgb(0 0 0 / 0.16);
+}
+
+/* ✎ names a dial, or any node, where it stands. */
+.app .wb-dial-head {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.app .wb-dial-name[contenteditable],
+.app .wb-title[contenteditable] {
+  outline: none;
+  border-bottom: 1px dashed var(--accent);
+  color: var(--ink);
+}
+
+.app .wb-rename {
+  border: none !important;
+  padding: 0 0.2em !important;
+  font-size: 0.8em;
+  line-height: 1;
+  color: var(--dim) !important;
+  background: none !important;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.app .wb-dial:hover .wb-rename,
+.app .wb-head:hover .wb-rename,
+.app .wb-rename:focus-visible {
+  opacity: 1;
+}
+
+.app .wb-rename:hover {
+  color: var(--accent) !important;
+}
+
+.app .wb-head .wb-rename {
+  flex: none;
+}
+
+.app .wb-head .wb-kind:not(:empty) + .wb-rename {
+  margin-left: 0;
+}
+
+.app .wb-head .wb-kind:empty + .wb-rename {
+  margin-left: auto;
+}

@@ -1,0 +1,13 @@
+/* the world */
+.app canvas.world {
+  display: block;
+  width: min(100%, 22rem);
+  margin: 0 auto 1em;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.app canvas.world:active {
+  cursor: grabbing;
+}

@@ -1,0 +1,19 @@
+/* ---- a picture with a dark one beside it: the theme picks, and only the one shown is fetched ---- */
+
+:root[data-theme="light"] img.shot-dark,
+:root[data-theme="pink"] img.shot-dark,
+:root[data-theme="dark"] img.shot-light {
+  display: none;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) img.shot-dark {
+    display: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="pink"]) img.shot-light {
+    display: none;
+  }
+}

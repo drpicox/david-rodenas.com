@@ -1,0 +1,23 @@
+/* The line under a program's dials is the command that would ask the same: moving a dial teaches it. */
+.app .program-line {
+  margin: 0 0 1em;
+  font-size: 0.8rem;
+  color: var(--dim);
+}
+
+/* A program answering at the prompt draws in its page's frame, at the width of the paper. */
+.screen .program-out {
+  width: auto;
+  margin: 0.5em 0 1em;
+}
+
+/* A program shown small is one dial and one figure: it keeps to the column of the words around it. */
+.app[data-dials] {
+  width: auto;
+  margin: 1em 0 2em;
+}
+
+.app[data-dials] .dials {
+  grid-template-columns: 1fr;
+  margin-bottom: 0.4em;
+}

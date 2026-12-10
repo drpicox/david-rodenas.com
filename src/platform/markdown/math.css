@@ -1,0 +1,5 @@
+/* A formula: MathML the browser draws itself, a little larger than the prose and set off from it. */
+main math[display="block"] {
+  margin: 1em 0 1.2em;
+  font-size: 1.15em;
+}

@@ -1,0 +1,210 @@
+/* ---- the shell: what it says goes on the paper, and its prompt is the last line ---- */
+
+/*
+ * The whole page is the console. What the shell answers is printed at the
+ * end of the paper, after the footer, in the machine's type; the page grows
+ * with it and scrolls so the last line stands over the prompt, and `clear`
+ * takes it away again. Nothing is printed inside the prompt.
+ */
+.screen:not(:empty) {
+  padding-top: 0.8rem;
+}
+
+.screen > * {
+  margin: 0 0 0.4em;
+}
+
+.screen .echo {
+  color: var(--ink);
+}
+
+.screen pre {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  white-space: pre-wrap;
+}
+
+.screen .listing-out a {
+  text-decoration: none;
+}
+
+.screen .listing-out a:hover {
+  text-decoration: underline;
+}
+
+.screen .error {
+  color: var(--warn);
+}
+
+
+/* A page printed by `cat` here is a page, set exactly as the one above it: the paper does not know the difference. */
+main,
+.screen .cat {
+  font-family: var(--text);
+  font-size: 1.1rem;
+  line-height: 1.65;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The paper ends on the prompt it is at, as a screen does, and the line
+ * being typed below shows here as it is typed, with a ghost of the cursor:
+ * a block the colour of the ink, mostly see-through, standing where the
+ * caret is, and never blinking — the one that blinks is the one that takes
+ * the keys. Shown only where a script can answer a click on it, because
+ * the hand it sends to the input needs one; and a hand over it is told it
+ * can.
+ */
+.ran.end {
+  display: none;
+  margin: 0;
+  cursor: text;
+}
+
+.js .ran.end {
+  display: block;
+}
+
+.end .line {
+  position: relative;
+  display: inline-block;
+  min-width: var(--col);
+  white-space: pre;
+  vertical-align: baseline;
+}
+
+/* An empty box has no baseline and sits on the line's bottom; a zero-width space gives it one, so the ghost stays on the line. */
+.end .typed:empty::after {
+  content: "\200B";
+}
+
+.end .ghost {
+  position: absolute;
+  top: 0.12em;
+  left: calc(var(--caret, 0) * var(--col));
+  width: var(--col);
+  height: 1.25em;
+  background: var(--ink);
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+/*
+ * Shown only on a page the head has marked as scripted: without a script
+ * the prompt would be a lie, and with one it is there from the first paint.
+ * There is no fade — a cursor that arrives is a cursor that was not there.
+ *
+ * The prompt is the last line of the page, and the one that is always at
+ * hand: it keeps to the bottom of the window while the page scrolls past,
+ * and settles into its place when the page runs out. It runs from one edge
+ * of the window to the other on a ground a shade off the paper, under a
+ * hairline, so that the line that is always there reads as the machine's
+ * and not as a line of the text; its words keep to the column.
+ */
+.terminal {
+  display: none;
+  position: sticky;
+  bottom: 0;
+  margin-top: 1rem;
+  border-top: 1px solid var(--rule);
+  background: var(--sunken);
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+  line-height: 1.6;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-variant-ligatures: none;
+}
+
+.js .terminal {
+  display: block;
+}
+
+.terminal .column {
+  max-width: 72ch;
+  margin: 0 auto;
+  padding: 0.6rem 1rem 0.9rem;
+}
+
+/* What Tab could make of the line, under it, as a shell lists candidates under the prompt. */
+.terminal .hint {
+  color: var(--dim);
+  margin: 0.3em 0 0;
+}
+
+.terminal .prompt {
+  display: flex;
+  gap: var(--col);
+  align-items: baseline;
+  margin: 0;
+  cursor: text;
+}
+
+.terminal .prompt .ps1 {
+  flex: none;
+}
+
+.terminal .line {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/*
+ * The input hides its own caret; the block after it is the cursor, standing
+ * `--caret` columns in, which the script keeps up to date. A column is `--col`
+ * because the type is monospace, and that is the whole of the arithmetic.
+ *
+ * The block is white and painted by difference, so it is the page's ink on
+ * the page's paper in either theme, and the character under it shows
+ * through inverted, as it does in a terminal. Focused, it is solid and
+ * blinks; left alone, it is an outline, the way a terminal shows the window
+ * that is not the one being typed into.
+ */
+.terminal .prompt input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  /* The same tracking as the line it is a part of, or the cursor, which counts columns, would not stand over the letters. */
+  letter-spacing: inherit;
+  caret-color: transparent;
+}
+
+.terminal .cursor {
+  position: absolute;
+  top: 0.12em;
+  left: calc(var(--caret, 0) * var(--col));
+  width: var(--col);
+  height: 1.25em;
+  border: 1px solid #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.terminal .prompt:focus-within .cursor {
+  background: #fff;
+  animation: blink 1.2s step-end infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* What the line would probably become, in grey after what was typed; → takes it. */
+.terminal .suggest {
+  position: absolute;
+  top: 0;
+  left: calc(var(--typed, 0) * var(--col));
+  color: var(--dim);
+  white-space: pre;
+  pointer-events: none;
+}

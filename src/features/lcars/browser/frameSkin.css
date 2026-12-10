@@ -1,0 +1,392 @@
+/* ---- the board: its dials, as the display has them, and the pictures ---- */
+
+.app .lcars .wb-board {
+  order: 0;
+}
+
+.app .lcars .wb-dials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  margin: 0 0 1.1rem;
+}
+
+.app .lcars .wb-dial {
+  display: grid;
+  flex: 1 1 15rem;
+  grid-template-columns: minmax(5rem, auto) minmax(0, 1fr);
+  gap: 0.2rem;
+  max-width: 30rem;
+  color: #000;
+  font-size: 0.9rem;
+}
+
+.app .lcars .wb-dial-head {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 1.5rem;
+  padding: 0.16rem 0.7rem 0 1rem;
+  border-radius: 999px 0 0 999px;
+  background: var(--lc-gold);
+  white-space: nowrap;
+}
+
+/* A dial is named where it is chosen on the schematic's text; the little pencil is one more thing than a pad needs. */
+.app .lcars .wb-rename {
+  display: none;
+}
+
+.app .lcars .wb-slider {
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.app .lcars .wb-slider .wb-play {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.1rem 0 0;
+  border-radius: 0;
+  background: var(--lc-orange);
+  font-size: 0.6rem;
+}
+
+/* A slider is a gauge: a run of ticks, and a pill that slides along it. */
+.app .lcars input[type="range"] {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 1.5rem;
+  margin: 0;
+  background: repeating-linear-gradient(90deg, var(--lc-bell) 0 2px, transparent 2px 7px) center / 100% 46% no-repeat, #15151f;
+  cursor: pointer;
+}
+
+.app .lcars input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.8rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--lc-orange);
+}
+
+.app .lcars input[type="range"]::-moz-range-thumb {
+  width: 0.8rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lc-orange);
+}
+
+.app .lcars .wb-slider output {
+  box-sizing: border-box;
+  min-width: 4.2em;
+  height: 1.5rem;
+  padding: 0.3rem 0.9em 0 0.5em;
+  border-radius: 0 999px 999px 0;
+  background: var(--lc-peach);
+  color: #000;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.app .lcars .wb-empty {
+  color: var(--lc-bell);
+  font-size: 0.85rem;
+}
+
+/* A picture stands in a bracket: a bar down its side, its title along the top, a stub underneath. */
+.app .lcars .bp-card {
+  --card: var(--lc-bell);
+  position: relative;
+  padding: 0 0 0.9rem 0.8rem;
+  border: 0;
+  border-left: 0.8rem solid var(--card);
+  border-radius: 1.05rem 0 0 1.05rem;
+  background: none;
+}
+
+.app .lcars .bp-card:nth-child(4n + 1) { --card: var(--lc-lilac); }
+.app .lcars .bp-card:nth-child(4n + 2) { --card: var(--lc-peach); }
+.app .lcars .bp-card:nth-child(4n + 3) { --card: var(--lc-violet); }
+
+.app .lcars .bp-card::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: min(9rem, 40%);
+  height: 0.4rem;
+  background: var(--card);
+}
+
+.app .lcars .bp-card figcaption {
+  margin: 0 0 0.6rem -0.8rem;
+  padding: 0.22rem 0.8rem 0.08rem 0.4rem;
+  background: var(--card);
+  color: #000;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.15;
+}
+
+.app .lcars .wb-board .wb-find:hover {
+  color: #000;
+  text-decoration: underline;
+}
+
+.app .lcars .bp-plot text {
+  fill: var(--lc-bell);
+  font: bold 12px var(--lc-font);
+  font-stretch: condensed;
+  letter-spacing: 0.04em;
+}
+
+.app .lcars .bp-plot .axis-name {
+  fill: var(--lc-peach);
+  font-size: 12.5px;
+}
+
+.app .lcars .bp-plot .legend text {
+  fill: var(--lc-peach);
+}
+
+.app .lcars .bp-plot .fit {
+  stroke: var(--lc-white);
+}
+
+.app .lcars .bp-readout .value {
+  color: var(--lc-orange);
+  font: bold 3.3rem/0.95 var(--lc-font);
+  font-stretch: condensed;
+  letter-spacing: 0.01em;
+}
+
+.app .lcars .bp-readout .unit {
+  color: var(--lc-bell);
+  font-size: 1.1rem;
+}
+
+.app .lcars .bp-readout .about,
+.app .lcars .bp-caption {
+  color: var(--lc-peach);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.app .lcars .bp-credits {
+  color: var(--lc-bell);
+  font-size: 0.72rem;
+  font-style: normal;
+  line-height: 1.3;
+}
+
+.app .lcars .bp-problem {
+  color: var(--lc-alert);
+  font-size: 0.9rem;
+}
+
+.app .lcars .bp-card.waiting .bp-problem {
+  color: var(--lc-bell);
+}
+
+.app .lcars .bp-table table {
+  width: auto;
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+
+.app .lcars .bp-table th,
+.app .lcars .bp-table td {
+  padding: 0.14rem 1.5rem 0 0;
+  border-bottom: 0;
+  color: var(--lc-peach);
+}
+
+.app .lcars .bp-table th {
+  color: var(--lc-bell);
+  font-weight: inherit;
+}
+
+.app .lcars .bp-table tr:nth-child(even) td {
+  color: var(--lc-gold);
+}
+
+.app .lcars .bp-table .more {
+  color: var(--lc-bell);
+}
+
+.app .lc-status {
+  min-height: 1.3em;
+  margin-top: 0.4rem !important;
+  color: var(--lc-bell);
+  font-size: 0.82rem;
+}
+
+/* ---- what opens over the decks: the page's blueprints, the text, the menu of kinds, the help ---- */
+
+.app .lcars .wb-examples,
+.app .lcars .wb-text,
+.app .lc-help {
+  position: absolute;
+  z-index: 7;
+  inset: 0.5rem 0 auto 1.3rem;
+  max-width: none;
+  max-height: none;
+  padding: 0.8rem 0 1rem 0.9rem;
+  border: 0;
+  border-left: 0.8rem solid var(--lc-gold);
+  border-radius: 1.05rem 0 0 1.05rem;
+  background: #000;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.72);
+  font-size: 0.9rem;
+}
+
+.app .lcars .wb-examples p,
+.app .lcars .wb-text-help {
+  margin: 0 0 0.7rem;
+  color: var(--lc-bell);
+}
+
+.app .lcars .wb-text-help code {
+  font-family: var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.app .lcars .wb-examples ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: var(--lc-gap);
+  counter-reset: blueprint;
+}
+
+.app .lcars .wb-examples li {
+  counter-increment: blueprint;
+}
+
+.app .lcars .wb-examples li button {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  gap: 0 0.2rem;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--lc-peach);
+  text-align: left;
+}
+
+.app .lcars .wb-examples li button::before {
+  content: counter(blueprint, decimal-leading-zero);
+  grid-row: 1 / span 2;
+  padding: 0.3rem 0.4rem 0;
+  border-radius: 999px 0 0 999px;
+  background: var(--lc-bell);
+  color: #000;
+  text-align: right;
+}
+
+.app .lcars .wb-examples li button strong {
+  padding: 0.3rem 0.6rem 0.1rem;
+  background: var(--lc-bell);
+  color: #000;
+  font-weight: inherit;
+}
+
+.app .lcars .wb-examples li:nth-child(3n + 1) button { --lc-key: var(--lc-lilac); }
+.app .lcars .wb-examples li:nth-child(3n + 2) button { --lc-key: var(--lc-peach); }
+.app .lcars .wb-examples li:nth-child(3n) button { --lc-key: var(--lc-violet); }
+
+.app .lcars .wb-examples li button::before,
+.app .lcars .wb-examples li button strong {
+  background: var(--lc-key);
+}
+
+.app .lcars .wb-examples li button.current::before,
+.app .lcars .wb-examples li button.current strong {
+  background: var(--lc-white);
+}
+
+.app .lcars .wb-examples li button span {
+  margin: 0.3rem 0.6rem 0.4rem;
+  color: var(--lc-bell);
+  font-size: 0.74rem;
+  line-height: 1.3;
+}
+
+.app .lcars .wb-help-close {
+  float: right;
+  margin: -0.2rem 0 0.4rem 0.8rem;
+  background: var(--lc-red);
+}
+
+.app .lcars .wb-text-buttons {
+  gap: var(--lc-gap);
+  margin-top: 0.5rem;
+}
+
+.app .lcars .wb-problems {
+  color: var(--lc-alert);
+  font-size: 0.82rem;
+}
+
+.app .lc-help {
+  border-left-color: var(--lc-violet);
+}
+
+.app .lc-help ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--lc-peach);
+  line-height: 1.35;
+}
+
+.app .lc-help li {
+  margin: 0 0 0.4rem;
+}
+
+.app .lc-help strong {
+  color: var(--lc-orange);
+  font-weight: inherit;
+}
+
+.app .lcars .wb-menu {
+  border: 0;
+  border-left: 0.8rem solid var(--lc-peach);
+  border-radius: 1.05rem 0 0 1.05rem;
+  background: #000;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.72);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.app .lcars .wb-menu input[type="search"] {
+  width: auto;
+  margin: 0.5rem;
+}
+
+.app .lcars .wb-menu .wb-shelf {
+  color: var(--lc-bell);
+  font-size: 0.74rem;
+}
+
+.app .lcars .wb-menu [role="option"] {
+  border-radius: 0;
+  color: var(--lc-peach);
+}
+
+.app .lcars .wb-menu [aria-selected="true"] {
+  background: var(--lc-peach);
+  color: #000;
+}
+
+.app .lcars .wb-menu-about,
+.app .lcars .wb-menu-pins {
+  color: var(--lc-bell);
+  font: inherit;
+  font-size: 0.8rem;
+}

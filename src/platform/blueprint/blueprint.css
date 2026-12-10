@@ -1,0 +1,80 @@
+/* ---- blueprints: programs drawn as boxes and wires, the way Unreal draws them ---- */
+
+/*
+ * What flows along a wire has a colour, and so does what a node is for. The
+ * wires borrow the site's own colours where it has one that fits — a table
+ * is the accent, a number the green of a string — so a blueprint follows the
+ * theme; the few it has not got are set here, for each paper.
+ */
+:root {
+  --bp-number: var(--hl-string);
+  --bp-text: #b0457a;
+  --bp-flag: var(--warn);
+  --bp-table: var(--accent);
+  --bp-graph: var(--arrow-in);
+  --bp-value: #8a6fb4;
+  --bp-heat: var(--heat-top);
+  --bp-warm: var(--heat-warm-top);
+  --bp-cold: var(--heat-top);
+  --bp-role-source: var(--accent);
+  --bp-role-step: #5f7d8c;
+  --bp-role-statistic: #8a6fb4;
+  --bp-role-paint: var(--arrow-in);
+  --bp-role-dial: var(--warn);
+  --bp-role-note: #c9a227;
+  --bp-c0: var(--accent);
+  --bp-c1: var(--arrow-in);
+  --bp-c2: var(--hl-string);
+  --bp-c3: #b0457a;
+  --bp-c4: #8a6fb4;
+  --bp-c5: var(--warn);
+  --bp-c6: #2a9d9a;
+  --bp-c7: var(--dim);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="pink"]) {
+    --bp-text: #e08ab8;
+    --bp-value: #b9a3e0;
+    --bp-role-step: #86a3b1;
+    --bp-role-statistic: #b9a3e0;
+    --bp-role-note: #d9b84a;
+    --bp-c3: #e08ab8;
+    --bp-c4: #b9a3e0;
+    --bp-c6: #6cc9c5;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bp-text: #e08ab8;
+  --bp-value: #b9a3e0;
+  --bp-role-step: #86a3b1;
+  --bp-role-statistic: #b9a3e0;
+  --bp-role-note: #d9b84a;
+  --bp-c3: #e08ab8;
+  --bp-c4: #b9a3e0;
+  --bp-c6: #6cc9c5;
+}
+
+/* Pink is the accent here, and a magenta beside it would be its twin. */
+:root[data-theme="pink"] {
+  --bp-text: #2a7f9a;
+  --bp-c3: #2a7f9a;
+  --bp-graph: #c96a24;
+}
+
+.bp-s0 { --series: var(--bp-c0); }
+.bp-s1 { --series: var(--bp-c1); }
+.bp-s2 { --series: var(--bp-c2); }
+.bp-s3 { --series: var(--bp-c3); }
+.bp-s4 { --series: var(--bp-c4); }
+.bp-s5 { --series: var(--bp-c5); }
+.bp-s6 { --series: var(--bp-c6); }
+.bp-s7 { --series: var(--bp-c7); }
+
+/* A blueprint needs room: it steps out of the column as far as the architecture's picture does. */
+@media (min-width: 76rem) {
+  .app[data-app="blueprint"] {
+    --wide: min(90rem, 100vw - 3rem);
+  }
+}

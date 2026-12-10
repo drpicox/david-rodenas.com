@@ -1,0 +1,61 @@
+/* the calendar and the heat maps share one grid */
+.app .week {
+  display: grid;
+  grid-template-columns: 3.2em repeat(5, 1fr);
+  gap: 2px;
+  margin-bottom: 1.2em;
+  user-select: none;
+}
+
+.app .week .head,
+.app .week .hour {
+  font-size: 0.72rem;
+  color: var(--dim);
+  text-align: center;
+  align-self: center;
+}
+
+.app .week .hour {
+  text-align: right;
+  padding-right: 0.4em;
+}
+
+.app .week .slot {
+  height: 1.6em;
+  border: 1px solid var(--rule);
+  border-radius: 0.15em;
+  font-size: 0.72rem;
+  line-height: 1.6em;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.app .week .slot.meeting {
+  background: var(--sunken);
+  border-color: var(--accent-soft);
+  color: var(--ink);
+}
+
+.app .week .cell {
+  height: 1.6em;
+  font-size: 0.72rem;
+  line-height: 1.6em;
+  text-align: center;
+  border-radius: 0.15em;
+  background: color-mix(in srgb, var(--accent) calc(var(--heat) * 100%), var(--sunken));
+  color: var(--ink);
+}
+
+.app .maps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 1em;
+}
+
+.app .maps h4 {
+  margin: 0 0 0.3em;
+  font-size: 0.8rem;
+  color: var(--dim);
+}
