@@ -54,7 +54,7 @@ describe("what the workbench says", () => {
   it("in its help, how the whole window is entered and left, and what Escape lets go of, in the order it does", () => {
     const help = new Map<string, string>(workbenchSaid.help);
     expect(help.get("Full screen")).toMatch(/whole window.*← Back to the page, Escape or the browser's Back/);
-    expect(help.get("Escape")).toMatch(/one thing at a time: a menu or a panel, then a drag, then the keyboard in a field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window/);
+    expect(help.get("Escape")).toMatch(/one thing at a time: a menu or a panel, then a drag, then the keyboard in a node's field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window/);
   });
 
   it("of what could come next: that nothing is chosen, or nothing comes after what is", () => {

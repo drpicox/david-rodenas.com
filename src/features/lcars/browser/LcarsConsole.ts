@@ -48,7 +48,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["Add", "adds a module of any kind; Remove, or Delete, takes the one chosen away; Undo, or Ctrl+Z, brings it back."],
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
   ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
-  ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field, then the module chosen, then the browser's full screen ⤢ took, and last the whole window."],
+  ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field of the module asked, then the module chosen, then the browser's full screen ⤢ took, and last the whole window."],
   ["Text", "is the blueprint as it is written, for whatever the pads do not reach. The workbench is a flag away: flags lcars off."],
 ];
 
@@ -263,9 +263,10 @@ export class LcarsConsole implements Bench {
   /**
    * The last thing opened or taken on the display let go of, one at a time,
    * in the order every bench keeps: the menu, or a question; a panel; a
-   * conduit being run, or a module carried; the keyboard in a field; the
-   * module chosen. Says whether there was anything: with nothing left, Escape
-   * gives the page back.
+   * conduit being run, or a module carried; the keyboard in a field of the
+   * module asked, given back to the schematic above it; the module chosen.
+   * Says whether there was anything: with nothing left, Escape gives the
+   * page back.
    */
   dismiss(): boolean {
     if (this.closeMenu) {
@@ -288,8 +289,12 @@ export class LcarsConsole implements Bench {
     }
     const inner = document.activeElement?.closest("input, select, textarea, [contenteditable]");
     if (inner && this.element.contains(inner)) {
-      this.schematic.focus({ preventScroll: true });
-      return true;
+      if (this.query.element.contains(inner)) {
+        this.schematic.focus({ preventScroll: true });
+        return true;
+      }
+      // A dial on the board keeps the keyboard: the schematic may be a screen away from it, where a keyboard is lost. In the page there is nothing more to let go of; on the whole window, the module chosen, and then the window.
+      if (!this.focus.open) return false;
     }
     if (this.chosen !== null) {
       this.choose(null);

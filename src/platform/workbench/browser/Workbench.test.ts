@@ -1240,6 +1240,34 @@ describe("the keyboard anywhere on the bench", () => {
     expect(element.querySelectorAll(".wb-node").length).toBe(2);
   });
 
+  it("leaves the keyboard on a dial of the board on Escape, the canvas maybe a screen away: in the page Escape there lets go of nothing; on the whole window it goes on to the node chosen, and then the window", async () => {
+    const { element } = bench('place = dial "Station" value: X4 @ 0 0\nn = nights place: place @ 300 0');
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    press(element.querySelector('.wb-node[data-node="n"] .wb-head')!, { clientX: 320, clientY: 10 });
+    release(canvas, { clientX: 320, clientY: 10 });
+    const dial = element.querySelector<HTMLElement>(".wb-board select, .wb-board input")!;
+    const chosen = () => element.querySelector('.wb-node[data-node="n"]')?.classList.contains("selected");
+    dial.focus();
+    key(dial, "Escape");
+    expect([document.activeElement === dial, chosen()], "in the page").toEqual([true, true]);
+    element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
+    dial.focus();
+    key(dial, "Escape");
+    expect([document.activeElement === dial, chosen(), element.classList.contains("full")], "on the whole window, the node let go of").toEqual([true, false, true]);
+    const back = travelled();
+    key(dial, "Escape");
+    await back;
+    expect(element.classList.contains("full"), "the window given back").toBe(false);
+  });
+
+  it("gives the keyboard back to the canvas on Escape in a node's field, in the page as on the whole window: the canvas is where that field is", () => {
+    const { element } = bench("n = nights @ 0 0");
+    const field = element.querySelector<HTMLElement>('.wb-node[data-node="n"] .wb-edit input')!;
+    field.focus();
+    key(field, "Escape");
+    expect(document.activeElement).toBe(element.querySelector(".wb-canvas"));
+  });
+
   it("still lets the space bar press the button the keyboard is on, and leaves the keys typed on its board's dials to them", () => {
     const { element } = bench('place = dial "Station" value: X4 @ 0 0\nn = nights place: place @ 300 0');
     const fit = element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Bring the whole"]')!;

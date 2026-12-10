@@ -212,9 +212,9 @@ export class Workbench implements Bench {
   /**
    * The last thing opened or taken on the bench let go of, one at a time, in
    * the order every bench keeps: the menu, a look at an output, a panel; what
-   * a hand is dragging; the keyboard in a field; the nodes, or the wire,
-   * chosen. Says whether there was anything: with nothing left, Escape gives
-   * the page back.
+   * a hand is dragging; the keyboard in a node's field, given back to the
+   * canvas it is on; the nodes, or the wire, chosen. Says whether there was
+   * anything: with nothing left, Escape gives the page back.
    */
   dismiss(): boolean {
     if (this.closeMenu) {
@@ -235,8 +235,12 @@ export class Workbench implements Bench {
     }
     const active = document.activeElement;
     if (active && active !== this.canvas && this.element.contains(active) && this.keyedOn(active) === "field") {
-      this.canvas.focus({ preventScroll: true });
-      return true;
+      if (this.canvas.contains(active)) {
+        this.canvas.focus({ preventScroll: true });
+        return true;
+      }
+      // A dial on the board keeps the keyboard: the canvas may be a screen away from it, where a keyboard is lost. In the page there is nothing more to let go of; on the whole window, what is chosen, and then the window.
+      if (!this.focus.open) return false;
     }
     if (this.selection.size > 0 || this.chosenWire) {
       this.choose([]);

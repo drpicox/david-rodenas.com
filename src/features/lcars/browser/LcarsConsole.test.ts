@@ -392,6 +392,24 @@ describe("a blueprint on the display of a starship", () => {
     expect(held(), "the whole window").toEqual([false, false, false, false, false]);
   });
 
+  it("leaves the keyboard on a dial of the board on Escape, the schematic maybe a screen away: in the page Escape there lets go of nothing; on the whole window it goes on to the module chosen, and then the window", async () => {
+    const { element, key, module } = display(NIGHTS);
+    await settle();
+    module("n")?.click();
+    const dial = element.querySelector<HTMLElement>(".lc-readings select, .lc-readings input")!;
+    dial.focus();
+    press(dial, "Escape");
+    expect([document.activeElement === dial, module("n")?.getAttribute("aria-pressed")], "in the page").toEqual([true, "true"]);
+    key("full").click();
+    dial.focus();
+    press(dial, "Escape");
+    expect([document.activeElement === dial, module("n")?.getAttribute("aria-pressed"), element.classList.contains("full")], "on the whole window, the module let go of").toEqual([true, "false", true]);
+    const back = travelled();
+    press(dial, "Escape");
+    await back;
+    expect(element.classList.contains("full"), "the window given back").toBe(false);
+  });
+
   it("closes a menu open on an Escape heard anywhere on the display, and only the menu: the module chosen is still chosen, the window still the display's", async () => {
     const { element, key, module } = display("n = nights\nbars");
     await settle();

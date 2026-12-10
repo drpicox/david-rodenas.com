@@ -106,6 +106,19 @@ describe("what the page counts on of a bench, whichever it is", () => {
     });
 
   for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} leaves the keyboard in the page on a dial of its board on Escape, where the reader sees it, and not on a canvas a screen away`, async () => {
+      const { bench } = onAPage(make);
+      bench.wake();
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      const dial = bench.element.querySelector<HTMLElement>(".wb-dial select, .wb-dial input");
+      if (!dial) throw new Error("no dial on the board");
+      dial.focus();
+      dial.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      expect(document.activeElement).toBe(dial);
+      bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
     it(`${name}, given the page back by the browser's Back, a phone's gesture among them, puts away the menu and the help opened on the whole window, and keeps the text open with what was typed in it`, async () => {
       const { bench } = onAPage(make);
       const pressed = (title: string) => bench.element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)!.click();
