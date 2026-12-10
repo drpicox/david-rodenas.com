@@ -185,6 +185,32 @@ describe("a blueprint on the display of a starship", () => {
     expect(modules()).toEqual(["place", "bars"]);
   });
 
+  it("takes back, at one press of Undo, a year typed into a field of the module asked and the field left; or with Ctrl+Z in the field itself, which keeps the keyboard and shows what it held", async () => {
+    const { element, module, key } = display(NIGHTS);
+    await settle();
+    module("n")?.click();
+    const field = () => element.querySelector<HTMLInputElement>('.lc-take[data-pin="from"] input')!;
+    const typed = (...values: string[]) => {
+      field().focus();
+      for (const value of values) {
+        field().value = value;
+        field().dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    };
+    typed("2", "20", "201", "2015");
+    field().dispatchEvent(new Event("change", { bubbles: true }));
+    field().blur();
+    key("undo").click();
+    expect([field().value, key("undo").disabled, key("redo").disabled]).toEqual(["", true, false]);
+    typed("1", "19", "199", "1999");
+    expect(press(field(), "z", { ctrlKey: true }), "taken from the field's own Undo").toBe(false);
+    expect([field().value, document.activeElement === field(), key("undo").disabled]).toEqual(["", true, true]);
+    press(field(), "y", { ctrlKey: true });
+    expect([field().value, document.activeElement === field()]).toEqual(["1999", true]);
+    press(field(), "z", { ctrlKey: true, altKey: true });
+    expect(field().value, "with Alt, a letter of some keyboards: the field's").toBe("1999");
+  });
+
   it("keeps the keyboard on the display when the module it is on is taken away with Delete, so what is typed next is still the display's", async () => {
     const { element, module, modules } = display(NIGHTS);
     await settle();

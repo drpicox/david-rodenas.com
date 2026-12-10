@@ -430,6 +430,60 @@ describe("a blueprint worked on in the page", () => {
     expect([node.style.left, node.style.top]).toEqual(["0px", "0px"]);
   });
 
+  describe("Undo, after something was typed", () => {
+    /** Letters typed into a field one at a time, as a browser tells each, and the field then left, which tells what it holds once more. */
+    const typed = (field: HTMLInputElement | HTMLTextAreaElement, ...values: string[]) => {
+      field.focus();
+      for (const value of values) {
+        field.value = value;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    };
+    const left = (field: HTMLElement) => {
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+      field.blur();
+    };
+    const undo = (element: HTMLElement) => element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Undo"]')!.click();
+
+    it("takes back, at one press, a year typed into a node's field and the field left: the field shows what it held, and the board what it showed", async () => {
+      const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
+      await settle();
+      const field = element.querySelector<HTMLInputElement>('.wb-node[data-node="n"] input[aria-label="from"]')!;
+      typed(field, "2", "20", "201", "2015");
+      left(field);
+      await settle();
+      expect(element.querySelector(".wb-node[data-node='n'] .wb-foot")?.textContent).toContain("5 rows");
+      undo(element);
+      await settle();
+      expect([field.value, can(element, "Undo"), can(element, "Redo")]).toEqual(["", false, true]);
+    });
+
+    it("takes back, at one press, a table pasted into Your own's field and the field left: the sample is back", async () => {
+      const { element } = bench('mine = your-data text: "year, value\\n2021, 3\\n2022, 5" @ 0 0\nbars "Your numbers" table: mine @ 400 0');
+      await settle();
+      const field = element.querySelector<HTMLTextAreaElement>('.wb-node[data-node="mine"] textarea')!;
+      typed(field, "year\tvalue\n2019\t1\n2020\t2");
+      left(field);
+      undo(element);
+      await settle();
+      expect([field.value, can(element, "Undo")]).toEqual(["year, value\n2021, 3\n2022, 5", false]);
+    });
+
+    it("takes back what was typed with Ctrl+Z in the field itself, which keeps the keyboard and shows what it held; Ctrl+Shift+Z there brings it back", async () => {
+      const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
+      await settle();
+      const field = element.querySelector<HTMLInputElement>('.wb-node[data-node="n"] input[aria-label="from"]')!;
+      typed(field, "2", "20", "201", "2015");
+      expect(taken(field, "z", { ctrlKey: true }), "taken from the field's own Undo").toBe(true);
+      expect([field.value, document.activeElement === field, can(element, "Undo"), can(element, "Redo")]).toEqual(["", true, false, true]);
+      expect(taken(field, "z", { metaKey: true, shiftKey: true })).toBe(true);
+      expect([field.value, document.activeElement === field]).toEqual(["2015", true]);
+      taken(field, "z", { ctrlKey: true });
+      left(field);
+      expect([can(element, "Undo"), can(element, "Redo")], "the field left once its typing was undone: nothing done, Redo still there").toEqual([false, true]);
+    });
+  });
+
   it("takes away the chosen nodes with Delete, and Ctrl+Z brings them back", () => {
     const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
     const canvas = element.querySelector(".wb-canvas")!;

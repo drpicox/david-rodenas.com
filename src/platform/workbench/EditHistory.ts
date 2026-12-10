@@ -1,18 +1,23 @@
-/** How long two edits of one thing may be apart and still be undone as one: a hand typing a number, a slider dragged. */
-const TOGETHER = 900;
-
 /**
  * Every state a blueprint was in, to step back through and forward again.
- * Edits of one thing in quick succession — the same input typed into, the
- * same dial dragged — are kept as one, so undoing a slider is one step, not
- * forty.
+ * The edits a hand makes of one thing before it lets go — the same input
+ * typed into, the same dial dragged — are kept as one, however slowly they
+ * come, so undoing a slider is one step, not forty, and a year typed in is
+ * one, not one a digit that keeps every row on the way back. And a state that
+ * is the one it is in already, to whoever keeps it, is no step at all: an
+ * Undo that changes nothing to be seen is an Undo a reader stops trusting.
  */
 export class EditHistory<State> {
   private past: State[] = [];
   private future: State[] = [];
-  private last: { key: string; at: number } | null = null;
+  /** What the edits under way are of, while the hand making them has not let go: the step before them is the last of the past. */
+  private open: string | null = null;
 
-  constructor(private present: State) {}
+  /** @param same whether two states are one to whoever keeps them, though they are two objects: a blueprint written again as it was */
+  constructor(
+    private present: State,
+    private readonly same: (one: State, other: State) => boolean = Object.is,
+  ) {}
 
   get now(): State {
     return this.present;
@@ -26,13 +31,34 @@ export class EditHistory<State> {
     return this.future.length > 0;
   }
 
-  /** A new state; one with the same key as the edit just before, soon after it, replaces that one's instead of adding a step. */
-  push(state: State, key?: string, at = Date.now()): void {
-    const joined = key !== undefined && this.last?.key === key && at - this.last.at < TOGETHER;
-    if (!joined) this.past.push(this.present);
+  /**
+   * A new state, a step of its own; or, with the key of the edits under way,
+   * taking the place of the last of them, in the one step they make. Edits of
+   * one thing that come back to where they began make no step, and one that
+   * is the state already makes none either, leaving what Redo would do.
+   */
+  push(state: State, key?: string): void {
+    if (key !== undefined && this.open === key) {
+      this.present = state;
+      // Open edits always stand on a step of the past: the one they began from.
+      const began = this.past[this.past.length - 1] as State;
+      if (this.same(state, began)) {
+        this.present = began;
+        this.past.pop();
+        this.open = null;
+      }
+      return;
+    }
+    if (this.same(state, this.present)) return;
+    this.past.push(this.present);
     this.present = state;
     this.future = [];
-    this.last = key === undefined ? null : { key, at };
+    this.open = key ?? null;
+  }
+
+  /** The hand that made the edits under way let go: the next edit, of whatever, is a step of its own. */
+  close(): void {
+    this.open = null;
   }
 
   undo(): State {
@@ -41,7 +67,7 @@ export class EditHistory<State> {
       this.future.push(this.present);
       this.present = previous;
     }
-    this.last = null;
+    this.open = null;
     return this.present;
   }
 
@@ -51,7 +77,7 @@ export class EditHistory<State> {
       this.past.push(this.present);
       this.present = next;
     }
-    this.last = null;
+    this.open = null;
     return this.present;
   }
 }

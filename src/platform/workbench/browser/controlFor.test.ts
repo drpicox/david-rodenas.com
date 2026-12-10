@@ -73,7 +73,10 @@ describe("the control that sets one input", () => {
     expect(play.textContent).toBe("▶");
     play.click();
     play.click();
-    expect(told.splice(0)).toEqual([[0, false]]);
+    expect(told.splice(0), "paused: the hand that played it let go, where it stood").toEqual([
+      [0, false],
+      [0, true],
+    ]);
     control.element.remove();
   });
 

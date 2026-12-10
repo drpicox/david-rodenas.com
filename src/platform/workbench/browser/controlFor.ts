@@ -108,7 +108,11 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
     };
     // Played from where it stands to its end, or from its start when it is at the end, in about ten seconds however long the range.
     play.addEventListener("click", () => {
-      if (playing !== null) return stop();
+      // Paused, it is let go of where it stands, as a hand lets go of the slider: what it played is one step for Undo, and what is done next another.
+      if (playing !== null) {
+        stop();
+        return changed(Number(slider.value), true);
+      }
       const step = editor.step ?? (max - min) / 100;
       const steps = Math.max(1, Math.round((max - min) / step));
       if (Number(slider.value) >= max) set(min, false);

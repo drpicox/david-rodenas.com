@@ -3,7 +3,7 @@ import { type KeyedOn, keyCommandOf, type KeyPressed } from "./keyCommandOf";
 
 /** A key as a hand presses it: alone, or with what is held. */
 const pressed = (key: string, held: Partial<Omit<KeyPressed, "key">> = {}): KeyPressed => ({ key, shiftKey: false, ctrlKey: false, metaKey: false, altKey: false, ...held });
-const EVERYWHERE: readonly KeyedOn[] = ["canvas", "control", "field"];
+const EVERYWHERE: readonly KeyedOn[] = ["canvas", "control", "field", "panel"];
 
 describe("what a key means on the canvas", () => {
   it("never takes Tab, with Shift or without, wherever it is pressed: the keyboard leaves the canvas as it came, as anywhere on the web", () => {
@@ -63,8 +63,20 @@ describe("what a key means on the canvas", () => {
     expect(keyCommandOf(pressed("Escape"), "control")).toBe("let-go");
   });
 
-  it("leaves every key typed into a field to the field but Escape: Delete rubs out, Ctrl+Z undoes the typing, Ctrl+A chooses its words", () => {
-    for (const key of [pressed("a"), pressed(" "), pressed("f"), pressed("Delete"), pressed("Backspace"), pressed("z", { ctrlKey: true }), pressed("a", { metaKey: true })]) expect(keyCommandOf(key, "field")).toBeNull();
+  it("leaves every key typed into a field to the field but Escape, and Undo and Redo: Delete rubs out, Ctrl+A chooses its words, Ctrl+D is the browser's", () => {
+    for (const key of [pressed("a"), pressed(" "), pressed("f"), pressed("Delete"), pressed("Backspace"), pressed("a", { metaKey: true }), pressed("d", { ctrlKey: true })]) expect(keyCommandOf(key, "field")).toBeNull();
+  });
+
+  it("undoes with Ctrl or Cmd and Z in a field too, which takes back what was typed there, one step since the field was left; and redoes with Shift as well, or with Y", () => {
+    expect(keyCommandOf(pressed("z", { ctrlKey: true }), "field")).toBe("undo");
+    expect(keyCommandOf(pressed("z", { metaKey: true }), "field")).toBe("undo");
+    expect(keyCommandOf(pressed("Z", { metaKey: true, shiftKey: true }), "field")).toBe("redo");
+    expect(keyCommandOf(pressed("y", { ctrlKey: true }), "field")).toBe("redo");
+    expect(keyCommandOf(pressed("z", { ctrlKey: true, altKey: true }), "field"), "with Alt, a letter of some keyboards").toBeNull();
+  });
+
+  it("leaves every key pressed in a panel open over the canvas to the panel but Escape, Undo too: what Undo would take back stands under it, out of sight, and the text written there is not the blueprint until it is applied", () => {
+    for (const key of [pressed("z", { ctrlKey: true }), pressed("z", { metaKey: true, shiftKey: true }), pressed("y", { ctrlKey: true }), pressed("Delete"), pressed("a"), pressed(" "), pressed("d", { metaKey: true })]) expect(keyCommandOf(key, "panel"), key.key).toBeNull();
   });
 
   it("asks nothing of a key it has no use for", () => {

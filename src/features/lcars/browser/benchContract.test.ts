@@ -142,6 +142,28 @@ describe("what the page counts on of a bench, whichever it is", () => {
     });
 
   for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} takes back what a dial was turned to with Ctrl+Z in the dial itself, and brings it again with Ctrl+Shift+Z, the keyboard left there; but leaves Ctrl+Z pressed in a panel over it to the panel`, async () => {
+      const { bench } = onAPage(make);
+      bench.wake();
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      const dial = () => bench.element.querySelector<HTMLSelectElement>(".wb-dial select")!;
+      const key = (where: Element, held: KeyboardEventInit) => where.dispatchEvent(new KeyboardEvent("keydown", { key: "z", bubbles: true, cancelable: true, ...held }));
+      dial().focus();
+      dial().value = "WU";
+      dial().dispatchEvent(new Event("change", { bubbles: true }));
+      bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]')!.click();
+      key(bench.element.querySelector("[role=dialog] button")!, { ctrlKey: true });
+      expect(dial().value, "Ctrl+Z in the help").toBe("WU");
+      bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]')!.click();
+      dial().focus();
+      key(dial(), { ctrlKey: true });
+      expect([dial().value, document.activeElement === dial()], "Ctrl+Z in the dial").toEqual(["X4", true]);
+      key(dial(), { ctrlKey: true, shiftKey: true });
+      expect([dial().value, document.activeElement === dial()], "Ctrl+Shift+Z in the dial").toEqual(["WU", true]);
+      bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
     it(`${name}, given the page back by the browser's Back, a phone's gesture among them, puts away the menu and the help opened on the whole window, and keeps the text open with what was typed in it`, async () => {
       const { bench } = onAPage(make);
       const pressed = (title: string) => bench.element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)!.click();

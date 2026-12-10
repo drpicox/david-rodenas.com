@@ -60,6 +60,11 @@ describe("what the workbench says", () => {
     expect(help.get("Escape")).toMatch(/A browser that keeps Escape to itself gives its full screen back first\.$/);
   });
 
+  it("in its help, that Undo takes back all that was typed into a field at once, and that Ctrl+Z does so in the field itself", () => {
+    const help = new Map<string, string>(workbenchSaid.help);
+    expect(help.get("Undo, or Ctrl+Z,")).toMatch(/all that was typed into a field at once, Ctrl\+Z in the field too/);
+  });
+
   it("of what could come next: that nothing is chosen, or nothing comes after what is", () => {
     expect(workbenchSaid.next.nothingAfter("Days a year")).toBe("nothing is offered after Days a year.");
     expect(workbenchSaid.next.rest).toMatch(/^choose a node/);

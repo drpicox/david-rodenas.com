@@ -8,6 +8,7 @@ import type { Literal, NodeKind } from "../blueprint/NodeKind";
 import { parseBlueprint } from "../blueprint/parseBlueprint";
 import { printBlueprint } from "../blueprint/printBlueprint";
 import { type Resolved, resolvedEditor } from "../blueprint/resolvedEditor";
+import { sameBlueprint } from "../blueprint/sameBlueprint";
 import { type Suggestion, suggestionsFor } from "../blueprint/suggestionsFor";
 import { tidyBlueprint } from "../blueprint/tidyBlueprint";
 import { withDial } from "../blueprint/withDial";
@@ -21,6 +22,19 @@ import { EditHistory } from "./EditHistory";
 import { workbenchSaid } from "./workbenchSaid";
 
 const NONE: Example = { title: "", slug: "", about: "", text: "" };
+
+/** What a bench keeps of the blueprint open, and beside it. */
+export interface Keeping {
+  /** Whether what is kept and linked to says where the nodes stand: a bench that lays them out itself has nothing to say. */
+  readonly positions: boolean;
+  /**
+   * What the bench keeps beside each state of the blueprint, where it keeps
+   * anything: two states of one blueprint with something else beside them are
+   * two steps, where a display that lays its nodes out itself had them put by
+   * hand on other rows.
+   */
+  readonly beside?: (state: Blueprint) => unknown;
+}
 
 /**
  * The blueprint open at a bench, whichever bench it is: which of the page's
@@ -55,17 +69,17 @@ export class OpenBlueprint {
 
   /**
    * @param drawn told whenever the bench has to draw again: the blueprint changed, or a run of it ended
-   * @param kept whether what is kept and linked to says where the nodes stand: a bench that lays them out itself has nothing to say
+   * @param kept what is kept and linked to of it, and what the bench keeps beside it
    */
   constructor(
     private readonly setting: BenchSetting,
     private readonly drawn: () => void,
-    private readonly kept: { readonly positions: boolean } = { positions: true },
+    private readonly kept: Keeping = { positions: true },
   ) {
     this.example = setting.start?.example ?? setting.examples[0] ?? NONE;
     this.original = this.laidOut(this.example.text);
     const own = setting.start?.text ?? setting.own.get(this.example);
-    this.history = new EditHistory(own ? this.laidOut(own) : this.original);
+    this.history = this.historyFrom(own ? this.laidOut(own) : this.original);
     this.said = setting.start?.said ?? (own ? workbenchSaid.kept : "");
     this.still = this.example === setting.examples[0] && !own ? setting.stillBoard : undefined;
     this.stopListening = setting.files.listen(() => this.schedule());
@@ -75,9 +89,9 @@ export class OpenBlueprint {
     return this.history.now;
   }
 
-  /** Whether it is the reader's own by now, and no longer as the page wrote it. */
+  /** Whether it is the reader's own by now, and no longer as the page wrote it: written back as the page had it, it is the page's again. */
   get own(): boolean {
-    return this.history.now !== this.original;
+    return !this.same(this.history.now, this.original);
   }
 
   /** What there is to say of the last thing done, as it was told: the bench says it until the next thing is done. */
@@ -108,7 +122,7 @@ export class OpenBlueprint {
     this.evaluation = new Map();
     this.runs.clear();
     const own = this.setting.own.get(example);
-    this.history = new EditHistory(own ? this.laidOut(own) : this.original);
+    this.history = this.historyFrom(own ? this.laidOut(own) : this.original);
     this.say(own ? workbenchSaid.kept : workbenchSaid.opened(example.title));
     this.changed();
     this.setting.opened?.(example);
@@ -158,9 +172,17 @@ export class OpenBlueprint {
     return placed ? blueprint : tidyBlueprint(blueprint, this.setting.kit);
   }
 
-  /** A new blueprint, kept for undoing — joined with the edit before when they have one key — kept, drawn, and run. */
+  /**
+   * A new blueprint, kept for undoing — joined with the edits under way when
+   * they have one key — kept, drawn, and run. One that is the blueprint as it
+   * is, to whoever looks at it, is nothing done: no step for Undo to take
+   * back with nothing seen to change, and what was said of the last thing
+   * done is still to be read.
+   */
   edit(next: Blueprint, key?: string): void {
+    const before = this.history.now;
     this.history.push(next, key);
+    if (this.history.now === before) return this.drawn();
     this.say("");
     this.changed();
   }
@@ -187,16 +209,23 @@ export class OpenBlueprint {
   }
 
   /**
-   * A value written on an input, or rubbed out; while the hand that writes
-   * it has not let go, its edits are one step. What the node's kind writes
-   * again because of it is written in the same step, which Undo takes back
-   * whole, and said, so that nothing it asked before goes without a word.
+   * A value written on an input, or rubbed out; until the hand that writes it
+   * lets go, its edits are one step — the field typed into, and left, which
+   * tells the value it holds once more. What the node's kind writes again
+   * because of it is written in the same step, which Undo takes back whole,
+   * and said, so that nothing it asked before goes without a word. A value
+   * the input holds already writes nothing: a field left after Undo put its
+   * value back tells it again.
    */
   write(id: string, pin: string, value: Literal | undefined, done: boolean): void {
-    const written = withValue(this.history.now, id, pin, value);
-    const refit = this.refitted(written, id, pin);
-    this.edit(refit?.blueprint ?? written, done ? undefined : `${id}\u0000${pin}`);
-    if (refit) this.tell(refit.said);
+    const now = this.history.now;
+    if (now.nodes.find((node) => node.id === id)?.values[pin] !== value) {
+      const written = withValue(now, id, pin, value);
+      const refit = this.refitted(written, id, pin);
+      this.edit(refit?.blueprint ?? written, `${id}\u0000${pin}`);
+      if (refit) this.tell(refit.said);
+    }
+    if (done) this.history.close();
   }
 
   /** A node of a kind added, standing where the bench says, with nothing wired into it — or with one input fed from an output there is, which is what a wire let go of in empty space asks for. What it is called. */
@@ -302,9 +331,19 @@ export class OpenBlueprint {
     return { blueprint, said: workbenchSaid.refit(refit.was, refit.now, dials) };
   }
 
+  /** A history for one example, which knows two blueprints for one when the bench sees one, so that an edit that changes nothing seen is no step. */
+  private historyFrom(start: Blueprint): EditHistory<Blueprint> {
+    return new EditHistory(start, (one, other) => this.same(one, other));
+  }
+
+  /** Whether two blueprints are one at this bench: the same nodes, where they stood, written and wired as they were, and the same beside them. */
+  private same(one: Blueprint, other: Blueprint): boolean {
+    return sameBlueprint(one, other) && this.kept.beside?.(one) === this.kept.beside?.(other);
+  }
+
   private changed(): void {
     const now = this.history.now;
-    this.setting.own.set(this.example, now === this.original ? null : printBlueprint(now, this.setting.kit, this.kept));
+    this.setting.own.set(this.example, this.own ? printBlueprint(now, this.setting.kit, this.kept) : null);
     this.drawn();
     this.schedule();
   }

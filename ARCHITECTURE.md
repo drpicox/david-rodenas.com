@@ -391,7 +391,15 @@ A bench is what a page's blueprint is worked on at (`plugin/Bench`), and
 there can be more than one. What is the same at every bench is not a bench's:
 `OpenBlueprint` is the blueprint open — which of the page's examples, every
 state it was in, what a run of it made, the reader's own version kept — and
-it stands on no page, so it is tested in node. The workbench is one view of
+it stands on no page, so it is tested in node. Every state it was in is a
+step for Undo (`EditHistory`), but one a reader could not tell from the
+last — the same nodes where they stood, written and wired as they were
+(`sameBlueprint`), and the same beside them, where the display put its
+modules — which is no step; and what a hand does to one input until it lets
+go, a year typed into a field and the field left, a dial dragged, is one, so
+that no Undo takes back something that changed nothing. Ctrl+Z in a field is the bench's
+Undo too (`keyCommandOf`), and a field a hand is in shows what Undo put
+back. The workbench is one view of
 it, with a canvas and wires to drag, and what it decides about the canvas it
 decides in node as well: where everything of the blueprint shown stands
 (`sceneOf`, once for each blueprint), which draws the wires, finds the pin a

@@ -356,10 +356,10 @@ export class Workbench implements Bench {
     this.roomWatched?.disconnect();
   }
 
-  /** A new blueprint, kept for undoing — joined with the edit before when they have one key — drawn, kept, and run. */
-  private edit(next: Blueprint, key?: string): void {
+  /** A new blueprint, done by a hand on the canvas, kept for undoing, drawn, kept, and run: what was being dragged is let go of. */
+  private edit(next: Blueprint): void {
     this.preview = null;
-    this.work.edit(next, key);
+    this.work.edit(next);
   }
 
   /**
@@ -1052,7 +1052,8 @@ export class Workbench implements Bench {
       const found = element?.closest(selector);
       return found !== null && found !== undefined && found !== this.element && this.element.contains(found);
     };
-    if (within("[role=dialog], textarea, select, [contenteditable], input:not([type=checkbox]):not([type=radio]):not([type=range])")) return "field";
+    if (within("[role=dialog]")) return "panel";
+    if (within("textarea, select, [contenteditable], input:not([type=checkbox]):not([type=radio]):not([type=range])")) return "field";
     return within("button, a[href], input") ? "control" : "canvas";
   }
 

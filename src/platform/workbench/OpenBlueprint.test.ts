@@ -80,6 +80,51 @@ describe("a blueprint open at a bench", () => {
     expect(open.now.nodes[0]?.values).toEqual({ from: 2010 });
   });
 
+  it("takes a value typed into a field and the field left as one step, however slowly it was typed: one Undo brings back what the input held", () => {
+    const { open } = opened("n = nights");
+    for (const typed of [2, 20, 201, 2015]) open.write("n", "from", typed, false);
+    open.write("n", "from", 2015, true);
+    expect(open.now.nodes[0]?.values).toEqual({ from: 2015 });
+    open.undo();
+    expect([open.now.nodes[0]?.values, open.canUndo, open.canRedo]).toEqual([{}, false, true]);
+    open.write("n", "from", 2016, false);
+    open.write("n", "from", 2016, true);
+    open.write("n", "from", 2017, false);
+    open.undo();
+    expect(open.now.nodes[0]?.values, "typed again once the field was left: a step of its own").toEqual({ from: 2016 });
+  });
+
+  it("takes a table pasted into a field, and the field left, as one step: one Undo brings back the table that was there", () => {
+    const { open } = opened('t = your-data text: "year, value\\n2021, 3"');
+    const pasted = "year, value\n2019, 1\n2020, 2";
+    open.write("t", "text", pasted, false);
+    open.write("t", "text", pasted, true);
+    open.undo();
+    expect([open.now.nodes[0]?.values["text"], open.canUndo]).toEqual(["year, value\n2021, 3", false]);
+  });
+
+  it("takes an edit that leaves the blueprint as it is as nothing done: no step, nothing said wiped, Undo and Redo as they were", () => {
+    const { open, drawn } = opened("n = nights from: 2010\nbars table: n");
+    const copy = () => ({ nodes: open.now.nodes.map((node) => ({ ...node, values: { ...node.values } })), wires: open.now.wires.map((wire) => ({ ...wire })) });
+    open.write("n", "from", 2010, true);
+    open.edit(copy());
+    expect(open.canUndo, "written again as it was, and copied").toBe(false);
+    open.write("n", "from", 2011, true);
+    open.undo();
+    const before = drawn();
+    open.write("n", "from", 2010, true);
+    expect([open.canUndo, open.canRedo, open.notice, drawn()], "the field's change told once Undo had put back its value").toEqual([false, true, "Undone: Redo does it again.", before]);
+    open.edit({ ...copy(), nodes: copy().nodes.map((node) => (node.id === "bars" ? { ...node, x: node.x + 10 } : node)) });
+    expect(open.canUndo, "a node moved, and nothing else").toBe(true);
+  });
+
+  it("is the page's own again once what was written on it is written back as the page had it, though no Undo took it back", () => {
+    const { open, told } = opened("n = nights");
+    open.write("n", "from", 2010, true);
+    open.write("n", "from", undefined, true);
+    expect([open.own, told.at(-1), open.canUndo]).toEqual([false, null, true]);
+  });
+
   it("runs only once it is awake, soon after an edit, and asks to be drawn again each time", async () => {
     const { open, drawn } = opened("n = nights\nbars table: n");
     await settle();

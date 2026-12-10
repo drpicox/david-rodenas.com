@@ -13,6 +13,7 @@ import { openExamples } from "../../../platform/workbench/browser/openExamples";
 import { openHelp } from "../../../platform/workbench/browser/openHelp";
 import { openKindMenu } from "../../../platform/workbench/browser/openKindMenu";
 import { openTextPanel } from "../../../platform/workbench/browser/openTextPanel";
+import { keyCommandOf } from "../../../platform/workbench/keyCommandOf";
 import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
 import { PanelSlot } from "../../../platform/workbench/PanelSlot";
 import { joinsOf } from "../joinsOf";
@@ -47,6 +48,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["Next", "offers what could come after the module chosen: a press adds it, wired and written."],
   ["Dial", "beside a value puts it on the board; a dial is turned there, or where it is chosen."],
   ["Add", "adds a module of any kind; Remove, or Delete, takes the one chosen away; Undo, or Ctrl+Z, brings it back."],
+  ["Undo, or Ctrl+Z,", "takes back the last thing done, and all that was typed into a field at once, Ctrl+Z in the field too; Redo, or Ctrl+Shift+Z, does it again."],
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
   ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
   ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field of the module asked, then the module chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first."],
@@ -140,8 +142,9 @@ export class LcarsConsole implements Bench {
   private readonly panels = new PanelSlot();
 
   constructor(private readonly setting: BenchSetting) {
-    // Kept without where the nodes stand: this display never placed them, and the workbench tidies what does not say.
-    this.work = new OpenBlueprint(setting, () => this.render(), { positions: false });
+    // Kept without where the nodes stand: this display never placed them, and the workbench tidies what does not say. What it keeps
+    // beside each state is where a hand put its modules, which makes a module carried to another row a step of its own, for Undo.
+    this.work = new OpenBlueprint(setting, () => this.render(), { positions: false, beside: (state) => this.layoutOf(state) });
 
     this.query = new QueryView(setting.kit, {
       write: (node, pin, value, done) => this.work.write(node, pin, value, done),
@@ -504,13 +507,18 @@ export class LcarsConsole implements Bench {
 
   // ---- a module moved by hand
 
-  /** The rows a hand put the modules on, as the blueprint now is: what was said of this state of it, or — for one not drawn before — where they stood in the last, unless it is the page's own again. */
+  /** The rows a hand put the modules on, as the blueprint now is, remembered for this state of it. */
   private put(): ReadonlyMap<string, number> {
     const now = this.work.now;
-    const known = this.stood.get(now) ?? (now === this.work.original ? NOWHERE : this.last);
+    const known = this.layoutOf(now);
     this.stood.set(now, known);
     this.last = known;
     return known;
+  }
+
+  /** The rows a hand put the modules on in a state of the blueprint: what was said of it, or — for one not drawn before — where they stood in the last, unless it is the page's own again. */
+  private layoutOf(state: object): ReadonlyMap<string, number> {
+    return this.stood.get(state) ?? (state === this.work.original ? NOWHERE : this.last);
   }
 
   /** Where the modules stand and where the rows are, read off the schematic as it is drawn: a hand on it is on what it shows, and nothing else. */
@@ -849,16 +857,20 @@ export class LcarsConsole implements Bench {
         if (!event.defaultPrevented && !event.isComposing && this.dismiss()) event.preventDefault();
         return;
       }
-      // What is typed in a field, or in a panel over the display, is its own; the display itself, a dialog on the whole window, keeps its keys.
-      const inner = (event.target as Element).closest("input, select, textarea, [contenteditable], [role=dialog]");
-      if (inner && inner !== this.element) return;
-      const command = event.ctrlKey || event.metaKey;
-      const key = event.key.toLowerCase();
-      if ((event.key === "Delete" || event.key === "Backspace") && this.chosen !== null) this.remove(this.chosen);
+      // What is typed in a field is its own, but Undo and Redo, which are the display's there too, as at every bench: what was typed is
+      // one step, which Undo takes back whole. A panel over the display keeps every key. The display itself, a dialog on the whole window,
+      // is neither.
+      const within = (selector: string) => {
+        const found = (event.target as Element).closest(selector);
+        return found !== null && found !== this.element;
+      };
+      const on = within("[role=dialog]") ? "panel" : within("input, select, textarea, [contenteditable]") ? "field" : "canvas";
+      const command = keyCommandOf(event, on);
+      if (command === "undo") this.work.undo();
+      else if (command === "redo") this.work.redo();
+      else if (on !== "canvas") return;
+      else if ((event.key === "Delete" || event.key === "Backspace") && this.chosen !== null) this.remove(this.chosen);
       else if (event.altKey && (event.key === "ArrowDown" || event.key === "ArrowUp") && this.chosen !== null) this.nudge(event.key === "ArrowDown" ? 1 : -1);
-      else if (command && key === "z" && event.shiftKey) this.work.redo();
-      else if (command && key === "z") this.work.undo();
-      else if (command && key === "y") this.work.redo();
       else return;
       event.preventDefault();
     });
