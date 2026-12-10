@@ -84,22 +84,183 @@ const filesUnder = (dir: string) =>
     .filter((file) => !file.startsWith("node_modules"))
     .sort();
 
-/** A node of its own running a script: the first line it says, once said, and how it ends. */
-function running(script: string, args: string[]) {
-  const child = spawn(process.execPath, ["--input-type=module", "-e", script, ...args], { env: withoutGit(), stdio: ["pipe", "pipe", "pipe"] });
-  let said = "";
-  let complained = "";
-  child.stderr.on("data", (chunk) => (complained += chunk));
-  const ended = new Promise<number | null>((resolve) => child.once("exit", (code) => resolve(code)));
+/**
+ * A node of its own, run with the arguments given: the first line it says,
+ * once said, what it has said and complained of, and how it ends, once its
+ * output is all in.
+ */
+function running(args: string[], env: NodeJS.ProcessEnv = withoutGit()) {
+  const child = spawn(process.execPath, args, { env, stdio: ["pipe", "pipe", "pipe"] });
+  const heard = { said: "", complained: "" };
+  child.stderr.on("data", (chunk) => (heard.complained += chunk));
+  const ended = new Promise<number | null>((resolve) => child.once("close", (code) => resolve(code)));
   const firstLine = new Promise<string>((resolve, reject) => {
     child.stdout.on("data", (chunk) => {
-      said += chunk;
-      if (said.includes("\n")) resolve(said.slice(0, said.indexOf("\n")));
+      heard.said += chunk;
+      if (heard.said.includes("\n")) resolve(heard.said.slice(0, heard.said.indexOf("\n")));
     });
-    void ended.then(() => reject(new Error(`It ended before saying where: ${complained}`)));
+    void ended.then(() => reject(new Error(`It ended before saying a line: ${heard.complained}`)));
   });
-  return { child, firstLine, ended };
+  // Not every run is waited on for its first line, and one that says none must not count as an error no one caught.
+  firstLine.catch(() => {});
+  return { child, firstLine, ended, heard };
 }
+
+/** A node of its own running a script, with the arguments given. */
+const runningScript = (script: string, args: string[], env?: NodeJS.ProcessEnv) => running(["--input-type=module", "-e", script, ...args], env);
+
+/** Waits until something is so, looking every few milliseconds, or fails saying what it waited for. */
+async function until(what: string, isSo: () => boolean, ms = 10_000) {
+  const end = Date.now() + ms;
+  while (!isSo()) {
+    if (Date.now() > end) throw new Error(`Not so after ${ms} ms: ${what}`);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+}
+
+/**
+ * A Chrome of the tests' own, started as Chrome is, so that what the tools do
+ * with one can be seen without one: it answers the DevTools protocol on a
+ * socket of its own, as Chrome does, `FAKE_CHROME_LATE` ms after it starts
+ * if that is given, and closes when it is asked to, or when it is sent a
+ * signal, as Chrome does. What it is asked and sent is written down in
+ * `FAKE_CHROME_LOG`, a line each. It never answers `FAKE_CHROME_SILENT`, and
+ * answers `FAKE_CHROME_HOLD` only once it is asked to close, last of all,
+ * before it closes its socket and goes; with `FAKE_CHROME=unreachable` it
+ * says its socket is where there is none; and with `FAKE_CHROME_HELPER` it
+ * starts a helper that outlives it holding on to its stderr, as Chrome's
+ * crash handler has been seen to. A test that fails may leave either
+ * running: each goes by itself in time.
+ */
+const FAKE_CHROME = String.raw`
+import { createHash } from "node:crypto";
+import { spawn } from "node:child_process";
+import { appendFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { join } from "node:path";
+const note = (line) => appendFileSync(process.env.FAKE_CHROME_LOG, line + "\n");
+const profile = process.argv.find((arg) => arg.startsWith("--user-data-dir=")).slice("--user-data-dir=".length);
+const listening = (port) => writeFileSync(join(profile, "DevToolsActivePort"), port + "\n/devtools/browser/fake\n");
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => (note(signal), process.exit(0)));
+setTimeout(() => process.exit(9), 30000);
+note("started " + process.pid);
+if (process.env.FAKE_CHROME_HELPER) note("helper " + spawn("sleep", ["30"], { detached: true, stdio: ["ignore", "ignore", "inherit"] }).pid);
+const ANSWERS = { "Target.getTargets": { targetInfos: [{ type: "page", targetId: "tab" }] }, "Target.attachToTarget": { sessionId: "tab" }, "Runtime.evaluate": { result: { type: "undefined" } } };
+const server = createServer();
+server.on("upgrade", (request, socket) => {
+  const accept = createHash("sha1").update(request.headers["sec-websocket-key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64");
+  socket.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n");
+  socket.on("error", () => {});
+  const send = (message) => {
+    const data = Buffer.from(JSON.stringify(message));
+    socket.write(Buffer.concat([Buffer.from(data.length < 126 ? [0x81, data.length] : [0x81, 126, data.length >> 8, data.length & 255]), data]));
+  };
+  const answer = ({ id, method, sessionId }) => send({ id, result: ANSWERS[method] ?? {}, ...(sessionId && { sessionId }) });
+  const kept = [];
+  let unread = Buffer.alloc(0);
+  // Each frame a client sends is masked; none sent here is longer than 64 KB.
+  socket.on("data", (chunk) => {
+    unread = Buffer.concat([unread, chunk]);
+    for (;;) {
+      const at = (unread[1] & 127) === 126 ? 4 : 2;
+      if (unread.length < at + 4) return;
+      const length = at === 4 ? unread.readUInt16BE(2) : unread[1] & 127;
+      if (unread.length < at + 4 + length) return;
+      const mask = unread.subarray(at, at + 4);
+      const text = Buffer.from(unread.subarray(at + 4, at + 4 + length).map((byte, i) => byte ^ mask[i % 4])).toString();
+      const opcode = unread[0] & 15;
+      unread = unread.subarray(at + 4 + length);
+      if (opcode === 8) return void socket.end();
+      if (opcode !== 1) continue;
+      const asked = JSON.parse(text);
+      note(asked.method);
+      if (asked.method === process.env.FAKE_CHROME_SILENT) continue;
+      if (asked.method === process.env.FAKE_CHROME_HOLD) kept.push(asked);
+      else if (asked.method !== "Browser.close") answer(asked);
+      else {
+        for (const one of kept) answer(one);
+        answer(asked);
+        socket.end();
+        setTimeout(() => process.exit(0), 100);
+      }
+    }
+  });
+});
+server.listen(0, "127.0.0.1", () => {
+  if (process.env.FAKE_CHROME === "unreachable") return listening(1);
+  setTimeout(() => listening(server.address().port), Number(process.env.FAKE_CHROME_LATE ?? 0));
+});
+`;
+
+/** How a Chrome came to an end: asked to close, over the protocol, or sent a signal. A Chrome killed outright cannot write that down: the tools say it. */
+const isAnEnd = (line: string) => line === "Browser.close" || line.startsWith("SIG");
+
+/**
+ * The fake Chrome, set up in a folder of a test's own: the environment a tool
+ * is run in to start it, with a temporary folder of its own; what Chrome was
+ * asked and sent since the last run; what was left in the temporary folder;
+ * and every fake Chrome started, stopped, for a test that failed halfway.
+ */
+function fakeChromeIn(dir: string) {
+  const temporary = join(dir, "tmp");
+  mkdirSync(temporary);
+  writeFileSync(join(dir, "fake-chrome.mjs"), FAKE_CHROME);
+  const program = join(dir, "chrome");
+  writeFileSync(program, `#!/bin/sh\nexec "${process.execPath}" "${join(dir, "fake-chrome.mjs")}" "$@"\n`, { mode: 0o755 });
+  let runs = 0;
+  let log = "";
+  const lines = (file: string) => (existsSync(file) ? readFileSync(file, "utf8").trim().split("\n") : []);
+  return {
+    /** The environment of a new run, its Chrome writing what it is asked in a log of its own. */
+    env(more: Record<string, string> = {}): NodeJS.ProcessEnv {
+      runs += 1;
+      log = join(dir, `chrome-${runs}.log`);
+      return { ...withoutGit(), CHROME: program, TMPDIR: temporary, FAKE_CHROME_LOG: log, ...more };
+    },
+    chromeWas: () => lines(log),
+    leftBehind: () => readdirSync(temporary),
+    stopAll() {
+      const logs = readdirSync(dir).filter((name) => /^chrome-\d+\.log$/.test(name));
+      for (const line of logs.flatMap((name) => lines(join(dir, name)))) {
+        const pid = Number(/^(?:started|helper) (\d+)$/.exec(line)?.[1]);
+        try {
+          if (pid) process.kill(pid, "SIGKILL");
+        } catch {}
+      }
+    },
+  };
+}
+
+/**
+ * Starts Chrome as the tools do, and uses it as it is told to, saying what
+ * came of it: an error no one catches, thrown or refused; a command, and what
+ * it was answered, with the time limit given, alone or once it has said it is
+ * in use, waiting then until it is stopped; or ending the process while
+ * Chrome is open.
+ */
+const USE_CHROME = `
+import { pathToFileURL } from "node:url";
+const { headlessChrome } = await import(pathToFileURL(process.argv[1]).href);
+const [how, within] = process.argv.slice(2);
+const forever = () => new Promise(() => {});
+const later = (does) => setTimeout(does, 20);
+const uses = {
+  throws: async () => { later(() => { throw new Error("thrown, and no one caught it"); }); await forever(); },
+  refuses: async () => { later(() => void Promise.reject(new Error("refused, and no one caught it"))); await forever(); },
+  exits: async (page) => { await page.send("Page.enable"); process.exit(5); },
+  asks: (page) => page.send("Runtime.evaluate", { expression: "1" }).then(() => "answered", (error) => error.message),
+  asksAndWaits: async (page) => {
+    process.stdout.write("in use\\n");
+    process.stdout.write((await uses.asks(page)) + "\\n");
+    await forever();
+  },
+};
+// It ends as the tools do, with nothing left to do, rather than with process.exit, which would not wait for anything still holding it.
+await headlessChrome(uses[how], within ? { answerWithin: Number(within) } : undefined).then(
+  (said) => { process.stdout.write(String(said ?? "") + "\\n"); },
+  (error) => { process.stderr.write(error.message); process.exitCode = 1; },
+);
+`;
 
 /**
  * The tools a person or an agent runs, outside the site: the claims they
@@ -139,6 +300,110 @@ describe("the tools", () => {
     }
   });
 
+  // An error no one caught ends node at once, and a tool piped into `head` meets one as soon as head has read enough.
+  it("close Chrome by asking it, and take its profile away, when they end on an error no one caught", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tools-chrome-"));
+    const chrome = fakeChromeIn(dir);
+    try {
+      for (const [how, error] of [["throws", "thrown, and no one caught it"], ["refuses", "refused, and no one caught it"]] as const) {
+        const run = runningScript(USE_CHROME, [HEADLESS_CHROME, how], chrome.env());
+        const status = await run.ended;
+        expect({ how, status, said: run.heard.complained, ended: chrome.chromeWas().filter(isAnEnd), left: chrome.leftBehind() }).toEqual({ how, status: 1, said: expect.stringContaining(error), ended: ["Browser.close"], left: [] });
+        expect(run.heard.complained).not.toContain("killed");
+      }
+    } finally {
+      chrome.stopAll();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it("close Chrome by asking it when they are stopped, even while it is still starting, and go no further", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tools-chrome-"));
+    const chrome = fakeChromeIn(dir);
+    const used = ["Target.getTargets", "Target.attachToTarget", "Runtime.evaluate"];
+    const runs: { signal: NodeJS.Signals; status: number; when: string; chrome: Record<string, string>; said: string; asked: string[] }[] = [
+      { signal: "SIGTERM", status: 143, when: "while Chrome starts", chrome: { FAKE_CHROME_LATE: "400" }, said: "", asked: ["Browser.close"] },
+      { signal: "SIGHUP", status: 129, when: "while Chrome starts", chrome: { FAKE_CHROME_LATE: "400" }, said: "", asked: ["Browser.close"] },
+      { signal: "SIGINT", status: 130, when: "while a command waits for an answer that comes after", chrome: { FAKE_CHROME_HOLD: "Runtime.evaluate" }, said: "in use\n", asked: [...used, "Browser.close"] },
+      { signal: "SIGINT", status: 130, when: "while a command waits for an answer that never comes", chrome: { FAKE_CHROME_SILENT: "Runtime.evaluate" }, said: "in use\n", asked: [...used, "Browser.close"] },
+    ];
+    try {
+      for (const { signal, status, when, chrome: how, said, asked } of runs) {
+        const run = runningScript(USE_CHROME, [HEADLESS_CHROME, "asksAndWaits"], chrome.env(how));
+        if (said) await until("a command waiting", () => chrome.chromeWas().includes("Runtime.evaluate"));
+        else await until("Chrome started", () => chrome.chromeWas().some((line) => line.startsWith("started")));
+        run.child.kill(signal);
+        const ended = await run.ended;
+        const was = chrome.chromeWas().filter((line) => !line.startsWith("started"));
+        expect({ when, status: ended, said: run.heard.said, asked: was, left: chrome.leftBehind() }).toEqual({ when, status, said, asked, left: [] });
+        expect(run.heard.complained).not.toContain("killed");
+      }
+    } finally {
+      chrome.stopAll();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it("tell Chrome to stop, and take its profile away, when it cannot be asked: its socket out of reach, or the process ended while it is open", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tools-chrome-"));
+    const chrome = fakeChromeIn(dir);
+    try {
+      const unreachable = runningScript(START_CHROME, [HEADLESS_CHROME], chrome.env({ FAKE_CHROME: "unreachable" }));
+      expect({ status: await unreachable.ended, said: unreachable.heard.complained, ended: chrome.chromeWas().filter(isAnEnd), left: chrome.leftBehind() }).toEqual({ status: 1, said: expect.stringContaining("could not be reached"), ended: ["SIGTERM"], left: [] });
+      const exits = runningScript(USE_CHROME, [HEADLESS_CHROME, "exits"], chrome.env());
+      expect({ status: await exits.ended, said: exits.heard.complained, ended: chrome.chromeWas().filter(isAnEnd), left: chrome.leftBehind() }).toEqual({ status: 5, said: expect.stringContaining("told to stop"), ended: ["SIGTERM"], left: [] });
+      expect(unreachable.heard.complained + exits.heard.complained).not.toContain("killed");
+    } finally {
+      chrome.stopAll();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  // A page that never answers, or a promise in it that never settles, would otherwise hold the tool, and Chrome with it, for ever.
+  it("refuse a command Chrome does not answer in time, and close it by asking all the same", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tools-chrome-"));
+    const chrome = fakeChromeIn(dir);
+    try {
+      const run = runningScript(USE_CHROME, [HEADLESS_CHROME, "asks", "300"], chrome.env({ FAKE_CHROME_SILENT: "Runtime.evaluate" }));
+      expect({ status: await run.ended, said: run.heard.said, ended: chrome.chromeWas().filter(isAnEnd), left: chrome.leftBehind() }).toEqual({ status: 0, said: "Runtime.evaluate: Chrome did not answer in 0.3 s\n", ended: ["Browser.close"], left: [] });
+    } finally {
+      chrome.stopAll();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  // Chrome's crash handler has been seen to outlive it by minutes, holding on to the pipe Chrome said things on, and the tool with it.
+  it("end once Chrome has gone, though a helper of Chrome's still holds on to what it said", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tools-chrome-"));
+    const chrome = fakeChromeIn(dir);
+    try {
+      const run = runningScript(USE_CHROME, [HEADLESS_CHROME, "asks"], chrome.env({ FAKE_CHROME_HELPER: "yes" }));
+      const status = await Promise.race([run.ended, new Promise((resolve) => setTimeout(() => resolve("still running 5 s later"), 5_000))]);
+      expect({ status, said: run.heard.said, ended: chrome.chromeWas().filter(isAnEnd), left: chrome.leftBehind() }).toEqual({ status: 0, said: "answered\n", ended: ["Browser.close"], left: [] });
+    } finally {
+      chrome.stopAll();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it("go on, and close Chrome by asking it, when what they say is no longer read", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tools-chrome-"));
+    const chrome = fakeChromeIn(dir);
+    try {
+      const steps = join(dir, "steps.json");
+      writeFileSync(steps, JSON.stringify([{ do: "go", url: "/", ms: 0 }, { do: "wait", ms: 50 }, { do: "eval", js: "1" }, { do: "wait", ms: 50 }, { do: "eval", js: "2" }]));
+      const run = running([join(TOOLS, "look.mjs"), steps], chrome.env());
+      expect(await run.firstLine).toMatch(/^go /);
+      run.child.stdout.destroy();
+      const status = await run.ended;
+      const asked = chrome.chromeWas().filter((line) => line === "Runtime.evaluate" || isAnEnd(line));
+      expect({ status, complained: run.heard.complained, asked, left: chrome.leftBehind() }).toEqual({ status: 0, complained: "", asked: ["Runtime.evaluate", "Runtime.evaluate", "Browser.close"], left: [] });
+    } finally {
+      chrome.stopAll();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
   it("copy the working tree as git add -A would commit it, outside the checkout and with its node_modules, and take the copy away after, leaving the checkout as it was", async () => {
     const dir = mkdtempSync(join(tmpdir(), "tools-copy-"));
     try {
@@ -175,7 +440,7 @@ describe("the tools", () => {
     try {
       const { repo } = repositoryWithWork(dir);
       for (const [how, status] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129], ["exit", 7]] as const) {
-        const { child, firstLine, ended } = running(WAIT_IN_A_COPY, [IN_A_COPY, repo]);
+        const { child, firstLine, ended } = runningScript(WAIT_IN_A_COPY, [IN_A_COPY, repo]);
         const copy = await firstLine;
         expect(existsSync(join(copy, "changed.txt")), `the copy, before ${how}`).toBe(true);
         if (how === "exit") child.stdin.end();

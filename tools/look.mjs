@@ -438,6 +438,11 @@ async function look(page, steps, { everything }) {
   return { failed: false, errors };
 }
 
+// Whoever stops reading, as `| head` does, has read what they wanted: the rest of what is said is let go, and the run does all it was asked.
+for (const stream of [process.stdout, process.stderr])
+  stream.on("error", (error) => {
+    if (error.code !== "EPIPE") throw error;
+  });
 const { steps, options } = stepsOf(process.argv.slice(2));
 try {
   const { failed, errors } = await headlessChrome((page) => look(page, steps, options));

@@ -38,6 +38,11 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const asked = process.argv.slice(2);
 const shots = asked.length ? SHOTS.filter((shot) => asked.includes(shot.name)) : SHOTS;
 mkdirSync(OUT, { recursive: true });
+// Whoever stops reading, as `| head` does, has read what they wanted: the rest of what is said is let go, and every shot is still taken.
+for (const stream of [process.stdout, process.stderr])
+  stream.on("error", (error) => {
+    if (error.code !== "EPIPE") throw error;
+  });
 
 await headlessChrome(async (page) => {
   await page.send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: 900, deviceScaleFactor: 1, mobile: false });

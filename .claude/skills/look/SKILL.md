@@ -58,7 +58,9 @@ broken there may be fine, and what looks fine may be broken.
 
 Chrome is started only by `tools/headlessChrome.mjs`: with
 `--disable-features=MacAppCodeSignClone`, closed by asking it
-(`Browser.close`), killed only if it has not gone ten seconds later, which it
-says. On a Mac, every Chrome that is killed leaves a copy of itself until the
-Mac restarts. So never start Chrome by hand, and never `kill`, `pkill` or
-`killall` it; after a run, `ps` shows no Chrome of yours.
+(`Browser.close`) however the run ends, a Ctrl-C or an error included,
+killed only if it has not gone ten seconds later, which it says. On a Mac,
+every Chrome that is killed leaves a copy of itself until the Mac restarts.
+So never start Chrome by hand, and never `kill`, `pkill` or `killall` it; to
+stop a look, stop look.mjs itself, which closes its Chrome first. After a
+run, `ps` shows no Chrome of yours.

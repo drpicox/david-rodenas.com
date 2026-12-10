@@ -237,10 +237,13 @@ talk to each other.
   that lets a red turn end, the person is told, with what was red.
 - **Chrome is started one way:** by `tools/headlessChrome.mjs`, with
   `--disable-features=MacAppCodeSignClone`, closed by asking it
-  (`Browser.close`), and killed only if it has not gone ten seconds later,
-  which it says. On a Mac, every Chrome that is killed leaves a copy of
-  itself that stays until the Mac restarts. `src/tools.test.ts` holds it of
-  every tool.
+  (`Browser.close`) however the run ends — done, stopped by a signal even
+  while Chrome is starting, or failing on an error no one caught — told to
+  stop with SIGTERM only when it cannot be asked, and killed only if it has
+  not gone ten seconds later, which it says; its profile goes every time.
+  On a Mac, every Chrome that is killed leaves a copy of itself that stays
+  until the Mac restarts. `src/tools.test.ts` holds it of every tool, with a
+  Chrome of its own that answers as Chrome does.
 - **A contract no import states is held by a test.** Two files of different
   boxes that changed together twice with no arrow joining them need a test
   that imports both (`platform/page/browser/pageContract.test.ts` is the
