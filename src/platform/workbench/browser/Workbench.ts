@@ -102,8 +102,14 @@ export class Workbench implements Bench {
     undo: () => this.step("undo"),
     redo: () => this.step("redo"),
     duplicate: () => this.duplicate(),
-    all: () => this.choose(this.work.now.nodes.map((node) => node.id)),
-    "let-go": () => this.choose([]),
+    all: () => {
+      this.choose(this.work.now.nodes.map((node) => node.id));
+      this.render();
+    },
+    "let-go": () => {
+      this.choose([]);
+      this.render();
+    },
   };
 
   constructor(private readonly setting: WorkbenchSetting) {
@@ -256,10 +262,19 @@ export class Workbench implements Bench {
     this.work.edit(next, key);
   }
 
-  /** Told by the blueprint open here that it changed, or that a run of it ended: what is no longer there is no longer chosen, and all of it is drawn again. */
+  /**
+   * Told by the blueprint open here that it changed, or that a run of it
+   * ended: what is no longer there is no longer chosen — a node, or a wire
+   * that Undo, Reset or the text took away, which was still said to be
+   * chosen, and which Delete then said it took away — and all of it is drawn
+   * again.
+   */
   private drawn(): void {
-    const nodes = new Set(this.work.now.nodes.map((node) => node.id));
-    this.selection = new Set([...this.selection].filter((id) => nodes.has(id)));
+    const { nodes, wires } = this.work.now;
+    const ids = new Set(nodes.map((node) => node.id));
+    this.selection = new Set([...this.selection].filter((id) => ids.has(id)));
+    const chosen = this.chosenWire;
+    if (chosen && !wires.some(({ from, to }) => from.node === chosen.from.node && from.pin === chosen.from.pin && to.node === chosen.to.node && to.pin === chosen.to.pin)) this.chosenWire = null;
     this.render();
   }
 
@@ -359,7 +374,7 @@ export class Workbench implements Bench {
     if (!offer) return;
     const feeds = [{ node: id, pin: offer.from }, ...(offer.also ? [offer.also.from] : [])];
     const added = this.work.follow(id, offer, spotFor(this.scene, { after: feeds, into: offer.into }, nodeShapeOf(this.setting.kit.kinds.get(offer.kind))));
-    this.selection = new Set([added]);
+    this.choose([added]);
     this.reveal([added]);
     this.work.tell(workbenchSaid.added(offer.label, feeds.map((feed) => this.titleOf(feed.node))));
   }
@@ -411,9 +426,9 @@ export class Workbench implements Bench {
     this.applyCamera();
   }
 
-  /** The line along the top of the canvas: what a hand is in the middle of, or what was just done or refused, or how to begin. */
+  /** The line along the top of the canvas: what a hand is in the middle of, or what was just done or refused, or what can be done with a wire chosen, or how to begin. */
   private showSigns(): void {
-    this.signs.show({ told: this.work.notice, guide: this.menuSaid ?? (this.chosenWire ? workbenchSaid.wireChosen : null), fingers: this.touching() && !this.full() });
+    this.signs.show({ told: this.work.notice, guide: this.menuSaid, chosen: this.chosenWire ? workbenchSaid.wireChosen : null, fingers: this.touching() && !this.full() });
   }
 
   /** What a node is called on the canvas: its own title, or its kind's. */
@@ -446,7 +461,7 @@ export class Workbench implements Bench {
     // Beside the input it turns, its wire level with it, moved off any node it would stand on.
     const dial = this.work.promote(id, pin, spotFor(this.scene, { before: { node: id, pin }, out: "value" }, nodeShapeOf(kit.kinds.get("dial"))));
     if (dial === null) return;
-    this.selection = new Set([dial]);
+    this.choose([dial]);
     this.reveal([dial, id]);
     this.work.tell(workbenchSaid.dialled(input.label || pin));
   }
@@ -478,7 +493,7 @@ export class Workbench implements Bench {
   private duplicate(): void {
     if (this.selection.size === 0) return;
     const { blueprint, ids } = duplicated(this.work.now, [...this.selection], 30);
-    this.selection = new Set(ids);
+    this.choose(ids);
     this.edit(blueprint);
   }
 
@@ -496,7 +511,7 @@ export class Workbench implements Bench {
   private find(id: string): void {
     const box = this.scene.around([id]);
     if (!box) return;
-    this.selection = new Set([id]);
+    this.choose([id]);
     this.camera.centre({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, this.canvas.getBoundingClientRect());
     this.applyCamera();
     this.render();
@@ -566,7 +581,7 @@ export class Workbench implements Bench {
     if (end && offer.pin) next = withWire(next, end.side === "output" ? { from: { node: end.node, pin: end.pin }, to: { node: id, pin: offer.pin } } : { from: { node: id, pin: offer.pin }, to: { node: end.node, pin: end.pin } });
     const wired = end && offer.pin ? end : undefined;
     const said = workbenchSaid.added(offer.kind.title, wired?.side === "output" ? [this.titleOf(wired.node)] : [], wired?.side === "input" ? this.pinSaid(wired.node, wired.pin, "input") : undefined);
-    this.selection = new Set([id]);
+    this.choose([id]);
     this.edit(next);
     this.reveal([id]);
     this.work.tell(said);
@@ -918,11 +933,10 @@ export class Workbench implements Bench {
     return within("button, a[href], input") ? "control" : "canvas";
   }
 
-  /** These nodes chosen, and nothing else: no other node, and no wire. */
-  private choose(ids: readonly string[]): void {
+  /** These nodes chosen, and nothing else: no other node, and no wire, which Delete would no longer take, and whose words would hide what is said of the nodes. */
+  private choose(ids: Iterable<string>): void {
     this.selection = new Set(ids);
     this.chosenWire = null;
-    this.render();
   }
 
   /** What is under the pointer on the canvas, said beside what was done: what flows along a pin or a wire, or what a node does; nothing, over the menu or empty space. */

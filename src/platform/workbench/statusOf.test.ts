@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { statusOf } from "./statusOf";
 import { workbenchSaid } from "./workbenchSaid";
 
-const NOTHING = { told: "", guide: null, pointed: null, fingers: false };
+const NOTHING = { told: "", guide: null, chosen: null, pointed: null, fingers: false };
 
 describe("what the line along the top of the canvas says", () => {
   it("is how to begin while nothing has been done, said quieter: with a hand, or, under fingers on a canvas in the page, to open it full screen", () => {
@@ -16,9 +16,15 @@ describe("what the line along the top of the canvas says", () => {
     expect(statusOf({ ...NOTHING, told, pointed: workbenchSaid.node("Bars", "a bar for each row") })).toEqual({ said: told, resting: false, pointed: "Bars: a bar for each row" });
   });
 
-  it("is what a hand is in the middle of, a menu open or a wire chosen, over what was done before, which comes back once it is over", () => {
+  it("is what a hand is in the middle of, a menu open, over what was done before, which comes back once it is over", () => {
     const told = workbenchSaid.added("Bars", ["Days of a kind"]);
     expect(statusOf({ ...NOTHING, told, guide: workbenchSaid.choosing }).said).toBe(workbenchSaid.choosing);
     expect(statusOf({ ...NOTHING, told, guide: null }).said).toBe(told);
+  });
+
+  it("is what can be done with a wire chosen while nothing has been done since it was chosen; whatever is done next is said over it", () => {
+    expect(statusOf({ ...NOTHING, chosen: workbenchSaid.wireChosen })).toEqual({ said: workbenchSaid.wireChosen, resting: false, pointed: "" });
+    expect(statusOf({ ...NOTHING, chosen: workbenchSaid.wireChosen, told: workbenchSaid.linkCopied }).said).toBe(workbenchSaid.linkCopied);
+    expect(statusOf({ ...NOTHING, chosen: workbenchSaid.wireChosen, guide: workbenchSaid.choosing }).said).toBe(workbenchSaid.choosing);
   });
 });

@@ -22,7 +22,7 @@ export class SignLineView {
   private readonly said = el("p", { class: "wb-status", "aria-live": "polite" });
   private readonly pointed = el("p", { class: "wb-pointed" });
   readonly element = el("div", { class: "wb-signs" }, this.said, this.pointed);
-  private last: Said = { told: "", guide: null, fingers: false };
+  private last: Said = { told: "", guide: null, chosen: null, fingers: false };
   private pointerSaid: string | null = null;
 
   /** Saying how to begin from the moment it is drawn: never a blank bar over the canvas. */

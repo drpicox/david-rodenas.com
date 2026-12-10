@@ -7,6 +7,7 @@ import type { NodeKind } from "../../blueprint/NodeKind";
 import { NODE } from "../../blueprint/NODE";
 import { nodeShapeOf } from "../../blueprint/nodeShapeOf";
 import { parseBlueprint } from "../../blueprint/parseBlueprint";
+import { workbenchSaid } from "../workbenchSaid";
 import { FilesInBrowser } from "./FilesInBrowser";
 import { Workbench, type WorkbenchSetting } from "./Workbench";
 
@@ -80,6 +81,17 @@ function offerTaken(element: HTMLElement, words: string): void {
   if (!offer) throw new Error(`no offer of ${words}`);
   offer.click();
 }
+/** The wire into an input, chosen as a hand chooses it: pressed. */
+function chooseWire(element: HTMLElement, into: string): void {
+  const hit = [...element.querySelectorAll<SVGElement>(".wb-wire-hit")].find((path) => path.dataset["to"] === into);
+  if (!hit) throw new Error(`no wire into ${into}`);
+  hit.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0 }));
+  hit.dispatchEvent(new Pointer("pointerup", { bubbles: true, button: 0 }));
+}
+/** What the line along the top of the canvas says, on its left. */
+const status = (element: HTMLElement) => element.querySelector(".wb-status")?.textContent;
+/** Whether whatever undoes, or redoes, is there to press. */
+const can = (element: HTMLElement, way: "Undo" | "Redo") => !element.querySelector<HTMLButtonElement>(`.wb-bar button[title^="${way}"]`)?.disabled;
 /** Whether two nodes drawn on the canvas stand one over the other, by their drawn sizes. */
 function overlapping(one: HTMLElement, other: HTMLElement): boolean {
   const box = (view: HTMLElement) => ["left", "top", "width", "height"].map((side) => Number.parseFloat(view.style.getPropertyValue(side)));
@@ -198,22 +210,21 @@ describe("a blueprint worked on in the page", () => {
     const { element } = bench("n = nights @ 0 0\nreadout @ 400 0");
     await settle();
     const canvas = element.querySelector(".wb-canvas")!;
-    const status = () => element.querySelector(".wb-status")?.textContent;
     press(element.querySelector('.wb-node[data-node="n"] .wb-pin[data-side="output"]')!, pinPoint(element, "n", "table", "outputs"));
     const at = nodeShapeOf(aKit.kinds.get("readout")).inputs.get("value")!;
     move(canvas, { clientX: 400 + at.x, clientY: at.y });
     expect(element.querySelector(".wb-pointed")?.textContent, "while the wire is over the pin").toBe("Not here: a table cannot go into value, which takes a number.");
     release(canvas, { clientX: 400 + at.x, clientY: at.y });
     const refused = "Not wired: a table cannot go into value, which takes a number.";
-    expect([status(), element.querySelector(".wb-pointed")?.textContent]).toEqual([refused, ""]);
+    expect([status(element), element.querySelector(".wb-pointed")?.textContent]).toEqual([refused, ""]);
     element.querySelector('.wb-node[data-node="n"] .wb-head')?.dispatchEvent(new Event("pointerover", { bubbles: true }));
-    expect([status(), element.querySelector(".wb-pointed")?.textContent], "the pointer on a node").toEqual([refused, `Nights: ${aKit.kinds.get("nights")?.summary}`]);
+    expect([status(element), element.querySelector(".wb-pointed")?.textContent], "the pointer on a node").toEqual([refused, `Nights: ${aKit.kinds.get("nights")?.summary}`]);
     canvas.dispatchEvent(new Event("pointerleave"));
     await settle();
-    expect([status(), element.querySelector(".wb-pointed")?.textContent], "the pointer gone, and a run ended").toEqual([refused, ""]);
+    expect([status(element), element.querySelector(".wb-pointed")?.textContent], "the pointer gone, and a run ended").toEqual([refused, ""]);
     press(canvas, { clientX: 300, clientY: 300 });
     release(canvas, { clientX: 300, clientY: 300 });
-    expect(element.querySelector(".wb-status")?.classList.contains("resting"), "the next press").toBe(true);
+    expect([status(element), element.querySelector(".wb-status")?.classList.contains("resting")], "the next press: how to begin, with a hand, said quieter").toEqual([workbenchSaid.begin.hand, true]);
   });
 
   it("says, of a pin under the pointer, what it is and what dragging it does, and, once the blueprint has run, what flows along it", async () => {
@@ -538,16 +549,61 @@ describe("a blueprint worked on in the page", () => {
   });
 });
 
+describe("a wire chosen", () => {
+  it("says what Delete does with it, while nothing else has been done since it was chosen", () => {
+    const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
+    chooseWire(element, "bars\u0000table");
+    expect(status(element)).toBe(workbenchSaid.wireChosen);
+    key(element.querySelector(".wb-canvas")!, "Delete");
+    expect([element.querySelectorAll(".wb-wire").length, status(element)]).toEqual([0, "The wire into table of Bars taken away. Undo brings it back."]);
+  });
+
+  it("is let go of once Undo has taken it away, though another wire comes out of the same output into an input of the same name: the line says what Undo did, and Delete then takes nothing, Redo still bringing the wire back", () => {
+    const { element } = bench("n = nights @ 0 0\nbars @ 400 0\nalso = bars table: n @ 400 300");
+    const canvas = element.querySelector(".wb-canvas")!;
+    press(element.querySelector('.wb-node[data-node="n"] .wb-pin[data-side="output"]')!, pinPoint(element, "n", "table", "outputs"));
+    release(canvas, pinPoint(element, "bars", "table", "inputs"));
+    chooseWire(element, "bars\u0000table");
+    key(canvas, "z", { ctrlKey: true });
+    expect([element.querySelectorAll(".wb-wire").length, element.querySelector(".wb-wire.chosen"), status(element)]).toEqual([1, null, workbenchSaid.undone]);
+    key(canvas, "Delete");
+    expect([status(element), can(element, "Undo"), can(element, "Redo")], "Delete did nothing").toEqual([workbenchSaid.undone, false, true]);
+    key(canvas, "z", { ctrlKey: true, shiftKey: true });
+    expect(element.querySelectorAll(".wb-wire").length).toBe(2);
+  });
+
+  it("is let go of once a node is chosen in its place: an input put on the board, or a node added from the menu, says so, and Delete takes that node away", async () => {
+    const { element } = bench("n = nights @ 400 0\nbars table: n @ 800 0");
+    await settle();
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    chooseWire(element, "bars\u0000table");
+    (element.querySelector('.wb-node[data-node="n"] .wb-promote') as HTMLButtonElement).click();
+    expect([status(element), element.querySelector(".wb-wire.chosen")], "a dial put on the board").toEqual([workbenchSaid.dialled("from"), null]);
+    chooseWire(element, "bars\u0000table");
+    canvas.focus();
+    key(canvas, " ");
+    const search = element.querySelector<HTMLInputElement>(".wb-menu input")!;
+    search.value = "trend";
+    search.dispatchEvent(new Event("input"));
+    key(search, "Enter");
+    expect([status(element), element.querySelector(".wb-wire.chosen")], "a node added from the menu").toEqual(["Trend added.", null]);
+    key(canvas, "Delete");
+    const into = [...element.querySelectorAll(".wb-wire-hit")].map((hit) => hit.getAttribute("data-to"));
+    expect([element.querySelector('.wb-node[data-node="trend"]'), into.includes("bars\u0000table")]).toEqual([null, true]);
+  });
+
+  it("gives way to whatever is done while it is chosen: a link copied says so", async () => {
+    const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
+    chooseWire(element, "bars\u0000table");
+    (element.querySelector('button[title^="Copy a link"]') as HTMLButtonElement).click();
+    await settle();
+    expect([status(element), element.querySelector(".wb-wire.chosen")]).toEqual([workbenchSaid.linkCopied, expect.anything()]);
+  });
+});
+
 describe("what a hand held in one blueprint, once another is opened or written by an agent", () => {
   const ONE = anExample('place = dial "Station" value: X4 @ 0 0\nn = nights place: place @ 300 0\nbars "Nights a year" table: n @ 700 0', "One");
   const TWO = anExample('place = dial "Station" value: X4 @ 0 0\nn = nights place: place @ 300 0', "Two");
-  /** The wire into an input, chosen as a hand chooses it: pressed. */
-  const chooseWire = (element: HTMLElement, into: string) => {
-    const hit = [...element.querySelectorAll<SVGElement>(".wb-wire-hit")].find((path) => path.dataset["to"] === into);
-    if (!hit) throw new Error(`no wire into ${into}`);
-    hit.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0 }));
-    hit.dispatchEvent(new Pointer("pointerup", { bubbles: true, button: 0 }));
-  };
 
   it("lets go of a wire chosen in the last one: Delete takes nothing from the one opened next", () => {
     const { workbench, element } = bench([ONE, TWO]);
