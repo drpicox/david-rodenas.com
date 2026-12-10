@@ -71,7 +71,7 @@
  * what is under the pointer. One line each, whole in a title where it has no
  * room, so that pointing at things never changes the canvas's size; and held
  * at the top of the window while any of the canvas is on screen, where it is
- * read as a hand works further down.
+ * read as a hand works further down. What does not fit is cut at its edge.
  */
 .app .wb-signs {
   position: sticky;
@@ -80,6 +80,7 @@
   gap: 1.2em;
   height: 1.9rem;
   padding: 0 0.7em;
+  overflow: hidden;
   border: 1px solid var(--rule);
   border-bottom: none;
   border-radius: 6px 6px 0 0;
@@ -102,6 +103,12 @@
   color: var(--ink);
 }
 
+/* What happened, or was refused, gives way last: the pointer's words beside it are cut first, to nothing if they must be, and come back as the pointer moves on, where a reason cut short is not given at all. */
+.app .wb-status:not(.resting) {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
 /* Only how to begin: said quieter than something that happened. */
 .app .wb-status.resting {
   color: var(--dim);
@@ -112,6 +119,22 @@
   max-width: 55%;
   color: var(--dim);
   text-align: right;
+}
+
+/* Under fingers there is no title to read the rest of a sentence in, and a phone's line holds little of one: the line holds two, as tall whatever is said. */
+@media (pointer: coarse) {
+  .app .wb-signs {
+    align-items: center;
+    height: 2.7rem;
+    line-height: 1.35;
+  }
+
+  .app .wb-status {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
 }
 
 /* In the page, the board comes first, its pictures side by side where they fit: a reader reads the answer, then how it is wired, on a canvas as wide as the page allows. */
@@ -685,14 +708,16 @@
  * What could come after the chosen node, a click away: a row under the
  * canvas, where it covers nothing on it, and one line, which scrolls
  * sideways where there are more offers than it holds, so the canvas keeps
- * its size whatever is chosen.
+ * its size whatever is chosen. As tall whatever it holds, with room under
+ * the offers for the thin bar some systems draw to scroll it by, which takes
+ * from the row, not from the canvas.
  */
 .app .wb-next {
   display: flex;
   align-items: center;
   gap: 0.4em;
-  min-height: 2.3rem;
-  padding: 0.25rem 0.6em;
+  height: 2.3rem;
+  padding: 0 0.6em;
   overflow-x: auto;
   overflow-y: hidden;
   border: 1px solid var(--rule);

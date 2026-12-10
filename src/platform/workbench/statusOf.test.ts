@@ -10,6 +10,11 @@ describe("what the line along the top of the canvas says", () => {
     expect(statusOf({ ...NOTHING, fingers: true }).said).toBe(workbenchSaid.begin.fingers);
   });
 
+  it("is, under fingers on a canvas in the page, how to open it full screen first, whatever else there is to say after it: a finger there scrolls the page, and never presses away what was said", () => {
+    expect(statusOf({ ...NOTHING, fingers: true, told: workbenchSaid.opened("Nights") })).toEqual({ said: `${workbenchSaid.begin.fingers} ${workbenchSaid.opened("Nights")}`, resting: false, pointed: "" });
+    expect(statusOf({ ...NOTHING, fingers: true, guide: workbenchSaid.choosing }).said, "a menu open, with the one way to put it away").toBe(workbenchSaid.choosing);
+  });
+
   it("is what was just done, or refused, instead; what is under the pointer is said apart, beside it, and never takes its place", () => {
     const told = workbenchSaid.notWired("a table cannot go into value, which takes a number");
     expect(statusOf({ ...NOTHING, told })).toEqual({ said: told, resting: false, pointed: "" });
