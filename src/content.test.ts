@@ -8,12 +8,12 @@ import { examplesOf } from "./platform/blueprint/examplesOf";
 import { parseBlueprint } from "./platform/blueprint/parseBlueprint";
 import { printBlueprint } from "./platform/blueprint/printBlueprint";
 import { tidyBlueprint } from "./platform/blueprint/tidyBlueprint";
-import { appsOf } from "./platform/browser/appsOf";
 import { Site } from "./platform/content/Site";
 import { unescapeHtml } from "./platform/markdown/unescapeHtml";
 import { renderMain } from "./platform/page/renderMain";
 import { blueprintKitOf } from "./platform/plugin/blueprintKitOf";
 import { stillsOf } from "./platform/plugin/stillsOf";
+import { pageAppsOf } from "./platform/workbench/browser/pageAppsOf";
 
 const CONTENT = new URL("../content", import.meta.url).pathname;
 const DECISIONS = new URL("../DECISIONS.md", import.meta.url).pathname;
@@ -94,8 +94,8 @@ describe("the content, in the HTML", () => {
   const PUBLIC = new URL("../public", import.meta.url).pathname;
   const read = (path: string) => readFileSync(join(PUBLIC, path), "utf8");
   const stills = stillsOf(allFeatures);
-  /** The programs the browser runs in a page's places, as main.ts gathers them: the features', and the blueprint's workbench, which main.ts mounts itself, being the one place that knows every feature's nodes. */
-  const programs = new Set([...Object.keys(appsOf(allFeatures)), "blueprint"]);
+  /** The programs the browser runs in a page's places, put together as main.ts puts them: the features', and the blueprint's workbench. */
+  const programs = new Set(Object.keys(pageAppsOf(allFeatures, () => false)));
   const places = site.pages.flatMap((page) =>
     [...renderMain(site, page).matchAll(PLACE)].map(([, name = "", dials, source]) => ({ route: page.route, name, dials: dials ? dials.split(" ") : [], source: source === undefined ? undefined : unescapeHtml(source) })),
   );
