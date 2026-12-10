@@ -28,9 +28,33 @@ describe("the blueprint as text, in a panel", () => {
     expect((host.querySelector("textarea") as HTMLTextAreaElement).value).toBe("n = nights");
     typed("n = nights\nbars tabel: n");
     expect(host.querySelector(".wb-problems")?.textContent).toBe("line 2: bars takes no tabel");
+    typed("n = nights\nbars table: n");
     button("Apply").click();
-    expect([applied, kept]).toEqual([["n = nights\nbars tabel: n"], [null]]);
+    expect([applied, kept]).toEqual([["n = nights\nbars table: n"], [null]]);
     expect(host.querySelector(".wb-text")).toBeNull();
+    host.remove();
+  });
+
+  it("applies nothing while a line cannot be read: it stays open, says so where Apply is, over why, and leaves the keyboard at the end of the line, for a line dropped unseen is a line lost; typed into again, it no longer says so", () => {
+    const { host, applied, kept, area, typed, button, note } = opened("n = nights", { typed: "n = nights\nm = nights", over: "n = nights" });
+    const said = () => [...host.querySelectorAll(".wb-problems li")].map((each) => each.textContent);
+    typed('n = nights\nreadout "Oops\nbars table: n');
+    button("Apply").click();
+    expect([applied, kept, host.querySelector(".wb-text") !== null, note()?.textContent]).toEqual([[], [], true, workbenchSaid.draft(false)]);
+    expect(said()).toEqual([workbenchSaid.notApplied(2), "line 2: a quote is not closed"]);
+    expect([document.activeElement, area.selectionStart, area.selectionEnd]).toEqual([area, 24, 24]);
+    typed('n = nights\nreadout "Oops"\nbars table: n');
+    expect(said()).toEqual([]);
+    button("Apply").click();
+    expect(applied).toEqual(['n = nights\nreadout "Oops"\nbars table: n']);
+    host.remove();
+  });
+
+  it("names, where several lines cannot be read, the first of them, whatever is wrong with each", () => {
+    const { host, typed, button } = opened("n = nights");
+    typed('n = nights\nbars tabel: n\nreadout "Oops');
+    button("Apply").click();
+    expect(host.querySelector(".wb-problems li")?.textContent).toBe(workbenchSaid.notApplied(2));
     host.remove();
   });
 

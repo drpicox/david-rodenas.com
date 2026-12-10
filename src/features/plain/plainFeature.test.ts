@@ -27,6 +27,7 @@ const isOn = (flag: string) => flag === "plain";
 const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   opened: [["Nights"]],
   draft: [[true], [false]],
+  notApplied: [[3]],
   added: [["Bar chart", ["Nights"]], ["Setting", [], "place of Nights"], ["Nights", []]],
   dialled: [["place"]],
   wired: [["table of Nights", "table of Bar chart"]],

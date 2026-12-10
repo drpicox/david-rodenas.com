@@ -240,6 +240,26 @@ describe("what the page counts on of a bench, whichever it is", () => {
     });
 
   for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} applies nothing of the text while a line of it cannot be read, and keeps it open with what was typed, saying which line; mended, it is applied whole`, () => {
+      const { bench } = onAPage(make);
+      const area = () => bench.element.querySelector<HTMLTextAreaElement>(".wb-text textarea");
+      const apply = () => [...bench.element.querySelectorAll<HTMLButtonElement>(".wb-text button")].find((button) => button.textContent === "Apply")!.click();
+      const nodes = () => bench.element.querySelectorAll(".wb-node, .lc-module").length;
+      const before = nodes();
+      bench.element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]')!.click();
+      const text = area()!.value;
+      area()!.value = `${text}\nmore = nights\nreadout "Oops`;
+      area()!.dispatchEvent(new Event("input"));
+      apply();
+      expect([nodes(), area()?.value, bench.element.querySelector(".wb-problems li")?.textContent]).toEqual([before, `${text}\nmore = nights\nreadout "Oops`, workbenchSaid.notApplied(text.split("\n").length + 2)]);
+      area()!.value = `${text}\nmore = nights`;
+      area()!.dispatchEvent(new Event("input"));
+      apply();
+      expect([nodes(), area()]).toEqual([before + 1, null]);
+      bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
     it(`${name} opens one panel at a time over it — the examples, the text, the help — each put away by Escape in it, by its ✕, or by its button pressed again`, () => {
       const { bench } = onAPage(make, [NIGHTS, { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" }]);
       const panels = () => [...bench.element.querySelectorAll("[role=dialog]")].map((panel) => panel.getAttribute("aria-label"));

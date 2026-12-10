@@ -34,7 +34,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     [`Alt and a click on ${pin.a}`, `lets go of its ${wire.many}; so does dragging ${wire.a} off its ${input.one} into empty space.`],
     ["◉ beside a value", `puts it ${board.on} as ${dial.a}; ▶ on ${dial.a} plays it.`],
     ["Double-click a title", `to rename the ${node.one}; a picture's title ${board.on} finds its ${node.one}.`],
-    ["Text", "shows the blueprint as text, to read, to copy or to write by hand: what is typed there is kept, not applied, when it is put away by Escape or Close, until Apply writes it or Throw away lets it go."],
+    ["Text", "shows the blueprint as text, to read, to copy or to write by hand: what is typed there is kept, not applied, when it is put away by Escape or Close, until Apply writes it or Throw away lets it go. Apply writes nothing while a line cannot be read, and says which."],
     ["The line along the top", "says what was just done, or why it could not be, until the next thing is; and, on its right, what is under the pointer."],
     ["Full screen", "gives it the whole window to work in, as Work on it does under fingers; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
     ["Escape", `lets go of one thing at a time: a menu or a panel, then a drag, then the keyboard in ${node.a}'s field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first.`],
@@ -60,6 +60,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     /** Over the text opened again with what was typed into it before, and whether the blueprint changed since. */
     draft: (since: boolean) =>
       since ? "What you typed before, not applied yet. The blueprint has changed since: Apply writes this over it, and Throw away shows it as it is now." : "What you typed before, not applied yet: Apply writes it, and Throw away shows the blueprint as it is.",
+    /** Under the text, Apply pressed while a line of it cannot be read: the first such line, said over why. */
+    notApplied: (line: number) => `Not applied: line ${line} cannot be read. Mend it, or take it out, then Apply.`,
     /** Of one opened again on the same visit to the page, with what was done to it still to be taken back. */
     resumed: "As you left it: Undo still takes back what you did to it, and Reset goes back to the page's own.",
     fromALink: "Opened as a link carried it. Reset goes back to the page's own.",

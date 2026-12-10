@@ -23,8 +23,10 @@ export interface TextHands {
 /**
  * The blueprint as text, to read, to copy, or to write by hand: one node a
  * line, `name = kind input: value`, a value that names a node being a wire
- * from it. What cannot be read is said by its line as it is typed; applying
- * keeps every line that can be. Close, or Escape pressed anywhere in it,
+ * from it. What cannot be read is said by its line as it is typed, and Apply
+ * writes nothing while a line cannot be: it says which, the first, and leaves
+ * the keyboard at its end, for a line the blueprint left out unseen would be
+ * a line lost, and what was typed with it. Close, or Escape pressed anywhere in it,
  * closes it applying nothing, as every panel over a bench closes — but what
  * was typed is kept, and shown again in its place the next time, said to be
  * not applied yet, for a panel put away by Escape is not words thrown away:
@@ -53,10 +55,13 @@ export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHa
     el("div", { class: "wb-text-buttons" }, apply, copy, away, cancel),
   );
   const typed = () => area.value !== shown.text;
-  const check = () => {
+  /** What cannot be read, by line, under the text, where Apply is: first, where Apply was just refused, that it was, and for which line. */
+  const check = (refused?: number) => {
     const read = parseBlueprint(area.value, shown.kit);
-    problems.replaceChildren(...read.problems.map((problem) => el("li", {}, `line ${problem.line}: ${problem.message}`)));
+    const said = read.problems.map((problem) => el("li", {}, `line ${problem.line}: ${problem.message}`));
+    problems.replaceChildren(...(refused === undefined ? [] : [el("li", {}, phrases.notApplied(refused))]), ...said);
     away.disabled = !typed();
+    return read.problems.map((problem) => problem.line);
   };
   const back = keyboardBack(host.ownerDocument);
   let open = true;
@@ -68,7 +73,7 @@ export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHa
     hands.kept(keep && typed() ? { typed: area.value, over } : null);
     closed();
   };
-  area.addEventListener("input", check);
+  area.addEventListener("input", () => check());
   // What is typed is the text's: the bench under it has keys of its own.
   area.addEventListener("keydown", (event) => {
     event.stopPropagation();
@@ -81,8 +86,17 @@ export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHa
     close();
   });
   apply.addEventListener("click", () => {
-    close(false);
-    hands.applied(area.value);
+    const unread = check();
+    if (unread.length === 0) {
+      close(false);
+      return hands.applied(area.value);
+    }
+    // Refused, said where Apply is, and the keyboard left at the end of the first line that cannot be read.
+    const line = Math.min(...unread);
+    check(line);
+    const end = area.value.split("\n").slice(0, line).join("\n").length;
+    area.focus();
+    area.setSelectionRange(end, end);
   });
   away.addEventListener("click", () => {
     area.value = shown.text;
