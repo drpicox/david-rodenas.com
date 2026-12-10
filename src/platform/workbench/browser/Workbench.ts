@@ -762,8 +762,8 @@ export class Workbench implements Bench {
     // Beside the list, what a kind does has room to be said whole; on a narrow canvas, it is said under it.
     const side = box.width >= MENU.side + 16;
     let taken = false;
-    // Asked for by ＋ Node, or the space bar, with one node chosen: what is taken is put in after it, as what comes next is.
-    const [after] = at === null && !dragged && this.selection.size === 1 ? [...this.selection] : [];
+    // Asked for by ＋ Node, or the space bar, with one node chosen that something can come after: what is taken is put in after it, as what comes next is.
+    const [after] = at === null && !dragged && this.selection.size === 1 ? [...this.selection].filter((id) => this.work.followable(id)) : [];
     this.menuSaid = dragged ? this.phrases.choosingNext : after ? this.phrases.choosingAfter(this.scene.title(after)) : this.phrases.choosing;
     this.showSigns();
     this.closeMenu = openKindMenu(

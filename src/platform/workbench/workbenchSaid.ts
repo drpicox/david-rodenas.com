@@ -34,7 +34,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       "How is this worked out?",
       `under a picture ${board.on} chooses the ${node.one} that works it out, and lights what it stands on ${canvas.on}; the rest stands back until another ${node.one} is chosen.`,
     ],
-    ["Double-click, or the space bar,", `to add any ${node.one}, which the space bar and ${add} put in after the one chosen, as what comes next is: type what it is called, or what it does in your own words — filter, chart, average.`],
+    ["Double-click, or the space bar,", `to add any ${node.one}, which the space bar and ${add} put in after the one chosen, as what comes next is, unless that is a picture or ${dial.asNode ?? dial.a}: type what it is called, or what it does in your own words — filter, chart, average.`],
     [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; Ctrl and the wheel zoom; F fits it all; on the whole window, as much of it as can be read, from where its data comes in, or around what is chosen.`],
     ["Shift and drag", "chooses several; Delete takes them away, Ctrl+D copies them, Ctrl+Z undoes."],
     ["Undo, or Ctrl+Z,", "takes back the last thing done, Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste; Redo, or Ctrl+Shift+Z, does it again."],

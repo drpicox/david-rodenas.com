@@ -64,7 +64,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["Next", "offers what could come after the module chosen: a press puts it in after it, wired and written. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the flow: whatever read the module reads it, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, is fed beside it."],
   ["Dial", "beside a value puts it on the board; a dial is turned there, or where it is chosen."],
   ["A module ringed in dashes", "changes no answer: what it gives goes to no picture on the board, so nothing done to it changes one until a conduit takes it on the way to one."],
-  ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives; Remove, or Delete, takes the one chosen away; Undo, or Ctrl+Z, brings it back."],
+  ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives, unless that is a picture or a dial; Remove, or Delete, takes the one chosen away; Undo, or Ctrl+Z, brings it back."],
   ["Undo, or Ctrl+Z,", "takes back the last thing done, Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste; Redo, or Ctrl+Shift+Z, does it again."],
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
   ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
@@ -598,14 +598,14 @@ export class LcarsConsole implements Bench {
    * The menu of kinds, those on trial among them only while their flag is
    * on — and, for a conduit let go where nothing stands, only those it could
    * feed. The one chosen is added, fed by the conduit if there is one, or put
-   * in after the module chosen, where it takes something that module gives,
-   * as Next puts what it offers; and chosen: where it stands is the
-   * schematic's to say.
+   * in after the module chosen, where something can come after it and it
+   * takes something that module gives, as Next puts what it offers; and
+   * chosen: where it stands is the schematic's to say.
    */
   private offer(fed?: { readonly node: string; readonly pin: string; readonly type: string }): void {
     const { kit } = this.setting;
     const box = this.body.getBoundingClientRect();
-    const after = fed ? null : this.chosen;
+    const after = !fed && this.chosen !== null && this.work.followable(this.chosen) ? this.chosen : null;
     this.say(
       fed
         ? "Choose what it feeds, typing to narrow it; Escape lets the conduit go."

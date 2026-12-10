@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "./aKit";
 import type { Blueprint, PlacedNode } from "./Blueprint";
+import { kitOf } from "./kitOf";
+import type { NodeKind } from "./NodeKind";
 import { withStepAfter } from "./withStepAfter";
 
 /** Nights, read by a picture and by a trend, whose figure is on the board: a table that two things read, as A year a row is in One season. */
@@ -53,12 +55,35 @@ describe("a step put in after an output", () => {
     expect(withStepAfter(READ_TWICE, aKit, TABLE, step("join"))?.blueprint.wires.at(-1)).toEqual({ from: TABLE, to: { node: "join", pin: "left" } });
   });
 
+  /**
+   * What the review of the step that goes into the chain found with a dial
+   * chosen: ＋ Node wired its value into the first input of whatever was
+   * taken that takes a dial's value, wherever it came — the column a filter
+   * keeps, the order of a sort, the place a source reads — and a number into
+   * how many of the most a table keeps.
+   */
+  it("is wired, where no input is asked for, into its first input alone, where that takes what the output gives: the table a step works on, the number a figure shows; never into one further down, which the output would set by chance", () => {
+    const perTen = { node: "trend", pin: "per-ten" };
+    expect(withStepAfter(READ_TWICE, aKit, perTen, { ...step("readout"), id: "figure" })?.blueprint.wires.at(-1), "a figure of the number").toEqual({ from: perTen, to: { node: "figure", pin: "value" } });
+    expect(withStepAfter(READ_TWICE, aKit, perTen, step("top")), "how many of the most").toBeNull();
+    expect(withStepAfter(READ_TWICE, aKit, perTen, step("histogram")), "how many bins").toBeNull();
+  });
+
+  it("follows no dial, which a hand wires into the input it is to turn: nothing is put after it", () => {
+    const dialled: Blueprint = { ...READ_TWICE, nodes: [...READ_TWICE.nodes, { id: "station", kind: "dial", x: 0, y: 0, values: { value: "X4" } }] };
+    const value = { node: "station", pin: "value" };
+    expect(withStepAfter(dialled, aKit, value, step("keep")), "a filter, whose column it would set").toBeNull();
+    expect(withStepAfter(dialled, aKit, value, { ...step("readout"), id: "figure" }), "a figure of it").toBeNull();
+    expect(withStepAfter(dialled, aKit, value, step("nights")), "a source, whose first input it would set").toBeNull();
+  });
+
   it("puts nothing in where none of its inputs takes what the output gives, or is wired at all, or the output is not there", () => {
     expect(withStepAfter(READ_TWICE, aKit, TABLE, step("readout")), "a number, after a table").toBeNull();
     expect(withStepAfter(READ_TWICE, aKit, { node: "trend", pin: "per-ten" }, step("keep")), "a filter, after a number").toBeNull();
-    expect(withStepAfter(READ_TWICE, aKit, TABLE, step("dial")), "a dial, which is turned by hand").toBeNull();
-    const worded: Blueprint = { ...READ_TWICE, nodes: [...READ_TWICE.nodes, { id: "said", kind: "dial", x: 0, y: 0, values: { value: "a remark" } }] };
-    expect(withStepAfter(worded, aKit, { node: "said", pin: "value" }, step("note")), "a note, a remark, after words").toBeNull();
+    expect(withStepAfter(READ_TWICE, aKit, { node: "trend", pin: "per-ten" }, step("dial"), "value"), "a dial, which is turned by hand, though its value is asked for").toBeNull();
+    const words: NodeKind = { name: "words", title: "Words", role: "source", shelf: "Test", summary: "some words, as the rocket gives where it goes", inputs: [], outputs: [{ name: "text", label: "text", type: "text" }], run: () => ({ outputs: { text: "Proxima" } }) };
+    const worded: Blueprint = { nodes: [{ id: "said", kind: "words", x: 0, y: 0, values: {} }], wires: [] };
+    expect(withStepAfter(worded, kitOf([...aKit.kinds.values(), words], [...aKit.types.values()]), { node: "said", pin: "text" }, step("note")), "a note, a remark, after words").toBeNull();
     expect(withStepAfter(READ_TWICE, aKit, { node: "gone", pin: "table" }, step("keep")), "after nothing").toBeNull();
     expect(withStepAfter(READ_TWICE, aKit, TABLE, step("no-such-kind")), "of no kind there is").toBeNull();
   });

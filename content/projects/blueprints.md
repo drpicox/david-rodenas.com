@@ -48,7 +48,10 @@ picture.
   fingers, tap **＋ Node**. Type what it is called, or what it does in your
   own words: filter finds Keep rows, chart the pictures, average Group. With
   a node chosen, the space bar and ＋ Node put what you choose in after it,
-  as what comes next is, where it takes what that node gives.
+  as what comes next is, where what it takes first is what that node
+  gives: a filter after a table, a figure after a number. After a picture,
+  which gives nothing, or a dial, which you wire by hand into what it is to
+  turn, what you choose stands on its own.
 - **Drag a node by its title** to move it, and the canvas to move about;
   **Ctrl and the wheel** zoom. Shift and a drag choose several; Delete takes
   them away, and Ctrl+Z brings them back.

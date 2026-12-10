@@ -561,6 +561,31 @@ describe("a blueprint open at a bench", () => {
     });
 
     /**
+     * What the review of the step that goes into the chain found with a dial
+     * chosen: the menu of ＋ Node said it chose what came after the dial, and
+     * the dial's value went into the column of the filter taken.
+     */
+    it("says whether anything can be put after a node, as ＋ Node puts what is taken with it chosen: after one that gives something, but not after a picture, which gives nothing, nor a dial, which a hand wires into what it turns", async () => {
+      const { open } = await ran(`${READ_TWICE}\nplace = dial value: X4\nnote text: "a remark"`);
+      const puttable = (id: string) =>
+        [...aKit.kinds.keys()].some((kind) => {
+          const put = open.putAfter(id, kind);
+          if (put) open.undo();
+          return put !== null;
+        });
+      expect(["n", "trend", "bars", "readout", "place", "note", "gone"].map((id) => [id, open.followable(id)])).toEqual([
+        ["n", true],
+        ["trend", true],
+        ["bars", false],
+        ["readout", false],
+        ["place", false],
+        ["note", false],
+        ["gone", false],
+      ]);
+      expect(open.now.nodes.map((node) => [node.id, open.followable(node.id)]), "as ＋ Node finds it").toEqual(open.now.nodes.map((node) => [node.id, puttable(node.id)]));
+    });
+
+    /**
      * What the review of the step that goes into the chain found on a slow
      * line: the station turned, and a filter put in before its file came was
      * set beside, where a moment later it would have gone into the chain.

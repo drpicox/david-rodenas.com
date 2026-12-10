@@ -377,7 +377,10 @@ measured whole, and some of each key that holds more than one value, the
 season speaking for the months, every row at first, so that nothing changes
 until a value is chosen — since that is what a reader looks for first; and
 it takes none of the eight places of what else is offered. What is taken
-there, or from the menu with one node chosen, is put in after that node
+there, or from the menu with one node chosen that something can come after
+(`OpenBlueprint.followable`: not a picture, which gives nothing, nor a dial,
+which a hand wires into what it turns), is put in after that node, wired
+into its first input, where that takes what the node gives
 (`OpenBlueprint.follow`, `putAfter`), at either bench, as one step: into the
 chain (`withStepAfter`), whatever read the node reading it, where it changes
 nothing yet — run once on its own, on what the node last gave, it gives that

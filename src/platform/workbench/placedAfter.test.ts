@@ -38,6 +38,14 @@ describe("where a step put in stands", () => {
     expect(placed.wires).toBe(PUT_IN.wires);
   });
 
+  it("moves, with what read it, whatever stands right against what it follows, as a hand may leave it, so that nothing is left under the step", () => {
+    const right = nodeShapeOf(aKit.kinds.get("nights")).width;
+    const against: Blueprint = { ...PUT_IN, nodes: PUT_IN.nodes.map((node) => (node.id === "bars" ? { ...node, x: right } : node)) };
+    const placed = placedAfter(against, aKit, { id: "keep", feeds: [TABLE], into: "table", readers: ["bars", "trend"] });
+    const { keep, bars } = standing(placed);
+    expect(bars?.[0], "a column to the right of the step").toBe((keep?.[0] ?? 0) + COLUMN);
+  });
+
   it("moves nothing where what read it stands far enough to the right already", () => {
     const far: Blueprint = { ...PUT_IN, nodes: PUT_IN.nodes.map((node) => (node.x >= COLUMN ? { ...node, x: node.x + COLUMN } : node)) };
     const placed = placedAfter(far, aKit, { id: "keep", feeds: [TABLE], into: "table", readers: ["bars", "trend"] });

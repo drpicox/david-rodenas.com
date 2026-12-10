@@ -809,11 +809,46 @@ describe("a blueprint worked on in the page", () => {
     it("stands on its own where it takes nothing the node chosen gives, as ＋ Node adds it with nothing chosen", async () => {
       const { element, kept } = bench(READ_TWICE);
       await settle();
-      chooseNode(element, "bars");
+      chooseNode(element, "trend");
       (element.querySelector(".wb-add") as HTMLButtonElement).click();
-      expect(status(element)).toBe("Choose what comes after Bars, typing to narrow it; Escape closes the menu.");
+      expect(status(element)).toBe("Choose what comes after Trend, typing to narrow it; Escape closes the menu.");
       (element.querySelector('.wb-menu [data-kind="keep"]') as HTMLElement).click();
       expect([readFrom(kept.at(-1)), status(element)]).toEqual([["bars ← n", "trend ← n"], "Keep rows added."]);
+      expect(kept.at(-1)).toMatch(/^keep @/m);
+    });
+
+    /**
+     * What the review of the step that goes into the chain found with a dial
+     * chosen: the menu said it chose what came after the dial, and its value
+     * went into the column of the filter taken, which then kept no row.
+     */
+    it("is asked for after no node that nothing comes after, a picture, which gives nothing, or a dial, which a hand wires into what it turns, nor after several: the menu says what it says with nothing chosen, and what is taken stands on its own", async () => {
+      for (const chosen of [["bars"], ["place"], ["n", "bars"]]) {
+        const { element, kept } = bench(`place = dial "Station" value: X4 @ -400 0\n${READ_TWICE.replace("n = nights", "n = nights place: place")}`);
+        await settle();
+        chooseNode(element, chosen[0]!);
+        for (const more of chosen.slice(1)) {
+          const view = element.querySelector<HTMLElement>(`.wb-node[data-node="${more}"]`)!;
+          const at = { clientX: Number.parseFloat(view.style.left) + 20, clientY: Number.parseFloat(view.style.top) + 10 };
+          press(view.querySelector(".wb-head")!, at, { shiftKey: true });
+          release(element.querySelector(".wb-canvas")!, at);
+        }
+        expect(element.querySelectorAll(".wb-node.selected").length, `${chosen}`).toBe(chosen.length);
+        (element.querySelector(".wb-add") as HTMLButtonElement).click();
+        expect(status(element), `${chosen}`).toBe("Choose a node, typing to narrow it; Escape closes the menu.");
+        (element.querySelector('.wb-menu [data-kind="keep"]') as HTMLElement).click();
+        expect([status(element), kept.at(-1)?.match(/^keep\b.*$/m)?.[0]], `${chosen}`).toEqual(["Keep rows added.", expect.stringMatching(/^keep @ /)]);
+      }
+    });
+
+    it("stands where it was asked for, on its own, asked for there with a right click, whatever node is chosen", async () => {
+      const { element, kept } = bench(READ_TWICE);
+      await settle();
+      chooseNode(element, "n");
+      element.querySelector(".wb-canvas")?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 100, clientY: 600 }));
+      expect(status(element)).toBe("Choose a node, typing to narrow it; Escape closes the menu.");
+      (element.querySelector('.wb-menu [data-kind="keep"]') as HTMLElement).click();
+      expect([status(element), readFrom(kept.at(-1)), element.querySelector<HTMLElement>('.wb-node[data-node="keep"]')?.style.left]).toEqual(["Keep rows added.", ["bars ← n", "trend ← n"], "100px"]);
     });
   });
 

@@ -360,6 +360,18 @@ export class OpenBlueprint {
     return null;
   }
 
+  /**
+   * Whether anything can be put after a node, as ＋ Node puts what is taken
+   * with it chosen (`putAfter`): one that gives something, and is no dial,
+   * which a hand wires into the input it is to turn. After a picture, a
+   * note or a dial, what is taken stands on its own, and the bench asks for
+   * it as it does with nothing chosen.
+   */
+  followable(id: string): boolean {
+    const kind = this.setting.kit.kinds.get(this.history.now.nodes.find((each) => each.id === id)?.kind ?? "");
+    return kind !== undefined && kind.role !== "dial" && kind.outputs.length > 0;
+  }
+
   /** An input put on the board: a dial wired into it, standing where the bench says, holding what the input holds now. What the dial is called; nothing, for an input that is not there. */
   promote(id: string, pin: string, at: { readonly x: number; readonly y: number }): string | null {
     const result = this.evaluation.get(id);

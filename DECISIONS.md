@@ -108,6 +108,23 @@ station turned, whose file is still on its way, has nothing to give yet,
 and a filter put in then would be set beside where a moment later it would
 have gone in.
 
+After what, and into which input: the menu took the first input of the
+kind that took what the node gave, wherever it came, and the review found
+a dial chosen and a filter taken wired the dial's value into the column the
+filter keeps, which then kept no row — a station is no column — and a
+trend chosen and the ten with the most taken wired the trend's number into
+how many it keeps. So what is taken goes only into its first input, where
+that takes what the node gives: every kind takes first what it works on,
+the table of a step or a picture, the number of a figure, and a setting
+further down is the reader's to set. And nothing is put after a dial, which
+a hand wires into the input it is to turn, nor after a picture, which gives
+nothing: there the menu asks as it does with nothing chosen, Choose a node,
+and not what comes after a node nothing can come after, and what is taken
+stands on its own. A source chosen after a dial, whose place the dial could
+turn, stands on its own too: a dial turns what it is wired into by hand, and
+one dial wired into two sources of different places would offer the places
+of neither.
+
 Where it stands: on the canvas, whatever stands to the right of the node
 moves a column further on, as far as the step needs and no further, and the
 step stands in the column made, so the data still flows from left to right

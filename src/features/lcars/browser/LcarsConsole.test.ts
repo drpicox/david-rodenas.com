@@ -244,6 +244,23 @@ describe("a blueprint on the display of a starship", () => {
     expect(kept.at(-1)).toBe("n = nights\nbars table: keep\nkeep = keep table: n\nkeep");
   });
 
+  /**
+   * What the review of the step that goes into the chain found with a dial
+   * chosen: ADD said it chose what came after the dial, and the dial's value
+   * went into the column of the filter taken.
+   */
+  it("puts nothing after a module that nothing comes after, a picture, which gives nothing, or a dial, which a hand wires into what it turns: ADD says what it says with nothing chosen, and what is taken stands on its own", async () => {
+    for (const chosen of ["bars", "place"]) {
+      const { element, module, kept, status, key } = display(NIGHTS);
+      await settle();
+      module(chosen)?.click();
+      key("add").click();
+      expect(status(), chosen).toBe("Choose what to add, typing to narrow it; Escape closes the menu. What it needs is run to it once it is there.");
+      element.querySelector<HTMLElement>('.wb-menu [data-kind="keep"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      expect(kept.at(-1)?.split("\n").at(-1), chosen).toBe("keep");
+    }
+  });
+
   it("takes the module chosen away, with Remove or with Delete, and brings it back with Undo", async () => {
     const { element, module, modules, key } = display(NIGHTS);
     await settle();
@@ -848,6 +865,15 @@ describe("a conduit run by hand on the display of a starship", () => {
     drag(fed(), element.querySelector(".lc-schematic")!);
     expect(keys(element)).toEqual([]);
     expect(status()).toBe("Conduit taken out. Undo brings it back.");
+  });
+
+  it("feeds what is taken from the menu from the port it was run from, where it is let go on nothing, whatever module is chosen", async () => {
+    const { element, module } = display("n = nights\nbars table: n\nm = nights from: 2001\ntrend table: m y: nights");
+    await settle();
+    module("m")?.click();
+    drag(out(module("n")), element.querySelector(".lc-schematic")!);
+    element.querySelector<HTMLElement>('.wb-menu [data-kind="keep"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(keys(element)).toEqual(expect.arrayContaining(["wire:keep.table:n.table", "wire:bars.table:n.table", "wire:trend.table:m.table"]));
   });
 
   it("offers what could take it where it is let go on nothing, and adds the one chosen already fed, as one step", async () => {
