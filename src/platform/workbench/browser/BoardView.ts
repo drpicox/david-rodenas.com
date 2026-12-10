@@ -19,7 +19,7 @@ export interface BoardHands {
 }
 
 /**
- * The board beside the canvas: the dials, to turn without touching the
+ * The board by the canvas: the dials, to turn without touching the
  * wiring, and every picture the blueprint paints, under its node's title —
  * a button that finds the node — drawn again in place as the blueprint
  * changes, so a bar that grows is seen growing.

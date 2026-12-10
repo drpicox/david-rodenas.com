@@ -100,7 +100,7 @@ export const workbenchSaid = {
     ["Press an output's name", "to look at what it gives: a table's first rows, and what its columns are."],
     ["Drag from a pin", "to wire it: let go on another pin, or in empty space to choose what comes next."],
     ["Double-click, or the space bar,", "to add any node: type what it is called, or what it does in your own words — filter, chart, average."],
-    ["Drag a node by its title", "to move it, and the canvas to move about; Ctrl and the wheel zoom; F fits it all."],
+    ["Drag a node by its title", "to move it, and the canvas to move about; Ctrl and the wheel zoom; F fits it all; on the whole window, as much of it as can be read, from where its data comes in, or around what is chosen."],
     ["Shift and drag", "chooses several; Delete takes them away, Ctrl+D copies them, Ctrl+Z undoes."],
     ["Alt and a click on a pin", "lets go of its wires; so does dragging a wire off its input into empty space."],
     ["◉ beside a value", "puts it on the board as a dial; ▶ on a dial plays it."],

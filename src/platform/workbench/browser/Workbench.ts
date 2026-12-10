@@ -54,6 +54,10 @@ type Gesture =
 const SVG = "http://www.w3.org/2000/svg";
 /** How wide the menu is with its words beside its list, and how wide a canvas has to be to have room for it. */
 const MENU = { narrow: 280, side: 580 };
+/** What Fit does, said where it is: the whole blueprint in the page; on the whole window, no further than its titles can be read, so the whole of a big one is not seen there. */
+const FIT = { page: "Fit: bring the whole blueprint into view (F)", focused: "Fit: bring as much of the blueprint into view as can be read (F)" };
+/** How long the wheel rests, in milliseconds, before its next turn is a train of its own: a hand's turns, and the glide after them, come far closer. */
+const WHEEL_TRAIN = 200;
 
 /**
  * A blueprint worked on in the page: the canvas, where its nodes stand and
@@ -74,6 +78,8 @@ export class Workbench implements Bench {
   private selection = new Set<string>();
   private chosenWire: Wire | null = null;
   private gesture: Gesture | null = null;
+  /** When the wheel last turned on the bench, and whether that train of turns began over the canvas. */
+  private wheeling = { at: Number.NEGATIVE_INFINITY, onCanvas: false };
   private readonly camera = new Camera();
   private readonly canvas: HTMLElement;
   private readonly world: HTMLElement;
@@ -96,7 +102,7 @@ export class Workbench implements Bench {
   private readonly about: HTMLElement;
   private readonly board: BoardView;
   private readonly views = new Map<string, NodeView>();
-  private readonly buttons: Record<"undo" | "redo" | "reset" | "full" | "back" | "browserFull", HTMLButtonElement>;
+  private readonly buttons: Record<"undo" | "redo" | "reset" | "fit" | "full" | "back" | "browserFull", HTMLButtonElement>;
   /** The bench given the whole window, and given back. */
   private readonly focus: FocusMode;
   /** How big the canvas was when last measured: once it is another size, the view follows. Nothing, before it had a size at all. */
@@ -151,6 +157,7 @@ export class Workbench implements Bench {
       undo: button("Undo", "Undo (Ctrl+Z)", () => this.step("undo")),
       redo: button("Redo", "Redo (Ctrl+Shift+Z)", () => this.step("redo")),
       reset: button("Reset", "Go back to the blueprint as the page wrote it", () => this.reset()),
+      fit: button("Fit", FIT.page, () => this.fit()),
       full: button("Full screen", "Work on it on the whole window (Esc gives the page back)", () => this.focus.enter(this.buttons.full), "wb-full-button"),
       back: button("← Back to the page", "Back to the page (Esc)", () => this.focus.leave(), "wb-back"),
       browserFull: button("⤢", "Hide the browser's own frame too", () => this.focus.toggleBrowserFull(), "wb-browser-full"),
@@ -167,7 +174,7 @@ export class Workbench implements Bench {
       this.buttons.undo,
       this.buttons.redo,
       button("Tidy", "Lay the nodes out again, as the data flows", () => this.tidy()),
-      button("Fit", "Bring the whole blueprint into view (F)", () => this.fit()),
+      this.buttons.fit,
       button("Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
       button("Link", "Copy a link to the blueprint as it is now", () => void this.share()),
       this.buttons.reset,
@@ -543,6 +550,9 @@ export class Workbench implements Bench {
   private focusChanged(): void {
     const { open } = this.focus;
     if (!open) this.putAway();
+    const fit = open ? FIT.focused : FIT.page;
+    this.buttons.fit.title = fit;
+    this.buttons.fit.setAttribute("aria-label", fit);
     this.buttons.back.hidden = !open;
     this.buttons.full.hidden = open;
     this.buttons.browserFull.hidden = !open || !this.focus.browserFullOffered;
@@ -798,11 +808,21 @@ export class Workbench implements Bench {
       event.preventDefault();
       this.openMenu(this.pointOf(event), undefined);
     });
+    // A train of turns of the wheel belongs where it began: on the whole window, one that began over the board scrolls the
+    // window, and goes on scrolling it when the canvas slides under the pointer, rather than flinging the blueprint away.
+    this.element.addEventListener(
+      "wheel",
+      (event) => {
+        if (event.timeStamp - this.wheeling.at > WHEEL_TRAIN) this.wheeling.onCanvas = canvas.contains(event.target as Node);
+        this.wheeling.at = event.timeStamp;
+      },
+      { capture: true, passive: true },
+    );
     canvas.addEventListener(
       "wheel",
       (event) => {
         // A menu, or anything else that scrolls inside the canvas, scrolls itself.
-        if ((event.target as Element).closest(".wb-menu")) return;
+        if ((event.target as Element).closest(".wb-menu") || !this.wheeling.onCanvas) return;
         const box = canvas.getBoundingClientRect();
         if (event.ctrlKey || event.metaKey) {
           event.preventDefault();

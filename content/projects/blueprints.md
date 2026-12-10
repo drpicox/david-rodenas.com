@@ -52,9 +52,12 @@ picture.
 - **Examples** opens any of the twenty below; **Text** shows the blueprint
   as text, to read, to copy, or to write by hand. Each closes as it opened,
   or with Escape.
-- **Full screen** gives the editor the whole window, and the tab its name;
-  on a phone, where a finger on a canvas in the page scrolls the page,
-  **Work on it** does, over the canvas. **← Back to the page**, Escape or
+- **Full screen** gives the editor the whole window, and the tab its name:
+  the canvas as wide as the window and as tall as it leaves room for, and
+  the board under it. **Fit** there looks from no further than titles can
+  be read, at a big blueprint from where its data comes in. On a phone,
+  where a finger on a canvas in the page scrolls the page, **Work on it**
+  does, over the canvas. **← Back to the page**, Escape or
   the browser's Back gives the page back, where you were: Escape lets go of
   one thing at a time first — a menu or a panel, a drag, what is chosen.
   Where the browser can, **⤢** hides its own frame too, and Escape gives

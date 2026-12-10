@@ -186,8 +186,8 @@
 
 /*
  * The board lays itself out by its own width, wherever it stands: across the
- * page, in a column beside the canvas on the whole window, in another
- * bench's deck. A window's width said nothing of it there, and a picture
+ * page, under the canvas on the whole window or, on a very wide one, in a
+ * column beside it, in another bench's deck. A window's width said nothing of it there, and a picture
  * told to take two columns of one made a second, narrow one, where the
  * numbers stood squeezed.
  */
@@ -931,7 +931,15 @@
   gap: 0.4em;
 }
 
-/* The whole window: the workbench over the page, the canvas as big as the window allows and the board beside it. */
+/*
+ * The whole window: the workbench over the page, the canvas as wide as the
+ * window and, where the window has the room, as tall as the page's at least,
+ * and under it a glimpse of the board, which the window scrolls to. A column
+ * beside the canvas would leave it narrower than the page's, and the
+ * blueprint drawn smaller there, or cut, where the reader came to see it
+ * better: the board stands beside it only on a window wide enough to leave
+ * the canvas the page's width still.
+ */
 .app .workbench.full {
   position: fixed;
   inset: 0;
@@ -947,11 +955,13 @@
   outline: none;
 }
 
+/* The stage takes the room less a glimpse of the board, or what the page gives the canvas with the line over it and the row under it, whichever is more, but no more than the room: a canvas taller than the window could not be worked on whole. */
 .app .workbench.full .wb-main {
   flex: 1;
   min-height: 0;
-  grid-template-columns: minmax(0, 1fr) min(27rem, 38%);
-  grid-template-rows: minmax(0, 1fr);
+  overflow-y: auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: max(min(32.5rem, 100%), calc(100% - 9rem)) auto;
 }
 
 .app .workbench.full .wb-stage {
@@ -966,16 +976,30 @@
 
 .app .workbench.full .wb-board {
   order: 0;
-  overflow-y: auto;
 }
 
-@media (max-width: 40rem) {
+/* On a short window, which example is open is left to the tab's name and the dialog's: the room is the canvas's, as big as the page's, and a glimpse of the board under it. */
+@media (max-height: 45rem) {
+  .app .workbench.full .wb-about {
+    display: none;
+  }
+}
+
+/* A canvas beside a board of 27rem as wide as the page's widest, 1584 pixels: a media query's rem is the browser's 16 pixels, where the page's is 17.6. */
+@media (min-width: 132rem) {
   .app .workbench.full .wb-main {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr);
+    overflow-y: visible;
+    grid-template-columns: minmax(0, 1fr) 27rem;
+    grid-template-rows: minmax(0, 1fr);
   }
 
-  /* A phone's bar holds the way out and the browser's own frame in the two rows it had without them, where it took three: the room is the canvas's. */
+  .app .workbench.full .wb-board {
+    overflow-y: auto;
+  }
+}
+
+/* A phone's bar holds the way out and the browser's own frame in the two rows it had without them, where it took three: the room is the canvas's. */
+@media (max-width: 40rem) {
   .app .workbench.full .wb-bar button {
     padding-inline: 0.5em;
   }
@@ -1043,7 +1067,7 @@ body.focus-mode {
   }
 }
 
-/* So is it on a narrow board on any screen — beside the canvas on the whole window, in another bench's column — and its words are drawn as big. */
+/* So is it on a narrow board on any screen — beside the canvas on a very wide window, in another bench's column — and its words are drawn as big. */
 @container board (max-width: 35rem) {
   .app .bp-plot text,
   .app .bp-plot .axis-name {
