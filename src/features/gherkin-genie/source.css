@@ -1,0 +1,17 @@
+/* ---- Gherkin Genie: the words of a file, to edit, and their coloured copy, in the same box as a post's ---- */
+
+.app textarea.genie-source,
+.app pre.genie-source {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 1em;
+  padding: 0.6em 0.8em;
+  border: 1px solid var(--rule);
+  border-radius: 0.25em;
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--mono-size) var(--mono);
+  line-height: 1.5;
+  resize: vertical;
+}

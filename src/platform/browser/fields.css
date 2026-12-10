@@ -1,0 +1,25 @@
+/* ---- what a program is written in: a textarea, and a dial that takes words ---- */
+
+.app textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.8em;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.4em 0.6em;
+  border: 1px solid var(--rule);
+  border-radius: 0.2em;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.app .dials input[type="text"] {
+  display: block;
+  width: 100%;
+  margin-top: 0.2em;
+}
+
+/* A textarea is a block, above, and a block hides only when told to again. */
+.app textarea[hidden] {
+  display: none;
+}

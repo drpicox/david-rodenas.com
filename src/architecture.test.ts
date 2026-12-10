@@ -297,4 +297,112 @@ describe("the stylesheets", () => {
   it("are listed in src/styles.css and never written there: a rule belongs beside what it styles", () => {
     expect(namedBy(LIST).own, "move the rule to a stylesheet beside the code that writes what it styles").toBe("");
   });
+
+  /**
+   * Deleting a feature deletes its stylesheets, so a rule in one of them is
+   * to meet only what the feature writes: its own program, its own flag, or
+   * an element carrying classes no other box's markup carries together. A
+   * rule another box's markup needs — a textarea's, a board's, a file's —
+   * stands in the frame, which offers it to whoever writes that markup, or
+   * with the box that writes it.
+   *
+   * What a box writes is read from its source, and it is a reading, not a
+   * proof. Another box's classes are those it spells out in a class
+   * attribute, each attribute a set, since a compound such as `.row.own`
+   * asks for all of its classes on one element; classes it only puts
+   * together from parts are not seen. The feature's own are every word its
+   * strings hold, and every start of a name it finishes with a value
+   * (`lc-role-${role}`), so that what it builds is not mistaken for another's.
+   */
+  describe("each feature's rules", () => {
+    /** Rules whose classes other boxes write too, but which meet the feature's own markup alone where they stand, each with why. */
+    const SCOPED_BY_WHERE_THEY_STAND = [
+      // The page has one title, and only the headline types into it: the other carets, the next word's and a slide's, stand in none.
+      "features/headline/headline.css: h1 .caret",
+    ];
+
+    /** A source without its comments, and the strings it holds, one pass, so that a quote inside a comment opens no string. */
+    function readOf(text: string): { kept: string; strings: string[] } {
+      let kept = "";
+      const strings: string[] = [];
+      for (let at = 0; at < text.length; at += 1) {
+        const here = text[at] ?? "";
+        const next = text[at + 1] ?? "";
+        if (here === "/" && (next === "*" || next === "/")) {
+          const end = next === "*" ? text.indexOf("*/", at + 2) + 1 : text.indexOf("\n", at) - 1;
+          at = end < at ? text.length : end;
+          continue;
+        }
+        if (here === '"' || here === "'" || here === "`") {
+          let to = at + 1;
+          while (to < text.length && text[to] !== here) to += text[to] === "\\" ? 2 : 1;
+          strings.push(text.slice(at + 1, to));
+          kept += text.slice(at, to + 1);
+          at = to;
+          continue;
+        }
+        kept += here;
+      }
+      return { kept, strings };
+    }
+
+    const literalsIn = (expression: string) => [...expression.matchAll(/"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)].map((found) => found[1] ?? found[2] ?? found[3] ?? "");
+    /** The classes a class attribute spells out; what it puts in from a value is not known. */
+    const spelled = (value: string) => new Set(value.replace(/\$\{[^}]*\}?/g, " ").split(/\s+/).filter((name) => /^-?[A-Za-z_][\w-]*$/.test(name)));
+
+    const written = new Map<string, Set<string>[]>();
+    const said = new Map<string, Set<string>>();
+    for (const source of every.filter((source) => !source.path.endsWith(".test.ts") && !COMPOSITION.includes(source.path))) {
+      const box = boxOf(source.path);
+      const { kept, strings } = readOf(source.text);
+      const sets = written.get(box) ?? [];
+      for (const found of kept.matchAll(/\bclass(?:Name)?\s*[:=]\s*([^,}\n;]*)/g)) sets.push(...literalsIn(found[1] ?? "").map(spelled));
+      for (const found of kept.matchAll(/class=\\?["']([^"'\\]*)/g)) sets.push(spelled(found[1] ?? ""));
+      for (const found of kept.matchAll(/classList\.(add|toggle|replace)\(([^)]*)\)/g)) sets.push(...literalsIn(found[2] ?? "").slice(0, found[1] === "toggle" ? 1 : undefined).map(spelled));
+      written.set(box, sets);
+      const words = said.get(box) ?? new Set<string>();
+      for (const string of strings) {
+        for (const word of string.split(/[^\w-]+/)) words.add(word);
+        for (const found of string.matchAll(/([\w-]+-)\$\{/g)) words.add(`${found[1]}…`);
+      }
+      said.set(box, words);
+    }
+    const says = (box: string, name: string) => {
+      const words = said.get(box) ?? new Set<string>();
+      return words.has(name) || [...words].some((word) => word.endsWith("-…") && name.startsWith(word.slice(0, -1)));
+    };
+    const writersOf = (compound: string[]) => [...written].filter(([, sets]) => sets.some((set) => compound.every((name) => set.has(name)))).map(([box]) => box);
+
+    /** A rule's selectors, one by one, at-rules and the steps of a keyframes left out. */
+    const selectorsIn = (css: string) =>
+      [...css.matchAll(/([^{};]+)\{/g)]
+        .map((found) => (found[1] ?? "").trim())
+        .filter((head) => !head.startsWith("@") && !/^(?:from|to|[\d.]+%)(?:\s*,\s*(?:from|to|[\d.]+%))*$/.test(head))
+        .flatMap((head) => head.split(/,(?![^()]*\))/).map((selector) => selector.trim()));
+    /** The programs and flags a selector asks for, and the classes of each of its compounds; what :not() and :has() name is not what it matches. */
+    function partsOf(selector: string): { programs: string[]; compounds: string[][] } {
+      const programs = [...selector.matchAll(/\[data-(?:app|flags)~?="([^"]+)"\]/g)].map((found) => found[1] ?? "");
+      let bare = selector.replace(/\[[^\]]*\]/g, "");
+      for (let before = ""; before !== bare; ) [before, bare] = [bare, bare.replace(/:[\w-]+\([^()]*\)/g, "")];
+      const compounds = bare
+        .replace(/::?[\w-]+/g, "")
+        .split(/[\s>+~]+/)
+        .map((compound) => [...compound.matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].map((found) => found[1] ?? ""))
+        .filter((compound) => compound.length > 0);
+      return { programs, compounds };
+    }
+    const ownBy = (box: string, selector: string) => {
+      const { programs, compounds } = partsOf(selector);
+      return programs.some((name) => says(box, name)) || compounds.some((compound) => compound.every((name) => says(box, name)) && writersOf(compound).every((writer) => writer === box));
+    };
+
+    it("meet only what the feature writes, so that deleting it takes no other box's look with it", () => {
+      const strays = stylesheets
+        .filter((sheet) => sheet.startsWith("features/"))
+        .flatMap((sheet) => selectorsIn(cssOf(sheet)).filter((selector) => !ownBy(boxOf(sheet), selector)).map((selector) => `${sheet}: ${selector}`))
+        .filter((stray) => !SCOPED_BY_WHERE_THEY_STAND.includes(stray));
+      expect([...new Set(strays)], "a rule another box's markup meets stands in the frame, or with the box that writes that markup").toEqual([]);
+      expect(written.size).toBeGreaterThan(20);
+    });
+  });
 });

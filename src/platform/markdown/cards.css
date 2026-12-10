@@ -1,0 +1,6 @@
+/* ---- a picture titled card: for a layout of cards, which a trial may give a list; the plain list is words ---- */
+
+/* A card's picture belongs to the card layout; the plain one is words. */
+main li > img.card {
+  display: none;
+}

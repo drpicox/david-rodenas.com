@@ -148,72 +148,10 @@
   color: var(--ink);
 }
 
-.app .kata-bar {
-  margin: 0 0 0.8em;
-  padding: 0.35em 0.7em;
-  border-radius: 0.25em;
-  font: 0.85rem var(--mono);
-  color: var(--paper);
-}
-
-.app .kata-bar.green {
-  background: var(--hl-string);
-}
-
-.app .kata-bar.red {
-  background: var(--warn);
-}
-
 .app .kata-files {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
   gap: 0.8em;
-}
-
-.app .kata-file {
-  margin: 0;
-  min-width: 0;
-}
-
-.app .kata-file figcaption {
-  margin-bottom: 0.2em;
-  font: 0.75rem var(--mono);
-  color: var(--dim);
-}
-
-/* A figure centres what it holds; code reads from the left. */
-.app .kata-file pre {
-  margin: 0;
-  overflow-x: auto;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  text-align: left;
-}
-
-/* Aligned to the top of its line, so a run of marked lines is one unbroken band. */
-.app .kata-file .line {
-  display: inline-block;
-  min-width: 100%;
-  vertical-align: top;
-}
-
-/* What the commit took away is still there, where it was, going. */
-.app .kata-file .line.removed {
-  margin-left: -0.6em;
-  padding-left: 0.6em;
-  background: color-mix(in srgb, var(--warn) 14%, transparent);
-  box-shadow: inset 3px 0 0 var(--warn);
-  text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, var(--warn) 70%, transparent);
-  opacity: 0.75;
-}
-
-/* The mark stands in the margin, clear of the first letter. */
-.app .kata-file .line.added {
-  margin-left: -0.6em;
-  padding-left: 0.6em;
-  background: color-mix(in srgb, var(--hl-string) 16%, transparent);
-  box-shadow: inset 3px 0 0 var(--hl-string);
 }
 
 .app .kata-empty {
@@ -240,8 +178,7 @@
   color: var(--dim);
 }
 
-.app .kata-smells h4,
-.app .dispatcher-tests h4 {
+.app .kata-smells h4 {
   margin: 0 0 0.2em;
   font: 0.75rem var(--mono);
   color: var(--dim);

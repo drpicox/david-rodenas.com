@@ -1,0 +1,27 @@
+/* ---- a seat for the reader's own agent: its code, to write, and what went wrong with it ---- */
+.app details.own {
+  margin-top: 1.2em;
+}
+
+.app details.own summary {
+  cursor: pointer;
+  color: var(--dim);
+  font-size: 0.9rem;
+}
+
+.app details.own textarea.agent {
+  width: 100%;
+  margin: 0.6em 0;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.app details.own .error {
+  margin: 0;
+  padding: 0.6em 0.8em;
+  border-left: 3px solid var(--warn);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}

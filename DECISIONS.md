@@ -25,27 +25,47 @@ so a page is styled before any script runs. Each stylesheet stands beside
 the code that writes what it styles, and removing a feature is removing its
 folder and its lines in both lists.
 
-The list's order is the cascade's, kept exactly as the one file had it, so
-the build made the same stylesheet byte for byte: of two rules as specific
-as each other the later wins, and reordering them was not this change. A
-box whose rules had another's between them stands in the list more than
-once — the page before and after the programs, the rocket and its map of
-the stars, the architecture page and its page of changes. A section that
-styles more than one box stayed whole, with the box it is mostly about: the
-open data's figures, which the air quality and the weather share, in
-`platform/charts`; the frame of every program, which still holds a few
-rules of the technical debt's and the meetings'; the fish market's board,
-which the lagoon's leans on; the look of a form in a program, in the
-adventure's. Taking those apart moves rules in the cascade, and is for when
-the pages are looked at.
+The list's order is the cascade's, kept as the one file had it: of two
+rules as specific as each other the later wins. A box whose rules had
+another's between them stands in the list more than once — the page before
+and after the programs, the rocket and its map of the stars, the
+architecture page and its page of changes. A rule the markup of more than
+one box meets is the frame's, which offers it to whoever writes that
+markup, since a feature's stylesheet goes with the feature: what a program
+is written in, a textarea or a dial that takes words
+(`platform/browser/fields.css`, once the next word's, which every textarea
+on the site leaned on, the workbench's own included); a program that asks
+in words, and the line to answer it on (`prompts.css`, once the
+adventure's, which the Fibergochi's form and a failing test's words meet
+too); the board of standings and the seat for a reader's own agent, which
+the fish market and the lagoon both keep (`standings.css`, `ownAgent.css`);
+the bar a run ends in, a file with its name and the results of the tests,
+which the kata, the tests as examples and the Gherkin Genie all show
+(`platform/testing/testing.css`); and a picture titled card, which the
+markdown writes and the portfolio's trial lays out
+(`platform/markdown/cards.css`). A rule only another feature's markup meets
+went to that feature: the Genie's box for its words out of the step names',
+the dispatcher's headings out of the kata's. Each moved to its own place in
+the cascade, or past rules that meet other elements alone, so the build
+holds the same rules, a few in another order, and the computed style of
+every element on the pages that draw them is what it was. The frame's
+stylesheets still name some features' markup, which deleting those
+features leaves behind, meeting nothing: the pictures the architecture's
+node paints (`paint.css`), the meetings' week (`programs.css`), the sky a
+hand drives and the world grown in the header (`page.css`), and the air
+quality's and the weather's figures (`platform/charts/openData.css`).
 
 The build could gather each feature's stylesheet by a name agreed on, so
 that deleting a folder needed no line anywhere; that would put the order of
 the cascade in a convention and the gathering in `vite.config.ts`, which no
 test covers, while a line left behind, or one never written, already fails
 the tests. `architecture.test.ts` holds that no code but `main.ts` imports a
-stylesheet, that each is reached from the list once through imports the
-build reads, and that the list holds no rule; `skinContract.test.ts` holds
+stylesheet, and `main.ts` only the list; that each is reached from the list
+once, through imports the build reads, and that only the list names another
+box's; that the list holds no rule; and that a feature's rules meet only
+what the feature writes, read from the classes each box spells out in its
+source, which is a reading and not a proof: classes another box only puts
+together from parts are not seen. `skinContract.test.ts` holds
 that the LCARS display restyles only classes of the frame it shows, and
 gives again every colour the blueprints give.
 

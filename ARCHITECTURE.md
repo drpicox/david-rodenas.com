@@ -31,9 +31,14 @@ navigation between pages.
 `src/features/` is one folder each. A feature owns all of itself — its rules,
 its commands, its screen, its storage, its stylesheet — so that deleting the
 feature is deleting the folder, its line in `allFeatures.ts` and its lines in
-`src/styles.css`, which lists every stylesheet in the order of the cascade
-and is the only one code imports: `vite.config.ts` loads the features in
-node, and its loader stops at a stylesheet (`DECISIONS.md` says more).
+`src/styles.css`, which names every stylesheet in the order of the cascade
+(a box's parts through its own, as `lcars.css` names the display's) and is
+the only one code imports: `vite.config.ts` loads the features in node, and
+its loader stops at a stylesheet (`DECISIONS.md` says more). A feature's
+stylesheet styles only what the feature writes; a rule the markup of more
+than one box meets — a program's textarea, a board of standings, a file
+shown in a test's example — is the frame's, which offers it, so deleting a
+feature takes no other box's look with it.
 
 **The thick arrow only points one way.** The frame never imports a feature. If
 it did, you could not read the frame without knowing what a *theme* or a *sky*
@@ -315,7 +320,8 @@ features read them back off the root. Nothing else in the frame knows what
 | `src/platform` never imports `src/features` | `architecture.test.ts` |
 | Nothing reachable from `renderDocument` touches the DOM | `architecture.test.ts` |
 | Every feature folder is installed in `allFeatures` | `architecture.test.ts` |
-| No code but `main.ts` imports a stylesheet, and `styles.css` reaches each one once | `architecture.test.ts` |
+| No code but `main.ts` imports a stylesheet, and it only the list; `styles.css` reaches each one once, and alone names another box's | `architecture.test.ts` |
+| A feature's stylesheet styles only what the feature writes | `architecture.test.ts` |
 | Every feature folder is drawn in this file | `architecture.test.ts` |
 
 The last one is why these diagrams should still be right when you read them: a

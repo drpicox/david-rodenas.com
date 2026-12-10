@@ -1,10 +1,5 @@
 /* ---- portfolio: a trial, off unless asked for ---- */
 
-/* A card's picture belongs to the card layout; the plain one is words. */
-main li > img.card {
-  display: none;
-}
-
 /* A list whose entries have pictures becomes cards, the width of a program. */
 [data-flags~="portfolio"] main ul:has(> li > img.card) {
   --wide: min(60rem, 100vw - 2rem);

@@ -19,36 +19,8 @@
   font-size: 0.85rem;
 }
 
-.app .test-results {
-  margin: 0 0 0.8em;
-  padding: 0;
-  list-style: none;
-}
-
-.app .test-results li {
-  margin: 0 0 0.35em;
-  padding-left: 1.3em;
-  position: relative;
-  font-size: 0.8rem;
-}
-
-.app .test-results li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.3em;
-  width: 0.7em;
-  height: 0.7em;
-  border-radius: 50%;
-  background: var(--hl-string);
-}
-
-.app .test-results li.red::before {
-  background: var(--warn);
-}
-
-.app .test-results .said {
-  display: block;
+.app .dispatcher-tests h4 {
+  margin: 0 0 0.2em;
   font: 0.75rem var(--mono);
-  color: var(--warn);
+  color: var(--dim);
 }

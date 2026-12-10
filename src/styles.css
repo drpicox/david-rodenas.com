@@ -8,7 +8,9 @@
  * every feature in node to draw its still, and Vite's loader of that file
  * stops at a stylesheet anywhere in what it loads (DECISIONS.md says more).
  * So removing a feature is removing its folder, its line in allFeatures.ts
- * and its lines here.
+ * and its lines here. A rule the markup of more than one box meets is the
+ * frame's, which offers it to whoever writes that markup, so that removing a
+ * feature takes no other box's look with it.
  *
  * Of two rules as specific as each other, the later wins, so this order is
  * the cascade's: the order the one stylesheet these came out of had them in.
@@ -25,6 +27,7 @@
 @import "./platform/page/footer.css";
 @import "./platform/page/media.css"; /* the page on a phone, from the keyboard, at rest and on paper */
 @import "./platform/charts/openData.css"; /* the heat maps and the bars of years the open data is drawn in */
+@import "./platform/browser/fields.css"; /* what a program is written in */
 @import "./features/next-word/next-word.css";
 @import "./features/rocket/rocket.css";
 @import "./features/packages/packages.css";
@@ -34,8 +37,11 @@
 @import "./platform/markdown/bars.css";
 @import "./platform/shell/commands/commands.css"; /* what the commands print: listings, help, flags */
 @import "./features/adventure/adventure.css";
+@import "./platform/browser/prompts.css"; /* a program that asks in words, and the line to answer it on */
 @import "./features/post-tests/post-tests.css";
 @import "./features/fish-market/fish-market.css";
+@import "./platform/browser/standings.css"; /* the board of standings the fish market and the lagoon keep */
+@import "./platform/browser/ownAgent.css"; /* the seat for a reader's own agent, which both offer */
 @import "./features/lagoon/lagoon.css";
 @import "./platform/markdown/math.css";
 @import "./features/maze/maze.css";
@@ -43,10 +49,13 @@
 @import "./features/fibergochi/fibergochi.css";
 @import "./platform/program/program.css"; /* a program's command line, at the prompt, and shown small */
 @import "./platform/markdown/darkShots.css"; /* a picture with a dark one beside it */
+@import "./platform/markdown/cards.css"; /* a picture titled card */
 @import "./features/portfolio/portfolio.css";
 @import "./features/architecture/architecture.css";
+@import "./features/gherkin-genie/source.css";
 @import "./features/step-names/step-names.css";
 @import "./features/bowling-kata/bowling-kata.css";
+@import "./platform/testing/testing.css"; /* the files, bars and results the examples about tests show */
 @import "./features/tests-as-examples/tests-as-examples.css";
 @import "./features/small-steps/small-steps.css";
 @import "./features/gherkin-genie/gherkin-genie.css";

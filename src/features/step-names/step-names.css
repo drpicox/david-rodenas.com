@@ -1,9 +1,7 @@
 /* ---- a sentence is a step: each one named by its words, and the tests a post becomes ---- */
 
 .app textarea.step-post,
-.app pre.step-post,
-.app textarea.genie-source,
-.app pre.genie-source {
+.app pre.step-post {
   display: block;
   box-sizing: border-box;
   width: 100%;

@@ -1,0 +1,55 @@
+/* ---- a board of standings, as the programs where agents compete keep one: a row each, and the profit as a bar ---- */
+.app table.board {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.app table.board th,
+.app table.board td {
+  padding: 0.2em 0.5em;
+  text-align: right;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+.app table.board thead th {
+  font-weight: normal;
+  color: var(--dim);
+}
+
+.app table.board tbody th {
+  text-align: left;
+  font-weight: bold;
+}
+
+.app table.board td.error {
+  text-align: left;
+  white-space: normal;
+  color: var(--warn);
+  font-size: 0.72rem;
+}
+
+.app table.board td.profit {
+  position: relative;
+  min-width: 7em;
+}
+
+.app table.board td.profit .bar {
+  position: absolute;
+  inset: 15% auto 15% 0;
+  width: calc(var(--p) * 100%);
+  background: color-mix(in oklab, var(--accent) 28%, transparent);
+  border-radius: 0 2px 2px 0;
+}
+
+@media (max-width: 40rem) {
+  .app table.board td:nth-child(4),
+  .app table.board th:nth-child(4),
+  .app table.board td:nth-child(6),
+  .app table.board th:nth-child(6) {
+    display: none;
+  }
+}

@@ -161,32 +161,6 @@
   color: var(--dim);
 }
 
-.app .said {
-  min-height: 1.4em;
-  margin: 0 0 0.4em;
-  font-family: var(--mono);
-  font-size: 0.85rem;
-}
-
-.app form {
-  display: flex;
-  align-items: baseline;
-  gap: 0.4em;
-  margin-bottom: 0.6em;
-  font-family: var(--mono);
-}
-
-.app form input[type="text"] {
-  flex: 1;
-  font: inherit;
-  font-size: 0.9rem;
-  padding: 0.2em 0.4em;
-  border: 1px solid var(--rule);
-  border-radius: 0.2em;
-  background: var(--paper);
-  color: var(--ink);
-}
-
 .app button.quiet {
   margin-left: auto;
   border-color: var(--rule);

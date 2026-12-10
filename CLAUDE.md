@@ -160,10 +160,14 @@ The top level says what this is: a frame, and the features standing in it.
   (`features/search/search.css`), a part beside its part
   (`features/lcars/browser/QueryView.css`, which `lcars.css` names), the
   frame's in the box that writes the markup (`platform/page/page.css`,
-  `platform/workbench/browser/workbench.css`). A box whose rules had
-  another's between them in the cascade stands in the list more than once. Deleting a
-  feature is deleting its folder, its line in `allFeatures.ts` and its lines
-  here.
+  `platform/workbench/browser/workbench.css`). A rule the markup of more
+  than one box meets is the frame's, which offers it to whoever writes that
+  markup: a program's textarea (`platform/browser/fields.css`), a board of
+  standings, a file and a test run (`platform/testing/testing.css`). A box
+  whose rules had another's between them in the cascade stands in the list
+  more than once. Deleting a feature is deleting its folder, its line in
+  `allFeatures.ts` and its lines here, and takes no other box's look with
+  it.
 - `content/` — the site, in markdown. A file is a page is a URL.
 - `public/data/` — the open data the features keep, one file a station, one
   line a year. Written by `npm run data`, never by hand.
@@ -277,10 +281,16 @@ talk to each other.
   `vite.config.ts` loads every feature in node, and Vite's loader of that
   file stops at a stylesheet anywhere in what it loads; dev, the build, the
   tests and the hooks stop with it. `architecture.test.ts` holds that, that
-  every stylesheet is reached from `src/styles.css` once, and that the list
-  holds no rule. Nothing else reads a stylesheet, so what one agrees on with
-  the code it styles is held by a test that runs both, as the LCARS
-  display's look is (`features/lcars/browser/skinContract.test.ts`).
+  every stylesheet is reached from `src/styles.css` once, that only the list
+  names another box's, and that the list holds no rule.
+- **A feature's stylesheet styles what the feature writes.** Each of its
+  rules names the feature's own program, its own flag, or classes no other
+  box's markup carries together; a rule another box's markup meets is the
+  frame's, or the box's that writes that markup. `architecture.test.ts`
+  reads it from the classes each box spells out in its source. Nothing else
+  reads a stylesheet, so what one agrees on with the code it styles is held
+  by a test that runs both, as the LCARS display's look is
+  (`features/lcars/browser/skinContract.test.ts`).
 - A test asserts a claim about the world, not the shape of the code. When a
   test fails, first ask whether the claim was wrong — twice tonight it was.
 - **No dependency that is not a requirement.** `eclipsi26` and `heatwave` ship

@@ -1,24 +1,5 @@
 /* ---- the next word: the text being written, what may follow, and the table it reads from ---- */
 
-.app textarea {
-  display: block;
-  width: 100%;
-  margin-bottom: 0.8em;
-  font: inherit;
-  font-size: 0.85rem;
-  padding: 0.4em 0.6em;
-  border: 1px solid var(--rule);
-  border-radius: 0.2em;
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.app .dials input[type="text"] {
-  display: block;
-  width: 100%;
-  margin-top: 0.2em;
-}
-
 .app .next-word .written {
   min-height: 4.5em;
   padding: 0.8em 1em;
@@ -137,10 +118,6 @@
 
 .app table.learnt tr.now td {
   background: color-mix(in oklab, var(--accent) 14%, transparent);
-}
-
-.app textarea[hidden] {
-  display: none;
 }
 
 /* Wide enough, the writing and the table it is read from stand side by side: the eye goes from one to the other. */
