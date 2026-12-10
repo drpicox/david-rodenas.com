@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
 import type { Example } from "../../../platform/blueprint/examplesOf";
 import { kitOf } from "../../../platform/blueprint/kitOf";
 import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { BoardView } from "../../../platform/workbench/browser/BoardView";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
 import { LcarsConsole } from "./LcarsConsole";
 
@@ -36,6 +37,18 @@ const sheetsIn = (directory: string): string[] =>
   });
 /** Every stylesheet of the display, as one. */
 const display = sheetsIn(FEATURE).map(read).join("\n");
+/** Every stylesheet of the site, in the order of the cascade: the list, each import read where it stands, as the build reads it. */
+const cascade = (path: string): string => read(path).replace(/@import\s+["']([^"']+)["'][^;]*;/g, (_, specifier: string) => cascade(join(dirname(path), specifier)));
+/**
+ * The site's stylesheets as a touch screen has them once a finger has
+ * tapped something: what it asks of a screen with no pointer that hovers, or
+ * a coarse one, it is; and a tap leaves what it tapped hovered, which here is
+ * what is marked tapped, since jsdom hovers nothing. What a screen with a
+ * pointer that hovers is asked for, it is not, as jsdom has it.
+ */
+const touched = cascade(join(__dirname, "../../../styles.css"))
+  .replace(/@media\s*\(\s*(?:hover:\s*none|pointer:\s*coarse)\s*\)/g, "@media screen")
+  .replace(/:hover\b/g, "[data-tapped]");
 
 const selectorsOf = (css: string) =>
   [...css.matchAll(/([^{};]+)\{/g)].map((found) => (found[1] ?? "").trim()).filter((selector) => !selector.startsWith("@") && !/^(from|to|[\d.]+%)$/.test(selector));
@@ -229,6 +242,48 @@ describe("the display's look, and the frame it restyles", () => {
       expect([keep.matches(":focus-visible"), ring()], "the keyboard on it").toEqual([true, of(".app .lcars :focus-visible")["outline"]]);
       keep.blur();
       expect(ring(), "the keyboard gone").toContain("dashed");
+    } finally {
+      sheet.remove();
+    }
+  });
+
+  /**
+   * What the review of How is this worked out? found at the display on a
+   * phone: the frame's rule that keeps its own button from being left filled
+   * by a tap weighed more than the display's pad, so that the pad tapped was
+   * left bare orange words, at the foot of a bracket every other button of
+   * which is a pad.
+   */
+  it("leaves How is this worked out? as it was once a finger has tapped it, a pad of the display's at the display, and the frame's own button, not filled, on the canvas", async () => {
+    const sheet = document.createElement("style");
+    sheet.textContent = touched;
+    document.head.append(sheet);
+    const page = document.createElement("div");
+    page.className = "app";
+    const bench = new LcarsConsole({ kit, files: new FilesInBrowser(async () => ""), examples: [BARS], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+    benches.push(bench);
+    const canvas = new BoardView({ turn: () => {}, find: () => {}, trace: () => {}, point: () => {}, rename: () => {} });
+    canvas.show([], [{ node: "b", title: "Bars", painting: { html: "<svg></svg>" } }]);
+    page.append(bench.element, canvas.element);
+    document.body.replaceChildren(page);
+    bench.wake();
+    await settle();
+    const [pad, own] = [bench.element.querySelector<HTMLElement>(".wb-how")!, canvas.element.querySelector<HTMLElement>(".wb-how")!];
+    // Worked out anew each time: jsdom keeps the style it worked out until the page changes.
+    const looks = (button: HTMLElement) => {
+      document.body.append("");
+      document.body.lastChild?.remove();
+      const style = getComputedStyle(button);
+      return { background: style.getPropertyValue("background"), color: style.getPropertyValue("color") };
+    };
+    try {
+      const before = [looks(pad), looks(own)];
+      expect(before, "a pad in its bracket's colour, with black words; and a button of the page's, not filled").toEqual([
+        { background: expect.stringContaining("var(--lc-key"), color: expect.stringMatching(/^(#000|rgb\(0, 0, 0\))$/) },
+        { background: "none", color: "var(--accent)" },
+      ]);
+      for (const button of [pad, own]) button.setAttribute("data-tapped", "");
+      expect([looks(pad), looks(own)], "tapped").toEqual(before);
     } finally {
       sheet.remove();
     }

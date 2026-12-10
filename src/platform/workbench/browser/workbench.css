@@ -353,9 +353,14 @@
   }
 }
 
-/* Filled only under a pointer that hovers: a finger's tap would leave it filled, as if it were still pressed. */
+/*
+ * Filled only under a pointer that hovers: a finger's tap would leave it
+ * filled, as if it were still pressed. Weighing what the fill it takes back
+ * weighs (.app button:hover) and no more, so that a bench whose stylesheet
+ * makes it a pad of its own keeps the pad once a finger has tapped it.
+ */
 @media (hover: none) {
-  .app .wb-board .wb-how:hover {
+  :where(.app .wb-board) button.wb-how:hover {
     background: none;
     color: var(--accent);
   }
