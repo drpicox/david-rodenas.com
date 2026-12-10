@@ -11,6 +11,7 @@
   --bp-text: #b0457a;
   --bp-flag: var(--warn);
   --bp-table: var(--accent);
+  --bp-line: #2a9d9a;
   --bp-graph: var(--arrow-in);
   --bp-value: #8a6fb4;
   --bp-heat: var(--heat-top);
@@ -35,6 +36,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="pink"]) {
     --bp-text: #e08ab8;
+    --bp-line: #6cc9c5;
     --bp-value: #b9a3e0;
     --bp-role-step: #86a3b1;
     --bp-role-statistic: #b9a3e0;
@@ -47,6 +49,7 @@
 
 :root[data-theme="dark"] {
   --bp-text: #e08ab8;
+  --bp-line: #6cc9c5;
   --bp-value: #b9a3e0;
   --bp-role-step: #86a3b1;
   --bp-role-statistic: #b9a3e0;

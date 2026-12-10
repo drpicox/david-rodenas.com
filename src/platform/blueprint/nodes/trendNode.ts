@@ -1,17 +1,18 @@
 import { fitOf } from "../fitOf";
+import { lineSaid } from "../lineSaid";
 import type { NodeKind } from "../NodeKind";
 import { numberSaid } from "../numberSaid";
 import { pickColumn } from "../pickColumn";
+import type { StraightLine } from "../StraightLine";
 import type { Table } from "../Table";
 import { numericPairs } from "./numericPairs";
-
-const signed = (value: number) => `${value > 0 ? "+" : ""}${numberSaid(value)}`;
 
 /**
  * Which way a column goes along another — most often along the years — as
  * the slope of the straight line fitted through it: how much it changes for
- * each one of x, and for each ten, which over years is a decade. A slope is
- * a summary of a cloud of points, not a promise about the next one.
+ * each one of x, and for each ten, which over years is a decade; and the
+ * line itself, for a picture of the same columns to draw over them. A slope
+ * is a summary of a cloud of points, not a promise about the next one.
  */
 export const trendNode: NodeKind = {
   name: "trend",
@@ -30,6 +31,7 @@ export const trendNode: NodeKind = {
     { name: "per-ten", label: "for each ten", type: "number" },
     { name: "slope", label: "for each one", type: "number" },
     { name: "change", label: "over it all", type: "number" },
+    { name: "line", label: "fitted line", type: "line", hint: "the line itself, to be drawn over bars or lines of the same columns" },
   ],
   run: (inputs) => {
     const table = inputs["table"] as Table;
@@ -42,9 +44,8 @@ export const trendNode: NodeKind = {
       const [only] = new Set(xs);
       throw new Error(`a trend needs ${y.name} for at least two different ${x.name}s, and has ${only === undefined ? "none" : `only ${numberSaid(only)}`}`);
     }
-    const perTen = fit.slope * 10;
-    const unit = y.unit ? ` ${y.unit}` : "";
-    const said = x.name === "year" ? `${signed(perTen)}${unit} a decade` : `${signed(perTen)}${unit} for each ten of ${x.name}`;
-    return { outputs: { "per-ten": perTen, slope: fit.slope, change: fit.slope * (Math.max(...xs) - Math.min(...xs)) }, said, settled: { x: x.name, y: y.name } };
+    const [from, to] = [Math.min(...xs), Math.max(...xs)];
+    const line: StraightLine = { x: x.name, y: y.name, ...(y.unit && { unit: y.unit }), slope: fit.slope, intercept: fit.intercept, from, to };
+    return { outputs: { "per-ten": fit.slope * 10, slope: fit.slope, change: fit.slope * (to - from), line }, said: lineSaid(line), settled: { x: x.name, y: y.name } };
   },
 };

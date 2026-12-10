@@ -419,7 +419,13 @@ reader with its flag on, which the composition hands the workbench. The
 pictures are markup, the same at build time and in the browser, keyed so
 that the browser can change them in place and a bar that grows is seen to;
 what the keyboard is in is never moved as they are (`morphInto`), so that
-it stays on a button when what stood before it goes.
+it stays on a button when what stood before it goes. A trend gives the
+straight line it fits as well as its figures (`StraightLine`, along wires
+of a type of their own, `line`), and bars and lines of the same two columns
+draw it over what they show, from the first x it was fitted through to the
+last, stopping at the edge of the frame rather than stretching it
+(`lineOver`, `fitLine`), with how much it changes each decade beside it
+(`lineSaid`), so that a picture draws the line its words promise.
 A node held back is held back by the first node back along its wires that
 is not held back itself (`evaluateBlueprint`), and its foot names that one
 by the title a reader knows it by, never the name the text gives it: it

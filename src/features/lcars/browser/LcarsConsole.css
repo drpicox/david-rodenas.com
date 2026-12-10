@@ -48,6 +48,7 @@
   --bp-text: var(--lc-rose);
   --bp-flag: var(--lc-red);
   --bp-table: var(--lc-ice);
+  --bp-line: var(--lc-violet);
   --bp-graph: var(--lc-orange);
   --bp-value: var(--lc-gold);
   --bp-heat: var(--lc-orange);

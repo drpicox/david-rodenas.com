@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NodeKind, Painting } from "../NodeKind";
+import type { StraightLine } from "../StraightLine";
 import type { Table } from "../Table";
 import { barsNode } from "./barsNode";
 import { cellLabel } from "./cellLabel";
@@ -50,6 +51,35 @@ describe("bars", () => {
 
   it("choose their columns when left to them, and say which they chose", () => {
     expect(painted(barsNode, { table: years }).settled).toEqual({ x: "station", y: "days" });
+  });
+});
+
+describe("a straight line a trend fitted, over a picture", () => {
+  const line: StraightLine = { x: "year", y: "days", unit: "nights", slope: 10, intercept: -20210, from: 2024, to: 2025 };
+  const three = { ...years, rows: years.rows.slice(0, 3) };
+
+  it("is drawn over the bars of the same columns, where it was fitted, with how much it changes each decade beside it, in what the bars count", () => {
+    const { html, caption } = painting(barsNode, { table: three, x: "year", y: "days", line });
+    expect(html.match(/<path class="fit"/g)).toHaveLength(1);
+    expect(html).toContain(">+100 nights a decade</text>");
+    expect(caption).toBe("days by year, 3 bars, and the straight line fitted from 2024 to 2025, +100 nights a decade");
+  });
+
+  it("says what the bars count by the name of their column, where it has no unit", () => {
+    const counted: Table = { ...three, columns: three.columns.map((column) => (column.name === "days" ? { name: "days", kind: "number" as const } : column)) };
+    expect(painting(barsNode, { table: counted, x: "year", y: "days", line: { ...line, unit: undefined } }).html).toContain(">+100 days a decade</text>");
+  });
+
+  it("is drawn over lines of the same columns too, a line for each station or one", () => {
+    const { html, caption } = painting(linesNode, { table: three, x: "year", y: "days", line });
+    expect(html.match(/<path class="fit"/g)).toHaveLength(1);
+    expect(caption).toBe("days along year, and the straight line fitted from 2024 to 2025, +100 nights a decade");
+  });
+
+  it("is refused along another column, or of another, where it would be drawn where it does not belong", () => {
+    expect(() => painted(barsNode, { table: three, x: "year", y: "days", line: { ...line, x: "month" } })).toThrow(/^fitted line: it runs along month, and the bars along year$/);
+    expect(() => painted(barsNode, { table: three, x: "year", y: "days", line: { ...line, y: "rain" } })).toThrow(/^fitted line: it is of rain, and the bars of days$/);
+    expect(() => painted(linesNode, { table: three, x: "year", y: "days", line: { ...line, y: "rain" } })).toThrow(/^fitted line: it is of rain, and the lines of days$/);
   });
 });
 

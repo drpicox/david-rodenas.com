@@ -7,6 +7,32 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### The board says what the words say (10 December 2026)
+In the study of the blueprints, every reader read the first example, Nights
+that do not cool, off its board, and every one looked for what its words
+promise and the board did not show: the straight line fitted through the
+whole years, drawn nowhere; whether 5.65 days a decade meant more such
+nights or fewer; what a torrid night is, said only at the foot of a node,
+cut off. David asked for the blueprints to be trivial for anyone, and,
+asked whether the line should be drawn or the words should stop promising
+it, answered that texts should be able to be shown on the pictures.
+
+So a trend gives the straight line it fits, as a value of its own along a
+wire a reader can see, and bars and lines take it, optionally, as their
+fitted line: drawn over them where it was fitted, dashed, with how much it
+changes each decade beside it, +5.65 days a decade, and in the caption for
+whoever does not see the picture. It is a wire rather than something a
+chart works out by itself, because then the blueprint says it, and a reader
+can give any picture of the same two columns the line of any trend: the
+first example's text wires its trend's line into its bars, which is all it
+took for its picture to draw what its words promise. A line along another
+column than the picture's, or of another, is refused in words, since it
+would be drawn where it does not belong. It is drawn between the first year
+it was fitted through and the last, and no further, since it says nothing
+of the rest; where it falls below the bars' floor, as a line through few
+nights a year does at its start, it stops at the axis rather than
+stretching the picture down to nights there cannot be.
+
 ### How is this worked out?, under every picture of the board (10 December 2026)
 In the study of the blueprints, the third task asked which node works out
 the change each decade, and every reader, at both benches, was taken to the

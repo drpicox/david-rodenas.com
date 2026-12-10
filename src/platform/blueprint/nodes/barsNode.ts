@@ -4,12 +4,13 @@ import { pickColumn } from "../pickColumn";
 import type { Table } from "../Table";
 import { cellLabel } from "./cellLabel";
 import { creditLines } from "./creditLines";
+import { lineOver } from "./lineOver";
 
 /** More bars than this are a smear, not a picture: group the rows, or keep the top ones, first. */
 const MOST = 240;
 const faint = (cell: unknown) => cell === 0 || cell === false || cell === "no" || cell === null;
 
-/** A bar a row, standing on zero, as tall as a column: nights a year, files a box. */
+/** A bar a row, standing on zero, as tall as a column: nights a year, files a box; and over them, where a trend's is handed it, the straight line fitted through them. */
 export const barsNode: NodeKind = {
   name: "bars",
   title: "Bars",
@@ -23,6 +24,7 @@ export const barsNode: NodeKind = {
     { name: "x", label: "x", type: "text", optional: true, editor: { kind: "column", of: "table" } },
     { name: "y", label: "height", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },
     { name: "faded", label: "faint unless", type: "text", optional: true, editor: { kind: "column", of: "table" }, hint: "a column that says no, or 0, for the rows to draw faint: a year not measured whole" },
+    { name: "line", label: "fitted line", type: "line", optional: true, hint: "what a trend fits through the same columns, drawn over the bars, with how much it changes each decade" },
   ],
   outputs: [],
   run: (inputs) => {
@@ -31,6 +33,9 @@ export const barsNode: NodeKind = {
     const y = pickColumn(table, inputs["y"] as string | undefined, "height", { numeric: true, measured: true, besides: [x.name] });
     if (table.rows.length > MOST) throw new Error(`${table.rows.length} rows would be ${table.rows.length} bars: group them, or keep the top ones, first`);
     const faded = inputs["faded"] ? pickColumn(table, inputs["faded"] as string, "faint unless") : undefined;
+    const over = lineOver(inputs["line"], x, y, "bars");
+    // Where the line stands at each bar it was fitted through, and nowhere else: of the rest it says nothing.
+    const at = (cell: unknown) => (over && typeof cell === "number" && cell >= over.line.from && cell <= over.line.to ? over.line.intercept + over.line.slope * cell : null);
     const html = barPlot({
       categories: table.rows.map((row) => cellLabel(row[x.name])),
       values: table.rows.map((row) => (typeof row[y.name] === "number" ? (row[y.name] as number) : null)),
@@ -38,7 +43,8 @@ export const barsNode: NodeKind = {
       x: x.name,
       y: y.name,
       ...(y.unit && { unit: y.unit }),
+      ...(over && { line: { at: table.rows.map((row) => at(row[x.name])), said: over.said } }),
     }).html;
-    return { painting: { html, caption: `${y.name} by ${x.name}, ${table.rows.length} bars`, credits: creditLines(table) }, settled: { x: x.name, y: y.name } };
+    return { painting: { html, caption: `${y.name} by ${x.name}, ${table.rows.length} bars${over?.caption ?? ""}`, credits: creditLines(table) }, settled: { x: x.name, y: y.name } };
   },
 };

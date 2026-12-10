@@ -1,5 +1,6 @@
 import { numberSaid } from "../numberSaid";
 import { type Markup, tag } from "../tag";
+import { fitLine } from "./fitLine";
 import { plotFrame } from "./plotFrame";
 import { plotSvg } from "./plotSvg";
 import { scaleOf } from "./scaleOf";
@@ -13,6 +14,8 @@ export interface Bars {
   readonly x: string;
   readonly y: string;
   readonly unit?: string;
+  /** A straight line to draw over the bars: where it stands at each category, nothing where it was not fitted, and how much it changes, said. */
+  readonly line?: { readonly at: readonly (number | null)[]; readonly said: string };
 }
 
 /** How much of its band a bar takes: the rest is the air between bars. */
@@ -22,9 +25,15 @@ const FILL = 0.78;
  * Bars, one a category, standing on zero — a bar that does not start at zero
  * lies about the size of what it shows. Each says its value when pointed at,
  * and is keyed by its category, so a bar that grows is the same bar growing.
+ * A straight line fitted through them is drawn over them, through the middle
+ * of each bar it was fitted through, and says beside it how much it changes.
  */
-export function barPlot({ categories, values, faded = [], x, y, unit }: Bars): Markup {
-  const frame = plotFrame({ label: x, bands: categories }, { label: unit ? `${y} (${unit})` : y, scale: scaleOf(values.filter((value): value is number => value !== null), { zero: true }) });
+export function barPlot({ categories, values, faded = [], x, y, unit, line }: Bars): Markup {
+  const measured = values.filter((value): value is number => value !== null);
+  // The axis holds the bars, and the line where it rises above them; below them it stops at the axis, which is not stretched to nights there cannot be.
+  const floor = Math.min(0, ...measured);
+  const above = (line?.at ?? []).filter((value): value is number => value !== null && value > floor);
+  const frame = plotFrame({ label: x, bands: categories }, { label: unit ? `${y} (${unit})` : y, scale: scaleOf([...measured, ...above], { zero: true }) });
   const width = (frame.band?.width ?? 0) * FILL;
   const bars = values.flatMap((value, index) => {
     if (value === null) return [];
@@ -38,7 +47,9 @@ export function barPlot({ categories, values, faded = [], x, y, unit }: Bars): M
       ),
     ];
   });
-  return plotSvg(`${y} by ${x}`, 0, frame.grid, tag("g", { class: "marks" }, bars));
+  const points = (line?.at ?? []).flatMap((value, index) => (value === null ? [] : [[frame.x(index), frame.y(value)] as const]));
+  const fitted = line ? fitLine(points, line.said) : null;
+  return plotSvg(`${y} by ${x}${line ? ", with a straight line" : ""}`, 0, frame.grid, tag("g", { class: "marks" }, bars), ...(fitted ? [fitted] : []));
 }
 
 const round = (value: number) => Math.round(value * 10) / 10;

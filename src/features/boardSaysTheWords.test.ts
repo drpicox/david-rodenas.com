@@ -1,0 +1,58 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { examplesOf } from "../platform/blueprint/examplesOf";
+import { lineSaid } from "../platform/blueprint/lineSaid";
+import type { StraightLine } from "../platform/blueprint/StraightLine";
+import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
+import { OpenBlueprint } from "../platform/workbench/OpenBlueprint";
+import { allFeatures } from "./allFeatures";
+
+const ROOT = new URL("../..", import.meta.url).pathname;
+const read = (path: string) => readFileSync(join(ROOT, "public", path), "utf8");
+const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+
+/** One of the blueprints the page of blueprints writes, open at a bench as a reader opens it, and run on the files the site serves. */
+async function opened(title: string): Promise<OpenBlueprint> {
+  const page = readFileSync(join(ROOT, "content/projects/blueprints.md"), "utf8");
+  const example = examplesOf(/^```::blueprint\n([\s\S]*?)^```/m.exec(page)?.[1] ?? "").find((each) => each.title === title);
+  if (!example) throw new Error(`the page of blueprints writes none called ${title}`);
+  const open = new OpenBlueprint({ kit: blueprintKitOf(allFeatures), files: { read, listen: () => () => {} }, examples: [example], own: { get: () => null, set: () => {} }, linkTo: () => "", copy: async () => {} }, () => {});
+  open.wake();
+  await settle();
+  return open;
+}
+
+/** A picture of the board, by the title a reader sees over it. */
+const card = (open: OpenBlueprint, title: string) => {
+  const found = open.cards().find((each) => each.title === title);
+  if (!found) throw new Error(`the board has no picture called ${title}`);
+  return found;
+};
+/** What a node gave, by the name of its output. */
+const given = (open: OpenBlueprint, id: string, output: string) => {
+  const result = open.evaluation.get(id);
+  return result?.state === "done" ? result.outputs[output] : undefined;
+};
+
+/**
+ * The first task of the study of the blueprints, asked of the page's first
+ * example: what Nights that do not cool shows, read off its board without
+ * opening anything. Every reader looked for the straight line its words
+ * promise, and found only bars; what a torrid night is was said only at the
+ * foot of a node, cut off; and whether 5.65 days a decade meant more or
+ * fewer was left to be guessed.
+ */
+describe("the board of Nights that do not cool, read without opening anything", () => {
+  it("draws over its bars the straight line its words promise, fitted through the whole years, with the change it makes each decade beside it", async () => {
+    const open = await opened("Nights that do not cool");
+    const line = given(open, "trend", "line") as StraightLine;
+    const { painting } = card(open, "Days a year");
+    expect(painting?.html.match(/<path class="fit"/g)).toHaveLength(1);
+    expect(painting?.html).toContain(`>${lineSaid(line, "days")}</text>`);
+    expect(lineSaid(line, "days")).toMatch(/^[+−]\d+(\.\d+)? days a decade$/);
+    const years = (given(open, "whole", "table") as { rows: { year: number }[] }).rows.map((row) => row.year);
+    expect([line.from, line.to], "from the first whole year to the last, and no further").toEqual([Math.min(...years), Math.max(...years)]);
+    expect(painting?.caption).toContain(`, and the straight line fitted from ${line.from} to ${line.to}, ${lineSaid(line, "days")}`);
+  });
+});

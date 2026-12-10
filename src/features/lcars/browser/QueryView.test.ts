@@ -62,7 +62,7 @@ describe("a module of the schematic, asked what it is", () => {
     const { view, element, shown } = query("n = nights\nt = trend table: n");
     view.show({ ...shown("t"), result: { state: "blocked", by: "n" }, holder: "Hot nights" });
     expect(element.querySelector(".lc-query-said")?.textContent).toBe("held back by Hot nights");
-    expect([...element.querySelectorAll(".lc-peek")].map((look) => look.textContent)).toEqual(["held back by Hot nights", "held back by Hot nights", "held back by Hot nights"]);
+    expect([...element.querySelectorAll(".lc-peek")].map((look) => look.textContent)).toEqual(["held back by Hot nights", "held back by Hot nights", "held back by Hot nights", "held back by Hot nights"]);
   });
 
   it("has a control for each input, as its kind asks for it to be written, and tells what is written there", () => {
@@ -173,7 +173,7 @@ describe("a module of the schematic, asked what it is", () => {
       ["n", [], []],
       ["k", ["table"], []],
       ["s", ["table"], []],
-      ["bars", ["table"], []],
+      ["bars", ["table", "line"], []],
     ]);
   });
 

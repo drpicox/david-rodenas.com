@@ -17,6 +17,10 @@ describe("a number, said as a person would read it off a picture", () => {
     expect(numberSaid(-0.4213)).toBe("−0.421");
   });
 
+  it("puts a plus before a change that rises, and nothing before nought, where it is asked to say which way a number goes", () => {
+    expect([numberSaid(5.6523, { signed: true }), numberSaid(-0.4213, { signed: true }), numberSaid(0, { signed: true }), numberSaid(-0, { signed: true }), numberSaid(5.6523)]).toEqual(["+5.65", "−0.421", "0", "0", "5.65"]);
+  });
+
   it("says what is not a number", () => {
     expect(numberSaid(Number.NaN)).toBe("—");
     expect(numberSaid(0)).toBe("0");

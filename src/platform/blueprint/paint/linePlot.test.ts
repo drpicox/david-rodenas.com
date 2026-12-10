@@ -27,3 +27,15 @@ describe("lines over a common x", () => {
     expect(html).toContain("<title>Eixample, 2005: 50 µg/m³</title>");
   });
 });
+
+describe("a straight line over the lines", () => {
+  const html = linePlot({ series: [{ name: "tn", points: [[2000, 20], [2001, 21], [2002, 23]] }], x: "year", y: "tn", unit: "°C", line: { from: [2000, 20.1], to: [2002, 22.6], said: "+12.5 °C a decade" } }).html;
+
+  it("runs straight from the first x it was fitted through to the last, on the lines' own scales, and says beside it how much it changes", () => {
+    const [x1, y1, x2, y2] = (/<path class="fit" data-key="fit" d="M(-?[\d.]+) (-?[\d.]+) L(-?[\d.]+) (-?[\d.]+)"/.exec(html) ?? []).slice(1).map(Number);
+    const dots = [...html.matchAll(/<circle class="dot" cx="([^"]+)"/g)].map((match) => Number(match[1]));
+    expect([x1, x2]).toEqual([dots[0], dots[2]]);
+    expect(y2).toBeLessThan(y1!);
+    expect(html).toMatch(/<text class="fit-said"[^>]*>\+12.5 °C a decade<\/text>/);
+  });
+});

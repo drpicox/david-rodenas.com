@@ -54,11 +54,28 @@
 }
 
 .app .bp-plot .fit {
+  fill: none;
   stroke: var(--ink);
   stroke-width: 1.5;
   stroke-dasharray: 5 4;
   opacity: 0.7;
-  transition: x1 0.35s ease, y1 0.35s ease, x2 0.35s ease, y2 0.35s ease;
+  transition: x1 0.35s ease, y1 0.35s ease, x2 0.35s ease, y2 0.35s ease, d 0.35s ease;
+}
+
+/* Over bars, or among lines, a straight line has more ink about it than among dots, and is drawn bolder; what it changes by stands above its end, on a margin of the paper. */
+.app .bp-plot .fitted .fit {
+  stroke-width: 2;
+  opacity: 0.85;
+}
+
+.app .bp-plot .fit-said {
+  font-size: 10.5px;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  transition: x 0.35s ease, y 0.35s ease;
 }
 
 .app .bp-plot .legend rect {

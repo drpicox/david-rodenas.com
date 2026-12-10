@@ -1,5 +1,6 @@
 import { numberSaid } from "../numberSaid";
 import { type Markup, tag } from "../tag";
+import { fitLine } from "./fitLine";
 import { legendOf } from "./legendOf";
 import { plotFrame } from "./plotFrame";
 import { plotSvg } from "./plotSvg";
@@ -11,6 +12,8 @@ export interface Lines {
   readonly x: string;
   readonly y: string;
   readonly unit?: string;
+  /** A straight line to draw over the lines, from the first point it was fitted through to the last, and how much it changes, said. */
+  readonly line?: { readonly from: readonly [number, number]; readonly to: readonly [number, number]; readonly said: string };
 }
 
 /** Up to this many points a line, each is drawn as a dot too, to be pointed at; more, and the dots would only thicken the line. */
@@ -21,10 +24,11 @@ const round = (value: number) => Math.round(value * 10) / 10;
  * Lines over a common x, one a series, each in a colour of its own and named
  * along the top. A line breaks where x jumps further than any step it takes
  * elsewhere would explain — a year with nothing measured is a gap, not a
- * straight line drawn across it.
+ * straight line drawn across it. A straight line fitted through them is
+ * drawn over them, and says beside it how much it changes.
  */
-export function linePlot({ series, x, y, unit }: Lines): Markup {
-  const all = series.flatMap((line) => line.points);
+export function linePlot({ series, x, y, unit, line: fitted }: Lines): Markup {
+  const all = [...series.flatMap((line) => line.points), ...(fitted ? [fitted.from, fitted.to] : [])];
   const frame = plotFrame({ label: x, scale: scaleOf(all.map(([px]) => px)) }, { label: unit ? `${y} (${unit})` : y, scale: scaleOf(all.map(([, py]) => py)) });
   const marks = series.map((line, index) => {
     const steps = line.points.slice(1).map(([px], at) => px - (line.points[at]?.[0] ?? px));
@@ -34,5 +38,6 @@ export function linePlot({ series, x, y, unit }: Lines): Markup {
     return tag("g", { class: `series bp-s${index % 8}`, "data-key": `line:${line.name}` }, tag("path", { class: "line", d }), dots);
   });
   const legend = legendOf(series.map((line) => line.name));
-  return plotSvg(`${y} by ${x}${series.length > 1 ? `, ${series.length} lines` : ""}`, legend.height, frame.grid, tag("g", { class: "marks" }, marks), legend.markup);
+  const ends = fitted ? fitLine([fitted.from, fitted.to].map(([px, py]) => [frame.x(px), frame.y(py)] as const), fitted.said) : null;
+  return plotSvg(`${y} by ${x}${series.length > 1 ? `, ${series.length} lines` : ""}${fitted ? ", with a straight line" : ""}`, legend.height, frame.grid, tag("g", { class: "marks" }, marks), ...(ends ? [ends] : []), legend.markup);
 }

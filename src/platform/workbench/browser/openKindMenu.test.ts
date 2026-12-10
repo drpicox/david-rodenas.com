@@ -51,11 +51,11 @@ describe("the menu a node is added from", () => {
     const { search, host } = opened();
     search.value = "bars";
     search.dispatchEvent(new Event("input"));
-    expect(host.querySelector(".wb-menu-pins")?.textContent).toBe("takes table, x, height, faint unless · paints on the board");
+    expect(host.querySelector(".wb-menu-pins")?.textContent).toBe("takes table, x, height, faint unless, fitted line · paints on the board");
     expect(host.querySelector(".wb-menu-pins .wb-dot")?.getAttribute("style")).toBe("--pin: var(--bp-table)");
     search.value = "trend";
     search.dispatchEvent(new Event("input"));
-    expect(host.querySelector(".wb-menu-pins")?.textContent).toBe("takes table, along, of · gives for each ten, for each one, over it all");
+    expect(host.querySelector(".wb-menu-pins")?.textContent).toBe("takes table, along, of · gives for each ten, for each one, over it all, fitted line");
   });
 
   it("stands what the lit kind does beside the list, where there is room, with what each input is for and the examples it is found in", () => {
@@ -67,7 +67,7 @@ describe("the menu a node is added from", () => {
     search.dispatchEvent(new Event("input"));
     expect(host.querySelector(".wb-menu")?.classList.contains("side")).toBe(true);
     const inputs = [...host.querySelectorAll(".wb-menu-inputs li")].map((item) => item.textContent);
-    expect(inputs).toEqual(["table", "x — chosen for you when left empty", "height — chosen for you when left empty", "faint unless — a column that says no, or 0, for the rows to draw faint: a year not measured whole"]);
+    expect(inputs).toEqual(["table", "x — chosen for you when left empty", "height — chosen for you when left empty", "faint unless — a column that says no, or 0, for the rows to draw faint: a year not measured whole", "fitted line — what a trend fits through the same columns, drawn over the bars, with how much it changes each decade"]);
     expect(host.querySelector(".wb-menu-seen")?.textContent).toBe("In the examples: Hot nights, Your own.");
   });
 

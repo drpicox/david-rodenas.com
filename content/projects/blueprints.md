@@ -126,14 +126,18 @@ Twenty to start from, each a working blueprint, in the editor's
 Between them they paint every picture a blueprint can — bars, lines, a
 scatter, a heat map, a histogram, a table, a number, the source in its boxes
 and tangled, a program's own — and read every kind of data the site keeps.
+A trend gives the straight line it fits as well as how much it changes:
+wired into the fitted line of bars or lines of the same two columns, as in
+the first example, it is drawn over them where it was fitted, with the
+change it makes each decade beside it.
 
 ```::blueprint
 ## Nights that do not cool
-# The simplest: one source, one picture, one statistic. The days of a kind at a weather station, year by year, a bar a year — faint where the year was not measured whole, or is still running — and the straight line fitted through the whole years, as the change it makes each decade. Turn the station and the kind on the board.
+# The simplest: one source, one picture, one statistic. The days of a kind at a weather station, year by year, a bar a year — faint where the year was not measured whole, or is still running — and the straight line fitted through the whole years, drawn over the bars, with the change it makes each decade. Turn the station and the kind on the board.
 station = dial "Station" value: WU
 kind = dial "Kind of day" value: torrid-nights
 days = weather-days station: station kind: kind
-bars "Days a year" table: days x: year y: days faded: whole
+bars "Days a year" table: days x: year y: days faded: whole line: trend.line
 whole = keep "Only the whole years" table: days column: whole is: equals value: yes
 trend = trend table: whole y: days
 readout "Each decade" value: trend.per-ten unit: days about: "the change along the straight line fitted through the whole years"

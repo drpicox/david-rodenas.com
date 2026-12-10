@@ -1,5 +1,7 @@
+import { lineSaid } from "./lineSaid";
 import { numberSaid } from "./numberSaid";
 import type { PinType } from "./PinType";
+import type { StraightLine } from "./StraightLine";
 import type { Table } from "./Table";
 
 const SHOWN = 6;
@@ -15,8 +17,9 @@ function tableSaid(value: unknown): string {
 
 /**
  * What flows along the wires of every blueprint, whatever the features
- * bring: a number, some words, yes or no, a table, and the value of a dial,
- * which takes the shape of whatever it is wired into. All but the table are
+ * bring: a number, some words, yes or no, a table, the straight line a trend
+ * fits, to draw over a picture, and the value of a dial, which takes the
+ * shape of whatever it is wired into. All but the table and the line are
  * written by hand too, where no wire brings them.
  */
 export const coreTypes: readonly PinType[] = [
@@ -24,6 +27,7 @@ export const coreTypes: readonly PinType[] = [
   { name: "text", label: "some words", colour: "--bp-text", describe: (value) => `“${String(value)}”`, writable: true },
   { name: "flag", label: "yes or no", colour: "--bp-flag", describe: (value) => (flagOf(value) ? "yes" : "no"), writable: true },
   { name: "table", label: "a table", colour: "--bp-table", describe: tableSaid },
+  { name: "line", label: "a straight line", colour: "--bp-line", describe: (value) => lineSaid(value as StraightLine) },
   {
     name: "value",
     label: "a dial's value",

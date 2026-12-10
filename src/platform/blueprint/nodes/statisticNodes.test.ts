@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NodeKind } from "../NodeKind";
+import type { StraightLine } from "../StraightLine";
 import type { Table } from "../Table";
 import { correlationNode } from "./correlationNode";
 import { histogramNode } from "./histogramNode";
@@ -67,6 +68,14 @@ describe("a trend", () => {
     expect(outputs?.["slope"]).toBeCloseTo(2.0286, 3);
     expect(outputs?.["per-ten"]).toBeCloseTo(20.29, 1);
     expect(said).toBe("+20.29 nights a decade");
+  });
+
+  it("gives the straight line it fitted, of what along what, from the first x it was fitted through to the last, to be drawn over a picture of the same columns", () => {
+    const line = ran(trendNode, { table: nights, y: "days" }).outputs?.["line"] as StraightLine;
+    expect(line).toMatchObject({ x: "year", y: "days", unit: "nights", from: 2000, to: 2004 });
+    expect(line.slope).toBeCloseTo(2.0286, 3);
+    expect(line.intercept + line.slope * 2001.75, "through the mean of the years and the mean of the nights").toBeCloseTo(13.75, 6);
+    expect(trendNode.outputs.map((output) => [output.name, output.type])).toContainEqual(["line", "line"]);
   });
 
   /** Anna's trend, its filter keeping no year, said it needed at least two different years with a tn, a column's code said as a thing to have. */

@@ -26,6 +26,12 @@ describe("what flows along the wires every blueprint has", () => {
     expect(type("table").describe(wide)).toBe("1 row · a, b, c, d, e, f +2");
   });
 
+  it("says a straight line by how much it changes for each ten of what it runs along: a decade, along the years", () => {
+    expect(type("line").describe({ x: "year", y: "days", slope: 0.565, intercept: -1130, from: 2006, to: 2025 })).toBe("+5.65 a decade");
+    expect(type("line").describe({ x: "tm", y: "no2", unit: "µg/m³", slope: -0.12, intercept: 40, from: 3, to: 27 })).toBe("−1.2 µg/m³ for each ten of tm");
+    expect([type("line").label, type("line").writable], "a line is fitted by a trend, never written").toEqual(["a straight line", undefined]);
+  });
+
   it("says a number as it would be read, words as they are, and yes and no", () => {
     expect(type("number").describe(-0.4213)).toBe("−0.421");
     expect(type("text").describe("year month")).toBe("“year month”");
@@ -41,6 +47,6 @@ describe("what flows along the wires every blueprint has", () => {
   });
 
   it("colours each by a custom property of its own", () => {
-    expect(coreTypes.map((each) => each.colour)).toEqual(["--bp-number", "--bp-text", "--bp-flag", "--bp-table", "--bp-value"]);
+    expect(coreTypes.map((each) => each.colour)).toEqual(["--bp-number", "--bp-text", "--bp-flag", "--bp-table", "--bp-line", "--bp-value"]);
   });
 });

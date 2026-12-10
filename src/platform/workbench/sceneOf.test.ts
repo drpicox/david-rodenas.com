@@ -50,7 +50,7 @@ describe("where everything of a blueprint stands on the canvas", () => {
   });
 
   it("holds every node in one rectangle, and some of them in another; none, for no nodes", () => {
-    expect(scene.bounds).toEqual({ x: 0, y: 0, width: 640 + NODE.width, height: 40 + nights.height });
+    expect(scene.bounds).toEqual({ x: 0, y: 0, width: 640 + NODE.width, height: Math.max(40 + nights.height, 10 + nodeShapeOf(aKit.kinds.get("bars")).height) });
     expect(scene.around(["from", "n"])).toEqual({ x: 0, y: 0, width: 300 + NODE.width, height: 40 + nights.height });
     expect([scene.around(["gone"]), sceneOf({ nodes: [], wires: [] }, aKit).bounds]).toEqual([null, null]);
   });

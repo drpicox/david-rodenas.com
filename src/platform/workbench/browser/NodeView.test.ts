@@ -19,7 +19,7 @@ describe("one node on the canvas", () => {
     expect(element.className).toBe("wb-node wb-role-paint selected trouble");
     expect([element.style.left, element.style.top]).toEqual(["40px", "80px"]);
     expect(element.querySelector(".wb-title")?.textContent).toBe("Bars");
-    expect([...element.querySelectorAll(".wb-in .wb-label")].map((label) => label.textContent)).toEqual(["table", "x", "height", "faint unless"]);
+    expect([...element.querySelectorAll(".wb-in .wb-label")].map((label) => label.textContent)).toEqual(["table", "x", "height", "faint unless", "fitted line"]);
     expect(element.querySelector(".wb-foot")?.textContent).toBe("choose where it reads its table from");
   });
 
