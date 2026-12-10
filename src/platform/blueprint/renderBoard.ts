@@ -1,6 +1,7 @@
-import type { Blueprint } from "./Blueprint";
+import type { Blueprint, PlacedNode } from "./Blueprint";
 import { dialsOf } from "./dialsOf";
 import type { Evaluation } from "./Evaluation";
+import { footOf } from "./footOf";
 import type { Kit } from "./kitOf";
 import { type Markup, tag } from "./tag";
 
@@ -9,17 +10,26 @@ import { type Markup, tag } from "./tag";
  * saying what it is set to, then every picture its paint nodes made, in the
  * order the blueprint's text has them, each under its node's title and over its
  * caption and whose numbers it shows. A picture that could not be made says
- * why, where it would have been.
+ * why, where it would have been: held back by a step before it, which one,
+ * by its title, as the board in the browser says it. Nothing here is on its
+ * way: the build has read every file before it draws.
  */
 export function renderBoard(blueprint: Blueprint, kit: Kit, evaluation: Evaluation, read: (path: string) => string): string {
   const dials = dialsOf(blueprint, kit, read, evaluation);
+  const byId = new Map(blueprint.nodes.map((node) => [node.id, node]));
+  const titleOf = (node: PlacedNode) => node.title ?? kit.kinds.get(node.kind)?.title ?? node.kind;
+  const heldBy = (id: string) => {
+    const holder = byId.get(id);
+    const why = footOf(evaluation.get(id), holder?.kind ?? "").said;
+    return `Held back: ${holder ? titleOf(holder) : id} cannot run${why === "" ? "" : ` — ${why}`}`;
+  };
   const painters = blueprint.nodes.filter((node) => kit.kinds.get(node.kind)?.role === "paint");
   const cards = painters.map((node): Markup => {
     const result = evaluation.get(node.id);
-    const title = node.title ?? kit.kinds.get(node.kind)?.title ?? node.kind;
+    const title = titleOf(node);
     const painting = result?.state === "done" ? result.painting : undefined;
     if (!painting) {
-      const why = result?.state === "failed" ? result.message : result?.state === "missing" ? `it needs ${result.pins.join(", ")}` : "it waits for a node before it";
+      const why = result?.state === "failed" ? result.message : result?.state === "missing" ? `it needs ${result.pins.join(", ")}` : result?.state === "blocked" ? heldBy(result.by) : "";
       return tag("figure", { class: "bp-card unpainted", "data-node": node.id }, tag("figcaption", {}, title), tag("p", { class: "bp-problem" }, why));
     }
     return tag(

@@ -27,4 +27,18 @@ describe("a blueprint's board, before any script", () => {
   it("says why a picture could not be made, where it would have been", () => {
     expect(html).toContain('<figure class="bp-card unpainted" data-node="readout"><figcaption>Too few</figcaption><p class="bp-problem">it needs value</p></figure>');
   });
+
+  /**
+   * A picture held back by a step before it said it waited for a node
+   * before it, which named none, and said so whether that one could not
+   * run or was only waiting.
+   */
+  it("says, of a picture held back, which step before it cannot run, however far back, by its title, and why", () => {
+    const held = board(['n = nights "Hot nights"', "some = keep table: n column: year is: at-least value: 2004", 'fit = trend "The slope" table: some y: nights', 'readout "Each decade" value: fit.per-ten'].join("\n"));
+    expect(held).toContain('<p class="bp-problem">Held back: The slope cannot run — a trend needs at least two different years with a nights</p>');
+    expect(held).not.toMatch(/waits for|Fetching/);
+    expect(board("u = weather\nfit = trend table: u\nreadout value: fit.per-ten")).toContain('<p class="bp-problem">Held back: weather cannot run — there is no kind of node called weather</p>');
+    const { blueprint } = parseBlueprint("fit = trend\nreadout value: fit.per-ten", aKit);
+    expect(renderBoard(blueprint, aKit, new Map([["readout", { state: "blocked", by: "fit" }]]), read), "and no why, where the step has not said one").toContain('<p class="bp-problem">Held back: Trend cannot run</p>');
+  });
 });

@@ -175,6 +175,12 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       label: `${first(board.the)}: ${dial.many} and pictures`,
       empty: (pictures: readonly string[]) => `The pictures a blueprint paints come here. Add ${node.a} from the shelf called Paint — ${pictures.join(", ")} — and ${wire.verb} a table ${wire.into} it.`,
       lacks: (pins: readonly string[]) => `${first(wire.verb)} a ${pins.join(" and a ")} ${wire.into} it.`,
+      /** A picture whose file is on its way, and only then. */
+      fetching: "Fetching its data…",
+      /** A picture held back by a step before it, however far back, that cannot run: which, by its title, and why, where there is a why. */
+      heldBack: (title: string, why: string) => (why === "" ? `Held back: ${title} cannot run` : `Held back: ${title} cannot run — ${why}`),
+      /** The button that takes a reader to that step. */
+      find: (title: string) => `Find ${title}`,
       renameDial: `Give the ${dial.one} a name of its own`,
     },
     /** The menu a node is added from. */

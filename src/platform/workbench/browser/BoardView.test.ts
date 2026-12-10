@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
+import { aKit } from "../../blueprint/aKit";
 import type { Dial } from "../../blueprint/dialsOf";
+import { evaluateBlueprint } from "../../blueprint/evaluateBlueprint";
 import type { Literal } from "../../blueprint/NodeKind";
+import { parseBlueprint } from "../../blueprint/parseBlueprint";
+import { renderBoard } from "../../blueprint/renderBoard";
+import { cardsOf } from "../cardsOf";
 import { workbenchSaid } from "../workbenchSaid";
 import { BoardView } from "./BoardView";
 
@@ -131,5 +136,80 @@ describe("the board beside the canvas", () => {
     expect(view.element.querySelector(".wb-empty")?.textContent).toBe("Paint Bar chart or Line chart.");
     view.show([], [{ node: "l", title: "Lines", missing: ["table"] }]);
     expect(view.element.querySelector(".bp-problem")?.textContent).toBe("Connect a table.");
+  });
+});
+
+/**
+ * A picture the blueprint was being worked out again for blanked out, and
+ * came back once it could be painted: a station turned, and its bars were
+ * gone while the next station's file came; a trend given a single year, and
+ * the number of Each decade was gone, under words that said it was fetching
+ * its data, which nothing was, for as long as the reader looked — what Anna
+ * met in the study of the blueprints.
+ */
+describe("a picture the blueprint cannot paint anew", () => {
+  const NUMBER = (value: number) => ({ html: `<div class="bp-readout"><span class="value">${value}</span></div>`, caption: "along the straight line" });
+  const TREND = { node: "fit", title: "Trend", kind: "trend", result: { state: "failed" as const, inputs: {}, message: "a trend needs at least two different years with a nights", key: [] } };
+
+  it("keeps the last one there was where it stood, greyed, under which step before it cannot run, and why, with a way to that step; and is drawn again in colour where it stands once it can be", () => {
+    const view = board();
+    view.show([], [{ node: "r", title: "Each decade", painting: NUMBER(20) }]);
+    const number = view.element.querySelector(".bp-readout");
+    view.show([], [{ node: "r", title: "Each decade", was: NUMBER(20), held: TREND }]);
+    const card = view.element.querySelector(".bp-card") as HTMLElement;
+    expect(card.className).toBe("bp-card unpainted stale");
+    expect(view.element.querySelector(".bp-readout"), "the same number, kept where it stood").toBe(number);
+    expect(card.querySelector(".bp-caption")?.textContent).toBe("along the straight line");
+    expect(card.querySelector(".bp-problem")?.textContent).toBe("Held back: Trend cannot run — a trend needs at least two different years with a nights Find Trend");
+    const find = card.querySelector(".bp-problem button") as HTMLButtonElement;
+    expect(find.textContent).toBe("Find Trend");
+    find.click();
+    expect(found.splice(0)).toEqual(["fit"]);
+    pointed.length = 0;
+    find.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(pointed.splice(0), "the step it takes a reader to, lit").toEqual(["fit"]);
+    view.show([], [{ node: "r", title: "Each decade", painting: NUMBER(24) }]);
+    expect([card.className, card.querySelector(".bp-problem")?.textContent, view.element.querySelector(".bp-readout")]).toEqual(["bp-card", "", number]);
+    expect(number?.textContent).toBe("24");
+  });
+
+  it("says it is fetching its data only while a file is on its way, over the last picture there was; and nothing at all before the blueprint has run", () => {
+    const view = board();
+    view.show([], [{ node: "b", title: "Bars", was: NUMBER(7), waiting: true }]);
+    const card = view.element.querySelector(".bp-card") as HTMLElement;
+    expect([card.className, card.querySelector(".bp-problem")?.textContent, card.querySelector(".bp-readout")?.textContent]).toEqual(["bp-card waiting stale", "Fetching its data…", "7"]);
+    view.show([], [{ node: "b", title: "Bars", waiting: true }]);
+    expect([card.className, card.querySelector(".bp-problem")?.textContent, card.querySelector(".bp-painting")]).toEqual(["bp-card waiting", "Fetching its data…", null]);
+    view.show([], [{ node: "b", title: "Bars" }]);
+    expect([card.className, card.querySelector(".bp-problem")?.textContent]).toEqual(["bp-card unpainted", ""]);
+  });
+
+  it("keeps it beside whatever else stops it: its own node failing, or a wire taken from it", () => {
+    const view = board();
+    view.show([], [{ node: "b", title: "Bars", was: NUMBER(7), problem: "height: the table has no column rain" }]);
+    expect([view.element.querySelector(".bp-card")?.className, view.element.querySelector(".bp-problem")?.textContent, view.element.querySelector(".bp-readout")?.textContent]).toEqual(["bp-card unpainted stale", "height: the table has no column rain", "7"]);
+    view.show([], [{ node: "b", title: "Bars", was: NUMBER(7), missing: ["table"] }]);
+    expect([view.element.querySelector(".bp-problem")?.textContent, view.element.querySelector(".bp-readout")?.textContent]).toEqual(["Wire a table into it.", "7"]);
+  });
+
+  it("says of a picture held back what the page said of it before any script, so that nothing changes but the way to the step when the board is drawn here", () => {
+    const { blueprint } = parseBlueprint('n = nights\nsome = keep table: n column: year is: at-least value: 2004\nfit = trend "The slope" table: some y: nights\nreadout "Each decade" value: fit.per-ten', aKit);
+    const evaluation = evaluateBlueprint(blueprint, aKit, { read: () => "" });
+    const still = document.createElement("div");
+    still.innerHTML = renderBoard(blueprint, aKit, evaluation, () => "");
+    const view = board();
+    view.show([], cardsOf(blueprint, aKit, evaluation));
+    const said = still.querySelector(".bp-problem")?.textContent;
+    expect(said).toBe("Held back: The slope cannot run — a trend needs at least two different years with a nights");
+    expect(view.element.querySelector(".bp-problem")?.textContent).toBe(`${said} Find The slope`);
+  });
+
+  it("says why in the words it is told: a step of a kind not known, the way to it, and a file on its way", () => {
+    const told = { ...workbenchSaid, foot: { unknown: (kind: string) => `there is no kind of box called ${kind}` }, board: { ...workbenchSaid.board, fetching: "On its way…", heldBack: (title: string, why: string) => `${title} stops it: ${why}.`, find: (title: string) => `Go to ${title}` } };
+    const view = new BoardView({ turn: () => {}, find: () => {}, point: () => {}, rename: () => {} }, told);
+    view.show([], [{ node: "b", title: "Bars", held: { node: "u", title: "weather", kind: "weather", result: { state: "unknown" } } }]);
+    expect(view.element.querySelector(".bp-problem")?.textContent).toBe("weather stops it: there is no kind of box called weather. Go to weather");
+    view.show([], [{ node: "b", title: "Bars", waiting: true }]);
+    expect(view.element.querySelector(".bp-problem")?.textContent).toBe("On its way…");
   });
 });

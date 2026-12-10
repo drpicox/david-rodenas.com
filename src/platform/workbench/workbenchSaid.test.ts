@@ -96,6 +96,7 @@ describe("what the workbench says", () => {
     expect(workbenchSaid.board.empty(["Bars", "Lines", "Scatter"])).toBe("The pictures a blueprint paints come here. Add a node from the shelf called Paint — Bars, Lines, Scatter — and wire a table into it.");
     expect(workbenchSaid.board.lacks(["table"])).toBe("Wire a table into it.");
     expect(workbenchSaid.board.lacks(["table", "number"])).toBe("Wire a table and a number into it.");
+    expect([workbenchSaid.board.fetching, workbenchSaid.board.heldBack("Trend", "a trend needs at least two different years with a tn"), workbenchSaid.board.heldBack("Trend", ""), workbenchSaid.board.find("Trend")]).toEqual(["Fetching its data…", "Held back: Trend cannot run — a trend needs at least two different years with a tn", "Held back: Trend cannot run", "Find Trend"]);
     expect(workbenchSaid.menu).toEqual({ label: "Add a node", search: "Search for a node…", searchLabel: "Search for a kind of node", listLabel: "Kinds of node", paints: "paints on the board", turned: "turned by hand" });
     expect([workbenchSaid.nodes.rename, workbenchSaid.nodes.promote, workbenchSaid.nodes.promoteLabel("place"), workbenchSaid.nodes.unknown("weather")]).toEqual(["Rename the node", "Put it on the board, as a dial", "Put place on the board as a dial", "There is no kind of node called weather."]);
     expect(Object.values(workbenchSaid.text).join("")).toBe('One node a line: name = kind "Title" input: value. A value that names another node, or name.output, is a wire from it; @ x y says where it stands.');

@@ -394,8 +394,18 @@ given nothing to read where it has to be says to choose where it reads it
 from.
 What the board shows, at either bench, is read off a run in node too
 (`cardsOf`): for each node that paints, its picture, or why there is none —
-and where a node before it failed, however far back, that node by its title
-and why, where it said it was fetching a file no one was bringing. A field
+and where a node before it cannot run, however far back, that node by its
+title and why, with a way to it, where it said it was fetching a file no one
+was bringing; fetching only while a file is on its way, and nothing before
+the blueprint has run. A run that cannot answer a node anew keeps what it
+gave the last time one did (`NodeResult.was`, carried through every run
+that cannot answer it either, forgotten once it answers, never across
+examples, since opening one starts its runs afresh), so that the board
+keeps the last picture there was, greyed, under why: it does not blink out
+while a station's file comes or a filter leaves a trend one year. It greys a
+beat late, so that a run quick enough is not seen to, and a card has its
+parts in one order whatever it says, so that the picture is changed where
+it stands and grows back into colour. A field
 its kind says a reader pastes into (`Editor.pasted`, the table of Your
 numbers) is chosen whole whenever it is reached until a hand writes in it,
 so that a paste takes the place of what it holds, has a line a row however

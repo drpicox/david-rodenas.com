@@ -19,6 +19,8 @@ export interface Failed {
   readonly inputs: Readonly<Record<string, unknown>>;
   readonly message: string;
   readonly key: readonly unknown[];
+  /** What it gave the last time it answered, kept while it cannot answer anew. */
+  readonly was?: Done;
 }
 
 /**
@@ -28,14 +30,16 @@ export interface Failed {
  *
  * A node held back is held back `by` the node that holds it back in the end,
  * however far back along the wires — the first that is not held back itself
- * — and, where that one waits for a file, is said to be `fetching` it.
+ * — and, where that one waits for a file, is said to be `fetching` it. A node
+ * a run cannot answer anew keeps what it `was` the last time one did, so that
+ * whoever shows it can show the last answer, rather than none.
  */
 export type NodeResult =
   | Done
   | Failed
-  | { readonly state: "waiting"; readonly path: string }
-  | { readonly state: "blocked"; readonly by: string; readonly fetching?: string }
-  | { readonly state: "missing"; readonly pins: readonly string[] }
+  | { readonly state: "waiting"; readonly path: string; readonly was?: Done }
+  | { readonly state: "blocked"; readonly by: string; readonly fetching?: string; readonly was?: Done }
+  | { readonly state: "missing"; readonly pins: readonly string[]; readonly was?: Done }
   | { readonly state: "unknown" };
 
 /** Every node's result, by its id. */

@@ -188,3 +188,56 @@ describe("a blueprint, run", () => {
     expect(evaluateBlueprint(blueprint, kit, files({})).get("a")).toMatchObject({ state: "failed", message: "it waits on itself, round a circle of wires" });
   });
 });
+
+/**
+ * A run that cannot answer a node anew — a file on its way, a node before
+ * it that fails, a wire taken away — left it with nothing, and the board
+ * blanked: a chart gone for as long as a station took to come, a number
+ * that said it was fetching when nothing was. What it gave the last time it
+ * answered is kept beside why it cannot now, for whoever shows it to show it.
+ */
+describe("a run that cannot answer a node anew", () => {
+  const far: NodeKind = {
+    name: "far",
+    title: "Far",
+    role: "source",
+    shelf: "Test",
+    summary: "a number kept in a file of its own",
+    inputs: [{ name: "at", label: "at", type: "text", initial: "seven" }],
+    outputs: [{ name: "value", label: "value", type: "number" }],
+    run: ({ at }, { read }) => ({ outputs: { value: Number(read(`/data/${String(at)}.txt`)) } }),
+  };
+  const farKit = kitOf([numbers, total, fragile, painter, far], coreTypes);
+  const chain = (count: number, wired = true): Blueprint => ({
+    nodes: [node("ns", "numbers", { count }), node("sum", "total"), node("half", "fragile"), node("shown", "painter")],
+    wires: [wire("ns", "table", "sum", "table"), wire("sum", "sum", "half", "value"), ...(wired ? [wire("half", "value", "shown", "value")] : [])],
+  });
+
+  it("keeps what it gave the last time it answered, where it fails, is held back or misses a wire", () => {
+    const answered = evaluateBlueprint(chain(4), kit, files({}));
+    const failing = evaluateBlueprint(chain(2), kit, files({}), answered);
+    expect(failing.get("half")).toMatchObject({ state: "failed", was: answered.get("half") });
+    expect(failing.get("shown")).toMatchObject({ state: "blocked", by: "half", was: answered.get("shown") });
+    expect(evaluateBlueprint(chain(4, false), kit, files({}), answered).get("shown")).toMatchObject({ state: "missing", was: answered.get("shown") });
+  });
+
+  it("keeps it through every run that cannot answer it either, and forgets it once it answers again", () => {
+    const answered = evaluateBlueprint(chain(4), kit, files({}));
+    const failing = evaluateBlueprint(chain(2), kit, files({}), answered);
+    const still = evaluateBlueprint(chain(6), kit, files({}), failing);
+    expect(still.get("shown")).toMatchObject({ state: "blocked", was: answered.get("shown") });
+    expect(evaluateBlueprint(chain(8), kit, files({}), still).get("shown")).not.toHaveProperty("was");
+  });
+
+  it("keeps it while a file it now needs is on its way, and so does every node after it", () => {
+    const blueprint = (at: string): Blueprint => ({ nodes: [node("v", "far", { at }), node("shown", "painter")], wires: [wire("v", "value", "shown", "value")] });
+    const answered = evaluateBlueprint(blueprint("seven"), farKit, files({ "/data/seven.txt": "7" }));
+    const fetching = evaluateBlueprint(blueprint("eight"), farKit, files({ "/data/seven.txt": "7" }), answered);
+    expect(fetching.get("v")).toEqual({ state: "waiting", path: "/data/eight.txt", was: answered.get("v") });
+    expect(fetching.get("shown")).toEqual({ state: "blocked", by: "v", fetching: "/data/eight.txt", was: answered.get("shown") });
+  });
+
+  it("keeps nothing of a node that never answered", () => {
+    expect(evaluateBlueprint(chain(2), kit, files({}), evaluateBlueprint(chain(2), kit, files({}))).get("shown")).toEqual({ state: "blocked", by: "half" });
+  });
+});

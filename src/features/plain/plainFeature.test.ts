@@ -57,6 +57,8 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   "nodes.unknown": [["weather"]],
   "board.empty": [[["Bar chart", "Line chart", "Scatter chart"]]],
   "board.lacks": [[["table"]], [["table", "number"]]],
+  "board.heldBack": [["Straight-line trend", "a trend needs at least two different years with a tn"], ["Straight-line trend", ""]],
+  "board.find": [["Straight-line trend"]],
 };
 
 /** Every sentence a phrasebook can say, by where it is in it, and the ways of saying something there is no sample for. */
@@ -75,14 +77,15 @@ function sentencesOf(value: unknown, path = "", out: { said: [string, string][];
 function wordsOf_(root: Element): string[] {
   const named = [root, ...root.querySelectorAll("*")].flatMap((element) => ["title", "aria-label", "placeholder"].map((name) => element.getAttribute(name) ?? ""));
   const shown = [...root.querySelectorAll("*:not(textarea)")].flatMap((element) => [...element.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent ?? ""));
-  return [...named, ...shown].filter((words) => words.trim() !== "");
+  // The space between words and a button after them is no word.
+  return [...named, ...shown].map((words) => words.trim()).filter((words) => words !== "");
 }
 
 /**
  * The page's blueprints a hand goes over: one with a node of every sort the
  * workbench speaks of — a source, a picture, a statistic that gives numbers,
  * two filters one dial turns, a dial no one has named, a kind there is none
- * of — and one that paints nothing.
+ * of, and a picture it holds back — and one that paints nothing.
  */
 const SOURCE = [
   "## Nights",
@@ -95,6 +98,7 @@ const SOURCE = [
   'w = dial "From" value: 2001 @ -400 600',
   "v = dial value: 3 @ -400 900",
   "u = weather @ 800 900",
+  'x = bars "Of the weather" table: u @ 1200 900',
   "",
   "## Alone",
   "# The nights alone.",
@@ -271,6 +275,7 @@ const REACHED: readonly { readonly at: string; readonly plain: string; readonly 
   { at: "opened", plain: "There is no kind of box called weather.", canvas: "There is no kind of node called weather." },
   { at: "run", plain: "there is no kind of box called weather", canvas: "there is no kind of node called weather" },
   { at: "run", plain: "among the answers: 2001", canvas: "on the board: 2001" },
+  { at: "run", plain: "Held back: weather cannot run — there is no kind of box called weather", canvas: "Held back: weather cannot run — there is no kind of node called weather" },
   { at: "the menu", plain: "Choose a box, typing to narrow it; Escape closes the menu.", canvas: "Choose a node, typing to narrow it; Escape closes the menu." },
   { at: "a value promoted", plain: "from is among the answers now, as a setting — and in the drawing, beside the box it sets.", canvas: "from is on the board now, as a dial — and on the canvas, beside the node it turns." },
   { at: "its answers pointed at", plain: "This setting sets nothing yet: connect it to a setting. It is lit in the drawing.", canvas: "This dial turns nothing yet: wire it into an input. It is lit on the canvas." },

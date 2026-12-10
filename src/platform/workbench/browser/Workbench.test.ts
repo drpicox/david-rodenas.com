@@ -192,7 +192,21 @@ describe("a blueprint worked on in the page", () => {
     await settle();
     expect([field.value, document.activeElement === field]).toEqual(["", true]);
     expect(element.querySelector('.wb-node[data-node="mine"] .wb-foot')?.textContent).toBe("paste a table: a first line of names, then a line a row");
-    expect(element.querySelector(".wb-board .bp-problem")?.textContent).toBe("Held back: Your numbers cannot run — paste a table: a first line of names, then a line a row");
+    expect(element.querySelector(".wb-board .bp-problem")?.textContent).toBe("Held back: Your numbers cannot run — paste a table: a first line of names, then a line a row Find Your numbers");
+  });
+
+  it("keeps on the board the last picture there was, greyed, in place, while a step before it cannot run, and takes a reader to that step, chosen, from the words that say so", async () => {
+    const { element } = bench('mine = your-data "Your numbers" text: "year, value\\n2021, 3\\n2022, 5" @ 0 0\nbars "Nights a year" table: mine @ 400 0');
+    await settle();
+    const bars = element.querySelector(".wb-board .bp-painting svg");
+    expect(bars).not.toBeNull();
+    [...element.querySelectorAll<HTMLButtonElement>('.wb-node[data-node="mine"] button')].find((button) => button.textContent === "Clear")?.click();
+    await settle();
+    const card = element.querySelector(".wb-board .bp-card") as HTMLElement;
+    expect([card.classList.contains("stale"), element.querySelector(".wb-board .bp-painting svg")]).toEqual([true, bars]);
+    expect(card.textContent).not.toContain("Fetching");
+    card.querySelector<HTMLButtonElement>(".bp-problem button")?.click();
+    expect([...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"))).toEqual(["mine"]);
   });
 
   it("names, at the foot of every node a node before it holds back, and where an output of one is looked at, that node by its title, however far back it stands", async () => {

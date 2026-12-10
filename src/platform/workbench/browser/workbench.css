@@ -240,6 +240,75 @@
   margin: 0;
 }
 
+/*
+ * A picture the blueprint cannot paint anew keeps the last one there was,
+ * greyed, under why, so that the board does not blink out and back while a
+ * file comes or a step before it cannot run. It greys a beat late, so that
+ * a run that is quick enough is not seen to, and comes back at once.
+ */
+.app .wb-cards .bp-card {
+  position: relative;
+}
+
+.app .wb-cards .bp-painting,
+.app .wb-cards .bp-caption,
+.app .wb-cards .bp-credits {
+  transition:
+    opacity 0.15s ease-out,
+    filter 0.15s ease-out;
+}
+
+.app .wb-cards .bp-card.stale :is(.bp-painting, .bp-caption, .bp-credits) {
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition-delay: 0.3s;
+}
+
+/* While a file comes, what is said stands on the last picture, not above it, so that the picture does not jump down and back up; over it, though the grey makes a layer of the picture; a beat late, as the grey. */
+.app .wb-cards .bp-card.stale.waiting .bp-problem {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: max-content;
+  max-width: 85%;
+  margin: 0;
+  padding: 0.2em 0.8em;
+  border: 1px solid var(--rule);
+  border-radius: 1em;
+  background: var(--paper);
+  text-align: center;
+  animation: wb-late 0.15s ease-out 0.3s both;
+}
+
+@keyframes wb-late {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Every card has a place for why, which a picture painted leaves empty. */
+.app .wb-cards .bp-problem:empty {
+  display: none;
+}
+
+/* The way to the step that holds a picture back, at the end of what says so: a link's look, in the colour of the words around it. */
+.app .wb-board .wb-held {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.app .wb-board .wb-held:hover {
+  background: none;
+  color: var(--accent);
+}
+
 .app .wb-board .wb-empty {
   margin: 0 0 1em;
 }

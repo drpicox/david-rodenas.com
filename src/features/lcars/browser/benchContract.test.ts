@@ -2,6 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
 import type { Example } from "../../../platform/blueprint/examplesOf";
+import { kitOf } from "../../../platform/blueprint/kitOf";
+import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import { Site } from "../../../platform/content/Site";
 import { renderDocument } from "../../../platform/page/renderDocument";
 import type { Bench, BenchMaker, BenchSetting } from "../../../platform/plugin/Bench";
@@ -23,7 +25,7 @@ const BENCHES: Readonly<Record<string, BenchMaker>> = { "the workbench": (settin
 const site = new Site([{ file: "index.md", markdown: "---\ntitle: Home\n---\n# Home\n\nHello." }]);
 const NIGHTS = { title: "Nights", slug: "nights", about: "", text: 'place = dial "Station" value: X4\nn = nights place: place\nbars "Nights a year" table: n' };
 
-/** The page the build writes, its prompt wired as the composition root wires it, and a bench on it with the page's blueprints. */
+/** The page the build writes, its prompt wired as the composition root wires it, and a bench on it with the page's blueprints, and what else it is set with. */
 function onAPage(make: BenchMaker, examples: readonly Example[] = [NIGHTS], more: Partial<BenchSetting> = {}): { bench: Bench; prompt: HTMLInputElement } {
   const home = site.at("/");
   if (!home) throw new Error("no page at /");
@@ -37,12 +39,88 @@ function onAPage(make: BenchMaker, examples: readonly Example[] = [NIGHTS], more
   return { bench, prompt };
 }
 
+/**
+ * Anna's state, from the study of the blueprints: a filter, turned on the
+ * board, that leaves a trend a single year to go through, so that the
+ * number it gives cannot be worked out.
+ */
+const ONE_YEAR: Example = {
+  title: "One year",
+  slug: "one-year",
+  about: "",
+  text: ['from = dial "From" value: 2003', "n = nights", "some = keep table: n column: year is: at-least value: from", "fit = trend table: some y: nights", 'readout "Each decade" value: fit.per-ten', 'bars "Nights a year" table: some'].join("\n"),
+};
+/** A number kept in a file of its own, which a dial says which. */
+const far: NodeKind = {
+  name: "far",
+  title: "Far",
+  role: "source",
+  shelf: "Test",
+  summary: "a number kept in a file of its own",
+  inputs: [{ name: "at", label: "at", type: "text", initial: "seven" }],
+  outputs: [{ name: "value", label: "value", type: "number" }],
+  run: ({ at }, { read }) => ({ outputs: { value: Number(read(`/data/${String(at)}.txt`)) } }),
+};
+const FAR: Example = { title: "Far", slug: "far", about: "", text: 'at = dial "At" value: seven\nv = far at: at\nreadout "The number" value: v' };
+const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+/** The first dial of a bench's board turned to a value, as a hand does. */
+function turn(bench: Bench, value: string): void {
+  const control = bench.element.querySelector<HTMLInputElement | HTMLSelectElement>(".wb-dial select, .wb-dial input");
+  if (!control) throw new Error("no dial on the board");
+  control.value = value;
+  control.dispatchEvent(new Event("input", { bubbles: true }));
+  control.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
 describe("what the page counts on of a bench, whichever it is", () => {
   beforeEach(() => {
     // jsdom lays nothing out, so it has nowhere to scroll to.
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     Element.prototype.scrollIntoView ??= () => {};
   });
+
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} keeps on its board the last picture there was, greyed, in place, while a step before it cannot run, says which and why, never that it is fetching, and takes a reader to that step`, async () => {
+      const { bench } = onAPage(make, [ONE_YEAR]);
+      bench.wake();
+      await settle();
+      const card = () => bench.element.querySelector<HTMLElement>('.bp-card[data-key="card:readout"]');
+      const number = card()?.querySelector(".bp-readout");
+      expect(number?.textContent).toBe("20");
+      turn(bench, "2004");
+      await settle();
+      expect([card()?.className, card()?.querySelector(".bp-readout")], "the number kept, greyed").toEqual(["bp-card unpainted stale", number]);
+      expect(card()?.querySelector(".bp-problem")?.textContent).toBe("Held back: Trend cannot run — a trend needs at least two different years with a nights Find Trend");
+      expect(bench.element.querySelector(".wb-board")?.textContent).not.toMatch(/fetching/i);
+      card()?.querySelector<HTMLButtonElement>(".bp-problem button")?.click();
+      expect(bench.element.querySelector('.wb-node.selected, .lc-module[aria-pressed="true"]')?.getAttribute("data-node"), "the step, chosen").toBe("fit");
+      turn(bench, "2003");
+      await settle();
+      expect([card()?.className, card()?.querySelector(".bp-problem")?.textContent, card()?.querySelector(".bp-readout")], "worked out again, where it stood").toEqual(["bp-card", "", number]);
+      bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} says on its board that a picture is fetching its data only while a file is on its way, over the last picture there was, which the file, once come, paints over where it stands`, async () => {
+      const asked = new Map<string, (text: string) => void>();
+      const files = new FilesInBrowser((path) => new Promise<string>((resolve) => asked.set(path, resolve)));
+      const { bench } = onAPage(make, [FAR], { kit: kitOf([...aKit.kinds.values(), far], [...aKit.types.values()]), files });
+      bench.wake();
+      await settle();
+      const card = () => bench.element.querySelector<HTMLElement>('.bp-card[data-key="card:readout"]');
+      expect([card()?.className, card()?.querySelector(".bp-problem")?.textContent], "nothing yet to keep").toEqual(["bp-card waiting", "Fetching its data…"]);
+      asked.get("/data/seven.txt")?.("7");
+      await settle();
+      const number = card()?.querySelector(".bp-readout");
+      expect([card()?.className, number?.textContent]).toEqual(["bp-card", "7"]);
+      turn(bench, "eight");
+      await settle();
+      expect([card()?.className, card()?.querySelector(".bp-problem")?.textContent, card()?.querySelector(".bp-readout")], "the last number kept while the next comes").toEqual(["bp-card waiting stale", "Fetching its data…", number]);
+      asked.get("/data/eight.txt")?.("8");
+      await settle();
+      expect([card()?.className, card()?.querySelector(".bp-problem")?.textContent, card()?.querySelector(".bp-readout"), number?.textContent]).toEqual(["bp-card", "", number, "8"]);
+      bench.stop();
+    });
 
   for (const [name, make] of Object.entries(BENCHES))
     it(`${name} keeps the keys pressed on it, answered or not, from the prompt that takes a letter typed anywhere`, () => {

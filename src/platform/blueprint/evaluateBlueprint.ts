@@ -1,5 +1,5 @@
 import type { Blueprint, PlacedNode, Wire } from "./Blueprint";
-import type { Evaluation, NodeResult } from "./Evaluation";
+import type { Done, Evaluation, NodeResult } from "./Evaluation";
 import type { Kit } from "./kitOf";
 import type { InputPin, Literal, NodeKind, Ran, RunContext } from "./NodeKind";
 import { Pending } from "./Pending";
@@ -81,6 +81,17 @@ function heldBack(from: string, upstream: NodeResult | undefined): NodeResult {
   return { state: "blocked", by: from, ...(upstream?.state === "waiting" && { fetching: upstream.path }) };
 }
 
+/** What a node gave the last time it answered: in the run before, or, where that one could not answer it either, what it kept then. */
+function lastAnswer(result: NodeResult | undefined): Done | undefined {
+  if (result === undefined || result.state === "unknown") return undefined;
+  return result.state === "done" ? result : result.was;
+}
+
+/** A node a run cannot answer anew, keeping the last answer there was, where there was one. */
+function keeping(result: NodeResult, was: Done | undefined): NodeResult {
+  return was === undefined || result.state === "done" || result.state === "unknown" ? result : { ...result, was };
+}
+
 /** What flows out of one pin, made into what the input it is wired to takes. */
 function handed(value: unknown, from: string, pin: InputPin, kit: Kit): { value: unknown } | { refused: string } {
   if (from === pin.type) return { value };
@@ -106,6 +117,7 @@ function saidOf(kind: NodeKind, ran: Ran, kit: Kit): string {
  * ones of the run before is not run again — what it gave is kept — so moving
  * a dial runs only what follows the dial. A node that throws says why; one
  * waiting for a file says which; and the nodes after either are held back.
+ * One that cannot answer keeps what it gave the last time it did.
  */
 export function evaluateBlueprint(blueprint: Blueprint, kit: Kit, context: RunContext, before?: Evaluation): Evaluation {
   const results = new Map<string, NodeResult>();
@@ -114,7 +126,8 @@ export function evaluateBlueprint(blueprint: Blueprint, kit: Kit, context: RunCo
     kindOf: new Map(blueprint.nodes.map((node) => [node.id, kit.kinds.get(node.kind)])),
   };
   const { order, circled } = ordered(blueprint);
-  for (const node of circled) results.set(node.id, { state: "failed", inputs: {}, message: "it waits on itself, round a circle of wires", key: [] });
+  const was = (id: string) => lastAnswer(before?.get(id));
+  for (const node of circled) results.set(node.id, keeping({ state: "failed", inputs: {}, message: "it waits on itself, round a circle of wires", key: [] }, was(node.id)));
   for (const node of order) {
     const kind = kit.kinds.get(node.kind);
     if (!kind) {
@@ -123,7 +136,7 @@ export function evaluateBlueprint(blueprint: Blueprint, kit: Kit, context: RunCo
     }
     const resolved = resolve(node, kind, surveyed, kit, results);
     if ("result" in resolved) {
-      results.set(node.id, resolved.result);
+      results.set(node.id, keeping(resolved.result, was(node.id)));
       continue;
     }
     const { inputs } = resolved;
@@ -137,8 +150,8 @@ export function evaluateBlueprint(blueprint: Blueprint, kit: Kit, context: RunCo
       const ran = kind.run(inputs, context);
       results.set(node.id, { state: "done", inputs, outputs: ran.outputs ?? {}, painting: ran.painting, settled: ran.settled ?? {}, said: saidOf(kind, ran, kit), key });
     } catch (error) {
-      if (error instanceof Pending) results.set(node.id, { state: "waiting", path: error.path });
-      else results.set(node.id, { state: "failed", inputs, message: error instanceof Error ? error.message : String(error), key });
+      const unanswered: NodeResult = error instanceof Pending ? { state: "waiting", path: error.path } : { state: "failed", inputs, message: error instanceof Error ? error.message : String(error), key };
+      results.set(node.id, keeping(unanswered, was(node.id)));
     }
   }
   return results;

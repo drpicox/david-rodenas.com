@@ -7,6 +7,41 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A picture keeps its last answer, and says what holds it back (10 December 2026)
+In the study of the blueprints, Anna set the filter of One season so that
+Trend had a single year to go through: the number of Each decade went from
+the board, which said it was fetching its data, though nothing was, for as
+long as she looked; the foot of Each decade said it waited for `trend`, a
+name a reader never sees. Going over the blueprints so that anyone can use
+them, as David asked, that became three decisions.
+
+A node held back is held back by the first node back along its wires that
+is not held back itself, not by the one just before it, and every place
+that says so names it by the title it is drawn under: at its foot, on the
+board, at the display, in the still, to an agent. Where that one waits for
+a file, the run says which (`fetching`), and only then does anything say it
+is fetching its data — nothing before the blueprint has run.
+
+A run that cannot answer a node anew — a file on its way, a step before it
+that cannot run, a wire taken from it — keeps what the node gave the last
+time one did, beside why (`was`), and the board shows that picture greyed,
+under why, rather than an empty card: a station turned keeps its bars until
+the next station's come, and grows them back into colour where they stood.
+Only the board shows it: a foot, a look at an output and a module's tabs
+say what is now, not what was. The grey comes a beat late, a third of a
+second, so that a run quick enough is not seen to grey at all, and at once
+for a reader who asked for less motion. While a file comes, the words stand
+on the picture rather than above it, so that it does not jump down and back
+up; a step that cannot run is said above it, in the colour of trouble,
+until it is mended.
+
+A picture held back says Held back: Trend cannot run — and why, in the
+words of the step itself, with Find Trend at the end, which chooses that
+step and brings it into view, on the canvas and at the display alike. The
+sentence is the phrasebook's, so it says the plain title under the flag
+(Held back: Straight-line trend cannot run), and the still says the same
+before any script.
+
 ### The blueprints in plain words, a flag (10 December 2026)
 Going over the blueprints so that anyone can use them, David preferred plain
 words to Unreal's: "caixa, ajust i resposta m'agrada més" — box, setting and

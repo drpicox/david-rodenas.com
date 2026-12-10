@@ -2,8 +2,9 @@ import { el } from "../../browser/el";
 import { keyboardBack } from "../../browser/keyboardBack";
 import type { Dial } from "../../blueprint/dialsOf";
 import type { Literal } from "../../blueprint/NodeKind";
-import { tag } from "../../blueprint/tag";
+import { type Markup, tag } from "../../blueprint/tag";
 import type { Card } from "../cardsOf";
+import { footSaid } from "../footSaid";
 import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
 import { InputRow } from "./InputRow";
 import { morphInto } from "./morphInto";
@@ -23,7 +24,10 @@ export interface BoardHands {
  * The board by the canvas: the dials, to turn without touching the
  * wiring, and every picture the blueprint paints, under its node's title —
  * a button that finds the node — drawn again in place as the blueprint
- * changes, so a bar that grows is seen growing.
+ * changes, so a bar that grows is seen growing. A picture the blueprint
+ * cannot paint anew keeps the last one there was, greyed, under why, so
+ * that the board does not blink out while a file comes or a step before it
+ * cannot run.
  */
 export class BoardView {
   readonly element: HTMLElement;
@@ -48,9 +52,9 @@ export class BoardView {
       const button = (event.target as Element | null)?.closest<HTMLElement>("button[data-node]");
       if (button?.dataset["node"]) this.hands.find(button.dataset["node"]);
     });
-    // Pointing at a dial or a picture lights the node it comes from: which is which, on the board and on the canvas.
+    // Pointing at a dial or a picture lights the node it comes from, and at the way to the step that holds a picture back, that step: which is which, on the board and on the canvas.
     this.element.addEventListener("pointerover", (event) => {
-      const from = (event.target as Element | null)?.closest<HTMLElement>(".wb-dial[data-node], [data-key^='card:']");
+      const from = (event.target as Element | null)?.closest<HTMLElement>(".wb-dial[data-node], .bp-problem [data-node], [data-key^='card:']");
       this.hands.point(from ? (from.dataset["node"] ?? from.dataset["key"]?.slice("card:".length) ?? null) : null);
     });
     this.element.addEventListener("pointerleave", () => this.hands.point(null));
@@ -64,21 +68,39 @@ export class BoardView {
 
   show(dials: readonly Dial[], cards: readonly Card[]): void {
     this.showDials(dials);
-    const html = cards
-      .map(
-        (card) =>
-          tag(
-            "figure",
-            { class: `bp-card${card.painting ? "" : card.waiting ? " waiting" : " unpainted"}`, "data-key": `card:${card.node}` },
-            tag("figcaption", {}, tag("button", { type: "button", class: "wb-find", "data-node": card.node, title: "Find it in the blueprint" }, card.title)),
-            card.painting ? tag("div", { class: "bp-painting" }, { html: card.painting.html }) : tag("p", { class: "bp-problem" }, card.problem ?? (card.missing ? this.phrases.board.lacks(card.missing) : card.waiting ? "Fetching its data…" : "")),
-            card.painting?.caption ? tag("p", { class: "bp-caption" }, card.painting.caption) : null,
-            (card.painting?.credits ?? []).length > 0 ? tag("p", { class: "bp-credits" }, `Source: ${(card.painting?.credits ?? []).join(" ")}`) : null,
-          ).html,
-      )
-      .join("");
-    morphInto(this.cards, html);
+    morphInto(this.cards, cards.map((card) => this.cardOf(card).html).join(""));
     this.empty.hidden = cards.length > 0 || dials.length > 0;
+  }
+
+  /**
+   * A picture, or why there is none, over the last one there was where there
+   * was one. Its parts stand in one order whatever it says, why first and
+   * empty where there is no why, so that a picture drawn again is changed
+   * where it stands, never made anew: bars greyed grow back into colour.
+   */
+  private cardOf(card: Card): Markup {
+    const shown = card.painting ?? card.was;
+    const stands = card.painting ? "" : card.waiting ? " waiting" : " unpainted";
+    return tag(
+      "figure",
+      { class: `bp-card${stands}${card.painting === undefined && card.was ? " stale" : ""}`, "data-key": `card:${card.node}` },
+      tag("figcaption", {}, tag("button", { type: "button", class: "wb-find", "data-node": card.node, title: "Find it in the blueprint" }, card.title)),
+      tag("p", { class: "bp-problem" }, this.whyOf(card)),
+      shown ? tag("div", { class: "bp-painting" }, { html: shown.html }) : null,
+      shown?.caption ? tag("p", { class: "bp-caption" }, shown.caption) : null,
+      (shown?.credits ?? []).length > 0 ? tag("p", { class: "bp-credits" }, `Source: ${(shown?.credits ?? []).join(" ")}`) : null,
+    );
+  }
+
+  /** Why a picture is not this run's, in the bench's words: nothing, where it is, or where the blueprint has not run yet. */
+  private whyOf(card: Card): (Markup | string)[] {
+    if (card.painting) return [];
+    if (card.problem !== undefined) return [card.problem];
+    if (card.missing) return [this.phrases.board.lacks(card.missing)];
+    if (card.waiting) return [this.phrases.board.fetching];
+    if (!card.held) return [];
+    const { node, title, kind, result } = card.held;
+    return [this.phrases.board.heldBack(title, footSaid(result, kind, this.phrases).said), " ", tag("button", { type: "button", class: "wb-held", "data-node": node }, this.phrases.board.find(title))];
   }
 
   /** A dial's name made writable where it stands: Enter, or leaving it, names the dial; Escape leaves it as it was. No longer writable, it cannot keep the keyboard, which goes back to the pen. */
