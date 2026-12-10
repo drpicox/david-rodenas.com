@@ -386,7 +386,8 @@ it stands on no page, so it is tested in node. The workbench is one view of
 it, with a canvas and wires to drag, and what it decides about the canvas it
 decides in node as well: where everything of the blueprint shown stands
 (`sceneOf`, once for each blueprint), which draws the wires, finds the pin a
-wire is let go on (`pinAt`) and says what a rectangle takes in; where a node
+wire is let go on (`pinAt`) and says what a rectangle takes in, and what each
+node and pin is called there, for whatever names them; where a node
 added stands (`spotFor`) — a column to the right of what feeds it, or to the
 left of the input it turns, then down or up to the nearest place where it
 stands on no other (`freeSpot`); and how far the view moves to bring it in

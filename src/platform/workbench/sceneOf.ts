@@ -18,7 +18,14 @@ export interface WireDrawn {
   readonly type: string;
 }
 
-/** Where everything of a blueprint stands on the canvas, worked out once for whatever asks: the drawing, a hand's press, a rectangle, a node being placed, the view. */
+/** A pin as its node's kind has it: the label the canvas shows, what flows along it, and, for an input whose kind says, how one is written. */
+export interface PinDeclared {
+  readonly label: string;
+  readonly type: string;
+  readonly hint?: string;
+}
+
+/** Where everything of a blueprint stands on the canvas, and what it is called there, worked out once for whatever asks: the drawing, a hand's press, a rectangle, a node being placed, the view, and what the line says. */
 export interface Scene {
   /** Every node, in the blueprint's order. */
   readonly nodes: readonly Standing[];
@@ -36,6 +43,10 @@ export interface Scene {
   wiredInto(id: string): ReadonlySet<string>;
   /** The outputs of a node a wire comes out of. */
   wiredOutOf(id: string): ReadonlySet<string>;
+  /** What a node is called on the canvas: its own title, or else its kind's; one that is not there, by its name. */
+  title(id: string): string;
+  /** A pin as its node's kind has it; nothing, for a node that is not there or a pin its kind does not have. */
+  declared(node: string, pin: string, side: "input" | "output"): PinDeclared | null;
 }
 
 /** The rectangle some boxes stand in, or nothing for none. */
@@ -51,12 +62,24 @@ function boundsOf(boxes: readonly Box[]): Box | null {
 /**
  * Where everything of a blueprint stands on the canvas: each node's box, as
  * big as its kind draws it, each pin's point, each wire's two ends and what it
- * carries. Worked out once for each blueprint, so that what draws a wire, what
- * finds the pin a wire is let go on, what a rectangle takes in, where a node
- * added stands and what the view moves to all agree, a dial narrower than the
- * rest for every one of them.
+ * carries; and what each node and each pin is called there. Worked out once
+ * for each blueprint, so that what draws a wire, what finds the pin a wire is
+ * let go on, what a rectangle takes in, where a node added stands and what
+ * the view moves to all agree, a dial narrower than the rest for every one of
+ * them; and so that what is said of a node or a pin names it as the canvas
+ * does, a pin by its label, where a dial pointed at on the board named the
+ * inputs it turns by their names.
  */
 export function sceneOf(blueprint: Blueprint, kit: Kit): Scene {
+  const placed = new Map(blueprint.nodes.map((node) => [node.id, node]));
+  const kindOf = (id: string) => kit.kinds.get(placed.get(id)?.kind ?? "");
+  const declared = (node: string, name: string, side: "input" | "output"): PinDeclared | null => {
+    const kind = kindOf(node);
+    const pin = (side === "input" ? kind?.inputs : kind?.outputs)?.find((each) => each.name === name);
+    if (!pin) return null;
+    const hint = "hint" in pin ? pin.hint : undefined;
+    return { label: pin.label || pin.name, type: pin.type, ...(hint && { hint }) };
+  };
   const nodes = blueprint.nodes.map((node): Standing => {
     const shape = nodeShapeOf(kit.kinds.get(node.kind));
     return { id: node.id, box: { x: node.x, y: node.y, width: shape.width, height: shape.height }, shape };
@@ -67,10 +90,9 @@ export function sceneOf(blueprint: Blueprint, kit: Kit): Scene {
     const at = standing?.shape[side === "input" ? "inputs" : "outputs"].get(name);
     return standing && at ? { x: standing.box.x + at.x, y: standing.box.y + at.y } : null;
   };
-  const typeOut = (node: string, name: string) => kit.kinds.get(blueprint.nodes.find((each) => each.id === node)?.kind ?? "")?.outputs.find((output) => output.name === name)?.type ?? "value";
   const wires = blueprint.wires.flatMap((wire): WireDrawn[] => {
     const [from, to] = [pin(wire.from.node, wire.from.pin, "output"), pin(wire.to.node, wire.to.pin, "input")];
-    return from && to ? [{ wire, from, to, type: typeOut(wire.from.node, wire.from.pin) }] : [];
+    return from && to ? [{ wire, from, to, type: declared(wire.from.node, wire.from.pin, "output")?.type ?? "value" }] : [];
   });
   const pinsWired = (id: string, end: "from" | "to") => new Set(blueprint.wires.filter((wire) => wire[end].node === id).map((wire) => wire[end].pin));
   return {
@@ -82,5 +104,7 @@ export function sceneOf(blueprint: Blueprint, kit: Kit): Scene {
     within: (rectangle) => nodes.filter(({ box }) => box.x < rectangle.x + rectangle.width && box.x + box.width > rectangle.x && box.y < rectangle.y + rectangle.height && box.y + box.height > rectangle.y).map(({ id }) => id),
     wiredInto: (id) => pinsWired(id, "to"),
     wiredOutOf: (id) => pinsWired(id, "from"),
+    title: (id) => placed.get(id)?.title ?? kindOf(id)?.title ?? placed.get(id)?.kind ?? id,
+    declared,
   };
 }

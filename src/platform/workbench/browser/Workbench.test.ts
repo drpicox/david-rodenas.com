@@ -424,13 +424,15 @@ describe("a blueprint worked on in the page", () => {
     offered()[1]?.click();
     expect([...element.querySelectorAll(".wb-node")].map((node) => node.getAttribute("data-node"))).toEqual(["n", "trend"]);
     expect(element.querySelectorAll(".wb-wire").length).toBe(1);
+    expect(status(element), "named as the canvas names it, and what it is wired from").toBe("Trend added, wired from Nights.");
     await settle();
     expect(offered()[0]?.textContent).toBe("On the board: for each ten");
     offered()[0]?.click();
+    expect(status(element)).toBe("Number added, wired from Trend.");
     await settle();
     expect(element.querySelector(".wb-board .bp-readout")).not.toBeNull();
     expect(offered()).toEqual([]);
-    expect(element.querySelector(".wb-next")?.textContent, "the row stays, under the canvas, saying so").toMatch(/^Next:nothing is offered after /);
+    expect(element.querySelector(".wb-next")?.textContent, "the row stays, under the canvas, saying so, of the node as the canvas names it").toBe("Next:nothing is offered after Number.");
   });
 
   it("offers a kind on trial only while its flag is on, and runs it either way", async () => {
@@ -506,6 +508,13 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-pointed")?.textContent).toBe("Place turns place of Nights. It is lit on the canvas.");
     element.querySelector(".wb-board")?.dispatchEvent(new Event("pointerleave"));
     expect(element.querySelector(".wb-pointed")?.textContent, "once the pointer has gone").toBe("");
+  });
+
+  it("names the inputs a dial of the board turns as the canvas does, by their labels", async () => {
+    const { element } = bench('column = dial "Column" value: nights @ 0 0\nn = nights @ 300 0\nbars table: n y: column.value @ 600 0');
+    await settle();
+    element.querySelector(".wb-board .wb-dial")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(element.querySelector(".wb-pointed")?.textContent).toBe("Column turns height of Bars. It is lit on the canvas.");
   });
 
   it("opens any of the page's blueprints, says what it is about, and Reset goes back to it", () => {

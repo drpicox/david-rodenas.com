@@ -48,6 +48,10 @@ export const workbenchSaid = {
 
   // ---- what is under the pointer
 
+  /** A pin among others: its label, and the node it is on, as the canvas calls them both. */
+  pinOf: (pin: string, node: string) => `${pin} of ${node}`,
+  /** What an output looked at is: over its first rows. */
+  gives: (node: string, output: string) => `${node} gives ${output}`,
   node: (title: string, summary: string) => `${title}: ${summary}`,
   /** A pin: its name, what flows along it — and what flows now, once the blueprint has run — what dragging it does, and how its input is written. */
   pin: ({ name, type, flowing, side, hint }: { readonly name: string; readonly type: string; readonly flowing?: string; readonly side: "input" | "output"; readonly hint?: string }) =>

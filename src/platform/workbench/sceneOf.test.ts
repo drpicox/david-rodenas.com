@@ -59,4 +59,16 @@ describe("where everything of a blueprint stands on the canvas", () => {
     expect(scene.within({ x: -10, y: -10, width: 320, height: 60 })).toEqual(["from", "n"]);
     expect(scene.within({ x: NODE.dial + 10, y: 0, width: 30, height: 30 })).toEqual([]);
   });
+
+  it("calls each node what the canvas calls it: its own title, or else its kind's", () => {
+    const titled = sceneOf({ nodes: [{ id: "bars", kind: "bars", title: "Nights a year", x: 0, y: 0, values: {} }], wires: [] }, aKit);
+    expect([titled.title("bars"), scene.title("n"), scene.title("gone")]).toEqual(["Nights a year", "Nights", "gone"]);
+  });
+
+  it("says what each pin is, as its node's kind has it: the label the canvas shows, what flows along it, and how an input is written, where its kind says", () => {
+    expect(scene.declared("bars", "y", "input")).toEqual({ label: "height", type: "text" });
+    expect(scene.declared("bars", "faded", "input")).toEqual({ label: "faint unless", type: "text", hint: aKit.kinds.get("bars")?.inputs.find((pin) => pin.name === "faded")?.hint });
+    expect(scene.declared("n", "table", "output")).toEqual({ label: "table", type: "table" });
+    expect([scene.declared("n", "table", "input"), scene.declared("gone", "table", "output")]).toEqual([null, null]);
+  });
 });

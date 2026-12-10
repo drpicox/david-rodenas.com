@@ -7,6 +7,11 @@ describe("what the workbench says", () => {
     expect(workbenchSaid.pin({ name: "from", type: "a number", side: "input", hint: "the first year counted" })).toBe("from, a number. Drag a wire into it, or out of it for what could feed it. The first year counted.");
   });
 
+  it("of a pin, among others: its label and the node it is on; and of an output looked at, what it is", () => {
+    expect(workbenchSaid.pinOf("height", "Days a year")).toBe("height of Days a year");
+    expect(workbenchSaid.gives("Days of a kind", "table")).toBe("Days of a kind gives table");
+  });
+
   it("of a wire: what it carries, and, where the input reads it as something else, as what", () => {
     expect(workbenchSaid.carries("a table", "5 rows · year, nights")).toBe("a table: 5 rows · year, nights");
     expect(workbenchSaid.carries("a graph", "4 nodes", "a table")).toBe("a graph: 4 nodes, read here as a table");
