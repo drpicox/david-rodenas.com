@@ -164,8 +164,10 @@ export interface NodeKind {
    * names holds something — Keep the rows where {column} {is}[ {value}]. The
    * table the step before hands it goes unsaid, as the steps follow one
    * another (`handedInputOf`); whatever else it has to be given is said,
-   * both tables of a kind handed two among it. A kind without one is said
-   * by its title and its inputs' labels.
+   * both tables of a kind handed two among it. A yes or no holds its label
+   * where it is yes and nothing where it is no, so it stands in brackets:
+   * Draw a dot for each row, {y} against {x}[, with the {fit}]. A kind
+   * without one is said by its title and its inputs' labels.
    */
   readonly sentence?: string;
   /**

@@ -50,6 +50,10 @@ describe("the sentence a kind of step is said by", () => {
     expect(sentenceTemplateOf(kindOf([]), TYPES)).toBe("Sort");
   });
 
+  it("names a yes or no in brackets by its blank alone, which holds its label where it is yes and nothing where it is no", () => {
+    expect(sentenceTemplateOf(kindOf([TABLE, ORDER, { name: "fit", label: "with the fitted line", type: "flag", initial: true }]), TYPES)).toBe("Sort: order {order}[, {fit}]");
+  });
+
   it("names an input with no label by its blank alone: a note is its words", () => {
     expect(sentenceTemplateOf({ ...kindOf([{ name: "text", label: "", type: "text", initial: "" }]), title: "Note" }, TYPES)).toBe("Note: {text}");
   });

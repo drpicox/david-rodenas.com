@@ -34,12 +34,15 @@ Two tests hold them. One, beside the features, walks every kind of the
 site's kit and finds none naming an input it does not have, none leaving
 unsaid one its kind cannot do without, but the one table the step before
 hands it (`handedInputOf`: its first, where no hand writes it and the kind
-has to be handed nothing else no hand writes), and no part in brackets
-that names none. The other fills the sentence
+has to be handed nothing else no hand writes), no part in brackets that
+names none, and no yes or no out of brackets. The other fills the sentence
 of every step of every blueprint the pages write with what the step holds
 once it has run — a choice by its name, a number as its picture says it,
-two ends of a stretch joined by and, a table by the step it comes from —
-and reads one plain sentence from each: a capital first, no brace or
+two ends of a stretch joined by and, a table by the step it comes from, a
+yes by its label and a no by nothing, so that a scatter reads with the
+fitted line where it draws one and says nothing of a line where it does
+not, rather than asking draw the line fitted through them: no — and reads
+one plain sentence from each: a capital first, no brace or
 bracket left, no blank empty, no two spaces; and it finds a sentence of its
 own for every kind a page uses, but a program's and a dial's. It holds, too,
 that a step whose sentence says what each row it gives is gives rows of

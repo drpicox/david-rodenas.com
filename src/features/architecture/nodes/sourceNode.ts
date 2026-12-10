@@ -19,7 +19,7 @@ export const sourceNode: NodeKind = {
   summary: "This site's own source as a graph, at any commit of its history: a node a file, an arrow a file that needs another.",
   // In plain words a box is a step of the blueprint, and here, as in the site's own words, a folder: a file is drawn as a ball.
   plain: { summary: "This site's own source as a graph, at any commit of its history: a ball a file, an arrow a file that needs another." },
-  sentence: "Take this site's source as a graph[, at {commit}]; take its tests too: {tests}",
+  sentence: "Take this site's source as a graph[, at {commit}][, {tests}]",
   inputs: [
     {
       name: "commit",

@@ -52,9 +52,9 @@ let examples: readonly Ran[] = [];
 const TRIALS = [{ title: "Two times of a working day", text: "hours = no2-hours station: 17079003 days: workdays years: each\nparts = day-parts table: hours value: no2" }];
 let trials: readonly Ran[] = [];
 
-/** A value as a reader reads it on a step: the name of a choice, the two ends of a stretch, a number as a picture says it, yes or no, words on one line. */
+/** A value as a reader reads it on a step: the name of a choice, the two ends of a stretch, a number as a picture says it, a yes by its label and a no by nothing, words on one line. */
 function said(value: unknown, node: PlacedNode, pin: InputPin, results: Evaluation): string {
-  if (typeof value === "boolean") return value ? "yes" : "no";
+  if (typeof value === "boolean") return value ? pin.label : "";
   const editor = resolvedEditor(node, pin, kit, read, results);
   if (editor.kind === "choice") return editor.choices.find((choice) => choice.value === String(value))?.label ?? String(value);
   if (editor.kind === "span") return String(value).trim().split(/\s+/).join(" and ");
@@ -181,7 +181,15 @@ describe("the steps of every blueprint a page writes, each said in its kind's se
       both: "Set the rows of Weather by month beside those of NO2 by month that agree with them on year month season",
       season: "Take from each value the mean of its month",
       measured: "Measure how nearly tx and no2 go up and down together, by the values (Pearson)",
-      scatter: "Draw a dot for each row, no2 against tx; draw the line fitted through them: yes",
+      scatter: "Draw a dot for each row, no2 against tx, with the fitted line",
+    });
+  });
+
+  // The commit is the history's, and moves when the history is written again: the words around it are the sentence's.
+  it("say a yes or no as a reader would, by what it adds where it is yes and by nothing where it is no: the site's source without its tests, the dots of the files with their fitted line", () => {
+    expect(stepsOf("What changes, and what is needed")).toMatchObject({
+      source: expect.stringMatching(/^Take this site's source as a graph, at [^,]+, the last$/),
+      scatter: "Draw a dot for each row, changes against needed, named by file, with the fitted line",
     });
   });
 

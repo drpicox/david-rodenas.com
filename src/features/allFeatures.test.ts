@@ -138,6 +138,21 @@ describe("the kinds of node a blueprint on the site can name", () => {
     expect(strays).toEqual([]);
   });
 
+  /**
+   * A yes or no is said in a sentence by the words of its label where it is
+   * yes, and by nothing where it is no, so that a scatter with its fitted
+   * line reads with the fitted line, and one without it says nothing of a
+   * line: named out of brackets, it would stand as a blank asking yes or no.
+   */
+  it("name a yes or no only in brackets, which are said where it is yes and left unsaid where it is no", () => {
+    const { kit, kinds } = site();
+    const strays = kinds.flatMap((kind) => {
+      const bare = sentenceOf(sentenceTemplateOf(kind, kit.types), {}).flatMap((part) => ("blank" in part ? [part.blank] : []));
+      return kind.inputs.filter((pin) => pin.type === "flag" && bare.includes(pin.name)).map((pin) => `${kind.name}: {${pin.name}}`);
+    });
+    expect(strays).toEqual([]);
+  });
+
   it("start an input that is one of a list at one of its choices, which the list then shows chosen", () => {
     const strays = site().kinds.flatMap((kind) =>
       kind.inputs.flatMap((pin) => {
