@@ -108,7 +108,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       addedInto: (title: string, into: string) => `${title} added, ${wire.done} ${wire.into} ${into}`,
       /** A step put into the chain after a node, whatever read that reading it. */
       putAfter: (title: string, after: string) => `${title} put after ${after}`,
-      dialled: (name: string) => `${name} put ${board.on}`,
+      /** A dial put on the board: by its name, and the node it is on, where its name is only what the input it turns is called. */
+      dialled: (name: string, on?: string) => (on === undefined ? `${name} put ${board.on}` : `${name} of ${on} put ${board.on}`),
       takenOut: (titles: readonly string[]) => (titles.length > 3 ? `${titles.length} ${node.many} taken out` : `${and(titles)} taken out`),
       wired: (from: string, into: string) => `${from} ${wire.done} ${wire.into} ${into}`,
       /** Wires taken away: the one, by what it went into; more, by how many. */
@@ -116,6 +117,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       rewired: (count: number) => `${count} ${wire.many} changed`,
       renamed: (was: string, now: string) => `${was} renamed ${now}`,
       moved: (titles: readonly string[]) => (titles.length > 3 ? `${titles.length} ${node.many} moved` : `${and(titles)} moved`),
+      /** Nodes put in another order, which the board shows its pictures in: those that stand elsewhere in it. */
+      reordered: (titles: readonly string[]) => (titles.length > 3 ? `${titles.length} ${node.many} put in another order` : `${and(titles)} put in another order`),
       /** Steps whoever made them names better than what changed: a button pressed, or someone else's blueprint. */
       reset: "Reset",
       tidy: "Tidy",

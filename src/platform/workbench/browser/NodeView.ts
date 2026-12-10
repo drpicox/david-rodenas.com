@@ -179,7 +179,9 @@ export class NodeView {
       this.title.removeEventListener("keydown", key);
       back(this.title);
       this.title.removeAttribute("contenteditable");
-      if (keep && this.title.textContent !== before) this.hands.rename(this.id, this.title.textContent ?? "");
+      // Spaces round a name are dropped from it: typed, they would rename it to the name it has, a step no one could see.
+      const written = (this.title.textContent ?? "").trim();
+      if (keep && written !== before) this.hands.rename(this.id, written);
       else this.title.textContent = before;
     };
     const blurred = () => done(true);

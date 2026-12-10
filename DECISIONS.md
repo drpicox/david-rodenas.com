@@ -114,6 +114,19 @@ row, or, on the whole window, started a row of its own away from Reset.
 On a phone it stands under Reset, as the display writes it under its pad,
 and the bar keeps the two rows it had.
 
+The review also found steps Undo could take back but not name, while the
+chip called the blueprint yours. Text applied with only its lines moved
+changes the order of the nodes, which the board shows its pictures in and
+the text its lines, and nothing else: it is said by the nodes that moved,
+the fewest that put the one order into the other, so that a line moved
+past several is said alone, *Days a year put in another order*. A node
+renamed to its own name with spaces round it changed nothing anyone
+sees, and the canvas drops the spaces, as the board did. And a value put
+on the board by ◉ is a dial called as its input is, which said alone, *of
+put on the board*, says nothing of which: it is said with the node the
+input is on, *of of Trend put on the board*, wherever the dial is called
+just as the input it turns.
+
 ### The board says what the words say (10 December 2026)
 In the study of the blueprints, every reader read the first example, Nights
 that do not cool, off its board, and every one looked for what its words

@@ -33,13 +33,15 @@ export interface EditWords {
   addedFrom(node: string, from: string): string;
   addedInto(node: string, into: string): string;
   putAfter(node: string, after: string): string;
-  dialled(dial: string): string;
+  /** A dial put on the board, by its name, and, where that is only what the input it turns is called, by the node it is on. */
+  dialled(dial: string, on?: string): string;
   takenOut(nodes: readonly string[]): string;
   wired(from: string, into: string): string;
   unwired(into: readonly string[]): string;
   rewired(count: number): string;
   renamed(was: string, now: string): string;
   moved(nodes: readonly string[]): string;
+  reordered(nodes: readonly string[]): string;
 }
 
 /** The longest a value is said at, in letters: a long one is said by its first words, which a reader knows it by. */
@@ -58,13 +60,13 @@ const titleIn = (blueprint: Blueprint, id: string, naming: Naming) => {
  * An edit in words: what changed from one blueprint to the next, said as a
  * reader recognises what they did — a dial set, a value written on a node,
  * a node added or put in after another, nodes taken out, a wire drawn or
- * taken away, a node renamed, nodes moved — so that Undo can say what it
- * would take back, and the line what it took. Worked out from the two
- * blueprints alone, so that it says the same whichever bench, hand or agent
- * made the edit. Nodes come and gone are said first, since the wires and the
- * places that change with them follow from them; then what was written, the
- * wires, the titles, and last where the nodes stand. Nothing, where nothing
- * that is said changed.
+ * taken away, a node renamed, nodes moved or put in another order — so that
+ * Undo can say what it would take back, and the line what it took. Worked
+ * out from the two blueprints alone, so that it says the same whichever
+ * bench, hand or agent made the edit. Nodes come and gone are said first,
+ * since the wires and the places that change with them follow from them;
+ * then what was written, the wires, the titles, where the nodes stand, and
+ * last their order. Nothing, where nothing that is said changed.
  */
 export function editSaid(before: Blueprint, after: Blueprint, naming: Naming, words: EditWords): string {
   const was = new Map(before.nodes.map((node) => [node.id, node]));
@@ -80,7 +82,41 @@ export function editSaid(before: Blueprint, after: Blueprint, naming: Naming, wo
   const renamed = kept.filter(([one, other]) => naming.title(one) !== naming.title(other));
   if (renamed.length > 0) return renamed.map(([one, other]) => words.renamed(naming.title(one), naming.title(other))).join("; ");
   const moved = kept.filter(([one, other]) => one.x !== other.x || one.y !== other.y);
-  return moved.length > 0 ? words.moved(moved.map(([, node]) => naming.title(node))) : "";
+  if (moved.length > 0) return words.moved(moved.map(([, node]) => naming.title(node)));
+  // The board shows its pictures, and the text its lines, in the order of the nodes: text applied with its lines moved changes it, and nothing else.
+  const reordered = movedInOrder(before, after);
+  return reordered.length > 0 ? words.reordered(reordered.map((node) => naming.title(node))) : "";
+}
+
+/**
+ * The nodes that stand elsewhere in the order of the next blueprint: all but
+ * the most that kept the order they had among themselves, so that a line
+ * moved past several is said by itself, and not with every line it passed.
+ * Of two ways of keeping as many, the one that keeps the nodes the first
+ * blueprint has first.
+ */
+function movedInOrder(before: Blueprint, after: Blueprint): PlacedNode[] {
+  const was = before.nodes.map((node) => node.id);
+  const now = after.nodes.map((node) => node.id);
+  // The most nodes that keep their order among the first i of the one and the first j of the other.
+  const most: number[][] = [];
+  const kept = (i: number, j: number) => most[i]?.[j] ?? 0;
+  for (let i = 1; i <= was.length; i += 1) {
+    const row: number[] = [];
+    most[i] = row;
+    for (let j = 1; j <= now.length; j += 1) row[j] = was[i - 1] === now[j - 1] ? kept(i - 1, j - 1) + 1 : Math.max(kept(i - 1, j), kept(i, j - 1));
+  }
+  // Read back from the last of each, keeping every node the two agree on.
+  const stayed = new Set<string>();
+  for (let i = was.length, j = now.length; i > 0 && j > 0; ) {
+    if (was[i - 1] === now[j - 1]) {
+      stayed.add(now[j - 1] ?? "");
+      i -= 1;
+      j -= 1;
+    } else if (kept(i - 1, j) >= kept(i, j - 1)) i -= 1;
+    else j -= 1;
+  }
+  return after.nodes.filter((node) => !stayed.has(node.id));
 }
 
 /** The inputs written otherwise on one node than on the other, in the order the second has them, then any it no longer has. */
@@ -121,7 +157,7 @@ function valueSaid({ label, editor, listed }: ReturnType<Naming["input"]>, value
 function addedSaid(before: Blueprint, after: Blueprint, come: readonly PlacedNode[], naming: Naming, words: EditWords): string {
   const [node] = come;
   if (come.length > 1 || !node) return words.added(come.map((each) => naming.title(each)));
-  if (naming.dial(node)) return words.dialled(naming.input(after, node, "value").label);
+  if (naming.dial(node)) return dialledSaid(after, node, naming, words);
   const feed = after.wires.find((wire) => wire.to.node === node.id);
   if (feed) {
     const read = new Set(before.wires.filter((wire) => wire.from.node === feed.from.node && wire.from.pin === feed.from.pin).map((wire) => `${wire.to.node}\u0000${wire.to.pin}`));
@@ -131,6 +167,19 @@ function addedSaid(before: Blueprint, after: Blueprint, come: readonly PlacedNod
   }
   const fed = after.wires.find((wire) => wire.from.node === node.id);
   return fed ? words.addedInto(naming.title(node), titleIn(after, fed.to.node, naming)) : words.added([naming.title(node)]);
+}
+
+/**
+ * A dial put on the board, by its name: where that is what the one input it
+ * turns is called, as ◉ calls the dial it puts there, by the node that input
+ * is on too, since "of" alone says nothing of which.
+ */
+function dialledSaid(after: Blueprint, dial: PlacedNode, naming: Naming, words: EditWords): string {
+  const { label } = naming.input(after, dial, "value");
+  const [into, ...others] = after.wires.filter((wire) => wire.from.node === dial.id);
+  const node = into && others.length === 0 ? after.nodes.find((each) => each.id === into.to.node) : undefined;
+  const calledAsItsInput = node !== undefined && into !== undefined && naming.input(after, node, into.to.pin).label === label;
+  return calledAsItsInput ? words.dialled(label, naming.title(node)) : words.dialled(label);
 }
 
 /** Wires drawn and taken away, where no node came or went: one drawn, in place of the one there was or of none; some taken away; or how many changed. */

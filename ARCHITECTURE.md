@@ -544,8 +544,10 @@ time, not all at once. Each step is kept with the words it is said in,
 worked out from the blueprint before it and the one it made (`editSaid`),
 over what a reader sees — a dial set, said as the board says it, a station
 by its name; a value written, as its node's row writes it; a node added,
-put in after another, taken out; a wire drawn or taken away; a node
-renamed or moved — or given by whoever made it, where what changed does
+put in after another, taken out, or put on the board, with the node it
+turns where it is called just as that input is; a wire drawn or taken
+away; a node renamed, moved, or put elsewhere in the order the board
+shows its pictures in — or given by whoever made it, where what changed does
 not name it: Reset, Tidy, an agent's blueprint, a module carried to another
 row of the display, which the blueprint does not hold. So Undo and Redo name
 what they would take back or do again, at both benches, and the line says

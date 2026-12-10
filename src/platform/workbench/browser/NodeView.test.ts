@@ -130,6 +130,20 @@ describe("one node on the canvas", () => {
     expect(renamed.splice(0)).toEqual(["Nights at home"]);
   });
 
+  it("is not renamed by spaces typed round its name, which the name drops: nothing anyone sees changes, and Undo would have a step to take back that no one could name", () => {
+    const shown = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: (_node, title) => renamed.push(title), peek: () => {} }, workbenchSaid);
+    shown.show({ node: { id: "n", kind: "nights", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });
+    const title = shown.element.querySelector(".wb-title") as HTMLElement;
+    const renaming = (typed: string) => {
+      title.dispatchEvent(new MouseEvent("dblclick"));
+      title.textContent = typed;
+      title.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      return [renamed.splice(0), title.textContent];
+    };
+    expect(renaming("Nights ")).toEqual([[], "Nights"]);
+    expect(renaming(" Hot nights ")[0], "another name, without the spaces").toEqual(["Hot nights"]);
+  });
+
   it("is renamed from the keyboard with its name chosen whole, so what is typed takes its place, and gives the keyboard back to its pen on Enter or Escape", () => {
     const shown = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: (_node, title) => renamed.push(title), peek: () => {} }, workbenchSaid);
     document.body.replaceChildren(shown.element);

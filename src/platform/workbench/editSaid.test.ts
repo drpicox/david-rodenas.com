@@ -77,8 +77,9 @@ describe("an edit in words, as Undo names what it would take back", () => {
     expect(said("t = trend y: nights @ 400 0", fed), "a node added to feed one that was there").toBe("Nights added, wired into Trend");
   });
 
-  it("says a dial put on the board by what it is called", () => {
+  it("says a dial put on the board by what it is called, and, called as the input it turns is, as ◉ calls it, by the node that input is on too", () => {
     expect(said("n = nights @ 0 0", 'n = nights place: d @ 0 0\nd = dial "Station" value: WU @ -200 0')).toBe("Station put on the board");
+    expect(said("n = nights @ 0 0", 'n = nights place: d @ 0 0\nd = dial "place" value: WU @ -200 0')).toBe("place of Nights put on the board");
   });
 
   it("says nodes taken out by their titles, and many by how many", () => {
@@ -100,6 +101,15 @@ describe("an edit in words, as Undo names what it would take back", () => {
     expect(said(NIGHTS, NIGHTS.replace("@ 400 0", "@ 420 40").replace("@ 200 0", "@ 220 40"))).toBe("Nights and Nights a year moved");
   });
 
+  it("says nodes put in another order, as text applied with its lines moved puts them, where nothing else changed: the board shows its pictures in that order", () => {
+    const two = 'n = nights @ 0 0\na = bars "First" table: n @ 400 0\nb = bars "Second" table: n @ 400 200';
+    const swapped = 'n = nights @ 0 0\nb = bars "Second" table: n @ 400 200\na = bars "First" table: n @ 400 0';
+    expect(said(two, swapped)).toBe("Second put in another order");
+    const three = `${two}\nt = trend table: n y: nights @ 400 400\nr = readout "Each decade" value: t @ 600 400`;
+    const last = 'n = nights @ 0 0\nb = bars "Second" table: n @ 400 200\nt = trend table: n y: nights @ 400 400\nr = readout "Each decade" value: t @ 600 400\na = bars "First" table: n @ 400 0';
+    expect(said(three, last), "one line moved, past several: the one moved").toBe("First put in another order");
+  });
+
   it("says nothing of a blueprint that is as it was", () => {
     expect(said(NIGHTS, NIGHTS)).toBe("");
   });
@@ -111,5 +121,6 @@ describe("an edit in words, as Undo names what it would take back", () => {
     expect(said(two, two.replace(" table: n", ""), plain)).toBe("connection to Bars taken away");
     expect(said("n = nights @ 0 0", 'n = nights place: d @ 0 0\nd = dial "Station" value: WU @ -200 0', plain)).toBe("Station put among the answers");
     expect(said(`${NIGHTS}\nm = nights @ 0 300`, "", plain)).toBe("4 boxes taken out");
+    expect(said("n = nights @ 0 0", 'n = nights place: d @ 0 0\nd = dial "place" value: WU @ -200 0', plain)).toBe("place of Nights put among the answers");
   });
 });

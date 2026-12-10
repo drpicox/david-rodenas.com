@@ -42,6 +42,13 @@ describe("Undo, on the page's blueprints, names what it would take back, as the 
     expect([open.undoing, open.whose.said]).toEqual(["Reset", workbenchSaid.whose.page.said]);
   });
 
+  it("names a value put on the board by ◉ by the input and the node it is on, since the dial is called only as the input is: of of Trend", async () => {
+    const open = opened("Nights that do not cool");
+    await settle();
+    open.promote("trend", "y", { x: 0, y: 0 });
+    expect(open.undoing).toBe("of of Trend put on the board");
+  });
+
   it("names a filter put in after a step by what it follows, a value written on it as its row writes it, and the filter taken out: in One season, year by year", async () => {
     const open = opened("One season, year by year");
     await settle();
