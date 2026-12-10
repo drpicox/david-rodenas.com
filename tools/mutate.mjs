@@ -1,6 +1,8 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { createServer } from "vite";
+import { inACopyOfTheWorkingTree } from "./inACopyOfTheWorkingTree.mjs";
 
 /**
  * Breaks, on purpose, the lines a push changed, one small change at a time —
@@ -14,8 +16,13 @@ import { createServer } from "vite";
  *   node tools/mutate.mjs [sha before]
  *
  * From the commit given; without one, what is not committed yet, new files
- * whole, or else the last commit. Every file is put back as it was after each
- * change, and on the way out whatever happens.
+ * whole, or else the last commit. The changes are made, and the tests run, in
+ * a copy of the working tree, never in the folder: there the dev server
+ * would serve each change, an edit made meanwhile would be written over, and
+ * a run stopped halfway — it takes minutes — would leave behind a change that,
+ * being one no test catches, no check would refuse. The copy goes when the
+ * tool does, however it ends; each file in it is put back as it was after
+ * each change.
  *
  * A change can make the tests loop for ever — `>=` into `<` in the condition
  * of a loop, a step by one the other way — and a run that never ends would
@@ -67,51 +74,67 @@ function untracked() {
     .map((file) => [file, new Set(readFileSync(file, "utf8").split("\n").map((_, index) => index + 1))]);
 }
 
-/** The tests that import a file, run once, in a group of processes of their own, so that a run that hangs can be stopped whole. */
-function relatedRun(file) {
-  return new Promise((resolve) => {
-    const child = spawn("npx", ["vitest", "related", file, "--run", "--passWithNoTests", "--silent"], { detached: true, stdio: ["ignore", "pipe", "pipe"] });
+/** The group of processes of the run under way, if one is. */
+let running = null;
+// A group of its own is not stopped with the tool, so it is stopped here, before the copy it runs in is taken away.
+process.on("exit", () => {
+  try {
+    if (running) process.kill(-running, "SIGKILL");
+  } catch {}
+});
+
+/** The tests that import a file of the copy, run once, in a group of processes of their own, so that a run that hangs can be stopped whole. */
+function relatedRun(copy, file) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(join(copy, "node_modules", ".bin", "vitest"), ["related", file, "--run", "--passWithNoTests", "--silent"], { cwd: copy, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    running = child.pid;
     let output = "";
     let settled = false;
-    const settle = (result) => {
+    const end = (settle) => {
       if (settled) return;
       settled = true;
+      running = null;
       clearTimeout(timer);
-      resolve(result);
+      settle();
     };
+    // Tests that cannot even start say nothing of the change: the whole run fails.
+    child.once("error", (error) => end(() => reject(error)));
     child.stdout.on("data", (chunk) => (output += chunk));
     child.stderr.on("data", (chunk) => (output += chunk));
     const timer = setTimeout(() => {
       try {
         process.kill(-child.pid, "SIGKILL");
       } catch {}
-      settle({ status: null, output, hung: true });
+      end(() => resolve({ status: null, output, hung: true }));
     }, HANG);
-    child.on("close", (status) => settle({ status, output, hung: false }));
+    child.on("close", (status) => end(() => resolve({ status, output, hung: false })));
   });
 }
 
-let restore = null;
-process.on("exit", () => restore?.());
 const vite = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "warn" });
 try {
   const { mutantsOf } = await vite.ssrLoadModule("/src/features/architecture/mutantsOf.ts");
   const range = rangeFrom(process.argv[2] ?? "");
-  const files = [...changedLines(range), ...(range === "HEAD" ? untracked() : [])].filter(([file]) => file.endsWith(".ts") && !/\.(test|d)\.ts$/.test(file) && existsSync(file));
-  const each = Math.max(1, Math.floor(MOST / Math.max(1, files.length)));
-  const tried = [];
-  for (const [file, lines] of files) {
-    const original = readFileSync(file, "utf8");
-    for (const mutant of mutantsOf(original, lines, each)) {
-      restore = () => writeFileSync(file, original);
-      writeFileSync(file, mutant.text);
-      const run = await relatedRun(file);
-      restore();
-      restore = null;
-      const none = /No test files found/.test(run.output);
-      tried.push({ file, line: mutant.line, from: mutant.from, to: mutant.to, caught: (run.hung || run.status !== 0) && !none, none, hung: run.hung });
+  const tried = await inACopyOfTheWorkingTree(process.cwd(), async (copy) => {
+    const files = [...changedLines(range), ...(range === "HEAD" ? untracked() : [])].filter(([file]) => file.endsWith(".ts") && !/\.(test|d)\.ts$/.test(file) && existsSync(join(copy, file)));
+    const each = Math.max(1, Math.floor(MOST / Math.max(1, files.length)));
+    const tried = [];
+    for (const [file, lines] of files) {
+      const original = readFileSync(join(copy, file), "utf8");
+      for (const mutant of mutantsOf(original, lines, each)) {
+        writeFileSync(join(copy, file), mutant.text);
+        let run;
+        try {
+          run = await relatedRun(copy, file);
+        } finally {
+          writeFileSync(join(copy, file), original);
+        }
+        const none = /No test files found/.test(run.output);
+        tried.push({ file, line: mutant.line, from: mutant.from, to: mutant.to, caught: (run.hung || run.status !== 0) && !none, none, hung: run.hung });
+      }
     }
-  }
+    return tried;
+  });
   const missed = tried.filter(({ caught }) => !caught);
   const code = (text) => `\`${text.replaceAll("|", "\\|")}\``;
   const lines = [`### Broken on purpose: the lines ${range === "HEAD" ? "not committed yet" : range} changed`, ""];
@@ -130,6 +153,5 @@ try {
   }
   process.stdout.write(`${lines.join("\n")}\n`);
 } finally {
-  restore?.();
   await vite.close();
 }
