@@ -85,12 +85,12 @@ const filesUnder = (dir: string) =>
     .sort();
 
 /**
- * A node of its own, run with the arguments given: the first line it says,
- * once said, what it has said and complained of, and how it ends, once its
- * output is all in.
+ * A node of its own, run with the arguments given, in the folder given or
+ * here: the first line it says, once said, what it has said and complained
+ * of, and how it ends, once its output is all in.
  */
-function running(args: string[], env: NodeJS.ProcessEnv = withoutGit()) {
-  const child = spawn(process.execPath, args, { env, stdio: ["pipe", "pipe", "pipe"] });
+function running(args: string[], env: NodeJS.ProcessEnv = withoutGit(), cwd?: string) {
+  const child = spawn(process.execPath, args, { env, cwd, stdio: ["pipe", "pipe", "pipe"] });
   const heard = { said: "", complained: "" };
   child.stderr.on("data", (chunk) => (heard.complained += chunk));
   const ended = new Promise<number | null>((resolve) => child.once("close", (code) => resolve(code)));
@@ -124,7 +124,8 @@ async function until(what: string, isSo: () => boolean, ms = 10_000) {
  * socket of its own, as Chrome does, `FAKE_CHROME_LATE` ms after it starts
  * if that is given, and closes when it is asked to, or when it is sent a
  * signal, as Chrome does. What it is asked and sent is written down in
- * `FAKE_CHROME_LOG`, a line each. It never answers `FAKE_CHROME_SILENT`, and
+ * `FAKE_CHROME_LOG`, a line each, and what `FAKE_CHROME_TELL` is asked with
+ * on the line after it. It never answers `FAKE_CHROME_SILENT`, and
  * answers `FAKE_CHROME_HOLD` only once it is asked to close, last of all,
  * before it closes its socket and goes; with `FAKE_CHROME=unreachable` it
  * says its socket is where there is none; and with `FAKE_CHROME_HELPER` it
@@ -174,6 +175,7 @@ server.on("upgrade", (request, socket) => {
       if (opcode !== 1) continue;
       const asked = JSON.parse(text);
       note(asked.method);
+      if (asked.method === process.env.FAKE_CHROME_TELL) note(JSON.stringify(asked.params));
       if (asked.method === process.env.FAKE_CHROME_SILENT) continue;
       if (asked.method === process.env.FAKE_CHROME_HOLD) kept.push(asked);
       else if (asked.method !== "Browser.close") answer(asked);
@@ -398,6 +400,24 @@ describe("the tools", () => {
       const status = await run.ended;
       const asked = chrome.chromeWas().filter((line) => line === "Runtime.evaluate" || isAnEnd(line));
       expect({ status, complained: run.heard.complained, asked, left: chrome.leftBehind() }).toEqual({ status: 0, complained: "", asked: ["Runtime.evaluate", "Runtime.evaluate", "Browser.close"], left: [] });
+    } finally {
+      chrome.stopAll();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it("photograph the projects on a light screen unless told dark, not on whichever screen Chrome would have", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tools-chrome-"));
+    const chrome = fakeChromeIn(dir);
+    try {
+      const askedFor: string[][] = [];
+      for (const theme of [{}, { THEME: "dark" }] as Record<string, string>[]) {
+        const run = running([join(TOOLS, "shoot-projects.mjs"), "letters"], chrome.env({ FAKE_CHROME_TELL: "Emulation.setEmulatedMedia", ...theme }), dir);
+        expect(await run.ended).toBe(0);
+        askedFor.push(chrome.chromeWas().filter((line) => line.startsWith("{")));
+      }
+      const screen = (value: string) => JSON.stringify({ features: [{ name: "prefers-color-scheme", value }] });
+      expect(askedFor).toEqual([[screen("light")], [screen("dark")]]);
     } finally {
       chrome.stopAll();
       rmSync(dir, { recursive: true, force: true });

@@ -9,7 +9,9 @@ import { headlessChrome } from "./headlessChrome.mjs";
  *
  *   npm run dev                          in one terminal, then
  *   node tools/shoot-projects.mjs        every shot
- *   node tools/shoot-projects.mjs rocket the ones you name
+ *   node tools/shoot-projects.mjs letters the ones you name,
+ *                                        as a reader with a light screen
+ *                                        sees them, into name.jpg
  *   THEME=dark node tools/…              the same, as a reader with a dark
  *                                        screen sees them, into name-dark.jpg
  *
@@ -20,7 +22,12 @@ import { headlessChrome } from "./headlessChrome.mjs";
 const SITE = process.env.SITE ?? "http://localhost:5180";
 const OUT = "public/projects/shots";
 const WIDTH = 1200;
-/** A dark screen is asked for as the reader's system would ask: the site follows it, as it does for them. */
+/**
+ * The screen is asked for as the reader's system would ask, and the site
+ * follows it, as it does for them: a light one as plainly as a dark one,
+ * since a screen not asked for is whichever the Chrome that takes the
+ * picture has, and three light pictures came out the same as the dark.
+ */
 const DARK = process.env.THEME === "dark";
 
 /** What to photograph: the program's place on its page, from its top, at a card's proportions. */
@@ -46,27 +53,34 @@ for (const stream of [process.stdout, process.stderr])
 
 await headlessChrome(async (page) => {
   await page.send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: 900, deviceScaleFactor: 1, mobile: false });
-  if (DARK) await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+  await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: DARK ? "dark" : "light" }] });
+  const valueOf = async (expression) => (await page.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
   for (const shot of shots) {
     const { errorText } = await page.send("Page.navigate", { url: SITE + shot.route });
     if (errorText) throw new Error(`${SITE + shot.route}: ${errorText}: is npm run dev running there? (SITE= if it is elsewhere)`);
-    // Long enough for the script to mount the program and for anything that moves to have moved a little.
-    await wait(2500);
-    const { result } = await page.send("Runtime.evaluate", {
-      returnByValue: true,
-      expression: `(() => {
+    // What moves plays only on screen, as the site plays it for a reader: the program is brought there as soon as it is mounted, ten seconds at most.
+    const there = await valueOf(`new Promise((resolve) => {
+      const until = Date.now() + 10000;
+      const look = () => {
         const element = document.querySelector(${JSON.stringify(shot.selector)});
-        if (!element) return null;
-        element.scrollIntoView({ block: "start" });
-        const box = element.getBoundingClientRect();
-        return { x: box.left + scrollX, y: box.top + scrollY, width: box.width, height: box.height };
-      })()`,
-    });
-    const box = result.value;
-    if (!box) {
+        element?.scrollIntoView({ block: "start" });
+        if (element || Date.now() > until) resolve(!!element);
+        else setTimeout(look, 100);
+      };
+      look();
+    })`);
+    if (!there) {
       console.warn(`${shot.name}: nothing at ${shot.selector}`);
       continue;
     }
+    // Long enough on screen for anything that moves to have moved a little, and for what arrives to have arrived.
+    await wait(2500);
+    const box = await valueOf(`(() => {
+      const element = document.querySelector(${JSON.stringify(shot.selector)});
+      element.scrollIntoView({ block: "start" });
+      const box = element.getBoundingClientRect();
+      return { x: box.left + scrollX, y: box.top + scrollY, width: box.width, height: box.height };
+    })()`);
     await wait(500);
     const height = Math.min(box.height, Math.round(box.width * 0.6));
     const { data } = await page.send("Page.captureScreenshot", { format: "jpeg", quality: 80, captureBeyondViewport: true, clip: { x: box.x, y: box.y, width: box.width, height, scale: 800 / box.width } });
