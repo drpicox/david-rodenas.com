@@ -1331,10 +1331,11 @@ body.focus-mode {
   padding: 0 0.3em;
 }
 
-/* On a phone a picture is drawn a third of its size: its words are drawn bigger to make up for it, and the canvas, there to be opened full screen, takes less of the page. */
+/* On a phone a picture is drawn a third of its size: its words are drawn bigger to make up for it, a straight line's among them, and the canvas, there to be opened full screen, takes less of the page. */
 @media (max-width: 40rem) {
   .app .bp-plot text,
-  .app .bp-plot .axis-name {
+  .app .bp-plot .axis-name,
+  .app .bp-plot .fit-said {
     font-size: 15px;
   }
 
@@ -1346,7 +1347,8 @@ body.focus-mode {
 /* So is it on a narrow board on any screen — beside the canvas on a very wide window, in another bench's column — and its words are drawn as big. */
 @container board (max-width: 35rem) {
   .app .bp-plot text,
-  .app .bp-plot .axis-name {
+  .app .bp-plot .axis-name,
+  .app .bp-plot .fit-said {
     font-size: 15px;
   }
 }

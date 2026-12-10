@@ -38,6 +38,8 @@ export function linePlot({ series, x, y, unit, line: fitted }: Lines): Markup {
     return tag("g", { class: `series bp-s${index % 8}`, "data-key": `line:${line.name}` }, tag("path", { class: "line", d }), dots);
   });
   const legend = legendOf(series.map((line) => line.name));
-  const ends = fitted ? fitLine([fitted.from, fitted.to].map(([px, py]) => [frame.x(px), frame.y(py)] as const), fitted.said) : null;
+  // Its words are not written across the points under them.
+  const under = series.flatMap((each) => each.points.map(([px, py]) => ({ left: frame.x(px), right: frame.x(px), top: frame.y(py) })));
+  const ends = fitted ? fitLine([fitted.from, fitted.to].map(([px, py]) => [frame.x(px), frame.y(py)] as const), fitted.said, under) : null;
   return plotSvg(`${y} by ${x}${series.length > 1 ? `, ${series.length} lines` : ""}${fitted ? ", with a straight line" : ""}`, legend.height, frame.grid, tag("g", { class: "marks" }, marks), ...(ends ? [ends] : []), legend.markup);
 }

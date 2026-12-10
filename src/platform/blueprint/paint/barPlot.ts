@@ -48,7 +48,9 @@ export function barPlot({ categories, values, faded = [], x, y, unit, line }: Ba
     ];
   });
   const points = (line?.at ?? []).flatMap((value, index) => (value === null ? [] : [[frame.x(index), frame.y(value)] as const]));
-  const fitted = line ? fitLine(points, line.said) : null;
+  // Its words are not written across the bars under them.
+  const marks = values.flatMap((value, index) => (value === null ? [] : [{ left: frame.x(index) - width / 2, right: frame.x(index) + width / 2, top: frame.y(Math.max(0, value)) }]));
+  const fitted = line ? fitLine(points, line.said, marks) : null;
   return plotSvg(`${y} by ${x}${line ? ", with a straight line" : ""}`, 0, frame.grid, tag("g", { class: "marks" }, bars), ...(fitted ? [fitted] : []));
 }
 

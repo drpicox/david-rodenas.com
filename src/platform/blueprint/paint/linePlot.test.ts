@@ -50,3 +50,13 @@ describe("a straight line over the lines that ends beyond them", () => {
     expect(Math.max(...[...html.matchAll(/class="tick y"[^>]*>([^<]+)</g)].map((match) => Number(match[1])))).toBeGreaterThanOrEqual(30);
   });
 });
+
+describe("the words of a straight line over the lines", () => {
+  const html = linePlot({ series: [{ name: "tn", points: [[2000, 30], [2001, 21], [2002, 22], [2003, 26]] }], x: "year", y: "tn", line: { from: [2000, 23], to: [2003, 24], said: "+3.3 a decade" } }).html;
+
+  it("stand over the points under them, rather than across them", () => {
+    const words = Number(/<text class="fit-said"[^>]* y="([^"]+)"/.exec(html)?.[1]);
+    const last = Number([...html.matchAll(/<circle class="dot" cx="[^"]+" cy="([^"]+)"/g)].at(-1)?.[1]);
+    expect(words).toBeLessThan(last);
+  });
+});

@@ -26,7 +26,7 @@ export const linesNode: NodeKind = {
     { name: "y", label: "of", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },
     { name: "and", label: "and of", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },
     { name: "split", label: "a line for each", type: "text", optional: true, editor: { kind: "column", of: "table" } },
-    { name: "line", label: "fitted line", type: "line", optional: true, hint: "what a trend fits through the same columns, drawn over the lines, with how much it changes each decade" },
+    { name: "line", label: "fitted line", type: "line", optional: true, hint: "what a trend fits through the same columns, drawn over the lines, with how much it changes beside it" },
   ],
   outputs: [],
   run: (inputs) => {

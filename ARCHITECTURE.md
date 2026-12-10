@@ -437,8 +437,11 @@ straight line it fits as well as its figures (`StraightLine`, along wires
 of a type of their own, `line`), and bars and lines of the same two columns
 draw it over what they show, from the first x it was fitted through to the
 last, the frame taking in the whole of it but below the bars' axis, where
-it stops (`lineOver`, `fitLine`), with how much it changes each decade
-beside it (`lineSaid`), so that a picture draws the line its words promise;
+it stops (`lineOver`, `fitLine`), with how much it changes each decade by
+its end, over whatever the picture draws under those words, its bars or its
+points, and in what the column it is of counts, by its unit or else its
+name, the trend's own foot saying it the same (`lineSaid`), so that a
+picture draws the line its words promise;
 bars draw it only while they stand in order of what it runs along, none
 missing between them, since a bar stands a band from the next whatever lies
 between them and over any others it would not be straight, and say so in

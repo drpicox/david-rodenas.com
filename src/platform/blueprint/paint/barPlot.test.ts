@@ -54,6 +54,16 @@ describe("a straight line over the bars", () => {
   });
 });
 
+/** Over the first example's bars, its words stood across the two tallest of the last years. */
+describe("the words of a straight line over the bars", () => {
+  const fitted = barPlot({ categories: ["2020", "2021", "2022", "2023", "2024", "2025"], values: [1, 1, 1, 14, 6, 9], x: "year", y: "days", line: { at: [4, 5, 6, 7, 8, 9], said: "+5.65 days a decade" } }).html;
+
+  it("stand over the bars under them, rather than across them", () => {
+    const words = Number(/<text class="fit-said"[^>]* y="([^"]+)"/.exec(fitted)?.[1]);
+    expect(words).toBeLessThan(Number(/<rect class="bar" data-key="bar:2023" x="[^"]+" y="([^"]+)"/.exec(fitted)?.[1]));
+  });
+});
+
 describe("a straight line that rises above the bars", () => {
   const fitted = barPlot({ categories: ["2024", "2025"], values: [10, 20], x: "year", y: "days", line: { at: [15, 40], said: "+250 days a decade" } }).html;
 

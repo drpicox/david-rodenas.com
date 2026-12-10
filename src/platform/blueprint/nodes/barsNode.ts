@@ -45,7 +45,7 @@ export const barsNode: NodeKind = {
     { name: "x", label: "x", type: "text", optional: true, editor: { kind: "column", of: "table" } },
     { name: "y", label: "height", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },
     { name: "faded", label: "faint unless", type: "text", optional: true, editor: { kind: "column", of: "table" }, hint: "a column that says no, or 0, for the rows to draw faint: a year not measured whole" },
-    { name: "line", label: "fitted line", type: "line", optional: true, hint: "what a trend fits through the same columns, drawn over the bars, with how much it changes each decade" },
+    { name: "line", label: "fitted line", type: "line", optional: true, hint: "what a trend fits through the same columns, drawn over the bars, with how much it changes beside it" },
   ],
   outputs: [],
   run: (inputs) => {

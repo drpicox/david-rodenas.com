@@ -14,11 +14,29 @@ describe("a straight line drawn over a picture", () => {
     expect(fitLine([[60, TOP + 40], [540, TOP - 40]], "+5.65 days a decade")?.html).toContain(`d="M60 ${TOP + 40} L300 ${TOP}"`);
   });
 
-  it("says how much it changes by its end, over a line that rises to it, under one that falls, never out of the frame", () => {
+  it("says how much it changes by its end, just over a line that rises to it, never out of the frame", () => {
     expect(fitLine([[60, 200], [540, 100]], "+5.65 days a decade")?.html).toContain('<text class="fit-said" data-key="fit-said" x="540" y="94" text-anchor="end">+5.65 days a decade</text>');
-    expect(fitLine([[60, 100], [540, 200]], "−5.65 days a decade")?.html).toContain('x="540" y="216" text-anchor="end">−5.65 days a decade</text>');
     expect(fitLine([[60, 200], [540, TOP]], "+5.65 days a decade")?.html).toContain(`y="${TOP + 10}"`);
-    expect(fitLine([[60, 100], [540, BOTTOM]], "−5.65 days a decade")?.html).toContain(`y="${BOTTOM - 6}"`);
+  });
+
+  /** Over the first example's bars its words stood across the two tallest of the last years, readable only for the paper drawn round them. */
+  it("says it over whatever is drawn under its words, as near the line as that leaves room, at the size a phone draws them", () => {
+    const words = (html: string | undefined) => Number(/<text class="fit-said"[^>]* y="([^"]+)"/.exec(html ?? "")?.[1]);
+    const rising: [number, number][] = [[60, 200], [540, 100]];
+    expect(words(fitLine(rising, "+5.65 days a decade", [{ left: 520, right: 530, top: 60 }])?.html), "a bar taller than its end, under its last word").toBe(54);
+    expect(words(fitLine(rising, "+5.65 days a decade", [{ left: 380, right: 390, top: 40 }])?.html), "a bar under its first word, drawn as big as a phone draws it").toBe(34);
+    expect(words(fitLine(rising, "+5.65 days a decade", [{ left: 300, right: 320, top: 20 }, { left: 550, right: 560, top: 20 }])?.html), "bars beside its words, not under them").toBe(94);
+    expect(words(fitLine(rising, "+5.65 days a decade", [{ left: 500, right: 540, top: TOP }])?.html), "never out of the frame").toBe(TOP + 10);
+    expect(words(fitLine([[480, 200], [540, 190]], "+5.65 days a decade", [{ left: 400, right: 410, top: 100 }])?.html), "a bar under its words where they are wider than the line").toBe(94);
+  });
+
+  it("says it, over a line that falls to its end, over the line where its words begin, clear of it", () => {
+    const falling = fitLine([[60, 100], [540, 200]], "−5.65 days a decade")?.html ?? "";
+    const y = Number(/<text class="fit-said"[^>]* y="([^"]+)"/.exec(falling)?.[1]);
+    expect(/<text class="fit-said"[^>]* x="([^"]+)"/.exec(falling)?.[1]).toBe("540");
+    // Where the words begin, as wide as a phone draws them, the line stands higher than at its end.
+    const begin = 540 - "−5.65 days a decade".length * 9;
+    expect(y).toBeLessThan(100 + ((200 - 100) * (begin - 60)) / 480);
   });
 
   it("draws nothing through fewer than two points in the frame, through which no line can be seen", () => {

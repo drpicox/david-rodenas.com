@@ -68,6 +68,8 @@ describe("a trend", () => {
     expect(outputs?.["slope"]).toBeCloseTo(2.0286, 3);
     expect(outputs?.["per-ten"]).toBeCloseTo(20.29, 1);
     expect(said).toBe("+20.29 nights a decade");
+    const uncounted: Table = { ...nights, columns: nights.columns.map(({ unit: _, ...column }) => column) };
+    expect(ran(trendNode, { table: uncounted, y: "days" }).said, "by the name of its column, as a picture of it says it").toBe("+20.29 days a decade");
   });
 
   it("gives the straight line it fitted, of what along what, from the first x it was fitted through to the last, to be drawn over a picture of the same columns", () => {

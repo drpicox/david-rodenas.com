@@ -62,7 +62,7 @@
   transition: x1 0.35s ease, y1 0.35s ease, x2 0.35s ease, y2 0.35s ease, d 0.35s ease;
 }
 
-/* Over bars, or among lines, a straight line has more ink about it than among dots, and is drawn bolder; what it changes by stands above its end, on a margin of the paper. */
+/* Over bars, or among lines, a straight line has more ink about it than among dots, and is drawn bolder; what it changes by stands over its end, and over whatever is drawn under it, on a margin of the paper. */
 .app .bp-plot .fitted .fit {
   stroke-width: 2;
   opacity: 0.85;

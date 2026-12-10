@@ -109,7 +109,15 @@ zigzagged, and over a year left out it would bend, and a line that is not
 straight says something false of the trend. Where it is left out, the
 caption says so, and where it is drawn, or that it stands over too few of
 the bars to be seen; the bars are not refused for it, since in another
-order they are still worth seeing.
+order they are still worth seeing. What it changes by stands where it ends,
+over whatever is drawn under the words, the bars and the line itself, as
+near the line as that leaves room: by the line's end, over the first
+example's bars, the words had stood across the two tallest of the last
+years, readable only for the paper drawn round them. On a phone they are
+drawn as big as the picture's other words, which they had been left out of;
+and the trend's own foot says the line as the bars and the number do, +5.65
+days a decade, by the name of the column it is fitted through where that
+has no unit, where it said +5.65 a decade.
 
 The number beside it said 5.65 days, which a reader could not tell from
 fewer. It says now +5.65 days a decade, and under it, in ink, more each

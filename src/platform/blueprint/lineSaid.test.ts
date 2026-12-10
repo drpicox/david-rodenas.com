@@ -14,8 +14,10 @@ describe("a straight line, said by how much it changes", () => {
     expect(lineSaid({ ...nights, x: "tm", slope: 0.12 }, "µg/m³")).toBe("+1.2 µg/m³ for each ten of tm");
   });
 
-  it("says nothing it is counted in where nothing is given, and no sign where it does not move", () => {
-    expect(lineSaid(nights)).toBe("+5.65 a decade");
-    expect(lineSaid({ ...nights, slope: 0 })).toBe("0 a decade");
+  /** The trend's own foot said +5.65 a decade, beside bars and a number that said +5.65 days a decade of the same line. */
+  it("says what it is counted in by its unit, or else by the name of the column it is fitted through, and no sign where it does not move", () => {
+    expect(lineSaid({ ...nights, unit: "nights" })).toBe("+5.65 nights a decade");
+    expect(lineSaid(nights)).toBe("+5.65 days a decade");
+    expect(lineSaid({ ...nights, slope: 0 })).toBe("0 days a decade");
   });
 });

@@ -27,7 +27,7 @@ describe("what flows along the wires every blueprint has", () => {
   });
 
   it("says a straight line by how much it changes for each ten of what it runs along: a decade, along the years", () => {
-    expect(type("line").describe({ x: "year", y: "days", slope: 0.565, intercept: -1130, from: 2006, to: 2025 })).toBe("+5.65 a decade");
+    expect(type("line").describe({ x: "year", y: "days", slope: 0.565, intercept: -1130, from: 2006, to: 2025 })).toBe("+5.65 days a decade");
     expect(type("line").describe({ x: "tm", y: "no2", unit: "µg/m³", slope: -0.12, intercept: 40, from: 3, to: 27 })).toBe("−1.2 µg/m³ for each ten of tm");
     expect([type("line").label, type("line").writable], "a line is fitted by a trend, never written").toEqual(["a straight line", undefined]);
   });

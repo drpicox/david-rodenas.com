@@ -3,10 +3,19 @@ import { PLOT } from "./PLOT";
 
 type Point = readonly [number, number];
 
+/** Something drawn under a line, that its words are not to be written over: a bar, from its left edge to its right and up to its top; a point. */
+export interface Mark {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+}
+
 const round = (value: number) => Math.round(value * 10) / 10;
-/** How far from its end the words stand, and how tall a line of them is. */
+/** How far from what is under them the words stand, and how tall a line of them is. */
 const AWAY = 6;
 const LINE = 10;
+/** How wide a letter of them is drawn at the most: as a phone draws them, a picture a third of its size and its words bigger to make up for it. */
+const LETTER = 9;
 const [TOP, BOTTOM] = [PLOT.pad.top, PLOT.height - PLOT.pad.bottom];
 
 /** Where between two points the line crosses a height: the point there. */
@@ -35,17 +44,22 @@ function inside(points: readonly Point[]): Point[] {
  * the first point it was fitted through to the last, dashed, and keyed, so
  * that a line that moves is the same line moving — and, by its end, how
  * much it changes, which is what the words around the picture say of it:
- * +5.65 days a decade. The words stand on the side of the line it leaves
- * clear along them: over a line that rises to its end, under one that
- * falls to it. Nothing, for fewer than two points in the frame.
+ * +5.65 days a decade. The words end where the line does, and stand over
+ * whatever is drawn under them — the line itself, and the marks of the
+ * picture, its bars or its points — as near the line as that leaves room,
+ * and never out of the frame. Nothing, for fewer than two points in it.
  */
-export function fitLine(points: readonly Point[], said: string): Markup | null {
+export function fitLine(points: readonly Point[], said: string, marks: readonly Mark[] = []): Markup | null {
   const kept = inside(points);
   // The last of the rest, so that a lone point has a start and no end.
   const [start, end] = [kept[0], kept.slice(1).at(-1)];
   if (start === undefined || end === undefined) return null;
   const d = kept.map(([x, y], at) => `${at === 0 ? "M" : "L"}${round(x)} ${round(y)}`).join(" ");
-  const falls = end[1] > start[1];
-  const y = falls ? Math.min(BOTTOM - AWAY, end[1] + AWAY + LINE) : Math.max(TOP + LINE, end[1] - AWAY);
+  // Where the words begin, as wide as they are ever drawn; and, the line being straight, its highest under them is at one end of them or the other.
+  const begin = end[0] - said.length * LETTER;
+  const from = Math.max(start[0], begin);
+  const line = start[1] + ((end[1] - start[1]) * (from - start[0])) / (end[0] - start[0]);
+  const under = marks.filter((mark) => mark.right >= begin && mark.left <= end[0]).map((mark) => mark.top);
+  const y = Math.max(TOP + LINE, Math.min(line, end[1], ...under) - AWAY);
   return tag("g", { class: "fitted" }, tag("path", { class: "fit", "data-key": "fit", d }), tag("text", { class: "fit-said", "data-key": "fit-said", x: round(end[0]), y: round(y), "text-anchor": "end" }, said));
 }
