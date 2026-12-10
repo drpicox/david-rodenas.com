@@ -4,10 +4,16 @@ import { statusOf } from "../statusOf";
 /** What the line says, but for what is under the pointer, which it is told apart. */
 type Said = Omit<Parameters<typeof statusOf>[0], "pointed">;
 
-/** Words on one end of the line, whole in its title where the line has no room for them: written only when they change, so a line read aloud as it changes is not read again for nothing. */
-function write(end: HTMLElement, words: string): void {
-  if (end.textContent === words) return;
-  end.textContent = words;
+/**
+ * Words on one end of the line, whole in its title where the line has no room
+ * for them: written only when they change, so a line read aloud as it changes
+ * is not read again for nothing; or when they are said again, the same words,
+ * which are then written with a space after them, or without the one they
+ * had, so that they change, and are read aloud again.
+ */
+function write(end: HTMLElement, words: string, again = false): void {
+  if (end.title === words && !again) return;
+  end.textContent = again && end.textContent === words ? `${words}\u00a0` : words;
   end.title = words;
 }
 
@@ -24,16 +30,21 @@ export class SignLineView {
   readonly element = el("div", { class: "wb-signs" }, this.said, this.pointed);
   private last: Said = { told: "", guide: null, chosen: null, fingers: false };
   private pointerSaid: string | null = null;
+  /** How many things the bench had said when it was last shown. */
+  private tellings = 0;
 
   /** Saying how to begin from the moment it is drawn: never a blank bar over the canvas. */
   constructor() {
     this.show(this.last);
   }
 
-  show(said: Said): void {
+  /** What there is to say, and how many things the bench has said by now: one more, the same words again, is read aloud again, unless a hand's words stand over them. */
+  show(said: Said, tellings = this.tellings): void {
+    const again = tellings !== this.tellings && said.told !== "" && said.guide === null;
+    this.tellings = tellings;
     this.last = said;
     const status = statusOf({ ...said, pointed: this.pointerSaid });
-    write(this.said, status.said);
+    write(this.said, status.said, again);
     this.said.classList.toggle("resting", status.resting);
     write(this.pointed, status.pointed);
   }

@@ -34,4 +34,31 @@ describe("the line along the top of the canvas", () => {
     line.point(null);
     expect([line.element.firstElementChild?.textContent, line.element.lastElementChild?.textContent]).toEqual(["Nights added.", ""]);
   });
+
+  it("reads the same words aloud again when they are said again, Undo pressed twice heard twice, and never when it is only drawn again, or while a hand's words stand over them", () => {
+    const line = new SignLineView();
+    const said = line.element.firstElementChild!;
+    const undone = { ...nothing, told: workbenchSaid.undone };
+    line.show(undone, 1);
+    const watching = new MutationObserver(() => {});
+    watching.observe(said, { childList: true, characterData: true, subtree: true });
+    const rewritten = () => watching.takeRecords().length > 0;
+    line.show(undone, 1);
+    expect(rewritten(), "drawn again").toBe(false);
+    line.show(undone, 2);
+    expect([rewritten(), said.textContent?.trim(), said.getAttribute("title")], "said again").toEqual([true, workbenchSaid.undone, workbenchSaid.undone]);
+    line.show(undone, 2);
+    line.point("Nights: what is in the file of nights");
+    expect(rewritten(), "drawn again, and pointed at").toBe(false);
+    line.show(undone, 3);
+    expect([rewritten(), said.textContent?.trim()], "said a third time").toEqual([true, workbenchSaid.undone]);
+    line.show({ ...undone, guide: workbenchSaid.choosing }, 3);
+    rewritten();
+    line.show({ ...undone, guide: workbenchSaid.choosing }, 4);
+    expect(rewritten(), "said under a menu open").toBe(false);
+    line.show(nothing, 4);
+    rewritten();
+    line.show(nothing, 5);
+    expect(rewritten(), "how to begin, once what was said is wiped").toBe(false);
+  });
 });

@@ -434,7 +434,7 @@ export class Workbench implements Bench {
 
   /** The line along the top of the canvas: what a hand is in the middle of, or what was just done or refused, or what can be done with a wire chosen, or how to begin. */
   private showSigns(): void {
-    this.signs.show({ told: this.work.notice, guide: this.menuSaid, chosen: this.chosenWire ? workbenchSaid.wireChosen : null, fingers: this.touching() && !this.full() });
+    this.signs.show({ told: this.work.notice, guide: this.menuSaid, chosen: this.chosenWire ? workbenchSaid.wireChosen : null, fingers: this.touching() && !this.full() }, this.work.tellings);
   }
 
   /** A pin, as a person names it: its label, and the node it is on, as the canvas shows them. */

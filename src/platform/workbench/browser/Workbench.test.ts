@@ -305,6 +305,22 @@ describe("a blueprint worked on in the page", () => {
     expect(status(element)).toBe(workbenchSaid.begin.hand);
   });
 
+  it("reads Undo aloud each time it is pressed, though it says the same words each time", () => {
+    const { element } = bench("n = nights @ 0 0\nm = nights @ 0 300");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    for (const id of ["n", "m"]) {
+      chooseNode(element, id);
+      key(canvas, "Delete");
+    }
+    const watching = new MutationObserver(() => {});
+    watching.observe(element.querySelector(".wb-status")!, { childList: true, characterData: true, subtree: true });
+    const heard = () => watching.takeRecords().length > 0;
+    key(canvas, "z", { ctrlKey: true });
+    expect([heard(), status(element)?.trim()]).toEqual([true, workbenchSaid.undone]);
+    key(canvas, "z", { ctrlKey: true });
+    expect([heard(), status(element)?.trim(), element.querySelectorAll(".wb-node").length], "the second time").toEqual([true, workbenchSaid.undone, 2]);
+  });
+
   it("wipes what was said before a menu that did nothing, with the press that puts it away", () => {
     const { element } = bench("n = nights @ 0 0\nm = nights @ 0 300");
     const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;

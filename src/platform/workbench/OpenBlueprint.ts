@@ -44,6 +44,8 @@ export class OpenBlueprint {
   ran = false;
   /** What there is to say of the last thing done, until the next edit, or the next thing said. */
   private said: string;
+  /** How many things have been said: the same words said again are something new to read aloud, where words still standing as the bench is drawn again are not. */
+  private times = 0;
   private history: EditHistory<Blueprint>;
   private scheduled = false;
   private stopped = false;
@@ -83,6 +85,11 @@ export class OpenBlueprint {
     return this.said;
   }
 
+  /** How many things have been said, the same words again among them: Undo pressed twice says Undone twice, and is to be heard twice. */
+  get tellings(): number {
+    return this.times;
+  }
+
   get canUndo(): boolean {
     return this.history.canUndo;
   }
@@ -102,7 +109,7 @@ export class OpenBlueprint {
     this.runs.clear();
     const own = this.setting.own.get(example);
     this.history = new EditHistory(own ? this.laidOut(own) : this.original);
-    this.said = own ? workbenchSaid.kept : workbenchSaid.opened(example.title);
+    this.say(own ? workbenchSaid.kept : workbenchSaid.opened(example.title));
     this.changed();
     this.setting.opened?.(example);
     this.wake();
@@ -112,7 +119,7 @@ export class OpenBlueprint {
   /** A blueprint written by someone else — an agent — taken as an edit, so that Undo and Reset still work. */
   ask(text: string): void {
     this.history.push(this.laidOut(text));
-    this.said = workbenchSaid.byAnAgent;
+    this.say(workbenchSaid.byAnAgent);
     this.changed();
     this.wake();
   }
@@ -124,8 +131,14 @@ export class OpenBlueprint {
    * the bench again, does not wipe it, as it did when the bench said it.
    */
   tell(words: string): void {
-    this.said = words;
+    this.say(words);
     this.drawn();
+  }
+
+  /** Words to say of what was done, counted; or nothing, which is not something said. */
+  private say(words: string): void {
+    this.said = words;
+    if (words) this.times += 1;
   }
 
   /** Near the screen: run the blueprint, and from now on whenever it changes. */
@@ -148,7 +161,7 @@ export class OpenBlueprint {
   /** A new blueprint, kept for undoing — joined with the edit before when they have one key — kept, drawn, and run. */
   edit(next: Blueprint, key?: string): void {
     this.history.push(next, key);
-    this.said = "";
+    this.say("");
     this.changed();
   }
 
@@ -156,20 +169,20 @@ export class OpenBlueprint {
   undo(): void {
     if (!this.history.canUndo) return;
     this.history.undo();
-    this.said = workbenchSaid.undone;
+    this.say(workbenchSaid.undone);
     this.changed();
   }
 
   redo(): void {
     if (!this.history.canRedo) return;
     this.history.redo();
-    this.said = workbenchSaid.redone;
+    this.say(workbenchSaid.redone);
     this.changed();
   }
 
   reset(): void {
     this.history.push(this.original);
-    this.said = workbenchSaid.backToThePage;
+    this.say(workbenchSaid.backToThePage);
     this.changed();
   }
 

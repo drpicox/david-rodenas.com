@@ -169,6 +169,22 @@ describe("a blueprint open at a bench", () => {
     expect(open.notice).toBe("Done again: Undo takes it back.");
   });
 
+  it("counts each thing it says, the same words again among them, so that they can be read aloud again; an edit, which wipes what was said, or a run, is not one", async () => {
+    const { open } = opened("n = nights");
+    open.wake();
+    const at = open.tellings;
+    open.write("n", "from", 2010, true);
+    open.write("n", "from", 2011, true);
+    expect(open.tellings, "two edits").toBe(at);
+    open.undo();
+    open.undo();
+    expect([open.notice, open.tellings], "Undo, twice").toEqual(["Undone: Redo does it again.", at + 2]);
+    open.tell("Nights added.");
+    open.tell("Nights added.");
+    await settle();
+    expect(open.tellings, "told twice, and run").toBe(at + 4);
+  });
+
   it("takes a blueprint an agent wrote as an edit that can be undone", () => {
     const { open } = opened("n = nights");
     open.ask("x = nights\nbars table: x");
