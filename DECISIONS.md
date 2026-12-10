@@ -7,6 +7,27 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### Chrome is started one way, and a change is looked at in it (10 December 2026)
+A change a reader sees is looked at before it is committed, and the Chrome
+extension cannot show it: its tab is hidden, so timers crawl,
+requestAnimationFrame and IntersectionObserver never run, and the first drag
+after a page loads is lost. So agents kept writing drivers of headless Chrome
+of their own, and the one tool here that started it, `shoot-projects.mjs`,
+killed it when it was done: on a Mac every Chrome killed leaves a copy of
+itself until the Mac restarts, and 86 were left on 8 December. Now
+`tools/headlessChrome.mjs` is the one way a tool starts Chrome — with
+`--disable-features=MacAppCodeSignClone`, closed by asking it, killed only if
+it has not gone ten seconds later, its profile taken away on every path — and
+`tools/look.mjs`, on top of it, is how a page is looked at, with the `look`
+skill saying when and how; `src/tools.test.ts` holds the rule. It speaks the
+DevTools protocol over the WebSocket node already has, so it needs no
+dependency, as Puppeteer would have been.
+
+The dev server's port, 5180, is written into `vite.config.ts`, with
+`strictPort`: vite's own was another project's, and a port taken is said
+rather than swapped for the next, where the tools would find someone else's
+server, or none.
+
 ### The check before a commit is git's own (10 December 2026)
 An agent of Claude Code may not commit what is red. The check that held it
 was a hook of Claude Code, run before any shell command that looked like

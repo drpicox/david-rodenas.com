@@ -161,6 +161,10 @@ function sitemapOf(routes: readonly string[]): string {
 
 export default defineConfig({
   plugins: [site()],
+  // The port the tools look for the site on. Vite's own, 5173, was another
+  // project's; and a port already taken is said, not swapped for the next one
+  // free, where the tools would find someone else's server, or none.
+  server: { port: 5180, strictPort: true },
   build: {
     outDir: "dist",
     rollupOptions: { input: "src/main.ts" },

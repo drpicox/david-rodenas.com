@@ -28,7 +28,10 @@ traced, write the weaker sentence.
 - `npm run coverage` — the same, counting the lines each test runs, into
   `coverage/`; `node tools/architecture-history.mjs` then puts it on the
   architecture page
-- `npm run dev` — dev server
+- `npm run dev` — dev server, on http://localhost:5180, where the tools look
+  for it, and on no other port: one taken is said, not swapped for the next
+  (`strictPort`). A second one of your own goes on 5181–5189:
+  `npx vite --port 5181 --strictPort`
 - `npm run build` — `npm run data`, typecheck, then a static build into `dist/`
 - `npm run data` — fetch any finished year of open data that `public/data/`
   does not hold yet, and the year still running into an uncommitted
@@ -71,10 +74,16 @@ traced, write the weaker sentence.
   the summary of its run
 - `node tools/shoot-projects.mjs [names...]` — photograph the programs
   running on their pages into `public/projects/shots/`, for the cards; needs
-  `npm run dev` running (`SITE=` if it is not on 5173); `THEME=dark` takes
+  `npm run dev` running (`SITE=` if it is not on 5180); `THEME=dark` takes
   the dark ones, `name-dark.jpg`, which a card titled `"card dark"` shows
 - `node tools/write-favicon.mjs [seed]` — grow one still world into
   `public/favicon.png`, the icon a browser has before the script runs
+- `node tools/look.mjs <route> [flags]` — look at a page as a reader does, in
+  headless Chrome: at a size, in a theme, with touch, clicking, dragging,
+  pressing keys, taking pictures (`--shot`) and reading values (`--eval`);
+  an error the page logs or throws makes it fail. `--help` says the rest, and
+  the `look` skill (`.claude/skills/look/`) when to look and how. Never the
+  Chrome extension: its tab is hidden, so what moves there does not
 
 ## Architecture
 
@@ -224,6 +233,12 @@ talk to each other.
   starts says so. At the end of a turn the same red is held at most twice, and
   one prompt's turn at most three times, so holding it can never loop; when
   that lets a red turn end, the person is told, with what was red.
+- **Chrome is started one way:** by `tools/headlessChrome.mjs`, with
+  `--disable-features=MacAppCodeSignClone`, closed by asking it
+  (`Browser.close`), and killed only if it has not gone ten seconds later,
+  which it says. On a Mac, every Chrome that is killed leaves a copy of
+  itself that stays until the Mac restarts. `src/tools.test.ts` holds it of
+  every tool.
 - **A contract no import states is held by a test.** Two files of different
   boxes that changed together twice with no arrow joining them need a test
   that imports both (`platform/page/browser/pageContract.test.ts` is the
