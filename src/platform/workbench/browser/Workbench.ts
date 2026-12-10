@@ -515,13 +515,17 @@ export class Workbench implements Bench {
   /**
    * A ＋ halfway along each wire a step can be put in on — every wire out of
    * the one node chosen, the wire chosen, the wire under the pointer — and
-   * none while a hand drags something, which it would only be in the way of.
+   * none while a hand drags something, which it would only be in the way of,
+   * nor under fingers on a canvas in the page, which scroll the page there
+   * and work on the blueprint only on the whole window: a node chosen there
+   * by How is this worked out? is shown, not offered to be worked on.
    * Drawn again only where they changed, so that the one a hand is pressing,
    * or the keyboard is on, is still there when it is let go.
    */
   private drawPluses(): void {
     const [chosen = null] = this.selection.size === 1 ? [...this.selection] : [];
-    const pluses = this.gesture ? [] : plusesOf(this.scene.wires, { chosen, wire: this.chosenWire, pointed: this.pointedWire }, (id) => this.work.followable(id));
+    const offered = !this.gesture && (this.focus.open || !this.touching());
+    const pluses = offered ? plusesOf(this.scene.wires, { chosen, wire: this.chosenWire, pointed: this.pointedWire }, (id) => this.work.followable(id)) : [];
     const drawn = pluses.map(({ wire, at }) => ({ wire, at, said: this.plusSaid(wire.from) }));
     const key = JSON.stringify(drawn);
     if (key === this.plusesDrawn) return;
@@ -680,10 +684,11 @@ export class Workbench implements Bench {
     this.applyCamera();
   }
 
-  /** Given the whole window, or given it back: the way out shown, or the way in, what was opened there put away, and how to begin said as the hands there do it. */
+  /** Given the whole window, or given it back: the way out shown, or the way in, what was opened there put away, the ＋s offered as the hands there may use them, and how to begin said as the hands there do it. */
   private focusChanged(): void {
     const { open } = this.focus;
     if (!open) this.putAway();
+    this.drawPluses();
     const fit = open ? FIT.focused : FIT.page;
     this.buttons.fit.title = fit;
     this.buttons.fit.setAttribute("aria-label", fit);

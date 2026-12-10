@@ -1138,6 +1138,26 @@ describe("a blueprint worked on in the page", () => {
       expect([plusesSaid(element), status(element)]).toEqual([["Put a node in after Nights"], workbenchSaid.wireChosen]);
     });
 
+    /**
+     * What the review of the ＋ found on a phone: in the page, where fingers
+     * scroll it rather than work on it, How is this worked out? chose Trend,
+     * and the ＋ on its wire took a tap, which opened the menu of kinds over
+     * the page.
+     */
+    it("stands on no wire under fingers in the page, where they scroll it and do not work on it; on the whole window, where they do, as for a hand", async () => {
+      vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
+      const { element } = bench(CHAIN);
+      await settle();
+      element.querySelector<HTMLButtonElement>('.bp-card[data-key="card:readout"] .wb-how')!.click();
+      expect([element.querySelector(".wb-node.selected")?.getAttribute("data-node"), plusesSaid(element)]).toEqual(["trend", []]);
+      element.querySelector<HTMLButtonElement>(".wb-work-on")!.click();
+      expect(plusesSaid(element)).toEqual(["Put a node in after Trend, from its output for each ten"]);
+      const back = travelled();
+      element.querySelector<HTMLButtonElement>(".wb-back")!.click();
+      await back;
+      expect([element.querySelector(".wb-node.selected")?.getAttribute("data-node"), plusesSaid(element)], "back in the page, Trend still chosen").toEqual(["trend", []]);
+    });
+
     /** What the review of the ＋ found: the wire of the Station dial chosen, the line said ＋ on it puts a node in, and no ＋ stood there. */
     it("stands on no wire out of a dial, chosen, and the line then speaks of none", async () => {
       const { element } = bench(CHAIN);

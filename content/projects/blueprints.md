@@ -42,7 +42,8 @@ picture.
   stands halfway along every wire out of the node chosen, along a wire
   chosen, and along one under the pointer, for a moment after it leaves,
   though on none out of a dial, which you wire by hand into what it turns;
-  on a phone it is as big as a fingertip. Its menu offers only what takes what
+  on a phone it stands only once Work on it has given the blueprint the
+  whole window, as big as a fingertip. Its menu offers only what takes what
   the wire carries. A step that changes nothing yet, a filter keeping every
   row, goes into the chain, and whatever read what the wire carries reads
   it, the picture and the figure alike, so that they change together when

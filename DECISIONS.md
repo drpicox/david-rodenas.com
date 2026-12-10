@@ -247,8 +247,11 @@ which a finger can do, on the wire chosen, and on a wire under a hand's
 pointer, which it stays on for a moment once the pointer leaves the wire,
 long enough to be reached from anywhere along it; on a coarse pointer it is
 44 px across, at any zoom, being drawn over the canvas rather than in it.
-None stands on a wire out of a dial, which is wired by hand into what it
-turns. Pressed, it opens the menu of what takes what the wire carries, and
+Under fingers it stands only on the whole window, where Work on it takes
+them: in the page they scroll it and do not work on it, and the review of
+the ＋ found How is this worked out? choosing a node there and its ＋ taking
+a tap that opened the menu of kinds over the page. None stands on a wire
+out of a dial, which is wired by hand into what it turns. Pressed, it opens the menu of what takes what the wire carries, and
 what is taken is put in after the wire's output by the rule the row of what
 comes next keeps (`putAfter`): into the chain where it changes nothing yet,
 so that every reader of that output reads it, not only the one the wire
