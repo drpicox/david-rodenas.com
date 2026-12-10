@@ -73,6 +73,24 @@ describe("one node on the canvas", () => {
     expect(renamed.splice(0)).toEqual(["Nights at home"]);
   });
 
+  it("is renamed from the keyboard with its name chosen whole, so what is typed takes its place, and gives the keyboard back to its pen on Enter or Escape", () => {
+    const shown = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: (_node, title) => renamed.push(title), peek: () => {} });
+    document.body.replaceChildren(shown.element);
+    shown.show({ node: { id: "n", kind: "nights", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });
+    const pen = shown.element.querySelector(".wb-rename") as HTMLButtonElement;
+    const title = shown.element.querySelector(".wb-title") as HTMLElement;
+    const name = title.textContent;
+    for (const key of ["Escape", "Enter"]) {
+      pen.focus();
+      pen.click();
+      expect(document.activeElement, "while it is written").toBe(title);
+      expect(document.getSelection()?.toString(), "chosen whole").toBe(name);
+      title.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      expect(document.activeElement, `after ${key}`).toBe(pen);
+    }
+    document.body.replaceChildren();
+  });
+
   it("says a kind there is none of", () => {
     const shown = view();
     shown.show({ node: { id: "b", kind: "teleport", x: 0, y: 0, values: {} }, result: { state: "unknown" }, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });

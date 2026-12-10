@@ -19,4 +19,17 @@ describe("a look at what an output gives", () => {
     document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
     expect(host.querySelector(".wb-peek-panel")).toBeNull();
   });
+
+  it("gives the keyboard back to what was pressed once its ✕ is", () => {
+    const host = document.createElement("div");
+    const anchor = document.createElement("button");
+    document.body.append(host, anchor);
+    anchor.focus();
+    openPeek(host, "Nights gives table", "<p>5 rows</p>", anchor);
+    const close = host.querySelector<HTMLButtonElement>(".wb-peek-panel .wb-help-close")!;
+    close.focus();
+    close.click();
+    expect(host.querySelector(".wb-peek-panel")).toBeNull();
+    expect(document.activeElement).toBe(anchor);
+  });
 });

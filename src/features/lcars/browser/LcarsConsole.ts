@@ -4,6 +4,8 @@ import { withoutWires } from "../../../platform/blueprint/withoutWires";
 import { withTitle } from "../../../platform/blueprint/withTitle";
 import { withWire } from "../../../platform/blueprint/withWire";
 import { el } from "../../../platform/browser/el";
+import { keyboardBack } from "../../../platform/browser/keyboardBack";
+import { keyboardKept } from "../../../platform/browser/keyboardKept";
 import type { Bench, BenchSetting } from "../../../platform/plugin/Bench";
 import { BoardView } from "../../../platform/workbench/browser/BoardView";
 import { morphInto } from "../../../platform/workbench/browser/morphInto";
@@ -242,7 +244,10 @@ export class LcarsConsole implements Bench {
   private forgetHand(): void {
     this.letGo?.();
     this.closeMenu?.();
-    for (const panel of this.element.querySelectorAll(".wb-examples, .wb-text, .lc-help")) panel.remove();
+    const panels = [...this.element.querySelectorAll(".wb-examples, .wb-text, .lc-help")];
+    // A panel put away with the keyboard in it would leave the keyboard nowhere.
+    if (panels.some((panel) => panel.contains(document.activeElement))) this.schematic.focus({ preventScroll: true });
+    for (const panel of panels) panel.remove();
     this.running = null;
     this.moving = null;
     this.pointed = null;
@@ -280,6 +285,8 @@ export class LcarsConsole implements Bench {
   }
 
   private render(): void {
+    // What is drawn again may take away, hide or switch off what the keyboard is on: a module gone, the pads of a module no longer chosen, Undo.
+    const keyboard = this.element.contains(document.activeElement);
     const { work } = this;
     // A module taken away, by Undo or by an agent's blueprint, is no longer the one chosen.
     if (this.chosen !== null && !work.now.nodes.some((node) => node.id === this.chosen)) this.chosen = null;
@@ -291,6 +298,7 @@ export class LcarsConsole implements Bench {
     this.keys.reset.disabled = !work.own;
     this.keys.tidy.disabled = this.put().size === 0;
     this.say();
+    if (keyboard) keyboardKept(this.element, this.schematic);
   }
 
   /** The schematic, drawn again in place: a module that is still there is the same element, so a pulse along it is not cut short. */
@@ -737,7 +745,11 @@ export class LcarsConsole implements Bench {
         line("Text", "is the blueprint as it is written, for whatever the pads do not reach. The workbench is a flag away: flags lcars off."),
       ),
     );
-    close.addEventListener("click", () => help.remove());
+    const back = keyboardBack(this.element.ownerDocument);
+    close.addEventListener("click", () => {
+      back(help);
+      help.remove();
+    });
     this.body.append(help);
   }
 

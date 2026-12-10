@@ -56,6 +56,33 @@ describe("what the page counts on of a bench, whichever it is", () => {
     });
 
   for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} gives the keyboard back to the bench when what held it closes — the menu, the examples once one is chosen, the text, the help — so that it is never left nowhere, where the prompt takes what is typed`, () => {
+      const { bench } = onAPage(make, [NIGHTS, { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" }]);
+      const onTheBench = () => bench.element.contains(document.activeElement);
+      // As a browser presses a button, with a hand or with the keyboard: the button has the keyboard.
+      const pressed = (selector: string) => {
+        const button = bench.element.querySelector<HTMLButtonElement>(selector);
+        if (!button) throw new Error(`no ${selector}`);
+        button.focus();
+        button.click();
+      };
+      const key = (name: string) => document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
+      pressed('button[title^="Add a"]');
+      expect(document.activeElement?.closest(".wb-menu"), "the menu, open").not.toBeNull();
+      key("Escape");
+      expect(onTheBench(), "after Escape in the menu").toBe(true);
+      pressed('button[title^="Open another"]');
+      (document.activeElement as HTMLButtonElement).click();
+      expect(onTheBench(), "once an example is chosen").toBe(true);
+      pressed('button[title^="The blueprint as text"]');
+      key("Escape");
+      expect(onTheBench(), "after Escape in the text").toBe(true);
+      pressed('button[title^="How"]');
+      pressed("[role=dialog] .wb-help-close");
+      expect(onTheBench(), "once the help is closed").toBe(true);
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
     it(`${name} opens another blueprint, or one an agent wrote, with nothing of the last left over it: the last one's text, applied there, would write it back`, () => {
       const bars = { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" };
       const { bench } = onAPage(make, [NIGHTS, bars]);
@@ -66,7 +93,9 @@ describe("what the page counts on of a bench, whichever it is", () => {
       bench.open(bars);
       expect(text(), "once another is opened").toBeNull();
       writeIt();
+      expect(document.activeElement?.closest(".wb-text"), "the keyboard in the text").not.toBeNull();
       bench.ask("x = nights");
       expect(text(), "once an agent wrote one").toBeNull();
+      expect(bench.element.contains(document.activeElement), "the keyboard, still on the bench").toBe(true);
     });
 });

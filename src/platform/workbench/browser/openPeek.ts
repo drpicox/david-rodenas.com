@@ -1,10 +1,12 @@
 import { el } from "../../browser/el";
+import { keyboardBack } from "../../browser/keyboardBack";
 
 /**
  * A look at what an output gives, beside it on the canvas: what it is
  * called, and markup made where there is no DOM — a table's first rows, what
  * its columns are. The ✕, Escape, or a press anywhere else closes it; Escape
- * closes it before anything else it would do.
+ * closes it before anything else it would do. Closed, it gives the keyboard
+ * back to where it was.
  */
 export function openPeek(host: HTMLElement, title: string, html: string, anchor: Element): () => void {
   const close = el("button", { type: "button", class: "wb-help-close", "aria-label": "Close" }, "✕");
@@ -16,7 +18,9 @@ export function openPeek(host: HTMLElement, title: string, html: string, anchor:
   panel.style.left = `${Math.round(Math.max(4, Math.min(at.right - box.left + 10, box.width - 400)))}px`;
   panel.style.top = `${Math.round(Math.max(4, Math.min(at.top - box.top - 10, box.height - 240)))}px`;
   const page = host.ownerDocument;
+  const back = keyboardBack(page);
   const shut = () => {
+    back(panel);
     panel.remove();
     page.removeEventListener("pointerdown", outside, true);
     page.removeEventListener("keydown", escape, true);

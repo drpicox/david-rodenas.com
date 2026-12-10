@@ -1,4 +1,5 @@
 import { el } from "../../browser/el";
+import { keyboardBack } from "../../browser/keyboardBack";
 import type { Kit } from "../../blueprint/kitOf";
 import { parseBlueprint } from "../../blueprint/parseBlueprint";
 
@@ -6,7 +7,8 @@ import { parseBlueprint } from "../../blueprint/parseBlueprint";
  * The blueprint as text, to read, to copy, or to write by hand: one node a
  * line, `name = kind input: value`, a value that names a node being a wire
  * from it. What cannot be read is said by its line as it is typed; applying
- * keeps every line that can be.
+ * keeps every line that can be. Closed, it gives the keyboard back to where
+ * it was.
  */
 export function openTextPanel(host: HTMLElement, text: string, kit: Kit, applied: (text: string) => void): () => void {
   const area = el("textarea", { class: "wb-text-area", spellcheck: false, "aria-label": "The blueprint as text", rows: 14 });
@@ -27,7 +29,11 @@ export function openTextPanel(host: HTMLElement, text: string, kit: Kit, applied
     const read = parseBlueprint(area.value, kit);
     problems.replaceChildren(...read.problems.map((problem) => el("li", {}, `line ${problem.line}: ${problem.message}`)));
   };
-  const close = () => panel.remove();
+  const back = keyboardBack(host.ownerDocument);
+  const close = () => {
+    back(panel);
+    panel.remove();
+  };
   area.addEventListener("input", check);
   area.addEventListener("keydown", (event) => {
     event.stopPropagation();

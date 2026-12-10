@@ -56,6 +56,18 @@ describe("a question the display asks, answered by a pad", () => {
     expect([told.host.querySelector(".lc-choice"), told.closed()]).toEqual([null, 1]);
   });
 
+  it("gives the keyboard back to where it was once it is put away, answered or not", () => {
+    for (const answer of [(pads: HTMLButtonElement[]) => pads[1]?.click(), () => document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))]) {
+      const where = document.createElement("button");
+      document.body.append(where);
+      where.focus();
+      const { pads } = asked();
+      expect(document.activeElement).toBe(pads()[0]);
+      answer(pads());
+      expect(document.activeElement).toBe(where);
+    }
+  });
+
   it("moves from pad to pad with the arrows", () => {
     const { pads } = asked();
     const arrow = (key: string) => document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));

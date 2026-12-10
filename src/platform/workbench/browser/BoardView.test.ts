@@ -34,6 +34,22 @@ describe("the board beside the canvas", () => {
     expect(name.hasAttribute("contenteditable")).toBe(false);
   });
 
+  it("gives the keyboard back to a dial's pen once its new name is written, or left as it was", () => {
+    const view = board();
+    document.body.replaceChildren(view.element);
+    view.show([station], []);
+    const pen = view.element.querySelector(".wb-rename") as HTMLButtonElement;
+    const name = view.element.querySelector(".wb-dial-name") as HTMLElement;
+    for (const key of ["Escape", "Enter"]) {
+      pen.focus();
+      pen.click();
+      expect(document.activeElement, "while it is written").toBe(name);
+      name.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      expect(document.activeElement, `after ${key}`).toBe(pen);
+    }
+    document.body.replaceChildren();
+  });
+
   it("keeps a dial's control when only its value changed, and shows the value", () => {
     const view = board();
     view.show([station], []);

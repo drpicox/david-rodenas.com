@@ -1,4 +1,5 @@
 import { el } from "../../browser/el";
+import { keyboardKept } from "../../browser/keyboardKept";
 import type { Blueprint, PlacedNode, Wire } from "../../blueprint/Blueprint";
 import { duplicated } from "../../blueprint/duplicated";
 import { footOf } from "../../blueprint/footOf";
@@ -178,7 +179,10 @@ export class Workbench implements Bench {
   private forgetHand(): void {
     this.closeMenu?.();
     this.closePeek?.();
-    for (const panel of this.element.querySelectorAll(".wb-examples, .wb-text, .wb-help")) panel.remove();
+    const panels = [...this.element.querySelectorAll(".wb-examples, .wb-text, .wb-help")];
+    // A panel put away with the keyboard in it would leave the keyboard nowhere.
+    if (panels.some((panel) => panel.contains(document.activeElement))) this.canvas.focus({ preventScroll: true });
+    for (const panel of panels) panel.remove();
     this.gesture = null;
     this.preview = null;
     this.marquee.hidden = true;
@@ -251,6 +255,8 @@ export class Workbench implements Bench {
   // ---- drawing
 
   private render(): void {
+    // What is drawn again may take away, or switch off, what the keyboard is on: a node gone, the offers of what could come next once nothing is chosen, Undo.
+    const keyboard = this.element.contains(document.activeElement);
     const blueprint = this.blueprint;
     const { kit } = this.setting;
     const dials = new Map(this.work.dials().map((dial) => [dial.node, dial]));
@@ -293,6 +299,7 @@ export class Workbench implements Bench {
     this.buttons.redo.disabled = !this.work.canRedo;
     this.buttons.reset.disabled = !this.work.own;
     if (!this.gesture) this.say();
+    if (keyboard) keyboardKept(this.element, this.canvas);
   }
 
   private wiredInto(id: string): Set<string> {
@@ -513,6 +520,8 @@ export class Workbench implements Bench {
       (offer) => {
         taken = true;
         this.add(offer, world, end, at === null);
+        // The node added stands on the canvas, chosen: the keyboard goes there, to work on it. Put away, the menu gave it back where it was.
+        this.canvas.focus({ preventScroll: true });
       },
       () => {
         this.closeMenu = null;
@@ -520,7 +529,6 @@ export class Workbench implements Bench {
         if (!taken && detached) this.edit(withoutWires(this.work.now, detached.to, "input"));
         else if (!taken) this.preview = null;
         this.render();
-        this.canvas.focus({ preventScroll: true });
       },
       (kind) => this.seenIn(kind.name),
     );

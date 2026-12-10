@@ -166,6 +166,16 @@ describe("a blueprint on the display of a starship", () => {
     expect(modules()).toEqual(["place", "bars"]);
   });
 
+  it("keeps the keyboard on the display when the module it is on is taken away with Delete, so what is typed next is still the display's", async () => {
+    const { element, module, modules } = display(NIGHTS);
+    await settle();
+    module("bars")?.focus();
+    module("bars")?.click();
+    press(module("bars")!, "Delete");
+    expect(modules()).toEqual(["place", "n"]);
+    expect(element.contains(document.activeElement)).toBe(true);
+  });
+
   it("does not take a module away for a Delete typed into one of its inputs", async () => {
     const { element, module, modules } = display("n = nights");
     await settle();
@@ -549,6 +559,29 @@ describe("a conduit run by hand on the display of a starship", () => {
     module("place")?.click();
     expect(keys(element)).toEqual(before);
     expect(module("place")?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("is let go of when an agent writes another blueprint while a hand runs it: moved and let go after, it runs nothing in the new one", async () => {
+    const { console, element, module } = display("n = nights\nbars");
+    await settle();
+    point(out(module("n")), "pointerdown");
+    point(module("bars")!, "pointermove", 300, 20);
+    expect(element.querySelector(".lc-world")?.classList.contains("joining")).toBe(true);
+    console.ask("n = nights\nbars\nreadout");
+    expect(element.querySelector(".lc-world")?.classList.contains("joining")).toBe(false);
+    point(module("bars")!, "pointermove", 300, 20);
+    point(module("bars")!, "pointerup", 300, 20);
+    expect(keys(element)).toEqual([]);
+    expect(element.querySelector(".wb-menu")).toBeNull();
+  });
+
+  it("is let go of, with the menu it asked for, when an agent writes another blueprint after it was let go where nothing stands", async () => {
+    const { console, element, module } = display("n = nights\nbars");
+    await settle();
+    drag(out(module("n")), element.querySelector(".lc-schematic")!, 900, 900);
+    expect(element.querySelector(".wb-menu")).not.toBeNull();
+    console.ask("m = nights\nbars");
+    expect(element.querySelector(".wb-menu")).toBeNull();
   });
 
   it("is let go of when an agent writes another blueprint over the one it was asked for in", async () => {

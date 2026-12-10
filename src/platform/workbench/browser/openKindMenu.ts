@@ -1,4 +1,5 @@
 import { el } from "../../browser/el";
+import { keyboardBack } from "../../browser/keyboardBack";
 import { coreNodes } from "../../blueprint/coreNodes";
 import type { Kit } from "../../blueprint/kitOf";
 import type { NodeKind } from "../../blueprint/NodeKind";
@@ -39,6 +40,8 @@ function inputsSaid(offer: Offer, kit: Kit): HTMLElement {
  * moving on, and a click anywhere else. What the lit kind does is said under
  * the list; where there is room, beside it, with what each of its inputs is
  * for and the examples it is found in, which are where to see it at work.
+ * The keyboard stays in its search while it is open, wherever it is pressed,
+ * and goes back to where it was once it closes.
  */
 export function openKindMenu(
   host: HTMLElement,
@@ -56,6 +59,7 @@ export function openKindMenu(
   const menu = el("div", { class: where.side ? "wb-menu side" : "wb-menu", role: "dialog", "aria-label": "Add a node", style: `left: ${Math.round(where.left)}px; top: ${Math.round(where.top)}px;${height}` }, search, list, about);
   let offers: Offer[] = [];
   let lit = 0;
+  const back = keyboardBack(host.ownerDocument);
 
   const light = (at: number) => {
     lit = Math.max(0, Math.min(offers.length - 1, at));
@@ -83,6 +87,7 @@ export function openKindMenu(
     light(0);
   };
   const close = () => {
+    back(menu);
     menu.remove();
     host.ownerDocument.removeEventListener("pointerdown", outside, true);
     closed();
@@ -115,6 +120,11 @@ export function openKindMenu(
     },
     true,
   );
+  // A press on the menu away from its search would hand the keyboard to what the menu stands on — the canvas, whose keys
+  // open another menu, or the page, whose prompt takes the letters — and what is typed next would not narrow it.
+  menu.addEventListener("mousedown", (event) => {
+    if (event.target !== search) event.preventDefault();
+  });
   list.addEventListener("pointermove", (event) => {
     const item = (event.target as Element).closest<HTMLElement>("[role=option]");
     if (item && Number(item.dataset["at"]) !== lit) light(Number(item.dataset["at"]));

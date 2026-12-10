@@ -384,13 +384,18 @@ conduit from a module's port onto another module — which input takes it is
 the display's to work out, or to ask (`joinsOf`) — and by carrying a
 module to another row of its column (`withRow`). The mount,
 the address, the examples, an agent's blueprint and what the reader's
-browser keeps are the same for both. So are two promises to the page around
+browser keeps are the same for both. So are three promises to the page around
 them, which no import states and `benchContract.test.ts` holds of both. A
 key pressed on a bench is the bench's: its root carries `data-bench`, and
 the site's prompt, which takes a letter typed anywhere, leaves alone a key
 pressed there, as it does any key already answered, and so does the search
 that `/` opens anywhere (`searchContract.test.ts`); on the workbench's
 canvas, what a key means is decided once (`keyCommandOf`), and Tab, never
-taken, moves on. And another blueprint opened, or one an agent wrote, finds
-nothing of the last left over it: whatever a hand held there — what was
-chosen, a drag, a conduit asked for, a panel open — is let go of first.
+taken, moves on. The keyboard, once on a bench, stays on it: a menu, a
+panel or a question put away gives it back to what had it (`keyboardBack`),
+and what is drawn again without what it was on hands it to the canvas, or
+the schematic (`keyboardKept`) — left on the page's body, a key would be the
+prompt's, unseen under full screen. And another blueprint opened, or one an
+agent wrote, finds nothing of the last left over it: whatever a hand held
+there — what was chosen, a drag, a conduit asked for, a panel open — is let
+go of first.

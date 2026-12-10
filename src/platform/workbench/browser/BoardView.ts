@@ -1,4 +1,5 @@
 import { el } from "../../browser/el";
+import { keyboardBack } from "../../browser/keyboardBack";
 import type { Dial } from "../../blueprint/dialsOf";
 import type { Literal } from "../../blueprint/NodeKind";
 import { tag } from "../../blueprint/tag";
@@ -69,16 +70,18 @@ export class BoardView {
     this.empty.hidden = cards.length > 0 || dials.length > 0;
   }
 
-  /** A dial's name made writable where it stands: Enter, or leaving it, names the dial; Escape leaves it as it was. */
+  /** A dial's name made writable where it stands: Enter, or leaving it, names the dial; Escape leaves it as it was. No longer writable, it cannot keep the keyboard, which goes back to the pen. */
   private renaming(node: string, name: HTMLElement): void {
     const before = name.textContent ?? "";
+    const back = keyboardBack(name.ownerDocument);
     name.setAttribute("contenteditable", "true");
     name.focus();
     name.ownerDocument.getSelection()?.selectAllChildren(name);
     const done = (keep: boolean) => {
-      name.removeAttribute("contenteditable");
       name.removeEventListener("blur", blurred);
       name.removeEventListener("keydown", key);
+      back(name);
+      name.removeAttribute("contenteditable");
       const written = (name.textContent ?? "").trim();
       if (keep && written !== "" && written !== before) this.hands.rename(node, written);
       else name.textContent = before;

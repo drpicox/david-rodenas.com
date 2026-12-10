@@ -54,6 +54,17 @@ function release(canvas: Element, point: { clientX: number; clientY: number }) {
   canvas.dispatchEvent(new Pointer("pointerup", { bubbles: true, ...point }));
 }
 const key = (element: Element, name: string, extra: KeyboardEventInit = {}) => element.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...extra }));
+/** A press as a browser makes one: the pointer comes down, and, unless that is refused, the keyboard goes to the nearest thing around it that can hold it, or nowhere; then the click. */
+function pressAsABrowserDoes(target: Element): void {
+  target.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0 }));
+  if (target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }))) {
+    const holder = target.closest<HTMLElement>("input, button, select, textarea, a[href], [tabindex]");
+    if (holder) holder.focus();
+    else (document.activeElement as HTMLElement | null)?.blur();
+  }
+  target.dispatchEvent(new Pointer("pointerup", { bubbles: true, button: 0 }));
+  target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+}
 /** Whether a key pressed there was taken by what heard it, so that the browser does nothing more with it: Tab moves on only if it was not. */
 const taken = (element: Element, name: string, extra: KeyboardEventInit = {}) => !key(element, name, extra);
 
@@ -428,12 +439,39 @@ describe("what a hand held in one blueprint, once another is opened or written b
     (element.querySelector('.wb-node[data-node="n"] .wb-peek') as HTMLButtonElement).click();
     (element.querySelector('button[title^="The blueprint as text"]') as HTMLButtonElement).click();
     (element.querySelector(".wb-help-button") as HTMLButtonElement).click();
+    (element.querySelector(".wb-examples-button") as HTMLButtonElement).click();
     key(canvas, " ");
-    const held = [".wb-node.selected", ".wb-menu", ".wb-peek-panel", ".wb-text", ".wb-help"];
+    const held = [".wb-node.selected", ".wb-menu", ".wb-peek-panel", ".wb-text", ".wb-help", ".wb-examples"];
     const open = () => held.filter((selector) => element.querySelector(selector) !== null);
     expect(open()).toEqual(held);
     workbench.open(TWO);
     expect(open()).toEqual([]);
+  });
+
+  it("lets go of a wire being drawn, or a rectangle being dragged, when an agent writes one: no pin is left lit, and no rectangle drawn", () => {
+    const { workbench, element } = bench([ONE]);
+    const canvas = element.querySelector(".wb-canvas")!;
+    press(element.querySelector('.wb-node[data-node="n"] .wb-pin[data-side="output"]')!, { clientX: 300 + NODE.width, clientY: 40 });
+    move(canvas, { clientX: 500, clientY: 300 });
+    expect(element.querySelectorAll(".wb-pin.fits").length).toBeGreaterThan(0);
+    workbench.ask(TWO.text);
+    expect([canvas.classList.contains("wiring"), element.querySelectorAll(".wb-pin.fits, .wb-pin.held").length]).toEqual([false, 0]);
+    release(canvas, { clientX: 500, clientY: 300 });
+    press(canvas, { clientX: -10, clientY: -10 }, { shiftKey: true });
+    move(canvas, { clientX: 400, clientY: 400 });
+    expect(element.querySelector<HTMLElement>(".wb-marquee")?.hidden).toBe(false);
+    workbench.ask(ONE.text);
+    expect(element.querySelector<HTMLElement>(".wb-marquee")?.hidden).toBe(true);
+  });
+
+  it("puts away what was open over it once it stops, as when the page it stands on goes", async () => {
+    const { workbench, element } = bench([ONE, TWO]);
+    await settle();
+    (element.querySelector('.wb-node[data-node="n"] .wb-peek') as HTMLButtonElement).click();
+    (element.querySelector(".wb-examples-button") as HTMLButtonElement).click();
+    key(element.querySelector(".wb-canvas")!, " ");
+    workbench.stop();
+    expect([".wb-menu", ".wb-peek-panel", ".wb-examples"].filter((selector) => element.querySelector(selector) !== null)).toEqual([]);
   });
 
   it("does so when an agent writes one too, and a node being dragged when it came is not dragged back into it", () => {
@@ -475,19 +513,60 @@ describe("the keyboard on the canvas", () => {
     expect(document.activeElement).toBe(element.querySelector(".wb-menu input"));
   });
 
-  it("keeps every key pressed in its menu to the menu: one pressed on its list opens no other menu, and Tab closes it and moves on", () => {
+  it("keeps the keyboard in its menu when the menu is pressed away from its search: the space bar and A typed next open no other menu, Escape closes it, and Tab closes it and moves on", () => {
     const { element } = bench("n = nights @ 0 0");
-    key(element.querySelector(".wb-canvas")!, " ");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    canvas.focus();
+    key(canvas, " ");
     const menu = element.querySelector(".wb-menu");
-    const list = menu?.querySelector("[role=listbox]") as HTMLElement;
-    key(list, "a");
-    key(list, " ");
+    pressAsABrowserDoes(menu!.querySelector(".wb-menu-about")!);
+    key(document.activeElement!, "a");
+    key(document.activeElement!, " ");
     expect(element.querySelectorAll(".wb-menu").length).toBe(1);
     expect(element.querySelector(".wb-menu")).toBe(menu);
-    key(list, "ArrowDown");
-    expect(list.querySelector('[aria-selected="true"]')?.getAttribute("data-at")).toBe("1");
-    expect(taken(list, "Tab")).toBe(false);
+    key(document.activeElement!, "Escape");
     expect(element.querySelector(".wb-menu")).toBeNull();
+    expect(document.activeElement).toBe(canvas);
+    key(canvas, " ");
+    expect(taken(document.activeElement!, "Tab")).toBe(false);
+    expect(element.querySelector(".wb-menu")).toBeNull();
+  });
+
+  it("gives the keyboard back to the button its menu was asked for with, once the menu is put away; once a node is added from it, to the canvas, where the node stands, chosen", () => {
+    const { element } = bench("n = nights @ 0 0");
+    const add = element.querySelector<HTMLButtonElement>(".wb-add")!;
+    add.focus();
+    add.click();
+    key(document.activeElement!, "Escape");
+    expect(document.activeElement).toBe(add);
+    add.click();
+    key(document.activeElement!, "Enter");
+    expect(element.querySelectorAll(".wb-node").length).toBe(2);
+    expect(element.querySelectorAll(".wb-node.selected").length).toBe(1);
+    expect(document.activeElement).toBe(element.querySelector(".wb-canvas"));
+  });
+
+  it("keeps the keyboard on the bench when what it was on is hidden or taken away: Escape on an offer of what comes next, Delete on a node's pen", async () => {
+    const { element } = bench("n = nights @ 0 0\nm = nights @ 0 300");
+    await settle();
+    const canvas = element.querySelector(".wb-canvas")!;
+    const chooseN = () => {
+      press(element.querySelector('.wb-node[data-node="n"] .wb-head')!, { clientX: 20, clientY: 10 });
+      release(canvas, { clientX: 20, clientY: 10 });
+    };
+    chooseN();
+    const offer = element.querySelector<HTMLButtonElement>(".wb-next button")!;
+    offer.focus();
+    key(offer, "Escape");
+    expect(element.querySelector(".wb-node.selected"), "let go").toBeNull();
+    expect(document.activeElement?.closest("[hidden]"), "the keyboard on what is hidden").toBeNull();
+    expect(element.contains(document.activeElement), "the keyboard on the bench").toBe(true);
+    chooseN();
+    const pen = element.querySelector<HTMLButtonElement>('.wb-node[data-node="n"] .wb-rename')!;
+    pen.focus();
+    key(pen, "Delete");
+    expect(element.querySelector('.wb-node[data-node="n"]'), "taken away").toBeNull();
+    expect(element.contains(document.activeElement), "the keyboard on the bench").toBe(true);
   });
 
   it("presses a button inside the canvas with the space bar, as anywhere, and opens no menu for it", () => {

@@ -4,6 +4,18 @@ import { aKit } from "../../blueprint/aKit";
 import type { Offer } from "../kindsFor";
 import { openKindMenu } from "./openKindMenu";
 
+/** A press as a browser makes one: the pointer comes down, and, unless that is refused, the keyboard goes to the nearest thing around it that can hold it, or nowhere; then the click. */
+function pressAsABrowserDoes(target: Element): void {
+  target.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+  if (target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }))) {
+    const holder = target.closest<HTMLElement>("input, button, select, textarea, a[href], [tabindex]");
+    if (holder) holder.focus();
+    else (document.activeElement as HTMLElement | null)?.blur();
+  }
+  target.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+  target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+}
+
 const opened = (dragged?: Parameters<typeof openKindMenu>[3]) => {
   const host = document.createElement("div");
   document.body.append(host);
@@ -88,14 +100,13 @@ describe("the menu a node is added from", () => {
     expect(taken[0]?.pin).toBe("left");
   });
 
-  it("keeps every key pressed in it to itself, on its list as in its search: the arrows move, and Tab closes it, taking nothing, and moves on", () => {
-    const { host, taken, closed } = opened();
+  it("keeps every key pressed in its search to itself: the arrows move, and Tab closes it, taking nothing, and moves on", () => {
+    const { host, search, taken, closed } = opened();
     let heard = 0;
     host.addEventListener("keydown", () => (heard += 1));
-    const list = host.querySelector("[role=listbox]") as HTMLElement;
     const press = (name: string) => {
       const event = new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true });
-      list.dispatchEvent(event);
+      search.dispatchEvent(event);
       return event;
     };
     press("ArrowDown");
@@ -105,6 +116,36 @@ describe("the menu a node is added from", () => {
     expect(heard).toBe(0);
     expect(taken).toEqual([]);
     expect(closed()).toBe(1);
+  });
+
+  it("keeps the keyboard in its search when it is pressed anywhere else, so what is typed next still narrows it; a kind pressed is still taken", () => {
+    const { host, search, taken } = opened();
+    // Where it is asked for, as the canvas does, can hold the keyboard: a press on the menu would hand it there.
+    host.tabIndex = 0;
+    for (const where of [".wb-menu-about", ".wb-shelf", "[role=listbox]"]) {
+      pressAsABrowserDoes(host.querySelector(where)!);
+      expect(document.activeElement, `after a press on ${where}`).toBe(search);
+    }
+    const inSearch = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    search.dispatchEvent(inSearch);
+    expect(inSearch.defaultPrevented, "a press in the search, which places its caret").toBe(false);
+    pressAsABrowserDoes(host.querySelector('[data-kind="bars"]')!);
+    expect(taken.map((offer) => offer.kind.name)).toEqual(["bars"]);
+  });
+
+  it("gives the keyboard back to what had it when it opened, once it closes with the keyboard in it: on Escape, on Enter, on Tab", () => {
+    for (const key of ["Escape", "Enter", "Tab"]) {
+      const host = document.createElement("div");
+      const opener = document.createElement("button");
+      host.append(opener);
+      document.body.append(host);
+      opener.focus();
+      openKindMenu(host, aKit, { left: 0, top: 0 }, undefined, () => {}, () => {});
+      expect(document.activeElement).toBe(host.querySelector(".wb-menu input"));
+      document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      expect(host.querySelector(".wb-menu"), `closed on ${key}`).toBeNull();
+      expect(document.activeElement, `after ${key}`).toBe(opener);
+    }
   });
 
   it("closes on a click anywhere else", () => {

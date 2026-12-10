@@ -1,4 +1,5 @@
 import { el } from "../../browser/el";
+import { keyboardBack } from "../../browser/keyboardBack";
 import type { PlacedNode } from "../../blueprint/Blueprint";
 import type { NodeResult } from "../../blueprint/Evaluation";
 import { footOf } from "../../blueprint/footOf";
@@ -150,15 +151,23 @@ export class NodeView {
     row.signature = signature;
   }
 
-  /** The title made writable in place; Enter or leaving it renames the node, Escape leaves it as it was. */
+  /**
+   * The title made writable in place, its words chosen whole, so that what is
+   * typed takes their place; Enter or leaving it renames the node, Escape
+   * leaves it as it was. A title no longer writable cannot keep the keyboard,
+   * which goes back to where it was: the pen, or the canvas.
+   */
   private renaming(): void {
     const before = this.title.textContent ?? "";
+    const back = keyboardBack(this.title.ownerDocument);
     this.title.setAttribute("contenteditable", "true");
     this.title.focus();
+    this.title.ownerDocument.getSelection()?.selectAllChildren(this.title);
     const done = (keep: boolean) => {
-      this.title.removeAttribute("contenteditable");
       this.title.removeEventListener("blur", blurred);
       this.title.removeEventListener("keydown", key);
+      back(this.title);
+      this.title.removeAttribute("contenteditable");
       if (keep && this.title.textContent !== before) this.hands.rename(this.id, this.title.textContent ?? "");
       else this.title.textContent = before;
     };
