@@ -1,13 +1,20 @@
-import { execFileSync, spawn } from "node:child_process";
-import { copyFileSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { spawn } from "node:child_process";
+import { copyFileSync, existsSync, mkdtempSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { checkPlanOf } from "../../src/features/architecture/checkPlanOf.ts";
+import { greenTreesOf } from "../../src/features/architecture/greenTreesOf.ts";
+import { jsonOf, textOf, writeWhole } from "./files.mjs";
+import { gitIn, whyOf, withoutGit } from "./git.mjs";
 
 /**
- * How long each step may take, in seconds, before it counts as red. Together
- * they stay inside the five minutes a hook is given: a hook given up on lets
- * the commit through, so a check out of time has to say so itself.
+ * How long each step may take, in seconds, before it counts as red. The type
+ * check and the history run at once, then the tests: together they stay
+ * inside the five minutes the hook at the end of a turn is given, since a
+ * hook given up on lets the turn end, so a check out of time has to say so
+ * itself.
  */
-const LIMITS = { typecheck: 90, history: 60, tests: 180 };
+const LIMITS = { copy: 60, typecheck: 90, history: 60, tests: 180 };
 /** A step's output without the colours a terminal would show it in. */
 const plain = (text) => text.replace(/\x1b\[[0-9;]*m/g, "");
 /** The first lines of an output that say what went wrong — a stack's frames never do — or else its last lines. */
@@ -18,14 +25,94 @@ const linesOf = (text, saying, count) =>
     .slice(0, count)
     .join("\n") || text.trim().split("\n").slice(-count).join("\n");
 
-/** Why something could not be done, in the words of what refused: git says it after the command it failed, and a stack's frames never do. */
-const whyOf = (error) =>
-  (error instanceof Error ? error.message : String(error))
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith("at "))
-    .slice(0, 4)
-    .join("\n");
+/**
+ * Where the check keeps what it knows. The trees found green and the last
+ * red go beside the repository every checkout shares, since a tree is the
+ * same tree in whichever it is checked out; the history and the notes, which
+ * are of one checkout's work, go in that checkout's own part of `.git`.
+ */
+export function placesOf(root) {
+  const [gitDir, shared, history, notes] = gitIn(root)("rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir", "--git-path", "claude-history.json", "--git-path", "claude-notes.json").split("\n");
+  return { gitDir, history, notes, green: join(shared, "claude-green"), red: join(shared, "claude-red.json") };
+}
+
+/** What the checks remember: the trees found green, and the last tree found red, with what was red. */
+export function rememberedOf(places) {
+  const red = jsonOf(places.red);
+  return { green: greenTreesOf(textOf(places.green)), red: typeof red?.tree === "string" && typeof red?.red === "string" ? red : undefined };
+}
+
+/**
+ * The tree of the working tree: what `git add -A` would commit, everything
+ * not ignored in it, hashed by git through an index of its own — a copy of
+ * the checkout's, so only what changed is read again — and the real index
+ * left as it was, though a commit under way holds it. Git reads the files and
+ * leaves a folder that is another checkout alone, where reading every
+ * untracked path as a file once crashed the check. What git cannot add — a
+ * repository inside with no commit yet — it says why, and so does this.
+ */
+export function workingTreeOf(root) {
+  const git = gitIn(root);
+  const [real, index] = git("rev-parse", "--path-format=absolute", "--git-path", "index", "--git-path", `claude-index.${process.pid}-${Date.now()}`).split("\n");
+  try {
+    if (existsSync(real)) copyFileSync(real, index);
+    const env = { ...withoutGit(), GIT_INDEX_FILE: index };
+    gitIn(root, env)("add", "-A");
+    return gitIn(root, env)("write-tree");
+  } finally {
+    rmSync(index, { force: true });
+  }
+}
+
+/** The working tree's tree, or none when it cannot be read: a tree is then checked in a copy, which needs nothing of the folder. */
+function workingTreeOrNone(root) {
+  try {
+    return workingTreeOf(root);
+  } catch {
+    return null;
+  }
+}
+
+/** The node_modules the checkout's tools come from: its own, or, for a worktree inside the project that has none, the first above it, as node itself would find it. */
+function nodeModulesOf(root) {
+  for (let dir = root; dirname(dir) !== dir; dir = dirname(dir)) if (existsSync(join(dir, "node_modules", ".bin"))) return realpathSync(join(dir, "node_modules"));
+  return join(root, "node_modules");
+}
+
+/**
+ * A copy of a tree alone, in a folder of its own outside the checkout, with
+ * the checkout's node_modules linked into it: the files a commit or a push
+ * would make, and nothing else the folder holds. Git writes it from an index
+ * of the copy's own, a fifth of a second for the whole site.
+ */
+function copyOf(root, tree) {
+  const dir = mkdtempSync(join(tmpdir(), "claude-check-"));
+  try {
+    const copy = join(dir, "tree");
+    const git = gitIn(root, { ...withoutGit(), GIT_INDEX_FILE: join(dir, "index") }, LIMITS.copy);
+    git("read-tree", tree);
+    git("checkout-index", "--all", `--prefix=${copy}/`);
+    symlinkSync(nodeModulesOf(root), join(copy, "node_modules"), "dir");
+    return { dir, copy };
+  } catch (error) {
+    removed(dir);
+    throw error;
+  }
+}
+
+/**
+ * A copy taken away: the link to node_modules unlinked first, so that
+ * removing the rest can never reach into what it links to. Only unlinked:
+ * asked to remove a link to a folder, node follows it, and refuses.
+ */
+function removed(dir) {
+  try {
+    unlinkSync(join(dir, "tree", "node_modules"));
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+  rmSync(dir, { recursive: true, force: true });
+}
 
 /** The groups of the steps under way. */
 const underway = new Set();
@@ -57,12 +144,12 @@ function endingWithTheCheck(group) {
  * out of time is stopped whole — the workers of the tests with it — and the
  * check goes on to say so. Never rejects: what went wrong is in what it gives.
  */
-function step(root, command, args, seconds, env = process.env) {
+function step(dir, command, args, seconds, env) {
   return new Promise((done) => {
     let output = "";
     let late = false;
     let timer;
-    const child = spawn(command, args, { cwd: root, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(command, args, { cwd: dir, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
     if (child.pid) endingWithTheCheck(child.pid);
     // A step stopped for its time may leave workers behind it, until they are killed: its group is ended with the check.
     const end = (result) => {
@@ -88,75 +175,46 @@ function step(root, command, args, seconds, env = process.env) {
   });
 }
 
-/** A file written whole: under a name of this run's first, then put in the old one's place, so a check running beside this one never reads half of it. */
-function writeWhole(file, text) {
-  const part = `${file}.${process.pid}.part`;
-  try {
-    writeFileSync(part, text);
-    renameSync(part, file);
-  } finally {
-    rmSync(part, { force: true });
-  }
-}
-
-/**
- * The state of the files: the tree `git add -A` would commit, everything not
- * ignored in it, hashed by git through an index of its own — a copy of the
- * real one, so only what changed is read again — and the real index left as
- * it was. Git reads the files and leaves a folder that is another checkout
- * alone, where reading every untracked path as a file once crashed the check.
- * What git cannot add — a repository inside with no commit yet — it says why,
- * and the check passes that on.
- */
-function stateOf(root, gitPath, run) {
-  const [real, index] = [gitPath("index"), gitPath(`claude-index.${run}`)];
-  try {
-    if (existsSync(real)) copyFileSync(real, index);
-    const env = { ...process.env, GIT_INDEX_FILE: index };
-    execFileSync("git", ["add", "-A"], { cwd: root, env, stdio: ["ignore", "ignore", "pipe"] });
-    return execFileSync("git", ["write-tree"], { cwd: root, env, encoding: "utf8" }).trim();
-  } finally {
-    rmSync(index, { force: true });
-  }
-}
-
 /** What the step that writes the history left red: the history, which keeps the tests from running, or only the notes written after it. */
-function historyRedOf(written, historyWritten) {
+function historyRedOf(written, historyWritten, tree) {
+  const asked = `node tools/architecture-history.mjs --out <file> --notes <file> --with-tree ${tree.slice(0, 7)}`;
   if (written.ok) return "";
   if (!historyWritten && written.late) return `The history did not finish in ${LIMITS.history} s, so the tests did not run: it counts as red.`;
-  if (!historyWritten) return `The history could not be written, so the tests did not run (node tools/architecture-history.mjs --out <file> --with-working-tree says why):\n${linesOf(written.output, /error/i, 6)}`;
+  if (!historyWritten) return `The history could not be written, so the tests did not run (${asked} says why):\n${linesOf(written.output, /error/i, 6)}`;
   if (written.late) return `The history was written, but the notes the hook after an edit reads did not finish in ${LIMITS.history} s: they count as red.`;
-  return `The history was written, but the notes the hook after an edit reads could not be (node tools/architecture-history.mjs --out <file> --notes <file> --with-working-tree says why):\n${linesOf(written.output, /error|could not/i, 6)}`;
+  return `The history was written, but the notes the hook after an edit reads could not be (${asked} says why):\n${linesOf(written.output, /error|could not/i, 6)}`;
 }
 
 /**
  * The type check and the history at once, then the tests, which read the
- * history: what is red, in a few lines each, or nothing. The history is the
- * one the deploy will write once what is not committed yet is: every commit,
- * and the working tree as one more, written into .git and never into what is
- * committed, under a name of this run's while the tests read it, and then in
- * the place of the last. A history from before a file moved does not know its
- * new path, and cannot see what it changes with. Beside it, the notes the hook
- * after an edit reads. A history that could not be written is red: the tests
- * would read an old one and judge by it. Notes that could not be written are
- * red too, on their own: the history is written before them, whole, so the
- * tests still run.
+ * history, all in one folder — the checkout, or a copy of the tree: what is
+ * red, in a few lines each, or nothing. The history is the one the deploy
+ * will write once the tree is committed: every commit, and the tree as one
+ * more, read from git, so it is the same in a copy, written into `.git` and
+ * never into what is committed, under a name of this run's while the tests
+ * read it, and then in the place of the last. A history from before a file
+ * moved does not know its new path, and cannot see what it changes with.
+ * Beside it, the notes the hook after an edit reads. A history that could not
+ * be written is red: the tests would read an old one and judge by it. Notes
+ * that could not be written are red too, on their own: the history is
+ * written before them, whole, so the tests still run.
  */
-async function redOfChecks(root, gitPath, run) {
-  const bin = (name) => join(root, "node_modules", ".bin", name);
-  const history = gitPath(`claude-history.${run}.json`);
+async function redOfChecks(dir, root, tree, places) {
+  const bin = (name) => join(nodeModulesOf(root), ".bin", name);
+  const env = withoutGit();
+  const history = places.history.replace(/\.json$/, `.${process.pid}-${Date.now()}.json`);
   try {
     const [typecheck, written] = await Promise.all([
-      step(root, bin("tsc"), ["-b", "--noEmit"], LIMITS.typecheck),
-      step(root, process.execPath, ["tools/architecture-history.mjs", "--out", history, "--notes", gitPath("claude-notes.json"), "--with-working-tree"], LIMITS.history),
+      step(dir, bin("tsc"), ["-b", "--noEmit"], LIMITS.typecheck, env),
+      step(dir, process.execPath, ["tools/architecture-history.mjs", "--out", history, "--notes", places.notes, "--with-tree", tree], LIMITS.history, { ...env, GIT_DIR: places.gitDir }),
     ]);
     const historyWritten = existsSync(history);
-    const tests = historyWritten ? await step(root, bin("vitest"), ["run", "--silent"], LIMITS.tests, { ...process.env, ARCHITECTURE_HISTORY: history }) : null;
-    if (historyWritten) renameSync(history, gitPath("claude-history.json"));
+    const tests = historyWritten ? await step(dir, bin("vitest"), ["run", "--silent"], LIMITS.tests, { ...env, ARCHITECTURE_HISTORY: history }) : null;
+    if (historyWritten) renameSync(history, places.history);
     return (
       [
         typecheck.ok ? "" : typecheck.late ? `The type check did not finish in ${LIMITS.typecheck} s, and counts as red.` : `The type check is red:\n${typecheck.output.trim().split("\n").slice(0, 8).join("\n")}`,
-        historyRedOf(written, historyWritten),
+        historyRedOf(written, historyWritten, tree),
         !tests || tests.ok ? "" : tests.late ? `The tests did not finish in ${LIMITS.tests} s, and count as red.` : `The tests are red:\n${linesOf(tests.output, /×|FAIL|held, /, 12)}`,
       ]
         .filter(Boolean)
@@ -168,28 +226,34 @@ async function redOfChecks(root, gitPath, run) {
 }
 
 /**
- * Whether the source, as it stands in the working tree, passes the type check
- * and the tests, the history's checks read against the history as it now is:
- * nothing when it does, and what is red when it does not. A state of the files
- * once found green is remembered inside .git, so asking again of the same
- * state costs nothing — the hook before a commit and the one before the end of
- * a turn ask the same question, often of the same files. A check that cannot
- * be made at all is red too, with why: a check that fails must never be one
- * that lets the commit through.
+ * Whether a tree — the one a commit or a push is about to make, or the
+ * working tree's at the end of a turn — passes the type check and the tests,
+ * the history's checks read against the history as it will be once that tree
+ * is committed: nothing when it does, and what is red when it does not; and
+ * where it was checked (`checkPlanOf`). A tree found green is remembered in
+ * `.git`, so asking again of the same tree costs nothing: a commit of what
+ * the end of a turn found green, an amend of the message, a push. The last
+ * red is remembered too, for a session that starts to be told. A check that
+ * cannot be made at all is red too, with why: a check that fails must never
+ * be one that lets a commit through.
  */
-export async function redOf(root) {
+export async function checkTree(root, tree) {
+  let place = "in place";
   try {
-    const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 });
-    const gitPath = (name) => resolve(root, git("rev-parse", "--git-path", name).trim());
-    const run = `${process.pid}-${Date.now()}`;
-    const state = stateOf(root, gitPath, run);
-    const green = gitPath("claude-green");
-    if (existsSync(green) && readFileSync(green, "utf8") === state) return { state, red: null };
-    const red = await redOfChecks(root, gitPath, run);
-    if (red) rmSync(green, { force: true });
-    else writeWhole(green, state);
-    return { state, red };
+    const places = placesOf(root);
+    const { green } = rememberedOf(places);
+    place = checkPlanOf(tree, workingTreeOrNone(root), green);
+    if (place === "known green") return { place, red: null };
+    const copy = place === "in a copy" ? copyOf(root, tree) : null;
+    try {
+      const red = await redOfChecks(copy?.copy ?? root, root, tree, places);
+      if (red) writeWhole(places.red, `${JSON.stringify({ tree, red })}\n`);
+      else writeWhole(places.green, rememberedOf(places).green.with(tree));
+      return { place, red };
+    } finally {
+      if (copy) removed(copy.dir);
+    }
   } catch (error) {
-    return { state: null, red: `The check could not be made, and counts as red: ${whyOf(error)}` };
+    return { place, red: `The check could not be made, and counts as red: ${whyOf(error)}` };
   }
 }

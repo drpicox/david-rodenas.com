@@ -8,14 +8,17 @@ import { createServer } from "vite";
  * architecture page plays: `public/data/architecture.json`.
  *
  *   npm run coverage && node tools/architecture-history.mjs
- *   node tools/architecture-history.mjs --out <file> [--with-working-tree] [--notes <file>]
+ *   node tools/architecture-history.mjs --out <file> [--with-working-tree | --with-tree <sha>] [--notes <file>]
  *
  * With --out, the history alone goes to that file and public/data is left as
  * it is: for a check that wants the history as it now is without touching
  * what is committed. With --with-working-tree, what is not committed yet comes
  * after the last commit, as one more: the files as they are, the moves git
- * sees against the last commit. A check before a commit then reads the
- * history as the deploy will, once the commit is made. With --notes, beside
+ * sees against the last commit. With --with-tree, the one more is a tree git
+ * holds — the one a commit or a push is about to make — read from git, so
+ * the tool may run in a copy of it, given the repository as GIT_DIR. A check
+ * before a commit then reads the history as the deploy will, once the commit
+ * is made, whatever else the folder holds. With --notes, beside
  * the history, what the agent is told after it edits each file of the source
  * that is not a test, by its path in `src/`: the hook after an edit reads it
  * in plain node, with nothing to start.
@@ -44,6 +47,7 @@ const ASKED = option("--out");
 const OUT = ASKED ?? "public/data/architecture.json";
 const NOTES = option("--notes");
 const WORKING = process.argv.includes("--with-working-tree");
+const TREE = option("--with-tree");
 /** What the ratchet holds, read at every commit too, so the page can show how it went. */
 const RATCHET = "src/architecture.ratchet.json";
 const COVERAGE = "public/data/coverage.json";
@@ -75,6 +79,25 @@ function readBlobs(shas) {
 }
 
 /**
+ * What a line of git's `--name-status` says was done to a file under `src/`,
+ * added to what was gathered before it: the file renamed, as `[before, after]`,
+ * and the file edited or moved, by its path after — both relative to `src/`.
+ */
+function gather(moves, line) {
+  const [status = "", from = "", to = from] = line.split("\t");
+  if (!to.startsWith("src/")) return;
+  if (status.startsWith("R") && from.startsWith("src/")) moves.renamed.push([from.slice(4), to.slice(4)]);
+  if (/^[MRT]/.test(status)) moves.touched.push(to.slice(4));
+}
+
+/** Everything a `--name-status` listing of one change says was done under `src/`. */
+function movesOf(listing) {
+  const moves = { renamed: [], touched: [] };
+  for (const line of listing.split("\n")) gather(moves, line);
+  return moves;
+}
+
+/**
  * For each commit, what git saw it do under `src/`, against the commit before
  * it on the main line: the files it renamed, as `[before, after]`, and every
  * file it edited or moved, by its path after it — both relative to `src/`.
@@ -86,13 +109,7 @@ function touchesByCommit() {
     if (line.startsWith("@")) {
       current = { renamed: [], touched: [] };
       touches.set(line.slice(1), current);
-      continue;
-    }
-    const [status = "", ...paths] = line.split("\t");
-    const [from, to = from] = paths;
-    if (!current || !to?.startsWith("src/")) continue;
-    if (status.startsWith("R") && from.startsWith("src/")) current.renamed.push([from.slice(4), to.slice(4)]);
-    if (/^[MRT]/.test(status)) current.touched.push(to.slice(4));
+    } else if (current) gather(current, line);
   }
   return touches;
 }
@@ -172,6 +189,8 @@ try {
   const touches = touchesByCommit();
 
   const listed = treesOf(commits);
+  // The tree asked for comes after the commits, so that its texts are read with theirs.
+  if (TREE) listed.push(listedAt(TREE));
   const trees = listed.map((tree) => tree.filter(({ path }) => path.endsWith(".ts") && !path.endsWith(".d.ts")));
   const ratchets = listed.map((tree) => tree.find(({ path }) => path === RATCHET)?.blob);
   const texts = await readBlobs([...new Set([...trees.flatMap((tree) => tree.map(({ blob }) => blob)), ...ratchets.filter(Boolean)])]);
@@ -197,15 +216,21 @@ try {
     ratchet: ratchetAt(index),
   }));
 
-  if (WORKING) {
-    const renamed = [];
-    const touched = [];
-    for (const line of git("diff", "HEAD", "-M", "--name-status", "--", "src").split("\n")) {
-      const [status = "", from, to = from] = line.split("\t");
-      if (!to?.startsWith("src/")) continue;
-      if (status.startsWith("R") && from.startsWith("src/")) renamed.push([from.slice(4), to.slice(4)]);
-      if (/^[MRT]/.test(status)) touched.push(to.slice(4));
-    }
+  // What is not committed yet, as one more commit: a tree git holds, or the files as they are.
+  const notYet = { sha: "working", date: new Date().toISOString(), subject: "not committed yet" };
+  if (TREE) {
+    const at = trees.length - 1;
+    played.push({
+      commit: notYet,
+      graph: readGraph(
+        trees[at].map(({ blob, path }) => ({ path: path.slice(4), text: texts.get(blob) ?? "" })),
+        readings,
+      ),
+      ...movesOf(git("diff-tree", "-r", "-M", "--name-status", "HEAD", TREE, "--", "src")),
+      ...(ratchetAt(at) ? { ratchet: ratchetAt(at) } : {}),
+    });
+  } else if (WORKING) {
+    const { renamed, touched } = movesOf(git("diff", "HEAD", "-M", "--name-status", "--", "src"));
     const files = git("ls-files", "--cached", "--others", "--exclude-standard", "--", "src")
       .split("\n")
       .filter((path) => path.endsWith(".ts") && !path.endsWith(".d.ts") && existsSync(path));
@@ -214,7 +239,7 @@ try {
       ratchet = JSON.parse(readFileSync(RATCHET, "utf8"));
     } catch {}
     played.push({
-      commit: { sha: "working", date: new Date().toISOString(), subject: "not committed yet" },
+      commit: notYet,
       graph: readGraph(
         files.map((path) => ({ path: path.slice(4), text: readFileSync(path, "utf8") })),
         readings,

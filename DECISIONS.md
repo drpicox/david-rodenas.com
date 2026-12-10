@@ -7,6 +7,27 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### The check before a commit is git's own (10 December 2026)
+An agent of Claude Code may not commit what is red. The check that held it
+was a hook of Claude Code, run before any shell command that looked like
+`git commit`, and it checked the folder rather than the commit: in
+`git add a && git commit` the add had not happened yet, so a file left
+unstaged passed it and failed the deploy, while unrelated work elsewhere in
+the folder refused a commit that was right. It never saw `git -C … commit`,
+`sh -c`, or a push, and when it crashed or ran out of time the commit went
+ahead. Git's own hooks see what git is about to write — the tree of the
+commit, the commits of the push — however git was asked, and a hook that
+fails stops it. So the check moved there, into `.githooks/`: it checks that
+tree, in a copy of it when the folder holds more, and remembers the trees it
+found green, so committing again what was checked costs nothing.
+
+It changes nothing outside Claude Code. The hooks act only when
+`CLAUDECODE=1`, which Claude Code sets in the shells it runs, so a commit or
+a push from a terminal, an editor or any other program goes as it always
+did, without so much as starting node. `core.hooksPath` is set to
+`.githooks` by the hook that starts a session, in this repository's own
+config, and only where nothing sets it already.
+
 ### The blueprints as an LCARS display, a trial (13 October 2026)
 David saw an LCARS panel drawn for the web — the displays of Star Trek's
 starships — and asked whether the blueprints could have a version in that

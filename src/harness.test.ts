@@ -1,10 +1,13 @@
-import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const HOOKS = fileURLToPath(new URL("../.claude/hooks/", import.meta.url));
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const HOOKS = join(ROOT, ".claude/hooks");
+const GIT_HOOKS = join(ROOT, ".githooks");
 
 /** Each file the hooks load from the source, as they name it: from the hook, `.ts` and all. */
 function loadedByTheHooks(): string[] {
@@ -20,6 +23,25 @@ const failed = [];
 for (const file of process.argv.slice(1)) await import(pathToFileURL(file).href).catch((error) => failed.push(file + ": " + (error.code ?? error.message)));
 process.stdout.write(JSON.stringify(failed));
 `;
+
+/** The files of the repository a command runs, named from its top: after `$CLAUDE_PROJECT_DIR/`, or as a path into `.claude/`. Comments name none. */
+const filesRunBy = (command: string) =>
+  command
+    .split("\n")
+    .filter((line) => !line.trimStart().startsWith("#"))
+    .flatMap((line) => [...line.matchAll(/(?:\$CLAUDE_PROJECT_DIR\/|^|\s)(\.claude\/[\w./-]+)/g)].map((found) => found[1] ?? ""));
+
+/** What Claude Code runs at each of its hooks, as `.claude/settings.json` says. */
+function claudeCommands(): string[] {
+  const settings = JSON.parse(readFileSync(join(ROOT, ".claude/settings.json"), "utf8")) as { hooks: Record<string, { hooks: { command: string }[] }[]> };
+  return Object.values(settings.hooks).flatMap((entries) => entries.flatMap((entry) => entry.hooks.map((hook) => hook.command)));
+}
+
+/** The environment of a shell outside Claude Code, or inside it when it says so, with none of git's own variables: a check runs these tests inside git's hook. */
+function shellOf(claudeCode: string | undefined): NodeJS.ProcessEnv {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => name !== "CLAUDECODE" && !name.startsWith("GIT_")));
+  return claudeCode === undefined ? env : { ...env, CLAUDECODE: claudeCode };
+}
 
 /**
  * The hooks in `.claude/hooks` run in plain node, with nothing to build them.
@@ -37,5 +59,43 @@ describe("the agent's harness", () => {
     const failed: unknown = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", LOAD, ...loaded], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
     expect(loaded.length).toBeGreaterThan(0);
     expect(failed).toEqual([]);
+  });
+
+  // A hook whose file is not there fails, and Claude Code lets a failed hook go by: the check it was would be gone unseen.
+  it("runs, at every hook of Claude Code, a file that is there", () => {
+    const commands = claudeCommands().map((command) => ({ command, files: filesRunBy(command) }));
+    expect(commands.length).toBeGreaterThan(0);
+    expect(commands.filter(({ files }) => files.length === 0).map(({ command }) => command)).toEqual([]);
+    expect(commands.flatMap(({ files }) => files).filter((file) => !existsSync(join(ROOT, file)))).toEqual([]);
+  });
+
+  // Git runs a hook only if it may run it as a program, and passes over one it may not: the check before a commit would not be made.
+  it("has git's own hooks before a commit and a push, each a program that hands over to a file that is there", () => {
+    expect(readdirSync(GIT_HOOKS).sort()).toEqual(["pre-commit", "pre-push"]);
+    for (const hook of ["pre-commit", "pre-push"]) {
+      const path = join(GIT_HOOKS, hook);
+      expect(statSync(path).mode & 0o111, `${hook} may be run as a program`).not.toBe(0);
+      const files = filesRunBy(readFileSync(path, "utf8"));
+      expect(files, `${hook} hands over to a file`).not.toEqual([]);
+      expect(files.filter((file) => !existsSync(join(ROOT, file)))).toEqual([]);
+    }
+  });
+
+  // David's own commits and pushes, from his terminal or any other program, are his: the checks are for an agent of Claude Code, which sets CLAUDECODE=1.
+  it("does nothing at a commit or a push made outside Claude Code, and refuses one inside it whose check cannot even start", () => {
+    const elsewhere = mkdtempSync(join(tmpdir(), "harness-"));
+    const pushed = `refs/heads/main ${"1".repeat(40)} refs/heads/main ${"0".repeat(40)}\n`;
+    const run = (hook: string, claudeCode: string | undefined) => spawnSync(join(GIT_HOOKS, hook), ["origin", "https://example.invalid/site.git"], { cwd: elsewhere, env: shellOf(claudeCode), input: pushed, encoding: "utf8" });
+    try {
+      for (const hook of ["pre-commit", "pre-push"]) {
+        for (const outside of [undefined, "", "0"]) {
+          const { status, stdout, stderr } = run(hook, outside);
+          expect({ hook, outside, status, said: `${stdout}${stderr}` }).toEqual({ hook, outside, status: 0, said: "" });
+        }
+        expect(run(hook, "1").status, `${hook}, inside Claude Code, where its check is not there`).not.toBe(0);
+      }
+    } finally {
+      rmSync(elsewhere, { recursive: true, force: true });
+    }
   });
 });

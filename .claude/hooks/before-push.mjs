@@ -1,0 +1,42 @@
+import { readFileSync, realpathSync } from "node:fs";
+import { pushedTipsOf } from "../../src/features/architecture/pushedTipsOf.ts";
+import { gitIn, whyOf } from "./git.mjs";
+import { checkTree } from "./green.mjs";
+
+/**
+ * Git's own hook before a push, as `.githooks/pre-push` runs it for an agent
+ * of Claude Code, with the refs being pushed on its input. Nothing is pushed
+ * unless the tree of every commit it sends is known green, or found green
+ * now: a commit made past the check before a commit — by a person, by another
+ * tool, with the check skipped — is checked here, in a copy of itself when
+ * the folder has moved on from it. What is pushed is what the deploy builds.
+ */
+const tips = pushedTipsOf(readFileSync(0, "utf8"));
+const git = gitIn(process.cwd(), process.env);
+let root;
+try {
+  root = realpathSync(git("rev-parse", "--show-toplevel"));
+} catch (error) {
+  console.error(`Not pushed: the checkout could not be read, which counts as red: ${whyOf(error)}`);
+  process.exit(1);
+}
+
+let refused = false;
+for (const tip of tips) {
+  const started = Date.now();
+  let tree;
+  try {
+    tree = git("rev-parse", `${tip}^{tree}`);
+  } catch (error) {
+    console.error(`Not pushed: what ${tip.slice(0, 7)} holds could not be read, which counts as red: ${whyOf(error)}`);
+    refused = true;
+    continue;
+  }
+  const { place, red } = await checkTree(root, tree);
+  if (red) {
+    const apart = place === "in a copy" ? " It was checked in a copy of itself, so what the folder holds beside it had no part in it." : "";
+    console.error(`Not pushed: commit ${tip.slice(0, 7)} is red. Put it right, then push.${apart}\n\n${red}`);
+    refused = true;
+  } else if (place !== "known green") console.error(`Commit ${tip.slice(0, 7)} is green, checked ${place} in ${Math.round((Date.now() - started) / 1_000)} s.`);
+}
+process.exit(refused ? 1 : 0);

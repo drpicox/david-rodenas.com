@@ -44,8 +44,11 @@ traced, write the weaker sentence.
   every push, with the whole history checked out; run it here only to see the
   page in dev. Its output is not committed back by the deploy. `--out <file>`
   writes the history there instead, `--with-working-tree` adds what is not
-  committed yet as one more commit, and `--notes <file>` writes beside it what
-  the agent is told after it edits each file of the source. Each text is read
+  committed yet as one more commit, `--with-tree <sha>` adds a tree git holds
+  instead (the one a commit is about to make: read from git, so it runs in a
+  copy of that tree, given the repository as `GIT_DIR`), and `--notes <file>`
+  writes beside it what the agent is told after it edits each file of the
+  source. Each text is read
   once, however many commits hold it, and each file is written whole (under a
   name of its own, then renamed): a second or two for the whole history
 - `node tools/shape-report.mjs [sha]` — how the shape of the source moved
@@ -166,25 +169,42 @@ talk to each other.
   stack, the files with something to run that no test imports. None may get
   worse; one that gets better is written in, in the same commit.
 - **The agent's harness.** `.claude/settings.json` holds three Claude Code
-  hooks. The first time in a session the agent edits a file of the source, it
+  hooks, and `.githooks/` two of git's own. When a session starts
+  (`.claude/hooks/session-start.mjs`), git is pointed at `.githooks`
+  (`core.hooksPath`, in the repository's own config, where nothing sets it),
+  the notes below are set to be written again if HEAD has moved past them, and
+  the agent is told who holds port 5180 and whether the working tree is known
+  green, known red or unchecked, from what the checks remember: it runs none.
+  The first time in a session the agent edits a file of the source, it
   is told what the history knows of it — how often it changed, what it changes
   with and whether a test holds what they agree on, what needs it, the tests
   that import it — read in plain node from the notes the last check wrote into
-  `.git/` (`.claude/hooks/after-edit.mjs`, a tenth of a second). Notes older
+  `.git/` (`after-edit.mjs`, a tenth of a second). Notes older
   than HEAD are written again in the background; meanwhile, and of a file the
   notes do not know yet, the agent is told the rules every file keeps and
-  whether a test imports it yet. What the hook decides is decided in
+  whether a test imports it yet. What the hooks decide is decided in
   `src/features/architecture/` and tested there, in files that need nothing
   of the source but types, so plain node loads them (`src/harness.test.ts`
-  holds that). A commit is not let through, and a turn cannot end, while the
-  type check or the tests are red — the history's checks read against the
-  history as the deploy will write it, the work not committed yet as one more
-  commit (`before-commit.mjs`, `stop-when-green.mjs`, both asking `green.mjs`:
-  the type check and the history at once, then the tests, each with a time
-  limit; a step out of time, or a history that could not be written, is red.
-  The state of the files is the tree `git add -A` would commit; one found
-  green is remembered in `.git/`, and the same red is held at the end of a
-  turn at most twice).
+  holds that, that every hook runs a file that is there, and that git's hooks
+  do nothing without `CLAUDECODE=1`). A commit or a push is refused while the
+  tree it would make is red — git's own hooks (`before-commit.mjs`,
+  `before-push.mjs`), so every way of asking git is seen, and a check that
+  crashes refuses; they act only for an agent of Claude Code, which sets
+  `CLAUDECODE=1`, so David's own commits are left alone — and a turn cannot
+  end while what it leaves uncommitted is red (`stop-when-green.mjs`). All ask
+  `green.mjs` of a tree: the one git is committing (`commit -a` and
+  `commit <paths>` included), each one pushed, the working tree's at the end
+  of a turn; where it stands when it is the working tree, else in a copy of
+  itself with node_modules linked, so work left out can neither break nor
+  mend it. The type check and the history at once, then the tests, each with
+  a time limit, the history's checks read against the history as the deploy
+  will write it, that tree as one more commit; a step out of time, a history
+  that could not be written, a check that could not be made, is red. A tree
+  found green is remembered in `.git/` (the last 300), so an amend, or the
+  push of what was committed, costs nothing. Every hook checks the checkout
+  the agent works in, so a worktree checks itself. At the end of a turn the
+  same red is held at most twice, and one prompt's turn at most three times,
+  so holding it can never loop.
 - **A contract no import states is held by a test.** Two files of different
   boxes that changed together twice with no arrow joining them need a test
   that imports both (`platform/page/browser/pageContract.test.ts` is the

@@ -1,4 +1,5 @@
-node_modules/
+# Without a slash, so that a link to another checkout's node_modules is ignored as the folder is.
+node_modules
 dist/
 *.tsbuildinfo
 .DS_Store

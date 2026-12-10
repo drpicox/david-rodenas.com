@@ -1,0 +1,7 @@
+#!/bin/sh
+# Git's own hook before a commit: the tree being committed must pass the type
+# check and the tests (.claude/hooks/before-commit.mjs). Only for an agent of
+# Claude Code, which sets CLAUDECODE=1 in the shells it runs: a commit made
+# anywhere else is left alone, without so much as starting node.
+[ "$CLAUDECODE" = 1 ] || exit 0
+exec node .claude/hooks/before-commit.mjs
