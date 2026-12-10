@@ -115,7 +115,7 @@ describe("a blueprint open at a bench", () => {
     open.undo();
     const before = drawn();
     open.write("n", "from", 2010, true);
-    expect([open.canUndo, open.canRedo, open.notice, drawn()], "the field's change told once Undo had put back its value").toEqual([false, true, "Undone: Redo does it again.", before]);
+    expect([open.canUndo, open.canRedo, open.notice, drawn()], "the field's change told once Undo had put back its value").toEqual([false, true, workbenchSaid.undone("Nights: from 2011"), before]);
     open.edit({ ...copy(), nodes: copy().nodes.map((node) => (node.id === "bars" ? { ...node, x: node.x + 10 } : node)) });
     expect(open.canUndo, "a node moved, and nothing else").toBe(true);
   });
@@ -285,7 +285,7 @@ describe("a blueprint open at a bench", () => {
     expect(open.notice, "what was said since, still said").toBe("Nights added.");
   });
 
-  it("says Undone and Done again as it steps back and forward, and nothing more where there is nothing to step to", () => {
+  it("says what it took back, and did again, as it steps back and forward, and nothing more where there is nothing to step to", () => {
     const { open, drawn } = opened("n = nights");
     open.tell("Opened as a link carried it.");
     const before = drawn();
@@ -294,9 +294,38 @@ describe("a blueprint open at a bench", () => {
     expect([open.notice, drawn()], "nothing to step to").toEqual(["Opened as a link carried it.", before]);
     open.write("n", "from", 2010, true);
     open.undo();
-    expect(open.notice).toBe("Undone: Redo does it again.");
+    expect(open.notice).toBe("Undone: Nights: from 2010. Redo does it again.");
     open.redo();
-    expect(open.notice).toBe("Done again: Undo takes it back.");
+    expect(open.notice).toBe("Done again: Nights: from 2010. Undo takes it back.");
+  });
+
+  it("names what Undo would take back, and Redo do again, as a reader knows what they did: a dial set, a value typed, a node added, put in after another, taken out, a wire drawn, Reset, an agent's blueprint", async () => {
+    const { open } = opened('place = dial "Station" value: WU\nn = nights place: place\nbars "Nights a year" table: n');
+    open.wake();
+    await settle();
+    expect([open.undoing, open.redoing], "nothing done yet").toEqual(["", ""]);
+    open.write("place", "value", "X4", true);
+    expect(open.undoing, "a station said by its name, as the board says it").toBe("Station set to el Raval");
+    for (const typed of [2, 20, 201, 2015]) open.write("n", "from", typed, false);
+    open.write("n", "from", 2015, true);
+    expect(open.undoing, "typed in one go").toBe("Nights: from 2015");
+    await settle();
+    expect(open.putAfter("n", "keep")?.readers).toEqual(["bars"]);
+    expect(open.undoing).toBe("Keep rows put after Nights");
+    const trend = open.add("trend", { x: 0, y: 0 }, { pin: "table", from: { node: "n", pin: "table" } });
+    expect(open.undoing).toBe("Trend added, wired from Nights");
+    open.takeOut([trend]);
+    expect(open.undoing).toBe("Trend taken out");
+    open.edit(withWire(open.now, { from: { node: "n", pin: "table" }, to: { node: "bars", pin: "table" } }));
+    expect(open.undoing).toBe("Nights wired into Nights a year");
+    open.reset();
+    expect(open.undoing).toBe("Reset");
+    open.undo();
+    expect([open.undoing, open.redoing, open.notice]).toEqual(["Nights wired into Nights a year", "Reset", "Undone: Reset. Redo does it again."]);
+    open.ask("x = nights");
+    expect(open.undoing).toBe("written by an agent");
+    open.edit(open.laidOut("y = nights"), workbenchSaid.edit.tidy);
+    expect(open.undoing, "in words its maker gives").toBe("Tidy");
   });
 
   it("counts each thing it says, the same words again among them, so that they can be read aloud again; an edit, which wipes what was said, or a run, is not one", async () => {
@@ -308,7 +337,7 @@ describe("a blueprint open at a bench", () => {
     expect(open.tellings, "two edits").toBe(at);
     open.undo();
     open.undo();
-    expect([open.notice, open.tellings], "Undo, twice").toEqual(["Undone: Redo does it again.", at + 2]);
+    expect([open.notice, open.tellings], "Undo, twice").toEqual([workbenchSaid.undone("Nights: from 2010"), at + 2]);
     open.tell("Nights added.");
     open.tell("Nights added.");
     await settle();

@@ -968,6 +968,30 @@ describe("a conduit run by hand on the display of a starship", () => {
     expect(keys(element)).toEqual(["wire:bars.table:n.table"]);
   });
 
+  it("is named by Undo in the display's own words, run or taken out, by a hand, from a list or by a pad: what Undo would take back", async () => {
+    const { element, module, key } = display(NIGHTS);
+    await settle();
+    const undo = () => key("undo").title;
+    const fed = () => module("bars")?.querySelector('.lc-ins [data-pin="table"]') as HTMLElement;
+    drag(fed(), element.querySelector(".lc-schematic")!);
+    expect(undo(), "lifted, and let go where nothing stands").toBe("Undo: conduit into table of Nights a year taken out (Ctrl+Z)");
+    drag(out(module("n")), module("bars")!);
+    expect(undo(), "run by a hand").toBe("Undo: Nights feeds table of Nights a year (Ctrl+Z)");
+    drag(fed(), element.querySelector(".lc-schematic")!);
+    // The press a browser sends where a drag ended is not one; the next is.
+    await settle();
+    module("bars")?.click();
+    const list = element.querySelector<HTMLSelectElement>('.lc-take[data-pin="table"] select')!;
+    list.selectedIndex = [...list.options].findIndex((option) => option.textContent === "Nights");
+    list.dispatchEvent(new Event("change"));
+    expect(undo(), "chosen from its list").toBe("Undo: Nights feeds table of Nights a year (Ctrl+Z)");
+    module("n")?.click();
+    (element.querySelector('.lc-take[data-pin="place"] .lc-cut') as HTMLButtonElement).click();
+    expect(undo(), "its pad").toBe("Undo: conduit into place of Nights taken out (Ctrl+Z)");
+    key("undo").click();
+    expect(key("redo").title, "and Redo, what it would do again").toBe("Redo: conduit into place of Nights taken out (Ctrl+Shift+Z)");
+  });
+
   it("is taken out when it is lifted and let go where nothing stands, and left as it was when let go where it was", async () => {
     const { element, module, status } = display("n = nights\nbars table: n");
     await settle();
@@ -1140,6 +1164,19 @@ describe("a module moved by hand on the display of a starship", () => {
     expect([top("show-table"), top("bars") > 0]).toEqual([0, true]);
     expect([module("bars")?.classList.contains("moving"), module("bars")?.style.transform, element.querySelector(".lc-slot")]).toEqual([false, "", null]);
     expect(status()).toBe("Moved: everything else stays where it stood. Tidy hands the layout back to the display.");
+  });
+
+  it("is named by Undo as a module put on another row, by a hand or by the keys, and Tidy as Tidy: the blueprint holds neither, so the display says them", async () => {
+    const { element, module, key } = display(FAN);
+    await settle();
+    carry(module("bars"), Number.parseFloat(module("show-table")?.style.top ?? ""))();
+    expect(key("undo").title, "carried by a hand").toBe("Undo: Bars put on another row (Ctrl+Z)");
+    key("tidy").click();
+    expect(key("undo").title).toBe("Undo: Tidy (Ctrl+Z)");
+    await settle();
+    module("show-table")?.click();
+    press(element, "ArrowUp", { altKey: true });
+    expect(key("undo").title, "by the keys").toBe("Undo: Table put on another row (Ctrl+Z)");
   });
 
   it("is one step, which Undo takes back, and Tidy hands the layout back to the display", async () => {

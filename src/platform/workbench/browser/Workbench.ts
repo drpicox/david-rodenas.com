@@ -1,5 +1,6 @@
 import { el } from "../../browser/el";
 import { keyboardKept } from "../../browser/keyboardKept";
+import { titled } from "../../browser/titled";
 import type { Blueprint, PinRef, PlacedNode, Wire } from "../../blueprint/Blueprint";
 import { duplicated } from "../../blueprint/duplicated";
 import type { Example } from "../../blueprint/examplesOf";
@@ -393,10 +394,14 @@ export class Workbench implements Bench {
     this.roomWatched?.disconnect();
   }
 
-  /** A new blueprint, done by a hand on the canvas, kept for undoing, drawn, kept, and run: what was being dragged is let go of. */
-  private edit(next: Blueprint): void {
+  /**
+   * A new blueprint, done by a hand on the canvas, kept for undoing, drawn, kept, and run: what was being dragged is let go of.
+   *
+   * @param said the step in words, where the button pressed names it better than what changed: Tidy
+   */
+  private edit(next: Blueprint, said?: string): void {
     this.preview = null;
-    this.work.edit(next);
+    this.work.edit(next, said);
   }
 
   /**
@@ -484,6 +489,8 @@ export class Workbench implements Bench {
     this.buttons.undo.disabled = !this.work.canUndo;
     this.buttons.redo.disabled = !this.work.canRedo;
     this.buttons.reset.disabled = !this.work.own;
+    titled(this.buttons.undo, this.phrases.bench.undo(this.work.undoing));
+    titled(this.buttons.redo, this.phrases.bench.redo(this.work.redoing));
     this.showSigns();
     if (keyboard) keyboardKept(this.element, this.canvas);
   }
@@ -739,7 +746,7 @@ export class Workbench implements Bench {
   }
 
   private tidy(): void {
-    this.edit(tidyBlueprint(this.work.now, this.setting.kit));
+    this.edit(tidyBlueprint(this.work.now, this.setting.kit), this.phrases.edit.tidy);
     this.fit();
   }
 

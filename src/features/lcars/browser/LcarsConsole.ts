@@ -7,6 +7,7 @@ import { withWire } from "../../../platform/blueprint/withWire";
 import { workedOutBy } from "../../../platform/blueprint/workedOutBy";
 import { el } from "../../../platform/browser/el";
 import { keyboardKept } from "../../../platform/browser/keyboardKept";
+import { titled } from "../../../platform/browser/titled";
 import type { Bench, BenchSetting } from "../../../platform/plugin/Bench";
 import { BoardView } from "../../../platform/workbench/browser/BoardView";
 import { FocusMode } from "../../../platform/workbench/browser/FocusMode";
@@ -64,7 +65,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["Dial", "beside a value puts it on the board; a dial is turned there, or where it is chosen."],
   ["A module ringed in dashes", "changes no answer: what it gives goes to no picture on the board, so nothing done to it changes one until a conduit takes it on the way to one."],
   ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives, unless that is a picture or a dial; Remove, or Delete, takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it; Undo, or Ctrl+Z, brings it back."],
-  ["Undo, or Ctrl+Z,", "takes back the last thing done, Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste; Redo, or Ctrl+Shift+Z, does it again."],
+  ["Undo, or Ctrl+Z,", "takes back the last thing done, which it names, pointed at, and the line says once it has; Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Redo, or Ctrl+Shift+Z, does it again."],
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
   ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
   ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field of the module asked, then the module chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first."],
@@ -197,7 +198,7 @@ export class LcarsConsole implements Bench {
       undo: key("undo", "Undo", "Undo (Ctrl+Z)", () => this.work.undo()),
       redo: key("redo", "Redo", "Redo (Ctrl+Shift+Z)", () => this.work.redo()),
       reset: key("reset", "Reset", "Reset the blueprint to what the page wrote", () => this.work.reset()),
-      tidy: key("tidy", "Tidy", "Tidy: hand the layout back to the display, every module where it would stand of itself", () => this.arrange(NOWHERE, "Tidied: the layout is the display's again.")),
+      tidy: key("tidy", "Tidy", "Tidy: hand the layout back to the display, every module where it would stand of itself", () => this.arrange(NOWHERE, "Tidied: the layout is the display's again.", undefined, "Tidy")),
       flow: key("flow", "Flow", "The flow along the conduits, seen flowing: pressed, it rests", () => this.toggleFlow()),
       full: key("full", "Full display", "Full display: give the display the whole window (Esc gives the page back)", () => this.focus.enter(this.keys.full)),
       back: key("back", "← Back to the page", "Back to the page (Esc)", () => this.focus.leave()),
@@ -423,6 +424,8 @@ export class LcarsConsole implements Bench {
     this.keys.undo.disabled = !work.canUndo;
     this.keys.redo.disabled = !work.canRedo;
     this.keys.reset.disabled = !work.own;
+    titled(this.keys.undo, work.undoing ? `Undo: ${work.undoing} (Ctrl+Z)` : "Undo (Ctrl+Z)");
+    titled(this.keys.redo, work.redoing ? `Redo: ${work.redoing} (Ctrl+Shift+Z)` : "Redo (Ctrl+Shift+Z)");
     // Tidy is offered while it would move something: modules put by hand where the display would have put them are tidy.
     this.keys.tidy.disabled = standingOf(work.now, this.put()) === standingOf(work.now, NOWHERE);
     this.say();
@@ -691,12 +694,16 @@ export class LcarsConsole implements Bench {
     return { modules, rows };
   }
 
-  /** The modules put on other rows, as a step of its own: the blueprint is what it was, and Undo goes back to where they stood. Put where nothing is drawn otherwise, they make no step, and what is said is why. */
-  private arrange(rows: ReadonlyMap<string, number>, words: string, still = words): void {
+  /**
+   * The modules put on other rows, as a step of its own: the blueprint is what it was, and Undo goes back to where they stood. Put where nothing is drawn otherwise, they make no step, and what is said is why.
+   *
+   * @param step the step in words, for Undo to name: what changed is where modules stand, which the blueprint does not say
+   */
+  private arrange(rows: ReadonlyMap<string, number>, words: string, still = words, step = ""): void {
     const before = this.work.now;
     const next = { ...before };
     this.stood.set(next, rows);
-    this.work.edit(next);
+    this.work.edit(next, step);
     this.work.tell(this.work.now === before ? still : words);
   }
 
@@ -722,7 +729,7 @@ export class LcarsConsole implements Bench {
         if (!moving) return false;
         this.moving = null;
         if (end.type === "pointercancel" || !moving.changed) this.render();
-        else this.arrange(moving.rows, MOVED, (moving.rows.get(node) ?? from.row) > from.row ? ALONE.below : ALONE.above);
+        else this.arrange(moving.rows, MOVED, (moving.rows.get(node) ?? from.row) > from.row ? ALONE.below : ALONE.above, `${this.titleOf(node)} put on another row`);
         return true;
       },
     );
@@ -732,7 +739,7 @@ export class LcarsConsole implements Bench {
   private nudge(by: number): void {
     const laid = this.laid();
     const at = laid.modules.find((module) => module.id === this.chosen);
-    if (at) this.arrange(withRow(laid.modules, at.id, at.row + by), MOVED, by > 0 ? ALONE.below : ALONE.above);
+    if (at) this.arrange(withRow(laid.modules, at.id, at.row + by), MOVED, by > 0 ? ALONE.below : ALONE.above, `${this.titleOf(at.id)} put on another row`);
   }
 
   /** A hand that pressed is followed over the whole page until it lets go, or is called away. What ends it says whether anything was dragged: the press a browser then sends where the drag ended is not one. */
@@ -856,7 +863,7 @@ export class LcarsConsole implements Bench {
     this.say(joins.plain ? `Let go to feed ${this.inputSaid(joins.plain)} of ${title}.` : joins.wires.length > 0 ? `Let go, and say which input of ${title} it feeds.` : `Not there: ${joins.refused}.`);
   }
 
-  private inputSaid(wire: Wired): string {
+  private inputSaid(wire: Pick<Wired, "to">): string {
     const pin = this.kindOf(wire.to.node)?.inputs.find((each) => each.name === wire.to.pin);
     return pin?.label || wire.to.pin;
   }
@@ -875,7 +882,7 @@ export class LcarsConsole implements Bench {
     const base = this.under(running);
     this.running = null;
     if (!target && running.lifted) {
-      this.work.edit(base);
+      this.work.edit(base, this.cutSaid(running.lifted));
       return this.work.tell("Conduit taken out. Undo brings it back.");
     }
     if (!target) {
@@ -895,19 +902,29 @@ export class LcarsConsole implements Bench {
   private join(base: OpenBlueprint["now"], wire: Wired, lifted: Wired | null): void {
     const back = lifted !== null && lifted.from.node === wire.from.node && lifted.from.pin === wire.from.pin && lifted.to.node === wire.to.node && lifted.to.pin === wire.to.pin;
     if (back) return this.render();
-    this.work.edit(withWire(base, wire));
+    this.work.edit(withWire(base, wire), this.feedsSaid(wire));
     this.choose(wire.to.node);
     this.work.tell(this.fedSaid(wire));
   }
 
   /** A conduit run into the module asked, from what its input was chosen to read from in its list, in place of any that fed it: the module stays chosen, and the page and the keyboard where the hand is. */
   private readFrom(wire: Wired): void {
-    this.work.edit(withWire(this.work.now, wire));
+    this.work.edit(withWire(this.work.now, wire), this.feedsSaid(wire));
     this.work.tell(this.fedSaid(wire));
   }
 
   private fedSaid(wire: Wired): string {
     return `${this.outputSaid(wire)} now feeds ${this.inputSaid(wire)} of ${this.titleOf(wire.to.node)}.`;
+  }
+
+  /** A conduit run, as Undo names it: in this display's words, which the bench's would not be. */
+  private feedsSaid(wire: Wired): string {
+    return `${this.outputSaid(wire)} feeds ${this.inputSaid(wire)} of ${this.titleOf(wire.to.node)}`;
+  }
+
+  /** A conduit taken out, as Undo names it. */
+  private cutSaid(wire: Pick<Wired, "to">): string {
+    return `conduit into ${this.inputSaid(wire)} of ${this.titleOf(wire.to.node)} taken out`;
   }
 
   /** The display asks which of the conduits that could be run is meant, where the hand let go: a pad for each, saying what it would take the place of. */
@@ -942,7 +959,7 @@ export class LcarsConsole implements Bench {
 
   /** The conduit into an input, taken out: the input is written by hand again, or, where no hand writes it, a table, its list asks again where it reads from. */
   private cut(node: string, pin: string): void {
-    this.work.edit(withoutWires(this.work.now, { node, pin }, "input"));
+    this.work.edit(withoutWires(this.work.now, { node, pin }, "input"), this.cutSaid({ to: { node, pin } }));
     this.work.tell("Conduit taken out. Undo brings it back.");
   }
 

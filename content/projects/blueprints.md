@@ -73,10 +73,13 @@ picture.
   joined. A dial that turned nothing else goes with it, rather than stand
   on the board turning nothing. Ctrl+Z brings it all back.
 - **Undo**, or Ctrl+Z, takes back the last thing done, never something
-  that changed nothing: a year typed into a field is one thing, taken back
-  whole, even with the keyboard still in the field; in a box of several
-  lines, the table of Your own, each line typed is one, and each paste.
-  **Redo**, or Ctrl+Shift+Z, does it again.
+  that changed nothing, and says what: pointed at, it names it — *Undo:
+  Station set to Barcelona - Observatori Fabra* — and the line along the
+  top says what it took back. A year typed into a field is one thing, taken
+  back whole, even with the keyboard still in the field; in a box of
+  several lines, the table of Your own, each line typed is one, and each
+  paste. **Redo**, or Ctrl+Shift+Z, does it again, and is named the same
+  way.
 - **◉**, beside a value, puts it on the board as a dial. **How is this
   worked out?**, under every picture on the board, chooses the node that
   works it out — the trend, for the change each decade, not the number that

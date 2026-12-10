@@ -62,6 +62,40 @@ describe("every state a blueprint was in", () => {
     expect([history.undo(), history.canUndo]).toEqual(["", false]);
   });
 
+  it("keeps with each step the words it is said in, worked out from the state before it and the state it made: what Undo would take back, and Redo do again", () => {
+    const history = new EditHistory<number>(0, Object.is, (from, to) => `${from} to ${to}`);
+    expect([history.undoing, history.redoing], "nothing done yet").toEqual(["", ""]);
+    history.push(1);
+    history.push(2);
+    expect([history.undoing, history.redoing]).toEqual(["1 to 2", ""]);
+    history.undo();
+    expect([history.undoing, history.redoing]).toEqual(["0 to 1", "1 to 2"]);
+    history.undo();
+    expect([history.undoing, history.redoing]).toEqual(["", "0 to 1"]);
+    history.redo();
+    expect([history.undoing, history.redoing]).toEqual(["0 to 1", "1 to 2"]);
+  });
+
+  it("says the edits of one thing, made until the hand lets go, as one step, from where they began to where they are", () => {
+    const history = new EditHistory<number>(0, Object.is, (from, to) => `${from} to ${to}`);
+    history.push(1, "dial");
+    history.push(2, "dial");
+    history.push(3, "dial");
+    expect(history.undoing).toBe("0 to 3");
+    history.close();
+    history.push(4, "dial");
+    expect(history.undoing).toBe("3 to 4");
+  });
+
+  it("says a step in the words it is given, where whoever made it knows them better: Reset, a blueprint written by an agent", () => {
+    const history = new EditHistory<number>(0, Object.is, (from, to) => `${from} to ${to}`);
+    history.push(5);
+    history.push(0, undefined, "Reset");
+    expect(history.undoing).toBe("Reset");
+    history.undo();
+    expect([history.undoing, history.redoing]).toEqual(["0 to 5", "Reset"]);
+  });
+
   it("lets go of the edits under way on Undo and Redo: one made after is a step of its own", () => {
     const history = new EditHistory(0);
     history.push(1, "dial");

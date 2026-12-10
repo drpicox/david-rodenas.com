@@ -23,6 +23,7 @@ import { withWire } from "../blueprint/withWire";
 import type { BenchSetting } from "../plugin/Bench";
 import { type Card, cardsOf } from "./cardsOf";
 import { EditHistory } from "./EditHistory";
+import { editSaid, type Naming } from "./editSaid";
 import { type WorkbenchSaid, workbenchSaid } from "./workbenchSaid";
 
 const NONE: Example = { title: "", slug: "", about: "", text: "" };
@@ -121,7 +122,6 @@ export interface Keeping {
 export class OpenBlueprint {
   /** The example open, and the blueprint it is, which Reset goes back to. */
   example: Example;
-  original: Blueprint;
   evaluation: Evaluation = new Map();
   /** How many times each node has run here: a bench can show what ran again. */
   readonly runs = new Map<string, number>();
@@ -133,7 +133,8 @@ export class OpenBlueprint {
   private said: string;
   /** How many things have been said: the same words said again are something new to read aloud, where words still standing as the bench is drawn again are not. */
   private times = 0;
-  private history: EditHistory<Blueprint>;
+  /** What became of the one open on this visit: the blueprint the page wrote, and every state it was in since. */
+  private visiting: Visit;
   /** Each of the page's blueprints opened on this visit, as it was left, so that opened again Undo still takes back what was done to it. */
   private readonly visits = new Map<Example, Visit>();
   /** What was typed into the text of each of them and not applied — put away, the text keeps it, as every field keeps what is typed into it — where the page keeps it, or else here. */
@@ -158,12 +159,20 @@ export class OpenBlueprint {
     this.example = setting.start?.example ?? setting.examples[0] ?? NONE;
     this.drafts = setting.drafts ?? heldHere();
     const own = setting.start?.text ?? setting.own.get(this.example);
-    const visit = this.visit(this.example, own);
-    this.original = visit.original;
-    this.history = visit.history;
+    this.visiting = this.visit(this.example, own);
     this.said = setting.start?.said ?? (setting.start?.text ? phrases.fromALink : this.draft ? phrases.draftKept : own ? phrases.kept : "");
     this.still = this.example === setting.examples[0] && !own ? setting.stillBoard : undefined;
     this.stopListening = setting.files.listen(() => this.schedule());
+  }
+
+  /** The blueprint the page wrote, of the one open, which Reset goes back to. */
+  get original(): Blueprint {
+    return this.visiting.original;
+  }
+
+  /** Every state the one open was in on this visit, which Undo steps back through. */
+  private get history(): EditHistory<Blueprint> {
+    return this.visiting.history;
   }
 
   get now(): Blueprint {
@@ -193,6 +202,17 @@ export class OpenBlueprint {
     return this.history.canRedo;
   }
 
+  /** What Undo would take back, in words a reader knows what they did by: nothing, where there is nothing to take back. */
+  get undoing(): string {
+    return this.history.undoing;
+  }
+
+  /** What Redo would do again, in words: nothing, where there is nothing to do again. */
+  get redoing(): string {
+    return this.history.redoing;
+  }
+
+
   /**
    * One of the page's examples, opened: as it was left on this visit, Undo
    * still stepping back through what was done to it, or else as the reader
@@ -205,9 +225,7 @@ export class OpenBlueprint {
     this.history.close();
     this.example = example;
     const known = this.visits.get(example);
-    const visit = known ?? this.visit(example, this.setting.own.get(example));
-    this.original = visit.original;
-    this.history = visit.history;
+    this.visiting = known ?? this.visit(example, this.setting.own.get(example));
     this.still = undefined;
     // What the one before made is not this one's: a node called as one of its nodes was may be another kind of node.
     this.evaluation = new Map();
@@ -248,7 +266,7 @@ export class OpenBlueprint {
   /** A blueprint written by someone else — an agent — taken as an edit, so that Undo and Reset still work. */
   ask(text: string): void {
     const before = this.history.now;
-    this.history.push(this.laidOut(text));
+    this.history.push(this.laidOut(text), undefined, this.phrases.edit.byAnAgent);
     // The blueprint as it was is no step, and saying Undo goes back would send a reader to take back something else.
     if (this.history.now === before) this.tell(this.phrases.byAnAgentTheSame);
     else {
@@ -303,37 +321,46 @@ export class OpenBlueprint {
   }
 
   /**
-   * A new blueprint, kept for undoing — joined with the edits under way when
-   * they have one key — kept, drawn, and run. One that is the blueprint as it
-   * is, to whoever looks at it, is nothing done: no step for Undo to take
-   * back with nothing seen to change, and what was said of the last thing
-   * done is still to be read.
+   * A new blueprint, kept for undoing, kept, drawn, and run: said, for Undo
+   * to name, in the words it is given, or as what changed. One that is the
+   * blueprint as it is, to whoever looks at it, is nothing done: no step for
+   * Undo to take back with nothing seen to change, and what was said of the
+   * last thing done is still to be read.
+   *
+   * @param said the step in words, where whoever made it names it better than what changed does: Tidy, a module carried to another row
    */
-  edit(next: Blueprint, key?: string): void {
+  edit(next: Blueprint, said?: string): void {
+    this.step(next, undefined, said);
+  }
+
+  /** A new blueprint, joined with the edits under way when they have one key, as one step. */
+  private step(next: Blueprint, key?: string, said?: string): void {
     const before = this.history.now;
-    this.history.push(next, key);
+    this.history.push(next, key, said);
     if (this.history.now === before) return this.drawn();
     this.say("");
     this.changed();
   }
 
-  /** A step back, said, so a key pressed is seen to have done something: where there is none to take, nothing happens and nothing is said. */
+  /** A step back, said with what it took back, so a key pressed is seen to have done something, and what: where there is none to take, nothing happens and nothing is said. */
   undo(): void {
     if (!this.history.canUndo) return;
+    const what = this.history.undoing;
     this.history.undo();
-    this.say(this.phrases.undone);
+    this.say(this.phrases.undone(what));
     this.changed();
   }
 
   redo(): void {
     if (!this.history.canRedo) return;
+    const what = this.history.redoing;
     this.history.redo();
-    this.say(this.phrases.redone);
+    this.say(this.phrases.redone(what));
     this.changed();
   }
 
   reset(): void {
-    this.history.push(this.original);
+    this.history.push(this.original, undefined, this.phrases.edit.reset);
     this.say(this.phrases.backToThePage);
     this.changed();
   }
@@ -352,7 +379,7 @@ export class OpenBlueprint {
     if (now.nodes.find((node) => node.id === id)?.values[pin] !== value) {
       const written = withValue(now, id, pin, value);
       const refit = this.refitted(written, id, pin);
-      this.edit(refit?.blueprint ?? written, `${id}\u0000${pin}`);
+      this.step(refit?.blueprint ?? written, `${id}\u0000${pin}`);
       if (refit) this.tell(refit.said);
     }
     if (done) this.history.close();
@@ -612,14 +639,45 @@ export class OpenBlueprint {
    * One of the page's examples opened for the first time on this visit: as
    * the reader left it, or a link carried it, if either did. Its history knows
    * two blueprints for one when the bench sees one, so that an edit that
-   * changes nothing seen is no step.
+   * changes nothing seen is no step, and says each step as what changed.
    */
   private visit(example: Example, own: string | null | undefined): Visit {
     const original = this.laidOut(example.text);
-    const visit = { original, history: new EditHistory(own ? this.laidOut(own) : original, (one, other) => this.same(one, other)) };
+    const start = own ? this.laidOut(own) : original;
+    const history = new EditHistory(
+      start,
+      (one, other) => this.same(one, other),
+      (from, to) => editSaid(from, to, this.naming, this.phrases.edit),
+    );
+    const visit = { original, history };
     this.visits.set(example, visit);
     return visit;
   }
+
+  /**
+   * How this bench names what an edit changed, for Undo to say: a node by
+   * its title, or its kind's; a dial by its name on the board, and what it is
+   * set to as the board says it, a station by its name; any other value as
+   * its node's row writes it, one chosen from a list the kind keeps — a
+   * filter's test, a kind of day — as the list says it, and a column, or a
+   * value of one, which the data lists, after what its input is called.
+   */
+  private readonly naming: Naming = {
+    title: (node) => node.title ?? this.setting.kit.kinds.get(node.kind)?.title ?? node.kind,
+    dial: (node) => this.setting.kit.kinds.get(node.kind)?.role === "dial",
+    input: (blueprint, node, pin) => {
+      const { kit, files } = this.setting;
+      if (this.naming.dial(node)) {
+        const dial = dialsOf(blueprint, kit, files.read, this.evaluation).find((each) => each.node === node.id);
+        return { label: dial?.label ?? this.naming.title(node), editor: dial?.editor ?? { kind: "text" } };
+      }
+      const input = kit.kinds.get(node.kind)?.inputs.find((each) => each.name === pin);
+      if (!input) return { label: pin, editor: { kind: "text" } };
+      const declared = typeof input.editor === "function" ? undefined : input.editor?.kind;
+      const editor = resolvedEditor(node, input, kit, files.read, this.evaluation);
+      return { label: input.label || pin, editor, listed: editor.kind === "choice" && declared !== "column" && declared !== "values" };
+    },
+  };
 
   /** Whether two blueprints are one at this bench: the same nodes, where they stood, written and wired as they were, and the same beside them. */
   private same(one: Blueprint, other: Blueprint): boolean {

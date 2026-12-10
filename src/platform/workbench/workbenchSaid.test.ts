@@ -108,7 +108,7 @@ describe("what the workbench says", () => {
 
   it("in its help, that Undo takes back all that was typed into a field at once, or a line at a time and a paste at a time in a box of several lines, and that Ctrl+Z does so in the field itself", () => {
     const help = new Map<string, string>(workbenchSaid.help);
-    expect(help.get("Undo, or Ctrl+Z,")).toMatch(/Ctrl\+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste;/);
+    expect(help.get("Undo, or Ctrl+Z,")).toMatch(/Ctrl\+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste\./);
   });
 
   it("in its help, that Delete takes what is chosen out of the chain it stood in, joined again, and with it a dial that turned nothing else", () => {

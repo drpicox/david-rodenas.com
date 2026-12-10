@@ -7,6 +7,36 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### Undo says what it takes back (10 December 2026)
+In the study of the blueprints, getting back was where readers were least
+sure what had happened: a first Undo that changed nothing seen, and Undo
+taking back, one press at a time, things no reader could name before it
+had.
+
+So every step is kept with its words, worked out from the blueprint before
+and after it (`editSaid`), and Undo's name and Redo's say what each would
+take back or do again: *Undo: Station set to Barcelona - Observatori
+Fabra*. The line says what they did: *Undone: Station set to … Redo does
+it again.*
+
+The words are worked out from the two blueprints, not told by each hand
+that edits, so that whichever bench, hand or agent made a step, it is
+said the same, and none can forget to. What changed is said in the order
+it is seen: nodes come or gone, then values, then wires, then titles,
+then where nodes stand. A dial is said as the board says it, a station by
+its name and not its code; a value chosen from a list the kind keeps, a
+filter's test, as the list says it; any other value after what its input
+is called, *Keep rows: value 2015*, rather than as the filter would read
+it whole, *year is at least 2015*, which only a kind could say, and none
+is asked to yet. Where what changed does not name the step, whoever made
+it does: Reset, Tidy, an agent's blueprint, a module carried to another
+row of the LCARS display, which the blueprint does not hold, and a
+conduit fed or cut there, in the display's own words. The words go
+through the bench's vocabulary, so that in plain words a step is said
+with connections and boxes. `editSaid` is handed how the bench names a
+node and a value rather than reaching for it, so that it needs nothing
+of the kit, and the deepest core of the source stays at five.
+
 ### The board says what the words say (10 December 2026)
 In the study of the blueprints, every reader read the first example, Nights
 that do not cool, off its board, and every one looked for what its words

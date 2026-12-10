@@ -514,7 +514,18 @@ go, a year typed into a field and the field left, a dial dragged, is one, so
 that no Undo takes back something that changed nothing. In a box of several
 lines a hand lets go at each line it ends and around each paste
 (`controlFor`), so that a table typed by hand is taken back a line at a
-time, not all at once. Each of the
+time, not all at once. Each step is kept with the words it is said in,
+worked out from the blueprint before it and the one it made (`editSaid`),
+over what a reader sees — a dial set, said as the board says it, a station
+by its name; a value written, as its node's row writes it; a node added,
+put in after another, taken out; a wire drawn or taken away; a node
+renamed or moved — or given by whoever made it, where what changed does
+not name it: Reset, Tidy, an agent's blueprint, a module carried to another
+row of the display, which the blueprint does not hold. So Undo and Redo name
+what they would take back or do again, at both benches, and the line says
+what they did. `editSaid` is handed how the bench names a node and writes a
+value, by `OpenBlueprint`, which knows the kit, so that it needs nothing but
+the blueprint's shape and a value said as its editor says it. Each of the
 page's examples keeps its own steps for as long as the page is open, so
 that one opened again is stepped back through as it was left. Ctrl+Z in a
 field is the bench's Undo too (`keyCommandOf`), and the control a hand is

@@ -41,7 +41,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     ["Double-click, or the space bar,", `to add any ${node.one}, which the space bar and ${add} put in after the one chosen, as what comes next is, unless that is a picture or ${dial.asNode ?? dial.a}: type what it is called, or what it does in your own words — filter, chart, average.`],
     [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; Ctrl and the wheel zoom; F fits it all; on the whole window, as much of it as can be read, from where its data comes in, or around what is chosen.`],
     ["Shift and drag", `chooses several. Delete takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it, and ${dial.a} that ${dial.done} nothing else goes with it. Ctrl+D copies them, Ctrl+Z undoes.`],
-    ["Undo, or Ctrl+Z,", "takes back the last thing done, Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste; Redo, or Ctrl+Shift+Z, does it again."],
+    ["Undo, or Ctrl+Z,", "takes back the last thing done, which it names, pointed at, and the line says once it has; Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Redo, or Ctrl+Shift+Z, does it again."],
     [`Alt and a click on ${pin.a}`, `lets go of its ${wire.many}; so does dragging ${wire.a} off its ${input.one} into empty space.`],
     ["◉ beside a value", `puts it ${board.on} as ${dial.a}; ▶ on ${dial.a} plays it.`],
     ["Double-click a title", `to rename the ${node.one}.`],
@@ -82,8 +82,44 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     /** Of a blueprint an agent wrote that is the one open: nothing was done, and nothing is to be undone. */
     byAnAgentTheSame: "Written by an agent as it already was: nothing changed.",
     backToThePage: "Back to the blueprint as the page wrote it.",
-    undone: "Undone: Redo does it again.",
-    redone: "Done again: Undo takes it back.",
+    /** Undo pressed: what it took back, which Redo does again; a step not said in words, only that it was undone. */
+    undone: (what: string) => (what ? `Undone: ${what}. Redo does it again.` : "Undone: Redo does it again."),
+    /** Redo pressed: what it did again, which Undo takes back. */
+    redone: (what: string) => (what ? `Done again: ${what}. Undo takes it back.` : "Done again: Undo takes it back."),
+    /**
+     * A step done, in words, as Undo names what it would take back and Redo
+     * what it would do again, and as the line says what they did: what a
+     * reader did, as they would say it, a dial set, a value written, a node
+     * added or put in after another, taken out, wired. Short, since it
+     * stands in a button's name, and begins in small letters unless it
+     * begins with a name, since it follows Undo: or Undone:.
+     */
+    edit: {
+      set: (dial: string, to: string) => `${dial} set to ${to}`,
+      cleared: (what: string) => `${what} cleared`,
+      /** Values written on a node: its title, then each as its row shows it. */
+      written: (title: string, values: readonly string[]) => `${title}: ${values.join(", ")}`,
+      value: (label: string, said: string) => `${label} ${said}`,
+      /** A value of several lines, as a table pasted: by how many. */
+      lines: (label: string, count: number) => `${label} of ${count} lines`,
+      added: (titles: readonly string[]) => (titles.length > 3 ? `${titles.length} ${node.many} added` : `${and(titles)} added`),
+      addedFrom: (title: string, from: string) => `${title} added, ${wire.done} ${wire.from} ${from}`,
+      addedInto: (title: string, into: string) => `${title} added, ${wire.done} ${wire.into} ${into}`,
+      /** A step put into the chain after a node, whatever read that reading it. */
+      putAfter: (title: string, after: string) => `${title} put after ${after}`,
+      dialled: (name: string) => `${name} put ${board.on}`,
+      takenOut: (titles: readonly string[]) => (titles.length > 3 ? `${titles.length} ${node.many} taken out` : `${and(titles)} taken out`),
+      wired: (from: string, into: string) => `${from} ${wire.done} ${wire.into} ${into}`,
+      /** Wires taken away: the one, by what it went into; more, by how many. */
+      unwired: (into: readonly string[]) => (into.length === 1 ? `${wire.one} ${wire.into} ${into[0]} taken away` : `${into.length} ${wire.many} taken away`),
+      rewired: (count: number) => `${count} ${wire.many} changed`,
+      renamed: (was: string, now: string) => `${was} renamed ${now}`,
+      moved: (titles: readonly string[]) => (titles.length > 3 ? `${titles.length} ${node.many} moved` : `${and(titles)} moved`),
+      /** Steps whoever made them names better than what changed: a button pressed, or someone else's blueprint. */
+      reset: "Reset",
+      tidy: "Tidy",
+      byAnAgent: "written by an agent",
+    },
     /** A node added: what it is, and the nodes it is wired from — or the input it is wired into, for one that feeds it. */
     added: (what: string, from: readonly string[], into?: string) =>
       from.length > 0 ? `${what} added, ${wire.done} ${wire.from} ${and(from)}.` : into ? `${what} added, ${wire.done} ${wire.into} ${into}.` : `${what} added.`,
@@ -206,6 +242,9 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       dialFoot: (value: string) => `${board.on}: ${value}`,
       /** A dial pointed at that has no title of its own. */
       thisDial: `This ${dial.one}`,
+      /** Undo's name, and Redo's: what each would take back or do again, where there is something. */
+      undo: (what: string) => (what ? `Undo: ${what} (Ctrl+Z)` : "Undo (Ctrl+Z)"),
+      redo: (what: string) => (what ? `Redo: ${what} (Ctrl+Shift+Z)` : "Redo (Ctrl+Shift+Z)"),
       /**
        * A ＋ on a wire: what it puts in, after what, and through which of its
        * outputs where it gives several — not on which wire, since what it

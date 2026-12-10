@@ -442,9 +442,19 @@ describe("a blueprint worked on in the page", () => {
     watching.observe(element.querySelector(".wb-status")!, { childList: true, characterData: true, subtree: true });
     const heard = () => watching.takeRecords().length > 0;
     key(canvas, "z", { ctrlKey: true });
-    expect([heard(), status(element)?.trim()]).toEqual([true, workbenchSaid.undone]);
+    expect([heard(), status(element)?.trim()]).toEqual([true, workbenchSaid.undone("Nights taken out")]);
     key(canvas, "z", { ctrlKey: true });
-    expect([heard(), status(element)?.trim(), element.querySelectorAll(".wb-node").length], "the second time").toEqual([true, workbenchSaid.undone, 2]);
+    expect([heard(), status(element)?.trim(), element.querySelectorAll(".wb-node").length], "the second time").toEqual([true, workbenchSaid.undone("Nights taken out"), 2]);
+  });
+
+  it("names on Undo and Redo what each would take back or do again, Tidy by its own name", () => {
+    const { element } = bench("n = nights @ 0 0\nbars table: n @ 900 900");
+    const button = (name: string) => element.querySelector<HTMLButtonElement>(`.wb-bar button[title^="${name}"]`)!;
+    expect(button("Undo").title).toBe("Undo (Ctrl+Z)");
+    button("Tidy").click();
+    expect([button("Undo").title, button("Undo").getAttribute("aria-label")]).toEqual(["Undo: Tidy (Ctrl+Z)", "Undo: Tidy (Ctrl+Z)"]);
+    button("Undo").click();
+    expect([button("Redo").title, status(element)?.trim()]).toEqual(["Redo: Tidy (Ctrl+Shift+Z)", "Undone: Tidy. Redo does it again."]);
   });
 
   it("wipes what was said before a menu that did nothing, with the press that puts it away", () => {
@@ -1618,9 +1628,9 @@ describe("a wire chosen", () => {
     release(canvas, pinPoint(element, "bars", "table", "inputs"));
     chooseWire(element, "bars\u0000table");
     key(canvas, "z", { ctrlKey: true });
-    expect([element.querySelectorAll(".wb-wire").length, element.querySelector(".wb-wire.chosen"), status(element)]).toEqual([1, null, workbenchSaid.undone]);
+    expect([element.querySelectorAll(".wb-wire").length, element.querySelector(".wb-wire.chosen"), status(element)]).toEqual([1, null, workbenchSaid.undone("Nights wired into Bars")]);
     key(canvas, "Delete");
-    expect([status(element), can(element, "Undo"), can(element, "Redo")], "Delete did nothing").toEqual([workbenchSaid.undone, false, true]);
+    expect([status(element), can(element, "Undo"), can(element, "Redo")], "Delete did nothing").toEqual([workbenchSaid.undone("Nights wired into Bars"), false, true]);
     key(canvas, "z", { ctrlKey: true, shiftKey: true });
     expect(element.querySelectorAll(".wb-wire").length).toBe(2);
   });
