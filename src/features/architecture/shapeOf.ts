@@ -1,11 +1,7 @@
-import { againstStabilityOf } from "./againstStabilityOf";
-import { boxLinksOf } from "./boxLinksOf";
-import { boxOf } from "./boxOf";
-import { COMPOSITION } from "./COMPOSITION";
+import { arrowsAgainstStabilityOf } from "./arrowsAgainstStabilityOf";
 import { measuresOf } from "./measuresOf";
-import { reachedByTests } from "./reachedByTests";
 import type { Snapshot } from "./Snapshot";
-import { stabilityOf } from "./stabilityOf";
+import { untestedOf } from "./untestedOf";
 
 /** What the ratchet holds of the source: counts, each of them worse the higher it goes. */
 export interface Shape {
@@ -28,12 +24,10 @@ export interface Shape {
  * something to run that no test imports.
  */
 export function shapeOf(snapshot: Snapshot): Shape {
-  const composition = new Set(COMPOSITION.map(boxOf));
-  const tested = reachedByTests(snapshot);
   return {
-    againstStability: againstStabilityOf(boxLinksOf(snapshot), stabilityOf(snapshot, [])).filter(({ from }) => !composition.has(from)).length,
+    againstStability: arrowsAgainstStabilityOf(snapshot).length,
     deepestCore: Math.max(0, ...measuresOf.cores(snapshot).values()),
     tallestStack: Math.max(0, ...measuresOf.heights(snapshot).values()),
-    untested: snapshot.modules.filter((module) => !module.test && !module.typesOnly && !tested.has(module.id)).length,
+    untested: untestedOf(snapshot).length,
   };
 }

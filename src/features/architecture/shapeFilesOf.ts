@@ -1,11 +1,7 @@
-import { againstStabilityOf } from "./againstStabilityOf";
-import { boxLinksOf } from "./boxLinksOf";
-import { boxOf } from "./boxOf";
-import { COMPOSITION } from "./COMPOSITION";
+import { arrowsAgainstStabilityOf } from "./arrowsAgainstStabilityOf";
 import { measuresOf } from "./measuresOf";
-import { reachedByTests } from "./reachedByTests";
 import type { Snapshot } from "./Snapshot";
-import { stabilityOf } from "./stabilityOf";
+import { untestedOf } from "./untestedOf";
 
 /** What each measure the ratchet holds is made of, by name. */
 export interface ShapeFiles {
@@ -45,22 +41,19 @@ function tallestChainOf(snapshot: Snapshot, pathOf: ReadonlyMap<number, string>)
  * composition's left out, since it has to point at every feature; the files
  * of the deepest core; the tallest chain of what needs what, from its top
  * down; and the files with something to run that no test imports. The
- * ratchet's counts are these: the arrows, the files no test imports, and the
- * steps of the chain.
+ * arrows and the files are read where the ratchet counts them
+ * (`arrowsAgainstStabilityOf`, `untestedOf`), and the chain has as many steps
+ * as the tallest stack.
  */
 export function shapeFilesOf(snapshot: Snapshot): ShapeFiles {
   const pathOf = new Map(snapshot.modules.map((module) => [module.id, module.path]));
   const named = (ids: Iterable<number>) => [...ids].map((id) => pathOf.get(id) ?? "").sort();
-  const composition = new Set(COMPOSITION.map(boxOf));
-  const tested = reachedByTests(snapshot);
   const cores = measuresOf.cores(snapshot);
   const deepest = Math.max(0, ...cores.values());
   return {
-    againstStability: againstStabilityOf(boxLinksOf(snapshot), stabilityOf(snapshot, []))
-      .filter(({ from }) => !composition.has(from))
-      .map(({ from, to }) => `${from} → ${to}`),
+    againstStability: arrowsAgainstStabilityOf(snapshot).map(({ from, to }) => `${from} → ${to}`),
     deepestCore: named([...cores].filter(([, core]) => core === deepest).map(([id]) => id)),
     tallestStack: tallestChainOf(snapshot, pathOf).map((id) => pathOf.get(id) ?? ""),
-    untested: named(snapshot.modules.filter((module) => !module.test && !module.typesOnly && !tested.has(module.id)).map((module) => module.id)),
+    untested: named(untestedOf(snapshot).map((module) => module.id)),
   };
 }
