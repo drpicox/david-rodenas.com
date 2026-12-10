@@ -16,8 +16,8 @@ const VIEWS: Readonly<Record<string, () => { element: HTMLElement; shows: Shows 
     return { element: view.element, shows: (values, editors, ran) => view.show({ node: { id: "n", kind: ran?.kind ?? "nights", x: 0, y: 0, values }, result: resultOf(ran), wiredIn: new Set(), wiredOut: new Set(), editors, selected: false }) };
   },
   "the module asked, at the display": () => {
-    const view = new QueryView(aKit, { write: () => {}, promote: () => {}, go: () => {}, follow: () => {}, remove: () => {}, feed: () => {}, cut: () => {} });
-    return { element: view.element, shows: (values, editors, ran) => view.show({ node: { id: "n", kind: ran?.kind ?? "nights", x: 0, y: 0, values }, result: resultOf(ran), from: new Map(), editors, next: [] }) };
+    const view = new QueryView(aKit, { write: () => {}, promote: () => {}, go: () => {}, follow: () => {}, remove: () => {}, feed: () => {}, cut: () => {}, readFrom: () => {} });
+    return { element: view.element, shows: (values, editors, ran) => view.show({ node: { id: "n", kind: ran?.kind ?? "nights", x: 0, y: 0, values }, result: resultOf(ran), from: new Map(), editors, sources: () => [], next: [] }) };
   },
 };
 const list = (...values: string[]): Resolved => ({ kind: "choice", choices: values.map((value) => ({ value, label: value })) });
@@ -60,6 +60,13 @@ describe("an input written by hand, on either bench", () => {
       const { element, shows } = made();
       shows({}, new Map([["x", list("year", "nights")]]), { kind: "bars", settled: { x: "year" } });
       expect([...element.querySelectorAll<HTMLOptionElement>('select[aria-label="x"] option')].map((option) => option.textContent)).toEqual(["auto: year", "year", "nights"]);
+    });
+
+  for (const [name, made] of Object.entries(VIEWS))
+    it(`${name} offers no field to write a table in, which no hand writes, and the blueprint open gives no way to: words written there were never read`, () => {
+      const { element, shows } = made();
+      shows({ table: "a year a row" }, new Map([["x", list("year", "nights")]]), { kind: "bars", settled: { x: "year" } });
+      expect([element.querySelector('[aria-label="table"]'), element.querySelectorAll("input, textarea").length]).toEqual([null, 0]);
     });
 
   for (const [name, made] of Object.entries(VIEWS))

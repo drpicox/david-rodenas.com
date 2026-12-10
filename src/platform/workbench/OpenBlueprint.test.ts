@@ -523,6 +523,19 @@ describe("a blueprint open at a bench", () => {
     expect(open.nextFor("n").map((offer) => offer.label)).toContain("Trend of nights");
   });
 
+  it("offers a way to write each input a hand writes, a number, some words, yes or no, and none to write what a hand does not, a table, which is read from what feeds it: words written there are never read", async () => {
+    const { open } = opened("n = nights\nk = keep\ns = scatter");
+    open.wake();
+    await settle();
+    const [nights, keep, scatter] = open.now.nodes;
+    const written = (node: typeof nights) => [...open.editorsOf(node!)].map(([pin, editor]) => `${pin}: ${editor.kind}`);
+    expect([written(nights), written(keep), written(scatter)]).toEqual([
+      ["from: number", "place: choice"],
+      ["column: choice", "is: choice", "value: text"],
+      ["x: choice", "y: choice", "colour: choice", "label: choice", "fit: flag"],
+    ]);
+  });
+
   it("offers a kind on trial, among what could come next, only while its flag is on", async () => {
     const trial = { ...(aKit.kinds.get("trend") as NonNullable<ReturnType<typeof aKit.kinds.get>>), flag: "recipes" };
     const kit = { kinds: new Map([...aKit.kinds, ["trend", trial]]), types: aKit.types };

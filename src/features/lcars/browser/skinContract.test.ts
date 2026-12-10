@@ -162,6 +162,17 @@ describe("the display's look, and the frame it restyles", () => {
     expect(FRAME_RULES).toEqual(expect.arrayContaining([".wb-examples li button.current", ".bp-plot .legend text", ".bp-card.waiting .bp-problem"]));
   });
 
+  it("lets a panel opened over the decks scroll inside itself, never taller than the decks nor than the window: the glass cuts off whatever stands out of it, as it cut a phone's list of the page's blueprints after the eighth", () => {
+    const rules = [...display.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selectors = "", body = ""]) => ({
+      selectors: selectors.split(",").map((one) => one.trim()),
+      said: Object.fromEntries(body.split(";").map((line) => line.split(":").map((part) => part.trim())).filter(([name, value]) => name && value)) as Record<string, string>,
+    }));
+    const of = (selector: string): Record<string, string> => Object.assign({}, ...rules.filter((rule) => rule.selectors.includes(selector)).map((rule) => rule.said));
+    expect(of(".app .lcars")["overflow"]).toBe("clip");
+    for (const panel of [".app .lcars .wb-examples", ".app .lcars .wb-text", ".app .lc-help"])
+      expect([of(panel)["position"], of(panel)["overflow-y"], of(panel)["max-height"]], panel).toEqual(["absolute", "auto", expect.stringMatching(/^min\(calc\(100% - 1rem\), calc\(100s?vh - 6rem\)\)$/)]);
+  });
+
   it("gives again every colour the blueprints give what flows and what a node is for, and none they no longer give, since its glass is black whatever the page's paper", () => {
     const given = setIn(read(BLUEPRINTS), "--bp-");
     const givenAgain = setIn(display, "--bp-");

@@ -378,10 +378,11 @@ export class OpenBlueprint {
     return cardsOf(this.history.now, this.setting.kit, this.evaluation);
   }
 
-  /** How each input of a node is written, as its kind says, worked out from what it was handed. */
+  /** How each input of a node a hand writes is written, as its kind says, worked out from what it was handed. One that takes a table has none: it is read from what feeds it, and words written there would never be read. */
   editorsOf(node: PlacedNode): Map<string, Resolved> {
     const { kit, files } = this.setting;
-    return new Map((kit.kinds.get(node.kind)?.inputs ?? []).map((pin) => [pin.name, resolvedEditor(node, pin, kit, files.read, this.evaluation)]));
+    const written = (kit.kinds.get(node.kind)?.inputs ?? []).filter((pin) => kit.types.get(pin.type)?.writable === true);
+    return new Map(written.map((pin) => [pin.name, resolvedEditor(node, pin, kit, files.read, this.evaluation)]));
   }
 
   /** What could come after a node, read off what it gave: the kinds on trial among them only while their flag is on. */

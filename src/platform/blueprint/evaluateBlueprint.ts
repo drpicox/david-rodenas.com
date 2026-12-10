@@ -49,7 +49,13 @@ interface Surveyed {
 
 const pinKey = (node: string, pin: string) => `${node}\u0000${pin}`;
 
-/** Everything a node is handed — along its wires, written on it, or what its inputs start with — or why it cannot be handed it. */
+/**
+ * Everything a node is handed — along its wires, written on it, or what its
+ * inputs start with — or why it cannot be handed it. Only what a hand writes
+ * is handed as written: words where only a wire brings what is wanted, a
+ * table, are no table, and a run handed them as one threw at them, so the
+ * node lacks it as though nothing were written there.
+ */
 function resolve(node: PlacedNode, kind: NodeKind, { into, kindOf }: Surveyed, kit: Kit, results: ReadonlyMap<string, NodeResult>): Resolved {
   const inputs: Record<string, unknown> = {};
   const missing: string[] = [];
@@ -63,7 +69,7 @@ function resolve(node: PlacedNode, kind: NodeKind, { into, kindOf }: Surveyed, k
       const made = handed(upstream.outputs[wire.from.pin], given.type, pin, kit);
       if ("refused" in made) return { result: { state: "failed", inputs, message: made.refused, key: [] } };
       inputs[pin.name] = made.value;
-    } else if (node.values[pin.name] !== undefined) inputs[pin.name] = literalAs(pin.type, node.values[pin.name] as Literal);
+    } else if (node.values[pin.name] !== undefined && kit.types.get(pin.type)?.writable === true) inputs[pin.name] = literalAs(pin.type, node.values[pin.name] as Literal);
     else if (pin.initial !== undefined) inputs[pin.name] = literalAs(pin.type, pin.initial);
     else if (!pin.optional) missing.push(pin.name);
   }

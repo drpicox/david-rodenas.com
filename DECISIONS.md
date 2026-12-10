@@ -357,6 +357,19 @@ module moves the page, not the module; Alt and an arrow move the one
 chosen. The blueprint's text is a pad away for the rest, and the workbench
 a flag away.
 
+A table is never written by hand (10 December 2026). The display offered a
+field for every input nothing fed, a table's among them, and in the study
+of the blueprints Jordi typed into it the name of what it should read from:
+the words were handed to the run as a table, and the page threw. A type now
+says whether a hand writes it (`PinType.writable`: a number, some words,
+yes or no, a dial's value), and neither bench offers to write any other;
+words written where only a wire brings what is wanted are never handed to
+a run, which lacks it as though nothing were written there and says to
+choose where it reads it from. At the module asked, the display offers in
+place of the field a list of what could feed it, the modules a conduit from
+would fit (`sourcesOf`), which a finger works in two presses; the canvas
+has its wires.
+
 It cost the frame one seam and one refactor, and both stand without it. A
 feature may bring a bench (`Feature.benches`, by flag; `plugin/Bench` says
 what any bench is handed and asked), and the mount asks which each time it

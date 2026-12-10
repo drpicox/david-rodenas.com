@@ -434,6 +434,43 @@
   padding: 0.9rem 0 0 1.3rem;
 }
 
+.app .lc-work {
+  min-width: 0;
+}
+
+/* What is brought into view under the line held at the top, a module chosen or whatever the keyboard goes to, stops clear of it, where it would stand behind it. */
+.app .lc-work * {
+  scroll-margin-top: calc(2 * 1.3 * 0.82rem + 1.6rem);
+}
+
+/*
+ * What was just done, what a hand is to do next, or how to begin: at the top
+ * of the work, the schematic and the module asked, and held at the top of the
+ * window while any of it is on screen, as the canvas holds its line, where a
+ * finger working on a module further down reads it; under the board it was a
+ * screen and more away on a phone. Two lines, three on a phone, the whole
+ * where the pointer rests, so that what is said never moves the schematic
+ * under the hand.
+ */
+.app .lcars .lc-status {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: -webkit-box;
+  height: calc(2 * 1.3em + 0.6rem);
+  margin: 0 0 0.6rem;
+  padding: 0.3rem 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  background: #000;
+  /* Held over the work, what passes under it fades into the glass, short of the deck under it at rest. */
+  box-shadow: 0 0.25rem 0.3rem -0.1rem #000;
+  color: var(--lc-bell);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
 .app .lc-deck {
   min-width: 0;
   margin: 0 0 1.1rem;

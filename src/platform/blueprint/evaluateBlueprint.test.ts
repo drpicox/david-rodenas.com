@@ -117,6 +117,15 @@ describe("a blueprint, run", () => {
     expect(results.get("sum")).toEqual({ state: "missing", pins: ["table"] });
   });
 
+  it("hands no run words written where only a wire brings what an input takes, a table, and the node lacks it as though nothing were written there: words are no table, and a run handed them as one threw a programmer's error", () => {
+    runs.length = 0;
+    const results = evaluateBlueprint({ nodes: [node("sum", "total", { table: "a year a row" })], wires: [] }, kit, files({}));
+    expect(results.get("sum")).toEqual({ state: "missing", pins: ["table"] });
+    expect(runs).toEqual([]);
+    const fed: Blueprint = { nodes: [node("ns", "numbers", { count: 2 }), node("sum", "total", { table: "a year a row" })], wires: [wire("ns", "table", "sum", "table")] };
+    expect(done(evaluateBlueprint(fed, kit, files({})).get("sum"))?.outputs["sum"], "the words under a wire, which reads what it brings").toBe(3);
+  });
+
   it("says when a blueprint names a kind there is none of", () => {
     expect(evaluateBlueprint({ nodes: [node("x", "teleport")], wires: [] }, kit, files({})).get("x")).toEqual({ state: "unknown" });
   });

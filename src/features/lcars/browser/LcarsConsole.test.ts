@@ -144,6 +144,27 @@ describe("a blueprint on the display of a starship", () => {
     expect(module("n")?.querySelector(".lc-told")?.textContent).toBe("from2010");
   });
 
+  it("asks a module whose table nothing feeds where it reads from, as a list of what could feed it, and runs the conduit from the one chosen: never a field to write a table in, where words typed were handed to the run as a table, and threw", async () => {
+    const thrown: unknown[] = [];
+    const heard = (event: ErrorEvent) => thrown.push(event.error);
+    window.addEventListener("error", heard);
+    const { element, module, kept, status } = display('n = nights "Hot nights"\nbars table: n\nk = keep');
+    await settle();
+    module("k")?.click();
+    const take = () => element.querySelector('.lc-take[data-pin="table"]')!;
+    expect(take().querySelector("input, textarea"), "a field to write a table in").toBeNull();
+    const list = take().querySelector("select")!;
+    expect([...list.options].map((option) => option.textContent)).toEqual(["Choose…", "Hot nights"]);
+    list.selectedIndex = 1;
+    list.dispatchEvent(new Event("change"));
+    expect(status()).toBe("Hot nights now feeds table of Keep rows.");
+    await settle();
+    expect([take().querySelector(".lc-from")?.textContent, element.querySelector(".lc-query-said")?.textContent]).toEqual(["Hot nights", "5 of 5 rows · choose a value"]);
+    expect(kept.at(-1)).toBe('n = nights "Hot nights"\nbars table: n\nkeep table: n');
+    window.removeEventListener("error", heard);
+    expect(thrown).toEqual([]);
+  });
+
   it("keeps every row of a filter given another column at the query, as the workbench does, and says what it asked before", async () => {
     const { element, module, status } = display('t = your-data text: "year, whole\\n2008, yes\\n2007, yes\\n2009, no"\nwhole = keep "Only the whole years" table: t column: whole is: equals value: yes');
     await settle();
@@ -358,6 +379,23 @@ describe("a blueprint on the display of a starship", () => {
     expect(opened.map((example) => example.title)).toEqual(["Bars", "Last", "Hot nights", "Last"]);
   });
 
+  it("brings a panel it opens over the decks whole into view, the page's blueprints, the text or the help, which open at the top of the decks, on a phone a long way down the window: and nothing when it puts one away", () => {
+    const brought: (string | null)[] = [];
+    Element.prototype.scrollIntoView = function (this: Element, how?: boolean | ScrollIntoViewOptions) {
+      if (typeof how === "object" && how.block === "nearest" && this.getAttribute("role") === "dialog") brought.push(this.getAttribute("aria-label"));
+    };
+    try {
+      const { key } = display(MANY);
+      key("examples").click();
+      key("text").click();
+      key("help").click();
+      key("help").click();
+      expect(brought).toEqual(["The page's blueprints", "The blueprint as text", "How this display is worked"]);
+    } finally {
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+    }
+  });
+
   it("offers no list and no leafing where the page writes one blueprint", () => {
     const { element } = display("n = nights");
     expect(element.querySelector(".lc-key-examples")).toBeNull();
@@ -464,6 +502,37 @@ describe("a blueprint on the display of a starship", () => {
     press(document.activeElement!, "Escape");
     await back;
     expect(held(), "the whole window").toEqual([false, false, false, false, false]);
+  });
+
+  it("gives the page back on Escape from a reader's own table, the keyboard in it, as from any field of the module asked: the keyboard first, then the module, then the window", async () => {
+    const { element, key, module } = display('y = your-data "Your numbers"\nbars table: y');
+    await settle();
+    key("full").click();
+    module("y")?.click();
+    const box = element.querySelector<HTMLTextAreaElement>(".lc-query textarea")!;
+    box.focus();
+    const held = () => [document.activeElement === box, module("y")?.getAttribute("aria-pressed") === "true", element.classList.contains("full")];
+    press(box, "Escape");
+    expect([...held(), document.activeElement === element.querySelector(".lc-schematic")], "the keyboard").toEqual([false, true, true, true]);
+    press(document.activeElement!, "Escape");
+    expect(held(), "the module").toEqual([false, false, true]);
+    const back = travelled();
+    press(document.activeElement!, "Escape");
+    await back;
+    expect(held(), "the whole window").toEqual([false, false, false]);
+  });
+
+  it("says what was done, and what a hand is to do next, at the top of the work, before the schematic and the module asked, where a finger works on a phone, and not after the board: whole where the pointer rests, where the line is cut", async () => {
+    const { element, module, status } = display("n = nights\nbars table: n");
+    await settle();
+    const line = element.querySelector<HTMLElement>(".lc-status")!;
+    const work = line.parentElement!;
+    const before = (one: Element, other: Element) => (one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect([work.contains(element.querySelector(".lc-schematic")), work.contains(element.querySelector(".lc-query")), work.contains(element.querySelector(".lc-readings"))]).toEqual([true, true, false]);
+    expect([before(line, element.querySelector(".lc-schematic")!), before(line, element.querySelector(".lc-query")!), before(work, element.querySelector(".lc-readings")!)]).toEqual([true, true, true]);
+    module("n")?.click();
+    (element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement).click();
+    expect([status(), line.title]).toEqual(["Press the module it should feed: those that can take it are lit. Escape, or Feed again, lets it go.", "Press the module it should feed: those that can take it are lit. Escape, or Feed again, lets it go."]);
   });
 
   it("leaves the keyboard on a dial of the board on Escape, the schematic maybe a screen away: in the page Escape there lets go of nothing; on the whole window it goes on to the module chosen, and then the window", async () => {
@@ -693,7 +762,7 @@ describe("a conduit run by hand on the display of a starship", () => {
     const joining = () => element.querySelector(".lc-world")?.classList.contains("joining");
     feed().click();
     expect([joining(), feed().getAttribute("aria-pressed"), module("bars")?.classList.contains("takes")]).toEqual([true, "true", true]);
-    expect(status()).toBe("Press the module it should feed: those that can take it are lit. Escape lets it go.");
+    expect(status()).toBe("Press the module it should feed: those that can take it are lit. Escape, or Feed again, lets it go.");
     expect(element.querySelector(".lc-rubber")).toBeNull();
     press(element, "Escape");
     expect([joining(), module("n")?.getAttribute("aria-pressed")]).toEqual([false, "true"]);
@@ -734,7 +803,7 @@ describe("a conduit run by hand on the display of a starship", () => {
     module("n")?.click();
     (element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement).click();
     key("help").click();
-    expect(status()).toBe("Press the module it should feed: those that can take it are lit. Escape lets it go.");
+    expect(status()).toBe("Press the module it should feed: those that can take it are lit. Escape, or Feed again, lets it go.");
     (element.querySelector(".lc-flip-on") as HTMLButtonElement).click();
     expect(element.querySelector(".lc-title")?.textContent).toBe("Two");
     expect([element.querySelector(".lc-world")?.classList.contains("joining"), element.querySelectorAll(".lc-module.takes, .lc-module.chosen").length, element.querySelector(".lc-help")]).toEqual([false, 0, null]);

@@ -34,14 +34,23 @@ const COMPARING = new Set(["below", "at-most", "above", "at-least"]);
 
 const held = (cell: Cell | undefined): cell is number | string => cell !== null && cell !== undefined && cell !== "";
 
-/** The table an input of a node was handed, whatever came along the wire: a graph is the table of its files. */
+/** Whether what came is a table: its columns and its rows. */
+const isTable = (value: unknown): value is Table => typeof value === "object" && value !== null && Array.isArray((value as Table).columns) && Array.isArray((value as Table).rows);
+
+/**
+ * The table an input of a node was handed, whatever came along the wire: a
+ * graph is the table of its files. Only a table: words written where one is
+ * wanted, which a run may have been handed in its place, are none, and a
+ * column of them is asked for in vain.
+ */
 function tableHanded(node: PlacedNode, of: string, kit: Kit, evaluation: Evaluation | undefined): Table | undefined {
   const result = evaluation?.get(node.id);
   if (result?.state !== "done" && result?.state !== "failed") return undefined;
   const pin = kit.kinds.get(node.kind)?.inputs.find((input) => input.name === of);
   const value = result.inputs[of];
   if (!pin || value === undefined) return undefined;
-  return (pin.type === "table" ? value : kit.types.get(pin.type)?.becomes?.["table"]?.(value)) as Table | undefined;
+  const table = pin.type === "table" ? value : kit.types.get(pin.type)?.becomes?.["table"]?.(value);
+  return isTable(table) ? table : undefined;
 }
 
 /**

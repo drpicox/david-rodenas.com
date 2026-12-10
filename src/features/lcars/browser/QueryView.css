@@ -144,6 +144,13 @@
   font-size: 0.7em;
 }
 
+/* Where nothing could feed a table yet, what to do, said where the list of what could would stand. */
+.app .lc-reads-none {
+  padding: 0.16rem 0 0 0.3rem;
+  color: var(--lc-bell);
+  font-size: 0.8rem;
+}
+
 .app .lcars .lc-promote {
   flex: none;
   padding-inline: 0.7em;

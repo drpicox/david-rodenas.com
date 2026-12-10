@@ -4,6 +4,7 @@ import { aKit } from "../../../platform/blueprint/aKit";
 import { evaluateBlueprint } from "../../../platform/blueprint/evaluateBlueprint";
 import { parseBlueprint } from "../../../platform/blueprint/parseBlueprint";
 import { resolvedEditor } from "../../../platform/blueprint/resolvedEditor";
+import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
 import { type QueryShown, QueryView } from "./QueryView";
 
 const read = () => "";
@@ -19,13 +20,16 @@ function query(text: string) {
     remove: (...said) => asked.push(["remove", ...said]),
     feed: (...said) => asked.push(["feed", ...said]),
     cut: (...said) => asked.push(["cut", ...said]),
+    readFrom: (...said) => asked.push(["readFrom", ...said]),
   });
   const shown = (id: string, written = text, more: Partial<QueryShown> = {}): QueryShown => {
     const { blueprint } = parseBlueprint(written, aKit);
     const evaluation = evaluateBlueprint(blueprint, aKit, { read });
     const node = blueprint.nodes.find((each) => each.id === id)!;
-    const editors = new Map((aKit.kinds.get(node.kind)?.inputs ?? []).map((pin) => [pin.name, resolvedEditor(node, pin, aKit, read, evaluation)]));
-    return { node, result: evaluation.get(id), from: new Map(), editors, next: [], ...more };
+    // As the blueprint open hands them: none for what no hand writes, a table.
+    const writable = (aKit.kinds.get(node.kind)?.inputs ?? []).filter((pin) => aKit.types.get(pin.type)?.writable === true);
+    const editors = new Map(writable.map((pin) => [pin.name, resolvedEditor(node, pin, aKit, read, evaluation)]));
+    return { node, result: evaluation.get(id), from: new Map(), editors, sources: () => [], next: [], ...more };
   };
   const take = (pin: string) => view.element.querySelector(`.lc-take[data-pin="${pin}"]`) as HTMLElement;
   return { view, asked, shown, take, element: view.element };
@@ -130,11 +134,69 @@ describe("a module of the schematic, asked what it is", () => {
     view.element.remove();
   });
 
-  it("asks for the conduit into a wired input to be taken out, beside where it comes from", () => {
+  it("asks where a table nothing feeds reads from, as a list of what could feed it, offering nothing to write there; and with nothing to choose from, says so", () => {
+    const { view, asked, shown, take } = query("n = nights\nk = keep");
+    const sought: string[] = [];
+    const sources = (pin: string) => (sought.push(pin), pin === "table" ? [{ node: "n", pin: "table", said: "Nights" }] : []);
+    view.show(shown("k", "n = nights\nk = keep", { sources }));
+    expect(sought, "asked only of what no hand writes").toEqual(["table"]);
+    expect(take("table").querySelector("input, textarea"), "a field to write a table in").toBeNull();
+    const list = take("table").querySelector("select")!;
+    expect([list.getAttribute("aria-label"), [...list.options].map((option) => [option.textContent, option.disabled]), list.selectedIndex]).toEqual(["Where table reads from", [["Choose…", true], ["Nights", false]], 0]);
+    list.dispatchEvent(new Event("change"));
+    expect(asked, "the question itself, which is no answer").toEqual([]);
+    list.selectedIndex = 1;
+    list.dispatchEvent(new Event("change"));
+    expect(asked).toEqual([["readFrom", "k", "table", { node: "n", pin: "table" }]]);
+    view.show(shown("k", "k = keep"));
+    expect([take("table").querySelector("select"), take("table").querySelector("dd")?.textContent]).toEqual([null, "No module here gives a table yet: Add one."]);
+  });
+
+  it("asks where it reads from of each input nothing feeds that the blueprint open gives no way to write, and of no other: a table, beside every input a hand writes, each with its control", async () => {
+    const text = "n = nights\nk = keep\ns = scatter\nbars";
+    const open = new OpenBlueprint(
+      { kit: aKit, files: { read, listen: () => () => {} }, examples: [{ title: "", slug: "", about: "", text }], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} },
+      () => {},
+      { positions: false },
+    );
+    open.wake();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const { view, take } = query(text);
+    const asked = open.now.nodes.map((node) => {
+      view.show({ node, result: open.evaluation.get(node.id), from: new Map(), editors: open.editorsOf(node), sources: () => [], next: [] });
+      const inputs = aKit.kinds.get(node.kind)?.inputs ?? [];
+      const asksWhere = inputs.filter((pin) => take(pin.name).querySelector(".lc-reads, .lc-reads-none") !== null).map((pin) => pin.name);
+      const unwritten = inputs.filter((pin) => !asksWhere.includes(pin.name) && take(pin.name).querySelector("input, select, textarea") === null).map((pin) => pin.name);
+      return [node.id, asksWhere, unwritten];
+    });
+    expect(asked).toEqual([
+      ["n", [], []],
+      ["k", ["table"], []],
+      ["s", ["table"], []],
+      ["bars", ["table"], []],
+    ]);
+  });
+
+  it("leaves the keyboard on where a table now comes from, once it is chosen in its list, and on the list again once that conduit is cut", () => {
+    const { view, shown, take } = query("n = nights\nk = keep");
+    const sources = () => [{ node: "n", pin: "table", said: "Nights" }];
+    view.show(shown("k", "n = nights\nk = keep", { sources }));
+    document.body.append(view.element);
+    take("table").querySelector("select")?.focus();
+    view.show(shown("k", "n = nights\nk = keep table: n", { from: new Map([["table", { node: "n", said: "Nights" }]]) }));
+    expect(document.activeElement, "chosen").toBe(take("table").querySelector(".lc-from"));
+    expect(take("table").querySelector<HTMLButtonElement>(".lc-cut")?.title, "what Cut says of a table").toBe("Take this conduit out: it asks again where it reads from");
+    take("table").querySelector<HTMLButtonElement>(".lc-cut")?.focus();
+    view.show(shown("k", "n = nights\nk = keep", { sources }));
+    expect(document.activeElement, "cut").toBe(take("table").querySelector("select"));
+    view.element.remove();
+  });
+
+  it("asks for the conduit into a wired input to be taken out, beside where it comes from, saying what is asked of the input then", () => {
     const { view, asked, shown, take } = query("n = nights");
     view.show(shown("n", "n = nights", { from: new Map([["place", { node: "station", said: "Station" }]]) }));
     const cut = take("place").querySelector(".lc-cut") as HTMLButtonElement;
-    expect(cut.getAttribute("aria-label")).toBe("Take out the conduit into place");
+    expect([cut.getAttribute("aria-label"), cut.title]).toEqual(["Take out the conduit into place", "Take this conduit out: the input is written by hand again"]);
     cut.click();
     expect(asked).toEqual([["cut", "n", "place"]]);
     expect(take("from").querySelector(".lc-cut")).toBeNull();

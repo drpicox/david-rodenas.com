@@ -21,13 +21,16 @@ import { questionOf } from "../questionOf";
 import { rowAt } from "../rowAt";
 import { SCHEMATIC } from "../SCHEMATIC";
 import { schematicMarkup } from "../schematicMarkup";
+import { sourcesOf } from "../sourcesOf";
 import { standingOf } from "../standingOf";
 import { withRow } from "../withRow";
 import { openChoice } from "./openChoice";
 import { QueryView } from "./QueryView";
 
-const HINT = "Press a module to ask what it takes and gives. Drag the port at its end onto another module to feed it, or the module itself to another row.";
-const PRESS = "Press the module it should feed: those that can take it are lit. Escape lets it go.";
+/** How to begin, said in three lines of a phone at most, where the line is held at the top of the work: carrying a module to another row is in the help. */
+const HINT = "Press a module to ask what it takes and gives. Drag the port at its end onto another module to feed it.";
+/** A conduit asked for at a pad: a finger has no Escape, and lets it go as it asked for it. */
+const PRESS = "Press the module it should feed: those that can take it are lit. Escape, or Feed again, lets it go.";
 const MOVED = "Moved: everything else stays where it stood. Tidy hands the layout back to the display.";
 /** What is said of a module put past the last row, or before the first, where it stood alone: a row nothing stands on is closed, so it stands where it stood, and nothing has moved. */
 const ALONE = {
@@ -46,7 +49,7 @@ const two = (count: number) => String(count).padStart(2, "0");
 const NOWHERE: ReadonlyMap<string, number> = new Map();
 /** What pressing does, said where the pads are: a pad, or what a hand does, then what it does. */
 const HELP: readonly (readonly [string, string])[] = [
-  ["Press a module", "to ask what it does, what it takes and what it gives: its inputs are written there."],
+  ["Press a module", "to ask what it does, what it takes and what it gives: its inputs are written there, and a table nothing feeds yet is chosen from a list of what could."],
   ["Drag the port at a module's end", "onto the module it should feed: the display finds the input that takes it, and asks where several could. Let go where nothing stands, it offers what could take it."],
   ["Drag the port a conduit arrives at", "to lift it: onto another module, or off into nothing, which takes it out."],
   ["Drag a module", "up or down its column to stand it on another row; with Alt, the arrows do it for the one chosen. Its column is the flow's to say. Tidy hands the layout back to the display."],
@@ -161,6 +164,7 @@ export class LcarsConsole implements Bench {
       remove: (node) => this.remove(node),
       feed: (node, pin) => this.feed(node, pin),
       cut: (node, pin) => this.cut(node, pin),
+      readFrom: (node, pin, from) => this.readFrom({ from, to: { node, pin } }),
     });
     this.board = new BoardView({
       turn: (node, value, done) => this.work.write(node, "value", value, done),
@@ -210,13 +214,18 @@ export class LcarsConsole implements Bench {
       this.keys.full,
       this.fill,
     );
+    // The line stands at the top of the work, the schematic and the module asked, where a hand works and is to read what to do next: at the display's foot, under the board, it was a screen and more below a finger on a phone.
     this.body = el(
       "div",
       { class: "lc-body" },
-      el("section", { class: "lc-deck lc-flow", "aria-label": "The blueprint, as a schematic" }, el("p", { class: "lc-deck-head" }, el("span", { class: "lc-deck-name" }, "Schematic"), this.counted), this.schematic),
-      this.query.element,
+      el(
+        "div",
+        { class: "lc-work" },
+        this.status,
+        el("section", { class: "lc-deck lc-flow", "aria-label": "The blueprint, as a schematic" }, el("p", { class: "lc-deck-head" }, el("span", { class: "lc-deck-name" }, "Schematic"), this.counted), this.schematic),
+        this.query.element,
+      ),
       el("section", { class: "lc-deck lc-readings", "aria-label": "The board: dials and pictures" }, el("p", { class: "lc-deck-head" }, el("span", { class: "lc-deck-name" }, "Board")), this.board.element),
-      this.status,
     );
     // Marked a bench, so the site's prompt, which takes a letter typed anywhere, leaves the keys pressed here to it.
     this.element = el(
@@ -447,6 +456,7 @@ export class LcarsConsole implements Bench {
       from,
       // A dial is turned the way the input it is wired into is written.
       editors: dial ? new Map([["value", dial.editor]]) : this.work.editorsOf(node),
+      sources: (pin) => sourcesOf(blueprint, kit, { node: node.id, pin }),
       next: this.work.nextFor(node.id),
       ...(dial && { said: `on the board: ${dial.said}` }),
       ...(holder && { holder: holder.title ?? kit.kinds.get(holder.kind)?.title ?? holder.kind }),
@@ -454,9 +464,11 @@ export class LcarsConsole implements Bench {
     });
   }
 
-  /** The line under the display: what was just done, what a conduit asked for at a pad waits for, or how to begin. */
+  /** The line at the top of the work: what was just done, what a conduit asked for at a pad waits for, or how to begin; whole where the pointer rests, where a phone's three lines cut it. */
   private say(words?: string): void {
-    this.status.textContent = words ?? (this.running && !this.running.held ? PRESS : this.work.notice || HINT);
+    const said = words ?? (this.running && !this.running.held ? PRESS : this.work.notice || HINT);
+    this.status.textContent = said;
+    this.status.title = said;
   }
 
   // ---- what pressing does to the blueprint
@@ -781,7 +793,17 @@ export class LcarsConsole implements Bench {
     if (back) return this.render();
     this.work.edit(withWire(base, wire));
     this.choose(wire.to.node);
-    this.work.tell(`${this.outputSaid(wire)} now feeds ${this.inputSaid(wire)} of ${this.titleOf(wire.to.node)}.`);
+    this.work.tell(this.fedSaid(wire));
+  }
+
+  /** A conduit run into the module asked, from what its input was chosen to read from in the list beside it: the module stays chosen, and the page where the hand is. */
+  private readFrom(wire: Wired): void {
+    this.work.edit(withWire(this.work.now, wire));
+    this.work.tell(this.fedSaid(wire));
+  }
+
+  private fedSaid(wire: Wired): string {
+    return `${this.outputSaid(wire)} now feeds ${this.inputSaid(wire)} of ${this.titleOf(wire.to.node)}.`;
   }
 
   /** The display asks which of the conduits that could be run is meant, where the hand let go: a pad for each, saying what it would take the place of. */
@@ -829,12 +851,22 @@ export class LcarsConsole implements Bench {
 
   /** The blueprint as text, for whatever the pads do not reach; pressed again, put away. */
   private toggleText(): void {
-    this.panels.toggle("text", (closed) =>
+    this.toggle("text", (closed) =>
       openTextPanel(this.body, { text: this.work.text(), draft: this.work.draft, kit: this.setting.kit }, { applied: (text) => this.work.edit(this.work.laidOut(text)), kept: (draft) => this.work.keep(draft) }, closed),
     );
   }
 
-  /** A panel opened over the display in place of any other, or, its own pad pressed again, put away: however it closes, the display knows it has. */
+  /**
+   * A panel opened over the display in place of any other, or, its own pad
+   * pressed again, put away: however it closes, the display knows it has.
+   * Opened, it is brought whole into view: it opens at the top of the decks,
+   * which on a phone is under the pads and a long way down the window, and
+   * the page's twenty blueprints ran on below its foot.
+   */
+  private toggle(kind: string, show: (closed: () => void) => () => void): void {
+    this.panels.toggle(kind, show);
+    if (this.panels.kind === kind) this.body.lastElementChild?.scrollIntoView?.({ block: "nearest" });
+  }
 
   private async share(): Promise<void> {
     const link = this.work.link();
@@ -848,7 +880,7 @@ export class LcarsConsole implements Bench {
 
   /** The page's blueprints, to open any of them here; pressed again, put away. */
   private toggleExamples(): void {
-    this.panels.toggle("examples", (closed) => openExamples(this.body, this.setting.examples, this.work.example, (example) => this.open(example), closed));
+    this.toggle("examples", (closed) => openExamples(this.body, this.setting.examples, this.work.example, (example) => this.open(example), closed));
   }
 
   /** The example after the one open, or before it, round and round: the page's blueprints leafed through. */
@@ -861,7 +893,7 @@ export class LcarsConsole implements Bench {
 
   /** What pressing does, said where the pads are; pressed again, put away. */
   private toggleHelp(): void {
-    this.panels.toggle("help", (closed) => openHelp(this.body, { label: "How this display is worked", lines: HELP, className: "lc-help" }, closed));
+    this.toggle("help", (closed) => openHelp(this.body, { label: "How this display is worked", lines: HELP, className: "lc-help" }, closed));
   }
 
   /** The flow along the conduits, let go on or put to rest: whatever moves all the while has a pad that stops it. */

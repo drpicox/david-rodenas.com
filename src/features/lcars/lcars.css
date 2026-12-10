@@ -56,6 +56,11 @@
   scrollbar-width: thin;
 }
 
+/* Held at the very top of the decks as they scroll, where their own padding above it would leave a band for what passes by. */
+.app .lcars.full .lc-status {
+  top: -0.9rem;
+}
+
 /* With the window to itself, the board stands beside the schematic and what is asked of it. */
 @media (min-width: 72rem) {
   .app .lcars.full .lc-body {
@@ -65,17 +70,13 @@
     align-content: start;
   }
 
-  .app .lcars.full .lc-deck {
+  .app .lcars.full .lc-work {
     grid-column: 1;
   }
 
   .app .lcars.full .lc-readings {
     grid-column: 2;
-    grid-row: 1 / span 3;
-  }
-
-  .app .lcars.full .lc-status {
-    grid-column: 1 / -1;
+    grid-row: 1;
   }
 
   .app .lcars.full .lc-query-body {
@@ -125,6 +126,15 @@
   .app .lcars .wb-text,
   .app .lc-help {
     left: 0.7rem;
+  }
+
+  .app .lcars .lc-status {
+    height: calc(3 * 1.3em + 0.6rem);
+    -webkit-line-clamp: 3;
+  }
+
+  .app .lc-work * {
+    scroll-margin-top: calc(3 * 1.3 * 0.82rem + 1.6rem);
   }
 }
 

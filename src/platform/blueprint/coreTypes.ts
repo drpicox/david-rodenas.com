@@ -16,12 +16,13 @@ function tableSaid(value: unknown): string {
 /**
  * What flows along the wires of every blueprint, whatever the features
  * bring: a number, some words, yes or no, a table, and the value of a dial,
- * which takes the shape of whatever it is wired into.
+ * which takes the shape of whatever it is wired into. All but the table are
+ * written by hand too, where no wire brings them.
  */
 export const coreTypes: readonly PinType[] = [
-  { name: "number", label: "a number", colour: "--bp-number", describe: (value) => numberSaid(Number(value)) },
-  { name: "text", label: "some words", colour: "--bp-text", describe: (value) => `“${String(value)}”` },
-  { name: "flag", label: "yes or no", colour: "--bp-flag", describe: (value) => (flagOf(value) ? "yes" : "no") },
+  { name: "number", label: "a number", colour: "--bp-number", describe: (value) => numberSaid(Number(value)), writable: true },
+  { name: "text", label: "some words", colour: "--bp-text", describe: (value) => `“${String(value)}”`, writable: true },
+  { name: "flag", label: "yes or no", colour: "--bp-flag", describe: (value) => (flagOf(value) ? "yes" : "no"), writable: true },
   { name: "table", label: "a table", colour: "--bp-table", describe: tableSaid },
   {
     name: "value",
@@ -30,5 +31,6 @@ export const coreTypes: readonly PinType[] = [
     colour: "--bp-value",
     describe: (value) => (typeof value === "number" ? numberSaid(value) : String(value)),
     becomes: { number: (value) => Number(value), text: (value) => String(value), flag: flagOf },
+    writable: true,
   },
 ];

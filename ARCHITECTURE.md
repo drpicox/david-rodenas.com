@@ -451,8 +451,14 @@ module the display is asked about, as a dial of the board, is drawn by one
 row (`InputRow`), which keeps a field a hand is typing in, written the same
 way, and builds again, the keyboard handed to it, a list, a box or a
 slider once its input is written another way, where it would show nothing
-it offers. What a node and the display's query agree on of it, which no
-import between them says, `inputContract.test.ts` holds. The workbench is one view of
+it offers. Only an input a hand writes has a control: a number, some
+words, yes or no, as its type says (`PinType.writable`); a table is read
+from what feeds it, so no bench offers to write one, and words written in
+its place, which a run handed them as a table threw at, are no table: the
+run lacks it as though nothing were written there, and what a filter offers
+is worked out from a table only (`resolvedEditor`). What a node and the
+display's query agree on of it, which no import between them says,
+`inputContract.test.ts` holds. The workbench is one view of
 it, with a canvas and wires to drag, and what it decides about the canvas it
 decides in node as well: where everything of the blueprint shown stands
 (`sceneOf`, once for each blueprint), which draws the wires, finds the pin a
@@ -505,7 +511,14 @@ it and what leaves it (`faceOf`), and what flows along each conduit, in
 step with the rest (`flowOf`). It is worked by pressing pads, by running a
 conduit from a module's port onto another module — which input takes it is
 the display's to work out, or to ask (`joinsOf`) — and by carrying a
-module to another row of its column (`withRow`). It draws the frame's own
+module to another row of its column (`withRow`); a table that nothing feeds
+is chosen at the module asked from a list of what could feed it, the
+modules a conduit from would fit (`sourcesOf`). What was just done, or what
+to do next, is said at the top of the work, above the schematic and the
+module asked, and held at the top of the window while any of it is on
+screen, as the canvas holds its line; a panel opened over the decks is
+brought whole into view and scrolls inside itself, where the display's
+glass cut off what stood out of it. It draws the frame's own
 board and panels, which its stylesheets restyle as black glass by the
 frame's class names and the blueprints' colours, an agreement no import
 states and `skinContract.test.ts` holds. The mount,

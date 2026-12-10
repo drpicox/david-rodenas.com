@@ -3,6 +3,7 @@ import { aKit } from "./aKit";
 import type { PlacedNode } from "./Blueprint";
 import type { Evaluation } from "./Evaluation";
 import { evaluateBlueprint } from "./evaluateBlueprint";
+import { footOf } from "./footOf";
 import { resolvedEditor } from "./resolvedEditor";
 import { saidBy } from "./saidBy";
 import type { Column, Table } from "./Table";
@@ -131,6 +132,26 @@ describe("the value a filter asks for", () => {
     expect(filtered({ column: "month", is: "one-of" }).kind).toBe("text");
     expect(filtered({ column: "season", is: "contains" }).kind).toBe("text");
     expect(resolvedEditor(keepWith({ column: "season" }), pinOf("keep", "value"), aKit, read)).toEqual({ kind: "text" });
+  });
+});
+
+describe("an input that depends on a table, where words stand in its place", () => {
+  const keep: PlacedNode = { id: "k", kind: "keep", x: 0, y: 0, values: { table: "a year a row", column: "year", is: "at-least" } };
+
+  it("is written as its type takes, and nothing is thrown: the node says to choose where it reads its table from", () => {
+    const evaluation = evaluateBlueprint({ nodes: [keep], wires: [] }, aKit, { read });
+    expect(footOf(evaluation.get("k"), "keep")).toEqual({ said: "choose where it reads its table from", trouble: true });
+    expect(resolvedEditor(keep, pinOf("keep", "value"), aKit, read, evaluation)).toEqual({ kind: "text" });
+    expect(resolvedEditor(keep, pinOf("keep", "column"), aKit, read, evaluation)).toEqual({ kind: "choice", choices: [{ value: "year", label: "year" }] });
+  });
+
+  it("is written as its type takes where a run was handed what is no table in its place, words, a number, yes, nothing, rows with no columns or columns with no rows: a filter's values and columns are offered from a table only", () => {
+    for (const handedAsTable of ["a year a row", 2015, true, null, { rows: [] }, { columns: [{ name: "year", kind: "number" }] }]) {
+      const handed: Evaluation = new Map([["k", { state: "failed", inputs: { table: handedAsTable }, message: "", key: [] }]]);
+      const said = JSON.stringify(handedAsTable);
+      expect(resolvedEditor(keep, pinOf("keep", "value"), aKit, read, handed), said).toEqual({ kind: "text" });
+      expect(resolvedEditor(keep, pinOf("keep", "column"), aKit, read, handed), said).toEqual({ kind: "choice", choices: [{ value: "year", label: "year" }] });
+    }
   });
 });
 

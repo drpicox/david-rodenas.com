@@ -15,4 +15,11 @@ export interface PinType {
   describe(value: unknown): string;
   /** What else it can be wired into, and how it becomes that: a graph is also the table of its files. */
   readonly becomes?: Readonly<Record<string, (value: unknown) => unknown>>;
+  /**
+   * Whether a hand writes it, where no wire brings one: a number, some
+   * words, yes or no. A table is not written, but read from what feeds it:
+   * words written where one is wanted are no table, and are never handed to
+   * a run as one, nor offered to be written.
+   */
+  readonly writable?: boolean;
 }
