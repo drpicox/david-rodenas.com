@@ -85,7 +85,8 @@ traced, write the weaker sentence.
   pressing keys, taking pictures (`--shot`) and reading values (`--eval`);
   an error the page logs or throws makes it fail. `--help` says the rest, and
   the `look` skill (`.claude/skills/look/`) when to look and how. Never the
-  Chrome extension: its tab is hidden, so what moves there does not
+  Chrome extension: its tab is hidden, so what moves there does not move,
+  and a workbench never wakes
 
 ## Architecture
 

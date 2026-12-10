@@ -20,7 +20,7 @@ printed and makes it exit 1; so does a step that fails, which ends the run.
 ```sh
 node tools/look.mjs /projects/blueprints/ --theme light --shot <scratch>/light.png --theme dark --shot <scratch>/dark.png
 node tools/look.mjs /projects/blueprints/ --width 390 --height 844 --touch --scroll .workbench --wait 3000 --shot <scratch>/phone.png
-node tools/look.mjs /projects/blueprints/ --scroll .workbench --wait 3000 --shot <scratch>/bench.png --of .workbench --eval "document.querySelectorAll('.wb-node').length"
+node tools/look.mjs /projects/blueprints/ --scroll .workbench --wait 3000 --shot <scratch>/canvas.png --of .wb-stage --eval "document.querySelectorAll('.wb-node').length"
 node tools/look.mjs - <<'EOF'      # steps: clicks, drags (a picture before letting go), keys, typing, the wheel
 [{"do": "go", "url": "/projects/blueprints/"}, {"do": "scroll", "selector": ".workbench"}, {"do": "wait", "ms": 3000},
  {"do": "drag", "from": ".wb-node[data-node=days] .wb-pin[data-side=output]", "to": [640, 900], "shotBeforeRelease": "<scratch>/wiring.png"}]
@@ -37,6 +37,16 @@ EOF
 - A workbench wakes only near the screen: `--scroll .workbench --wait 3000`
   before looking at one.
 - An `eval` step with `expect` makes a look a check.
+- A picture is what a reader sees only when it fits in the window: the
+  window, or `--of` an element no taller than it, which is brought into
+  view. `--full`, or `--of` an element taller than the window, is drawn
+  beyond it, with the prompt fixed to the window's foot drawn where the
+  window ended; look.mjs says so in a note. `--full` scrolls through the
+  page first, so pictures that load as they come into view have.
+- Each run is a new reader, drawn afresh into each trial a feature runs
+  (`trial: 0.5` in its flags), so a page may be laid out another way from
+  one run to the next: name the side, `/?portfolio=on` or `=off`, to look
+  at one.
 
 ## Which server
 
