@@ -88,6 +88,25 @@ describe("the menu a node is added from", () => {
     expect(taken[0]?.pin).toBe("left");
   });
 
+  it("keeps every key pressed in it to itself, on its list as in its search: the arrows move, and Tab closes it, taking nothing, and moves on", () => {
+    const { host, taken, closed } = opened();
+    let heard = 0;
+    host.addEventListener("keydown", () => (heard += 1));
+    const list = host.querySelector("[role=listbox]") as HTMLElement;
+    const press = (name: string) => {
+      const event = new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true });
+      list.dispatchEvent(event);
+      return event;
+    };
+    press("ArrowDown");
+    expect(host.querySelector('[aria-selected="true"]')?.getAttribute("data-at")).toBe("1");
+    press("a");
+    expect(press("Tab").defaultPrevented).toBe(false);
+    expect(heard).toBe(0);
+    expect(taken).toEqual([]);
+    expect(closed()).toBe(1);
+  });
+
   it("closes on a click anywhere else", () => {
     const { closed } = opened();
     document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));

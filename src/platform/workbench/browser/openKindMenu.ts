@@ -35,10 +35,10 @@ function inputsSaid(offer: Offer, kit: Kit): HTMLElement {
  * The menu a node is added from, where it was asked for: a search, and every
  * kind that fits, shelf by shelf — or, typed into, the kinds that have the
  * words, best first. Pulled out of a pin with a wire, it offers only what the
- * wire could go into. Arrows move, Enter takes, Escape closes, and so does a
- * click anywhere else. What the lit kind does is said under the list; where
- * there is room, beside it, with what each of its inputs is for and the
- * examples it is found in, which are where to see it at work.
+ * wire could go into. Arrows move, Enter takes, Escape closes, and so do Tab,
+ * moving on, and a click anywhere else. What the lit kind does is said under
+ * the list; where there is room, beside it, with what each of its inputs is
+ * for and the examples it is found in, which are where to see it at work.
  */
 export function openKindMenu(
   host: HTMLElement,
@@ -98,15 +98,23 @@ export function openKindMenu(
   };
 
   search.addEventListener("input", fill);
-  search.addEventListener("keydown", (event) => {
-    event.stopPropagation();
-    if (event.key === "ArrowDown") light(lit + 1);
-    else if (event.key === "ArrowUp") light(lit - 1);
-    else if (event.key === "Enter") take(lit);
-    else if (event.key === "Escape") close();
-    else return;
-    event.preventDefault();
-  });
+  // Every key pressed in the menu is the menu's, on its list as in its search: what stands under it has keys of its own,
+  // and the canvas would open another menu on them. Heard on its way in, so nothing under it hears it first.
+  menu.addEventListener(
+    "keydown",
+    (event) => {
+      event.stopPropagation();
+      if (event.key === "ArrowDown") light(lit + 1);
+      else if (event.key === "ArrowUp") light(lit - 1);
+      else if (event.key === "Enter") take(lit);
+      else if (event.key === "Escape") close();
+      // Tab moves on from the menu, as anywhere, and the menu closes behind it, taking nothing.
+      else if (event.key === "Tab") return close();
+      else return;
+      event.preventDefault();
+    },
+    true,
+  );
   list.addEventListener("pointermove", (event) => {
     const item = (event.target as Element).closest<HTMLElement>("[role=option]");
     if (item && Number(item.dataset["at"]) !== lit) light(Number(item.dataset["at"]));

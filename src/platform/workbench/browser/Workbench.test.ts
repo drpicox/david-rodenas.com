@@ -53,7 +53,9 @@ function move(canvas: Element, point: { clientX: number; clientY: number }) {
 function release(canvas: Element, point: { clientX: number; clientY: number }) {
   canvas.dispatchEvent(new Pointer("pointerup", { bubbles: true, ...point }));
 }
-const key = (element: Element, name: string, extra: KeyboardEventInit = {}) => element.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, ...extra }));
+const key = (element: Element, name: string, extra: KeyboardEventInit = {}) => element.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...extra }));
+/** Whether a key pressed there was taken by what heard it, so that the browser does nothing more with it: Tab moves on only if it was not. */
+const taken = (element: Element, name: string, extra: KeyboardEventInit = {}) => !key(element, name, extra);
 
 afterEach(() => document.body.replaceChildren());
 
@@ -394,5 +396,66 @@ describe("a blueprint worked on in the page", () => {
     move(canvas, { clientX: NODE.width + 20, clientY: 400 });
     release(canvas, { clientX: NODE.width + 20, clientY: 400 });
     expect([...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"))).toEqual(["a", "b"]);
+  });
+});
+
+describe("the keyboard on the canvas", () => {
+  it("lets Tab and Shift+Tab move on from the canvas, as anywhere on the web, and opens nothing", () => {
+    const { element } = bench("n = nights @ 0 0");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    canvas.focus();
+    expect(taken(canvas, "Tab")).toBe(false);
+    expect(taken(canvas, "Tab", { shiftKey: true })).toBe(false);
+    expect(element.querySelector(".wb-menu")).toBeNull();
+  });
+
+  it("opens the menu of kinds on the space bar or on A, the keyboard in its search; Escape there gives the keyboard back to the canvas", () => {
+    const { element } = bench("n = nights @ 0 0");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    canvas.focus();
+    expect(taken(canvas, " ")).toBe(true);
+    expect(document.activeElement).toBe(element.querySelector(".wb-menu input"));
+    key(document.activeElement!, "Escape");
+    expect(element.querySelector(".wb-menu")).toBeNull();
+    expect(document.activeElement).toBe(canvas);
+    key(canvas, "a");
+    expect(document.activeElement).toBe(element.querySelector(".wb-menu input"));
+  });
+
+  it("keeps every key pressed in its menu to the menu: one pressed on its list opens no other menu, and Tab closes it and moves on", () => {
+    const { element } = bench("n = nights @ 0 0");
+    key(element.querySelector(".wb-canvas")!, " ");
+    const menu = element.querySelector(".wb-menu");
+    const list = menu?.querySelector("[role=listbox]") as HTMLElement;
+    key(list, "a");
+    key(list, " ");
+    expect(element.querySelectorAll(".wb-menu").length).toBe(1);
+    expect(element.querySelector(".wb-menu")).toBe(menu);
+    key(list, "ArrowDown");
+    expect(list.querySelector('[aria-selected="true"]')?.getAttribute("data-at")).toBe("1");
+    expect(taken(list, "Tab")).toBe(false);
+    expect(element.querySelector(".wb-menu")).toBeNull();
+  });
+
+  it("presses a button inside the canvas with the space bar, as anywhere, and opens no menu for it", () => {
+    const { element } = bench("n = nights @ 0 0");
+    const rename = element.querySelector<HTMLButtonElement>('.wb-node[data-node="n"] .wb-rename')!;
+    rename.focus();
+    expect(taken(rename, " ")).toBe(false);
+    expect(element.querySelector(".wb-menu")).toBeNull();
+  });
+
+  it("lets go of the chosen node on Escape before it leaves full screen, which the next Escape does", () => {
+    const { element } = bench("n = nights @ 0 0");
+    const canvas = element.querySelector(".wb-canvas")!;
+    (element.querySelector(".wb-full-button") as HTMLButtonElement).click();
+    press(element.querySelector(".wb-head")!, { clientX: 20, clientY: 10 });
+    release(canvas, { clientX: 20, clientY: 10 });
+    expect(element.querySelector(".wb-node.selected")).not.toBeNull();
+    key(canvas, "Escape");
+    expect(element.querySelector(".wb-node.selected")).toBeNull();
+    expect(element.classList.contains("full")).toBe(true);
+    key(canvas, "Escape");
+    expect(element.classList.contains("full")).toBe(false);
   });
 });

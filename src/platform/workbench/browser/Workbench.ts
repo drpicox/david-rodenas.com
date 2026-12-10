@@ -24,6 +24,7 @@ import { withWire } from "../../blueprint/withWire";
 import type { Bench, BenchSetting } from "../../plugin/Bench";
 import { boundsOf } from "../boundsOf";
 import { Camera } from "../Camera";
+import { type KeyCommand, keyCommandOf, type KeyedOn } from "../keyCommandOf";
 import type { Dragged, Offer } from "../kindsFor";
 import { OpenBlueprint } from "../OpenBlueprint";
 import { pinAt, type PinFound } from "../pinAt";
@@ -88,6 +89,17 @@ export class Workbench implements Bench {
   private pinches = new Map<number, { x: number; y: number }>();
   /** The examples each kind of node is found in, worked out the first time the menu asks. */
   private seen: Map<string, string[]> | null = null;
+  /** What each key the canvas answers does: which key means what is keyCommandOf's to say. */
+  private readonly keyDoes: Readonly<Record<KeyCommand, () => void>> = {
+    add: () => this.openMenu(null, undefined),
+    fit: () => this.fit(),
+    remove: () => this.remove(),
+    undo: () => this.step("undo"),
+    redo: () => this.step("redo"),
+    duplicate: () => this.duplicate(),
+    all: () => this.choose(this.work.now.nodes.map((node) => node.id)),
+    "let-go": () => this.choose([]),
+  };
 
   constructor(private readonly setting: WorkbenchSetting) {
     this.work = new OpenBlueprint(setting, () => this.drawn());
@@ -135,7 +147,8 @@ export class Workbench implements Bench {
       button("?", "How to use it", () => this.toggleHelp(), "wb-help-button"),
       this.buttons.full,
     );
-    this.element = el("div", { class: "workbench" }, bar, this.about, el("div", { class: "wb-main" }, el("div", { class: "wb-stage" }, this.canvas, this.status), this.board.element));
+    // Marked a bench, so the site's prompt, which takes a letter typed anywhere, leaves the keys pressed here to it.
+    this.element = el("div", { class: "workbench", "data-bench": "workbench" }, bar, this.about, el("div", { class: "wb-main" }, el("div", { class: "wb-stage" }, this.canvas, this.status), this.board.element));
     // The stylesheet draws a node at the sizes a wire is drawn to: it is told them, so the two cannot drift apart.
     for (const [name, size] of Object.entries(NODE)) this.element.style.setProperty(`--bp-${name}`, `${size}px`);
 
@@ -656,8 +669,9 @@ export class Workbench implements Bench {
     canvas.addEventListener("pointerover", (event) => {
       if (!this.gesture) this.hovered(event.target);
     });
+    // Full screen is left on Escape once the canvas has nothing more to let go of.
     this.element.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && this.full()) this.toggleFull();
+      if (event.key === "Escape" && !event.defaultPrevented && this.full()) this.toggleFull();
     });
   }
 
@@ -840,25 +854,31 @@ export class Workbench implements Bench {
     } else this.render();
   }
 
+  /** A key pressed on the canvas, done if it means anything there. Escape with nothing chosen is not the canvas's: it is left to full screen, which it closes. */
   private keyed(event: KeyboardEvent): void {
-    if ((event.target as Element).closest("input, select, textarea, [contenteditable]")) return;
-    const command = event.ctrlKey || event.metaKey;
-    const key = event.key.toLowerCase();
-    if (event.key === "Delete" || event.key === "Backspace") this.remove();
-    else if (command && key === "z") this.step(event.shiftKey ? "redo" : "undo");
-    else if (command && key === "y") this.step("redo");
-    else if (command && key === "d") this.duplicate();
-    else if (command && key === "a") {
-      this.selection = new Set(this.work.now.nodes.map((node) => node.id));
-      this.render();
-    } else if (!command && (event.key === " " || key === "a" || event.key === "Tab")) this.openMenu(null, undefined);
-    else if (!command && key === "f") this.fit();
-    else if (event.key === "Escape" && !this.full()) {
-      this.selection.clear();
-      this.chosenWire = null;
-      this.render();
-    } else return;
+    const command = keyCommandOf(event, this.keyedOn(event.target));
+    const nothingToLetGo = command === "let-go" && this.selection.size === 0 && !this.chosenWire;
+    if (command === null || nothingToLetGo) return;
     event.preventDefault();
+    this.keyDoes[command]();
+  }
+
+  /** Where on the canvas a key was pressed: in a panel open over it or in a field, which keep every key; on a control; or on the canvas itself. */
+  private keyedOn(target: EventTarget | null): KeyedOn {
+    const element = target instanceof Element ? target : null;
+    const within = (selector: string) => {
+      const found = element?.closest(selector);
+      return found !== null && found !== undefined && found !== this.canvas && this.canvas.contains(found);
+    };
+    if (within("[role=dialog], textarea, select, [contenteditable], input:not([type=checkbox]):not([type=radio]):not([type=range])")) return "field";
+    return within("button, a[href], input") ? "control" : "canvas";
+  }
+
+  /** These nodes chosen, and nothing else: no other node, and no wire. */
+  private choose(ids: readonly string[]): void {
+    this.selection = new Set(ids);
+    this.chosenWire = null;
+    this.render();
   }
 
   /** The line under the canvas says what is under the pointer: what flows out of a pin, or what a node does. */

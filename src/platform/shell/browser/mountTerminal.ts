@@ -215,12 +215,14 @@ export function mountTerminal(site: Site, route: string, options: TerminalOption
     run(anchor.dataset["run"]);
   });
 
-  // Start typing anywhere and the letters land in the prompt, as in a terminal.
+  // Start typing anywhere and the letters land in the prompt, as in a terminal: anywhere a key is nobody else's.
+  // One already answered is answered, and one pressed on a bench is the bench's, whether it answers it or not:
+  // the space bar there asks for a node, and the name typed next is the node's, not a command.
   window.addEventListener("keydown", (event) => {
-    const target = event.target as HTMLElement | null;
+    const target = event.target instanceof Element ? event.target : null;
     const typing = target?.matches("input, textarea, select, [contenteditable]") ?? false;
     const plain = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
-    if (typing || !plain) return;
+    if (typing || !plain || event.defaultPrevented || target?.closest("[data-bench]")) return;
     input.focus({ preventScroll: false });
   });
 

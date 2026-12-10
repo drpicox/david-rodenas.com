@@ -180,9 +180,10 @@ export class LcarsConsole implements Bench {
       el("section", { class: "lc-deck lc-readings", "aria-label": "The board: dials and pictures" }, el("p", { class: "lc-deck-head" }, el("span", { class: "lc-deck-name" }, "Board")), this.board.element),
       this.status,
     );
+    // Marked a bench, so the site's prompt, which takes a letter typed anywhere, leaves the keys pressed here to it.
     this.element = el(
       "div",
-      { class: "lcars" },
+      { class: "lcars", "data-bench": "lcars" },
       el(
         "div",
         { class: "lc-top" },

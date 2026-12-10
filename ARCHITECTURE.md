@@ -384,4 +384,10 @@ conduit from a module's port onto another module — which input takes it is
 the display's to work out, or to ask (`joinsOf`) — and by carrying a
 module to another row of its column (`withRow`). The mount,
 the address, the examples, an agent's blueprint and what the reader's
-browser keeps are the same for both.
+browser keeps are the same for both. So is a promise to the page around
+them, which no import states and `benchContract.test.ts` holds of both: a
+key pressed on a bench is the bench's. Its root carries `data-bench`, and
+the site's prompt, which takes a letter typed anywhere, leaves alone a key
+pressed there, as it does any key already answered; on the workbench's
+canvas, what a key means is decided once (`keyCommandOf`), and Tab, never
+taken, moves on.

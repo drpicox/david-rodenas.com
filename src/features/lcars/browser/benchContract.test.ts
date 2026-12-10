@@ -1,0 +1,56 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { aKit } from "../../../platform/blueprint/aKit";
+import { Site } from "../../../platform/content/Site";
+import { renderDocument } from "../../../platform/page/renderDocument";
+import type { Bench, BenchMaker } from "../../../platform/plugin/Bench";
+import { mountTerminal } from "../../../platform/shell/browser/mountTerminal";
+import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
+import { Workbench } from "../../../platform/workbench/browser/Workbench";
+import { LcarsConsole } from "./LcarsConsole";
+
+/**
+ * A blueprint in a page opens at one of two benches — the frame's workbench,
+ * or this display behind its flag — and whoever puts one there asks no more
+ * of it than a bench. So what the page around it counts on has to hold of
+ * both, and nothing joins them to say so: each is written apart, and each
+ * once kept a promise the other broke. These are those promises, held of
+ * both, where breaking one fails.
+ */
+const BENCHES: Readonly<Record<string, BenchMaker>> = { "the workbench": (setting) => new Workbench(setting), "the display": (setting) => new LcarsConsole(setting) };
+const site = new Site([{ file: "index.md", markdown: "---\ntitle: Home\n---\n# Home\n\nHello." }]);
+const NIGHTS = { title: "Nights", slug: "nights", about: "", text: 'place = dial "Station" value: X4\nn = nights place: place\nbars "Nights a year" table: n' };
+
+/** The page the build writes, its prompt wired as the composition root wires it, and a bench on it. */
+function onAPage(make: BenchMaker): { bench: Bench; prompt: HTMLInputElement } {
+  const home = site.at("/");
+  if (!home) throw new Error("no page at /");
+  const html = renderDocument(site, home, { origin: "https://example.com" });
+  document.replaceChild(document.adoptNode(new DOMParser().parseFromString(html, "text/html").documentElement), document.documentElement);
+  mountTerminal(site, "/");
+  const bench = make({ kit: aKit, files: new FilesInBrowser(async () => ""), examples: [NIGHTS], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+  document.querySelector("main")?.append(bench.element);
+  const prompt = document.querySelector<HTMLInputElement>(".terminal form.prompt input");
+  if (!prompt) throw new Error("no prompt on the page");
+  return { bench, prompt };
+}
+
+describe("what the page counts on of a bench, whichever it is", () => {
+  beforeEach(() => {
+    // jsdom lays nothing out, so it has nowhere to scroll to.
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    Element.prototype.scrollIntoView ??= () => {};
+  });
+
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} keeps the keys pressed on it, answered or not, from the prompt that takes a letter typed anywhere`, () => {
+      const { bench, prompt } = onAPage(make);
+      const pressable = [bench.element, ...bench.element.querySelectorAll("button, [tabindex]")];
+      expect(pressable.length).toBeGreaterThan(5);
+      for (const where of pressable)
+        for (const key of [" ", "a", "f", "x"]) {
+          where.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+          expect(document.activeElement, `${JSON.stringify(key)} on ${where.className}`).not.toBe(prompt);
+        }
+    });
+});
