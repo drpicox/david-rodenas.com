@@ -704,7 +704,7 @@ describe("a blueprint worked on in the page", () => {
       const { x, y, zoom } = looking(element);
       const trend = nodeShapeOf(aKit.kinds.get("trend"));
       expect([Math.round(x + (400 + trend.width / 2) * zoom), Math.round(y + (300 + trend.height / 2) * zoom)], "in the middle of the view").toEqual([300, 200]);
-      expect(status(element)).toBe("Each decade is worked out by Trend, lit with what it stands on until another node is chosen.");
+      expect(status(element)).toBe("Each decade is worked out by Trend, lit with what it stands on.");
     });
 
     it("lights what the picture stands on, on the canvas and on the board, while the rest stands back, for as long as the node it chose is the one chosen", async () => {
@@ -736,7 +736,7 @@ describe("a blueprint worked on in the page", () => {
       asked(element, "readout").dispatchEvent(new Event("pointerover", { bubbles: true }));
       expect(pointedAt()).toEqual([["t"], "Each decade is worked out by Trend, the node lit on the canvas."]);
       asked(element, "readout").click();
-      expect([status(element), pointedAt()[1]], "what was done, and what is pointed at, agree").toEqual(["Each decade is worked out by Trend, lit with what it stands on until another node is chosen.", "Each decade is worked out by Trend, the node lit on the canvas."]);
+      expect([status(element), pointedAt()[1]], "what was done, and what is pointed at, agree").toEqual(["Each decade is worked out by Trend, lit with what it stands on.", "Each decade is worked out by Trend, the node lit on the canvas."]);
       asked(element, "bars").dispatchEvent(new Event("pointerover", { bubbles: true }));
       expect(pointedAt()).toEqual([["bars"], "Nights a year comes from the Bars node lit on the canvas."]);
       element.querySelector(".wb-board")!.dispatchEvent(new Event("pointerleave"));
@@ -749,7 +749,23 @@ describe("a blueprint worked on in the page", () => {
       asked(element, "bars").click();
       expect([...element.querySelectorAll<HTMLElement>(".wb-node.selected")].map((node) => node.dataset["node"])).toEqual(["bars"]);
       expect(lit(element)).toEqual(["n", "bars"]);
-      expect(status(element)).toBe("Nights a year is drawn by its own node, lit with what it stands on until another node is chosen.");
+      expect(status(element)).toBe("Nights a year is drawn by its own node, lit with what it stands on.");
+    });
+
+    /**
+     * What the review of the button found: Escape let go of what was lit,
+     * and the line went on saying it was lit until another node was chosen.
+     */
+    it("says it is lit only while it is: what the line said goes with what was lit, by Escape, or by more nodes chosen than the one it chose", async () => {
+      const { element } = bench(TRACED);
+      await settle();
+      const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+      asked(element, "readout").click();
+      key(canvas, "Escape");
+      expect([canvas.classList.contains("tracing"), status(element)], "Escape").toEqual([false, workbenchSaid.begin.hand]);
+      asked(element, "readout").click();
+      key(canvas, "a", { ctrlKey: true });
+      expect([canvas.classList.contains("tracing"), lit(element), element.querySelectorAll(".wb-node.selected").length, status(element)], "every node chosen, the trend among them").toEqual([false, [], 4, workbenchSaid.begin.hand]);
     });
 
     it("lets go of what it lit with what it chose, by Escape, by a wire drawn, or by another example opened", async () => {

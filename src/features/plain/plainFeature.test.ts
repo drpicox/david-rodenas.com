@@ -317,7 +317,7 @@ const REACHED: readonly { readonly at: string; readonly plain: string; readonly 
   { at: "the way to a step that holds a picture back pointed at", plain: "weather holds Of the weather back: it is the box lit in the drawing.", canvas: "weather holds Of the weather back: it is the node lit on the canvas." },
   { at: "the trend chosen", plain: "Among the answers: for each ten", canvas: "On the board: for each ten" },
   { at: "a number of it taken from what comes next", plain: "Number added, connected to Straight-line trend.", canvas: "Number added, wired from Trend." },
-  { at: "how the number is worked out asked", plain: "Number is worked out by Straight-line trend, lit with what it stands on until another box is chosen.", canvas: "Number is worked out by Trend, lit with what it stands on until another node is chosen." },
+  { at: "how the number is worked out asked", plain: "Number is worked out by Straight-line trend, lit with what it stands on.", canvas: "Number is worked out by Trend, lit with what it stands on." },
   { at: "the way to how the number is worked out pointed at", plain: "Number is worked out by Straight-line trend, the box lit in the drawing.", canvas: "Number is worked out by Trend, the node lit on the canvas." },
   { at: "a filter given another column", plain: "Some years still asks for what From gives, which sets other settings too: set it, or Undo.", canvas: "Some years still asks for what From gives, which turns other inputs too: turn it, or Undo." },
   { at: "dragging n.table.outputs to n.from.inputs", plain: "Not here: a box cannot feed itself.", canvas: "Not here: a node cannot feed itself." },

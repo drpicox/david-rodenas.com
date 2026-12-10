@@ -273,6 +273,18 @@ describe("a blueprint open at a bench", () => {
     expect(open.notice, "after an edit").toBe("");
   });
 
+  /** What the review of How is this worked out? found: the line still said a picture's way was lit once Escape had let it go. */
+  it("stops saying what it told of something that lasted, once that is over, if it is still what is said; and is drawn by whoever says it is over, who is drawing", () => {
+    const { open, drawn } = opened("n = nights");
+    open.tell("Each decade is worked out by Trend, lit with what it stands on.");
+    const [before, tellings] = [drawn(), open.tellings];
+    open.stopSaying("Each decade is worked out by Trend, lit with what it stands on.");
+    expect([open.notice, drawn(), open.tellings]).toEqual(["", before, tellings]);
+    open.tell("Nights added.");
+    open.stopSaying("Each decade is worked out by Trend, lit with what it stands on.");
+    expect(open.notice, "what was said since, still said").toBe("Nights added.");
+  });
+
   it("says Undone and Done again as it steps back and forward, and nothing more where there is nothing to step to", () => {
     const { open, drawn } = opened("n = nights");
     open.tell("Opened as a link carried it.");

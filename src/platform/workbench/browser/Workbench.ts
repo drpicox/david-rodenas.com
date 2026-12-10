@@ -85,8 +85,8 @@ export class Workbench implements Bench {
   private readonly work: OpenBlueprint;
   private preview: Blueprint | null = null;
   private selection = new Set<string>();
-  /** The picture of the board asked how it is worked out, and the node that works it out, chosen: what the picture stands on is lit for as long as that node is the one chosen. */
-  private traced: { readonly picture: string; readonly by: string } | null = null;
+  /** The picture of the board asked how it is worked out, the node that works it out, chosen, and what was said of it: what the picture stands on is lit for as long as that node is the one chosen, and said to be no longer. */
+  private traced: { readonly picture: string; readonly by: string; readonly said: string } | null = null;
   private chosenWire: Wire | null = null;
   private gesture: Gesture | null = null;
   /** When the wheel last turned on the bench, and whether that train of turns began over the canvas. */
@@ -829,20 +829,22 @@ export class Workbench implements Bench {
   private trace(picture: string): void {
     const by = workedOutBy(this.work.now, this.setting.kit, picture);
     if (!this.bringIn(by)) return;
-    this.traced = { picture, by };
-    this.work.tell(this.phrases.workedOut(this.scene.title(picture), by === picture ? null : this.scene.title(by)));
+    this.traced = { picture, by, said: this.phrases.workedOut(this.scene.title(picture), by === picture ? null : this.scene.title(by)) };
+    this.work.tell(this.traced.said);
   }
 
   /**
    * What the picture asked how it is worked out stands on, while the node
    * that works it out is the one chosen and no wire is being drawn. Once it
-   * is not, the question is let go of: choosing that node again by hand
-   * does not ask it again.
+   * is not, the question is let go of, and what was said of it with it, if
+   * the line still says it: choosing that node again by hand does not ask
+   * it again.
    */
   private tracing(): { readonly picture: string; readonly lit: ReadonlySet<string> } | null {
     const { traced } = this;
     const lit = traced && this.selection.size === 1 && this.selection.has(traced.by) && this.gesture?.kind !== "wire" ? lineageOf(this.blueprint, traced.picture) : null;
     if (!traced || !lit || lit.size === 0) {
+      if (traced) this.work.stopSaying(traced.said);
       this.traced = null;
       return null;
     }

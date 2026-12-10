@@ -255,6 +255,16 @@ export class OpenBlueprint {
     this.drawn();
   }
 
+  /**
+   * Words told of something that lasted, no longer said once it is over, if
+   * nothing has been said since: the line went on saying a picture's way was
+   * lit once Escape had let it go. Not drawn: whoever says it is over is
+   * drawing, and drawing again from within would draw twice.
+   */
+  stopSaying(words: string): void {
+    if (this.said === words) this.said = "";
+  }
+
   /** Words to say of what was done, counted; or nothing, which is not something said. */
   private say(words: string): void {
     this.said = words;

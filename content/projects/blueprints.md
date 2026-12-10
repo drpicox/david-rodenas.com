@@ -77,8 +77,9 @@ picture.
   worked out?**, under every picture on the board, chooses the node that
   works it out — the trend, for the change each decade, not the number that
   shows it — brings it into the middle of the canvas, near enough to read,
-  and lights what the picture stands on, back to where its data comes in;
-  the rest stands back until another node is chosen. A picture
+  and lights what the picture stands on, back to where its data comes in,
+  while the rest stands back, for as long as that node is the one chosen.
+  A picture
   that cannot be painted anew keeps the last one, greyed, under why:
   fetching its data, while a station's file is on its way, or which step
   before it cannot run, and why, with a button that finds that step.

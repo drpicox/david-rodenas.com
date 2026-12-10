@@ -36,7 +36,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     [`Drag from ${pin.a}`, `to ${wire.verb} it: let go on another ${pin.one}, or in empty space to choose what comes next.`],
     [
       "How is this worked out?",
-      `under a picture ${board.on} chooses the ${node.one} that works it out, and lights what it stands on ${canvas.on}; the rest stands back until another ${node.one} is chosen.`,
+      `under a picture ${board.on} chooses the ${node.one} that works it out, and lights ${canvas.on} what the picture stands on, while the rest stands back, for as long as that ${node.one} is the one chosen.`,
     ],
     ["Double-click, or the space bar,", `to add any ${node.one}, which the space bar and ${add} put in after the one chosen, as what comes next is, unless that is a picture or ${dial.asNode ?? dial.a}: type what it is called, or what it does in your own words — filter, chart, average.`],
     [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; Ctrl and the wheel zoom; F fits it all; on the whole window, as much of it as can be read, from where its data comes in, or around what is chosen.`],
@@ -95,7 +95,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
      * which draws it — and what the picture stands on, lit, until another is
      * chosen.
      */
-    workedOut: (picture: string, by: string | null) => `${picture} is ${by === null ? `drawn by its own ${node.one}` : `worked out by ${by}`}, lit with what it stands on until another ${node.one} is chosen.`,
+    workedOut: (picture: string, by: string | null) => `${picture} is ${by === null ? `drawn by its own ${node.one}` : `worked out by ${by}`}, lit with what it stands on.`,
     dialled: (name: string) => `${name} is ${board.on} now, as ${dial.a} — and ${canvas.on}, beside the ${node.one} it ${dial.does}.`,
     wired: (from: string, into: string) => `${first(wire.done)}: ${from} ${wire.into} ${into}.`,
     notWired: (why: string) => `Not ${wire.done}: ${why}.`,

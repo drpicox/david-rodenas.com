@@ -434,7 +434,7 @@ describe("a blueprint on the display of a starship", () => {
       expect(near(element), "the conduit into the bars not among them").toEqual(["n.place", "readout.value", "t.table"]);
       expect(aside(element)).toEqual(["bars"]);
       expect([...element.querySelectorAll<HTMLElement>(".bp-card.traced")].map((card) => card.dataset["key"])).toEqual(["card:readout"]);
-      expect(status()).toBe("Each decade is worked out by Trend, lit with the conduits it stands on until another module is chosen.");
+      expect(status()).toBe("Each decade is worked out by Trend, lit with the conduits it stands on.");
     });
 
     it("lights, while it is pointed at, the module it would choose: the trend for the number, a chart's own for a chart", async () => {
@@ -453,7 +453,35 @@ describe("a blueprint on the display of a starship", () => {
       asked(element, "bars").click();
       expect(module("bars")?.getAttribute("aria-pressed")).toBe("true");
       expect([near(element), aside(element)]).toEqual([["bars.table", "n.place"], ["t", "readout"]]);
-      expect(status()).toBe("Nights a year is drawn by its own module, lit with the conduits it stands on until another module is chosen.");
+      expect(status()).toBe("Nights a year is drawn by its own module, lit with the conduits it stands on.");
+    });
+
+    /**
+     * What the review of the button found: Escape let go of what was lit,
+     * and the line went on saying it was lit until another module was
+     * chosen; and nothing held that the module it chose is brought into
+     * view, or that a conduit run lets go of what was lit.
+     */
+    it("brings the module it chose into view, and says it is lit only while it is: what the line said goes with what was lit, by Escape, or by a conduit run", async () => {
+      const brought: (string | undefined)[] = [];
+      Element.prototype.scrollIntoView = function (this: Element) {
+        brought.push((this as HTMLElement).dataset["node"]);
+      };
+      try {
+        const { element, module, status } = display(TRACED);
+        await settle();
+        asked(element, "readout").click();
+        expect(brought, "the trend, brought into view").toContain("t");
+        press(module("t")!, "Escape");
+        expect([module("t")?.getAttribute("aria-pressed"), aside(element), status()], "Escape").toEqual(["false", [], "Press a module to ask what it takes and gives. Drag the port at its end onto another module to feed it."]);
+        asked(element, "readout").click();
+        element.querySelector<HTMLButtonElement>(".lc-give .lc-feed")!.click();
+        expect([aside(element), near(element), element.querySelector(".bp-card.traced"), status()], "a conduit run from it").toEqual([[], ["readout.value", "t.table"], null, "Press the module it should feed: those that can take it are lit. Escape, or Feed again, lets it go."]);
+        element.querySelector<HTMLButtonElement>(".lc-give .lc-feed")!.click();
+        expect([aside(element), status()], "the conduit let go: not lit again, nor said").toEqual([[], "Press a module to ask what it takes and gives. Drag the port at its end onto another module to feed it."]);
+      } finally {
+        delete (Element.prototype as Partial<Element>).scrollIntoView;
+      }
     });
 
     it("lets go of what it lit once another module is chosen, and lights then only what touches it, as the display does", async () => {

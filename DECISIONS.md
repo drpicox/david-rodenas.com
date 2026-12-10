@@ -32,7 +32,10 @@ display's way: the conduits it stands on lit as a chosen module's are, the
 other modules dimmed, the picture's bracket white. It lasts while that node
 is the one chosen and no wire is being drawn, and is not asked again by
 choosing that node again by hand: another node chosen, Escape, a wire
-drawn or another example opened lets it go. Pointing at the button lights
+drawn or another example opened lets it go. The line along the top says
+so only while it lasts, Each decade is worked out by Trend, lit with what
+it stands on: it added until another node is chosen, and went on saying
+it once Escape had let it go. Pointing at the button lights
 what pressing it would choose, and the line along the top says so as
 pressing it does, Each decade is worked out by Trend, the node lit on the
 canvas: it lit the number at first, as pointing at the number does, and

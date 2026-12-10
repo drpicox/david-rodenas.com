@@ -57,7 +57,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["The line at the top", "says what was just done, or what to do next. Pressed where it is cut short, it shows the whole of it."],
   ["Drag the port at a module's end", "onto the module it should feed: the display finds the input that takes it, and asks where several could. Let go where nothing stands, it offers what could take it."],
   ["Drag the port a conduit arrives at", "to lift it: onto another module, or off into nothing, which takes it out."],
-  ["How is this worked out?", "under a picture of the board chooses the module that works it out, and lights the conduits the picture stands on; the rest stand back until another module is chosen."],
+  ["How is this worked out?", "under a picture of the board chooses the module that works it out, and lights the conduits the picture stands on, while the rest stand back, for as long as that module is the one chosen."],
   ["Drag a module", "up or down its column to stand it on another row; with Alt, the arrows do it for the one chosen. Its column is the flow's to say. Tidy hands the layout back to the display."],
   ["Feed", "beside an output does the same pad by pad: the module pressed next is fed. Cut, beside an input, takes its conduit out."],
   ["Next", "offers what could come after the module chosen: a press puts it in after it, wired and written. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the flow: whatever read the module reads it, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, is fed beside it."],
@@ -122,8 +122,8 @@ export class LcarsConsole implements Bench {
   private chosen: string | null = null;
   /** The list a module added on its own is to be told what it reads in, to be brought into view again once that module has run: what it says then, above the list, moves the list down. */
   private reveal: { readonly node: string; readonly pin: string } | null = null;
-  /** The picture of the board asked how it is worked out, and the module that works it out, chosen: the conduits the picture stands on are lit for as long as that module is the one chosen. */
-  private traced: { readonly picture: string; readonly by: string } | null = null;
+  /** The picture of the board asked how it is worked out, the module that works it out, chosen, and what was said of it: the conduits the picture stands on are lit for as long as that module is the one chosen, and said to be no longer. */
+  private traced: { readonly picture: string; readonly by: string; readonly said: string } | null = null;
   private pointed: string | null = null;
   private closeMenu: (() => void) | null = null;
   /** The conduit a hand is running, while one is. */
@@ -511,22 +511,26 @@ export class LcarsConsole implements Bench {
   private trace(picture: string): void {
     const by = workedOutBy(this.work.now, this.setting.kit, picture);
     if (!this.work.now.nodes.some((node) => node.id === by)) return;
-    this.traced = { picture, by };
+    this.traced = { picture, by, said: `${this.titleOf(picture)} is ${by === picture ? "drawn by its own module" : `worked out by ${this.titleOf(by)}`}, lit with the conduits it stands on.` };
     this.chosen = by;
-    this.work.tell(`${this.titleOf(picture)} is ${by === picture ? "drawn by its own module" : `worked out by ${this.titleOf(by)}`}, lit with the conduits it stands on until another module is chosen.`);
+    this.work.tell(this.traced.said);
     this.inView(by);
   }
 
   /**
    * What the picture asked how it is worked out stands on, while the module
    * that works it out is the one chosen and no conduit is being run. Once it
-   * is not, the question is let go of: choosing that module again by hand
-   * does not ask it again.
+   * is not, the question is let go of, and what was said of it with it, if
+   * the line still says it: choosing that module again by hand does not ask
+   * it again.
    */
   private tracing(): ReadonlySet<string> | null {
     const { traced } = this;
     const lit = traced && traced.by === this.chosen && !this.running ? lineageOf(this.work.now, traced.picture) : null;
-    if (!lit || lit.size === 0) this.traced = null;
+    if (!lit || lit.size === 0) {
+      if (traced) this.work.stopSaying(traced.said);
+      this.traced = null;
+    }
     return this.traced && lit;
   }
 
