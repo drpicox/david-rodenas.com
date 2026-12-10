@@ -8,6 +8,7 @@ import { examplesOf } from "./platform/blueprint/examplesOf";
 import { parseBlueprint } from "./platform/blueprint/parseBlueprint";
 import { printBlueprint } from "./platform/blueprint/printBlueprint";
 import { tidyBlueprint } from "./platform/blueprint/tidyBlueprint";
+import { appsOf } from "./platform/browser/appsOf";
 import { Site } from "./platform/content/Site";
 import { unescapeHtml } from "./platform/markdown/unescapeHtml";
 import { renderMain } from "./platform/page/renderMain";
@@ -83,13 +84,23 @@ describe("the content, in the HTML", () => {
   const PUBLIC = new URL("../public", import.meta.url).pathname;
   const read = (path: string) => readFileSync(join(PUBLIC, path), "utf8");
   const stills = stillsOf(allFeatures);
-  const apps = new Set(allFeatures.flatMap((feature) => Object.keys(feature.apps ?? {})));
+  /** The programs the browser runs in a page's places, as main.ts gathers them: the features', and the blueprint's workbench, which main.ts mounts itself, being the one place that knows every feature's nodes. */
+  const programs = new Set([...Object.keys(appsOf(allFeatures)), "blueprint"]);
   const places = site.pages.flatMap((page) =>
     [...renderMain(site, page).matchAll(PLACE)].map(([, name = "", dials, source]) => ({ route: page.route, name, dials: dials ? dials.split(" ") : [], source: source === undefined ? undefined : unescapeHtml(source) })),
   );
 
-  it("gives every place a page names a program that runs there, or a still that stands there", () => {
-    expect(places.filter(({ name }) => !apps.has(name) && !stills[name]).map(({ route, name }) => `${route} ::${name}`)).toEqual([]);
+  /**
+   * The build draws a still in a place, but a page reached by a link, without
+   * a load, is written again in the browser from its markdown, as `renderMain`
+   * writes it here, and each place in it stands empty until its program draws
+   * there: a still with no program behind it is seen only by whoever loaded
+   * that very page, and every other reader finds the place blank. So every
+   * place needs its program, whatever still it has.
+   */
+  it("gives every place a page names a program that runs there in the browser, since a page reached without a load holds no still", () => {
+    const blank = places.filter(({ name }) => !programs.has(name)).map(({ route, name }) => `${route} ::${name}${stills[name] ? ", which only its still fills" : ""}`);
+    expect(blank).toEqual([]);
   });
 
   const kit = blueprintKitOf(allFeatures);
