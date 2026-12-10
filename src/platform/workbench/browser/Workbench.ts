@@ -27,6 +27,7 @@ import { Camera, type Fitting } from "../Camera";
 import { type KeyCommand, keyCommandOf, type KeyedOn } from "../keyCommandOf";
 import type { Dragged, Offer } from "../kindsFor";
 import { OpenBlueprint } from "../OpenBlueprint";
+import { PanelSlot } from "../PanelSlot";
 import { pinAt, type PinFound } from "../pinAt";
 import { type Scene, sceneOf } from "../sceneOf";
 import { type Placing, spotFor } from "../spotFor";
@@ -111,7 +112,8 @@ export class Workbench implements Bench {
   private closeMenu: (() => void) | null = null;
   private closePeek: (() => void) | null = null;
   /** The panel open over the bench, if one is — the page's examples, the text, the help — one at a time. */
-  private panel: { readonly kind: string; close: () => void } | null = null;
+  /** The examples, the text or the help, one at a time. */
+  private readonly panels = new PanelSlot();
   private pinches = new Map<number, { x: number; y: number }>();
   /** The examples each kind of node is found in, worked out the first time the menu asks. */
   private seen: Map<string, string[]> | null = null;
@@ -232,10 +234,7 @@ export class Workbench implements Bench {
       this.closePeek?.();
       return true;
     }
-    if (this.panel) {
-      this.panel.close();
-      return true;
-    }
+    if (this.panels.close()) return true;
     if (this.gesture) {
       this.stopGesture();
       return true;
@@ -269,7 +268,7 @@ export class Workbench implements Bench {
     this.closePeek?.();
     // A panel put away with the keyboard in it would leave the keyboard nowhere.
     if (this.element.querySelector(".wb-examples, .wb-text, .wb-help")?.contains(document.activeElement)) this.canvas.focus({ preventScroll: true });
-    this.panel?.close();
+    this.panels.close();
     this.dropGesture();
     this.selection.clear();
     this.chosenWire = null;
@@ -293,7 +292,7 @@ export class Workbench implements Bench {
   private putAway(): void {
     this.closeMenu?.();
     this.closePeek?.();
-    if (this.panel?.kind !== "text") this.panel?.close();
+    if (this.panels.kind !== "text") this.panels.close();
     if (this.gesture) this.stopGesture();
   }
 
@@ -735,7 +734,7 @@ export class Workbench implements Bench {
 
   /** The blueprint as text, to read, copy or write; pressed again, put away. */
   private toggleText(): void {
-    this.togglePanel("text", (closed) =>
+    this.panels.toggle("text", (closed) =>
       openTextPanel(
         this.element,
         this.work.text(),
@@ -753,16 +752,6 @@ export class Workbench implements Bench {
   }
 
   /** A panel opened over the bench in place of any other, or, its own button pressed again, put away: however it closes, the bench knows it has. */
-  private togglePanel(kind: string, open: (closed: () => void) => () => void): void {
-    const was = this.panel;
-    was?.close();
-    if (was?.kind === kind) return;
-    const panel = { kind, close: () => {} };
-    panel.close = open(() => {
-      if (this.panel === panel) this.panel = null;
-    });
-    this.panel = panel;
-  }
 
   private async share(): Promise<void> {
     const link = this.work.link();
@@ -776,12 +765,12 @@ export class Workbench implements Bench {
 
   /** The page's blueprints, to open any of them here; pressed again, put away. */
   private toggleExamples(): void {
-    this.togglePanel("examples", (closed) => openExamples(this.element, this.setting.examples, this.work.example, (example) => this.open(example), closed));
+    this.panels.toggle("examples", (closed) => openExamples(this.element, this.setting.examples, this.work.example, (example) => this.open(example), closed));
   }
 
   /** What the hands do, said where the hands are; pressed again, put away. */
   private toggleHelp(): void {
-    this.togglePanel("help", (closed) => openHelp(this.element, { label: "How to use it", lines: workbenchSaid.help }, closed));
+    this.panels.toggle("help", (closed) => openHelp(this.element, { label: "How to use it", lines: workbenchSaid.help }, closed));
   }
 
   private touching(): boolean {

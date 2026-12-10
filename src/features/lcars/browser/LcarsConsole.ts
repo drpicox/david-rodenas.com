@@ -14,6 +14,7 @@ import { openHelp } from "../../../platform/workbench/browser/openHelp";
 import { openKindMenu } from "../../../platform/workbench/browser/openKindMenu";
 import { openTextPanel } from "../../../platform/workbench/browser/openTextPanel";
 import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
+import { PanelSlot } from "../../../platform/workbench/PanelSlot";
 import { joinsOf } from "../joinsOf";
 import { questionOf } from "../questionOf";
 import { rowAt } from "../rowAt";
@@ -135,7 +136,8 @@ export class LcarsConsole implements Bench {
   /** The display given the whole window, and given back. */
   private readonly focus: FocusMode;
   /** The panel open over the display, if one is — the page's examples, the text, the help — one at a time. */
-  private panel: { readonly kind: string; close: () => void } | null = null;
+  /** The examples, the text or the help, one at a time. */
+  private readonly panels = new PanelSlot();
 
   constructor(private readonly setting: BenchSetting) {
     // Kept without where the nodes stand: this display never placed them, and the workbench tidies what does not say.
@@ -273,10 +275,7 @@ export class LcarsConsole implements Bench {
       this.closeMenu();
       return true;
     }
-    if (this.panel) {
-      this.panel.close();
-      return true;
-    }
+    if (this.panels.close()) return true;
     if (this.running) {
       this.endRun();
       return true;
@@ -322,7 +321,7 @@ export class LcarsConsole implements Bench {
     this.closeMenu?.();
     // A panel put away with the keyboard in it would leave the keyboard nowhere.
     if (this.element.querySelector(".wb-examples, .wb-text, .lc-help")?.contains(document.activeElement)) this.schematic.focus({ preventScroll: true });
-    this.panel?.close();
+    this.panels.close();
     this.running = null;
     this.moving = null;
     this.pointed = null;
@@ -339,7 +338,7 @@ export class LcarsConsole implements Bench {
    */
   private putAway(): void {
     this.closeMenu?.();
-    if (this.panel?.kind !== "text") this.panel?.close();
+    if (this.panels.kind !== "text") this.panels.close();
     if (!this.running && !this.moving) return;
     this.letGo?.();
     this.running = null;
@@ -780,20 +779,10 @@ export class LcarsConsole implements Bench {
 
   /** The blueprint as text, for whatever the pads do not reach; pressed again, put away. */
   private toggleText(): void {
-    this.togglePanel("text", (closed) => openTextPanel(this.body, this.work.text(), this.setting.kit, (text) => this.work.edit(this.work.laidOut(text)), closed));
+    this.panels.toggle("text", (closed) => openTextPanel(this.body, this.work.text(), this.setting.kit, (text) => this.work.edit(this.work.laidOut(text)), closed));
   }
 
   /** A panel opened over the display in place of any other, or, its own pad pressed again, put away: however it closes, the display knows it has. */
-  private togglePanel(kind: string, open: (closed: () => void) => () => void): void {
-    const was = this.panel;
-    was?.close();
-    if (was?.kind === kind) return;
-    const panel = { kind, close: () => {} };
-    panel.close = open(() => {
-      if (this.panel === panel) this.panel = null;
-    });
-    this.panel = panel;
-  }
 
   private async share(): Promise<void> {
     const link = this.work.link();
@@ -807,7 +796,7 @@ export class LcarsConsole implements Bench {
 
   /** The page's blueprints, to open any of them here; pressed again, put away. */
   private toggleExamples(): void {
-    this.togglePanel("examples", (closed) => openExamples(this.body, this.setting.examples, this.work.example, (example) => this.open(example), closed));
+    this.panels.toggle("examples", (closed) => openExamples(this.body, this.setting.examples, this.work.example, (example) => this.open(example), closed));
   }
 
   /** The example after the one open, or before it, round and round: the page's blueprints leafed through. */
@@ -820,7 +809,7 @@ export class LcarsConsole implements Bench {
 
   /** What pressing does, said where the pads are; pressed again, put away. */
   private toggleHelp(): void {
-    this.togglePanel("help", (closed) => openHelp(this.body, { label: "How this display is worked", lines: HELP, className: "lc-help" }, closed));
+    this.panels.toggle("help", (closed) => openHelp(this.body, { label: "How this display is worked", lines: HELP, className: "lc-help" }, closed));
   }
 
   /** The flow along the conduits, let go on or put to rest: whatever moves all the while has a pad that stops it. */
