@@ -275,6 +275,32 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-status")?.textContent).toBe("The wire into table of Bars taken away. Undo brings it back.");
   });
 
+  it("says so as well when the menu is put away by a press on the canvas, the way most hands put it away, until the press after it", () => {
+    const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
+    const canvas = element.querySelector(".wb-canvas")!;
+    press(element.querySelector('.wb-node[data-node="bars"] .wb-pin[data-side="input"]')!, pinPoint(element, "bars", "table", "inputs"));
+    release(canvas, { clientX: 300, clientY: 400 });
+    press(canvas, { clientX: 700, clientY: 500 });
+    release(canvas, { clientX: 700, clientY: 500 });
+    expect([element.querySelector(".wb-menu"), element.querySelectorAll(".wb-wire").length, status(element)]).toEqual([null, 0, "The wire into table of Bars taken away. Undo brings it back."]);
+    press(canvas, { clientX: 700, clientY: 500 });
+    release(canvas, { clientX: 700, clientY: 500 });
+    expect(status(element)).toBe(workbenchSaid.begin.hand);
+  });
+
+  it("wipes what was said before a menu that did nothing, with the press that puts it away", () => {
+    const { element } = bench("n = nights @ 0 0\nm = nights @ 0 300");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    chooseNode(element, "n");
+    key(canvas, "Delete");
+    expect(status(element)).toBe("Nights taken away, with its wires. Undo brings it back.");
+    canvas.focus();
+    key(canvas, " ");
+    press(canvas, { clientX: 700, clientY: 500 });
+    release(canvas, { clientX: 700, clientY: 500 });
+    expect([element.querySelector(".wb-menu"), status(element)]).toEqual([null, workbenchSaid.begin.hand]);
+  });
+
   it("moves a wire pulled off its input onto another input, where it then goes alone, and says so", () => {
     const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0\nscatter = scatter @ 400 300");
     const canvas = element.querySelector(".wb-canvas")!;

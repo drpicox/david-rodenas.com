@@ -20,12 +20,12 @@ const opened = (dragged?: Parameters<typeof openKindMenu>[3]) => {
   const host = document.createElement("div");
   document.body.append(host);
   const taken: Offer[] = [];
-  let closed = 0;
-  openKindMenu(host, aKit, { left: 10, top: 20 }, dragged, (offer) => taken.push(offer), () => (closed += 1));
+  const closedBy: (Event | undefined)[] = [];
+  openKindMenu(host, aKit, { left: 10, top: 20 }, dragged, (offer) => taken.push(offer), (by) => closedBy.push(by));
   const search = host.querySelector("input") as HTMLInputElement;
   const options = () => [...host.querySelectorAll<HTMLElement>("[role=option]")].map((item) => item.dataset["kind"]);
   const key = (name: string) => search.dispatchEvent(new KeyboardEvent("keydown", { key: name }));
-  return { host, search, options, key, taken, closed: () => closed };
+  return { host, search, options, key, taken, closed: () => closedBy.length, closedBy };
 };
 
 describe("the menu a node is added from", () => {
@@ -148,9 +148,13 @@ describe("the menu a node is added from", () => {
     }
   });
 
-  it("closes on a click anywhere else", () => {
-    const { closed } = opened();
-    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    expect(closed()).toBe(1);
+  it("closes on a press anywhere else, saying which press it was, so that what that press reaches next knows it put the menu away; closed by a key, by no press", () => {
+    const { closedBy } = opened();
+    const press = new Event("pointerdown", { bubbles: true });
+    document.body.dispatchEvent(press);
+    expect(closedBy).toEqual([press]);
+    const keyed = opened();
+    keyed.key("Escape");
+    expect(keyed.closedBy).toEqual([undefined]);
   });
 });

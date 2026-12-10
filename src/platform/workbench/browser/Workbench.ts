@@ -83,6 +83,13 @@ export class Workbench implements Bench {
   private readonly signs = new SignLineView();
   /** What the menu open asks for, said while it is open. */
   private menuSaid: string | null = null;
+  /**
+   * The press that put the menu away, where doing so was said: a wire pulled
+   * off its input let go. The menu hears a press before the canvas does, so
+   * the canvas hears that press next, and would wipe what it said, as it
+   * wipes what was said before a press.
+   */
+  private saidBy: Event | null = null;
   private readonly about: HTMLElement;
   private readonly board: BoardView;
   private readonly views = new Map<string, NodeView>();
@@ -543,12 +550,14 @@ export class Workbench implements Bench {
         // The node added stands on the canvas, chosen: the keyboard goes there, to work on it. Put away, the menu gave it back where it was.
         this.canvas.focus({ preventScroll: true });
       },
-      () => {
+      (by) => {
         this.closeMenu = null;
         this.menuSaid = null;
         // A wire pulled off its input and dropped where nothing was chosen is let go: that is how a wire is taken away by hand.
-        if (!taken && detached) this.unwire(detached.to);
-        else if (!taken) this.preview = null;
+        if (!taken && detached) {
+          this.unwire(detached.to);
+          this.saidBy = by ?? null;
+        } else if (!taken) this.preview = null;
         this.render();
       },
       (kind) => this.seenIn(kind.name),
@@ -734,8 +743,8 @@ export class Workbench implements Bench {
     }
     if (event.button !== 0) return;
     this.closeMenu?.();
-    // What was said of the last thing done is said until the next: a press begins it.
-    if (this.work.notice) this.work.tell("");
+    // What was said of the last thing done is said until the next: a press begins it, unless it was said putting the menu away.
+    if (this.work.notice && event !== this.saidBy) this.work.tell("");
     const at = this.pointOf(event);
     const pin = target.closest<HTMLElement>(".wb-pin");
     const nodeElement = target.closest<HTMLElement>(".wb-node");

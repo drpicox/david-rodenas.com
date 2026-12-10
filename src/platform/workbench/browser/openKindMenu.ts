@@ -42,6 +42,9 @@ function inputsSaid(offer: Offer, kit: Kit): HTMLElement {
  * for and the examples it is found in, which are where to see it at work.
  * The keyboard stays in its search while it is open, wherever it is pressed,
  * and goes back to where it was once it closes.
+ *
+ * @param closed told once it has closed, taking something or not, and by which press, if a press elsewhere closed it: heard
+ *   on its way in, that press reaches whatever it was on after the menu has closed, which can then tell it was the menu's
  */
 export function openKindMenu(
   host: HTMLElement,
@@ -49,7 +52,7 @@ export function openKindMenu(
   where: { readonly left: number; readonly top: number; readonly height?: number; readonly side?: boolean },
   dragged: Dragged | undefined,
   chose: (offer: Offer) => void,
-  closed: () => void,
+  closed: (by?: Event) => void,
   seenIn: (kind: NodeKind) => readonly string[] = () => [],
 ): () => void {
   const search = el("input", { type: "search", placeholder: dragged ? `What does ${kit.types.get(dragged.type)?.label ?? dragged.type} go ${dragged.side === "output" ? "into" : "come from"}?` : "Search for a node…", "aria-label": "Search for a kind of node", spellcheck: false });
@@ -86,11 +89,11 @@ export function openKindMenu(
     list.replaceChildren(...items);
     light(0);
   };
-  const close = () => {
+  const close = (by?: Event) => {
     back(menu);
     menu.remove();
     host.ownerDocument.removeEventListener("pointerdown", outside, true);
-    closed();
+    closed(by);
   };
   const take = (at: number) => {
     const offer = offers[at];
@@ -99,7 +102,7 @@ export function openKindMenu(
     chose(offer);
   };
   const outside = (event: Event) => {
-    if (!menu.contains(event.target as Node)) close();
+    if (!menu.contains(event.target as Node)) close(event);
   };
 
   search.addEventListener("input", fill);
@@ -139,5 +142,5 @@ export function openKindMenu(
   fill();
   search.focus();
   host.ownerDocument.addEventListener("pointerdown", outside, true);
-  return close;
+  return () => close();
 }
