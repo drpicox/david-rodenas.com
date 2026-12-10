@@ -163,13 +163,19 @@ one Undo takes back, and the line says which reads what: Keep rows taken
 out: The season's mean night, year by year and Trend now read A year a row.
 The study found a filter taken away leaving the picture and the figure after
 it with nothing to read, blank, where the reader only wanted it gone from
-the chain. A reader is handed on only what the node was handed of the same
-kind as it gave that reader, a table for a table, through the one input
-that was: what only set the node, a dial choosing its column or its value,
-hands nothing on, and what read a join, two tables, is left with nothing,
-since which of the two it would read is a guess, and a picture of the
-weather beside the NO2 handed the weather alone would ask for a column it no
-longer has under a wire no hand drew. A node that stood in no chain, a
+the chain. A reader is handed on what the node was handed through the one
+input whose feed fits where the reader takes it, a table for a table, the
+graph of the source for the table of its files: so a sort of the files
+changed most, taken out, leaves the list after it reading the graph it
+sorted, as a sort of a table leaves it reading the table, where the review
+of Delete found the list left with nothing. What only set the node, a dial choosing its column or its value,
+hands nothing on, though a dial's value becomes a number wherever one is
+taken: the simulation of technical debt taken out would otherwise leave the
+month the clean road overtakes reading the interest the dial turned. What
+read a join, two tables, is left with nothing, since which of the two it
+would read is a guess, and a picture of the weather beside the NO2 handed
+the weather alone would ask for a column it no longer has under a wire no
+hand drew. A node that stood in no chain, a
 source or a picture, goes with its wires, as before. What stood to its right
 stays where it stood, rather than moving back a column, since a hand may
 have placed it since: Tidy lays the canvas out again, and Undo puts back

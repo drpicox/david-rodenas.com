@@ -397,9 +397,10 @@ where it changes nothing yet, whatever read the output reading it, not only
 the node the wire went into; beside it otherwise. Taken out again, by Delete
 on the canvas or Remove at the display, as one step
 (`OpenBlueprint.takeOut`), a node leaves what read it reading what fed it
-(`withoutStep`), through the one input of the node that was handed what it
-gave on, a table for a table, and the line says which reads what; what read
-a join, two tables, or a figure off a trend, which no input of it was
+(`withoutStep`), through the one input of the node whose feed fits where it
+went — a table for a table, the graph of the source for the table of its
+files — fed by anything but a dial, and the line says which reads what; what
+read a join, two tables, or a figure off a trend, which no input of it was
 handed, is left with nothing, as a node taken away leaves it. The canvas
 makes room for it as it puts it in (`placedAfter`): whatever stands to the
 right of the node moves a column further on, as far as the step needs and no

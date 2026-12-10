@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "./aKit";
 import type { Blueprint } from "./Blueprint";
+import { coreNodes } from "./coreNodes";
+import { coreTypes } from "./coreTypes";
+import { kitOf } from "./kitOf";
+import type { NodeKind } from "./NodeKind";
+import type { PinType } from "./PinType";
+import type { Table } from "./Table";
 import { withoutStep } from "./withoutStep";
 import { withStepAfter } from "./withStepAfter";
+
+/** A graph made up for a test, which becomes the table of its files wherever a table is taken, as the graph of the site's source does. */
+const FILES: Table = { columns: [{ name: "file", kind: "text", key: true }, { name: "lines", kind: "number" }], rows: [{ file: "a.ts", lines: 3 }], credits: [] };
+const graphType: PinType = { name: "graph", label: "a graph", colour: "--bp-graph", describe: () => "a graph", becomes: { table: (value) => value } };
+const sourceNode: NodeKind = { name: "source", title: "The source", role: "source", shelf: "Test", summary: "a graph made up for a test", inputs: [], outputs: [{ name: "graph", label: "graph", type: "graph" }], run: () => ({ outputs: { graph: FILES } }) };
+const GRAPHS = kitOf([...coreNodes, sourceNode], [...coreTypes, graphType]);
 
 const CHAIN: Blueprint = {
   nodes: [
@@ -53,6 +65,27 @@ describe("a step taken out", () => {
     expect(withoutStep(dialled, aKit, "trend").wires.filter((wire) => wire.to.node === "readout")).toEqual([]);
   });
 
+  /**
+   * What the review of Delete found on the page's blueprints of the site's
+   * source: a sort handed the graph of the files, which it reads as the
+   * table of them, taken out, left the table after it with nothing, where a
+   * sort handed a table joins the chain again.
+   */
+  it("joins the chain where what fed the step becomes what read it takes: a sort of a graph, read as the table of its files, taken out leaves what read it reading the graph", () => {
+    const sorted: Blueprint = {
+      nodes: [
+        { id: "source", kind: "source", x: 0, y: 0, values: {} },
+        { id: "sorted", kind: "sort", x: 316, y: 0, values: { by: "lines" } },
+        { id: "shown", kind: "show-table", x: 632, y: 0, values: {} },
+      ],
+      wires: [
+        { from: { node: "source", pin: "graph" }, to: { node: "sorted", pin: "table" } },
+        { from: { node: "sorted", pin: "table" }, to: { node: "shown", pin: "table" } },
+      ],
+    };
+    expect(withoutStep(sorted, GRAPHS, "sorted").wires).toEqual([{ from: { node: "source", pin: "graph" }, to: { node: "shown", pin: "table" } }]);
+  });
+
   it("feeds what read it from the one input that was fed what it takes, though a dial turns another: a filter whose value is set on the board", () => {
     const dialled: Blueprint = {
       nodes: [{ id: "from", kind: "dial", x: -316, y: 0, values: { value: 2002 } }, ...CHAIN.nodes],
@@ -88,6 +121,11 @@ describe("a step taken out", () => {
   it("leaves what read it with nothing where what read it is of a kind the kit does not know, as a node whose kind was mistyped in the text, and takes the step out all the same", () => {
     const mistyped: Blueprint = { ...CHAIN, nodes: CHAIN.nodes.map((node) => (node.id === "bars" ? { ...node, kind: "brs" } : node)) };
     expect(withoutStep(mistyped, aKit, "keep").wires).toEqual(withoutStep(CHAIN, aKit, "keep").wires.filter((wire) => wire.to.node !== "bars"));
+  });
+
+  it("joins the chain all the same where the step taken out is of a kind the kit does not know, as one whose kind was mistyped in the text: what read it reads what fed it", () => {
+    const mistyped: Blueprint = { ...CHAIN, nodes: CHAIN.nodes.map((node) => (node.id === "keep" ? { ...node, kind: "kep" } : node)) };
+    expect(withoutStep(mistyped, aKit, "keep").wires).toEqual(withoutStep(CHAIN, aKit, "keep").wires);
   });
 
   it("is the blueprint as it was where there is no such step", () => {
