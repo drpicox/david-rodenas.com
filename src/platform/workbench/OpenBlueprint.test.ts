@@ -240,6 +240,24 @@ describe("a blueprint open at a bench", () => {
     expect(open.draft).toBeNull();
   });
 
+  it("keeps what was typed into its text where the page keeps it, for each example, so that a bench built again — the page left by one of its links and come back to — finds it, and says so; and says so of an example opened again with it", () => {
+    const store = new Map<Example, { typed: string; over: string } | null>();
+    const drafts = { get: (one: Example) => store.get(one) ?? null, set: (one: Example, draft: { typed: string; over: string } | null) => void store.set(one, draft) };
+    const typed = { typed: "n = nights\nbars table: n", over: "n = nights" };
+    const first = opened(MANY, { drafts }).open;
+    first.keep(typed);
+    expect(store.get(MANY[0]!)).toEqual(typed);
+    const again = opened(MANY, { drafts }).open;
+    expect([again.draft, again.notice], "built again").toEqual([typed, workbenchSaid.draftKept]);
+    again.open(MANY[1]!);
+    expect([again.draft, again.notice], "another").toEqual([null, "Opened here: Bars"]);
+    again.open(MANY[0]!);
+    expect([again.draft, again.notice], "opened again").toEqual([typed, workbenchSaid.draftKept]);
+    again.keep(null);
+    expect([store.get(MANY[0]!), again.notice], "applied, or thrown away").toEqual([null, ""]);
+    expect(opened(MANY, { drafts, start: { text: "x = nights", said: "Opened as a link carried it." } }).open.notice, "what a link says first").toBe("Opened as a link carried it.");
+  });
+
   it("keeps what is told of the last thing done, whoever tells it, through the runs that follow, until the next edit or the next thing told", async () => {
     const { open, drawn } = opened("n = nights");
     open.wake();

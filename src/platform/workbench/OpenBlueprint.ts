@@ -23,6 +23,12 @@ import { type WorkbenchSaid, workbenchSaid } from "./workbenchSaid";
 
 const NONE: Example = { title: "", slug: "", about: "", text: "" };
 
+/** Where what is typed into the text is kept by a bench the page hands nowhere to keep it: here, while the bench stands on the page. */
+function heldHere(): NonNullable<BenchSetting["drafts"]> {
+  const held = new Map<Example, Draft>();
+  return { get: (example) => held.get(example) ?? null, set: (example, draft) => (draft ? held.set(example, draft) : held.delete(example)) };
+}
+
 /** What was typed into the text of a blueprint and not applied, and the text it was typed over. */
 export interface Draft {
   readonly typed: string;
@@ -77,8 +83,8 @@ export class OpenBlueprint {
   private history: EditHistory<Blueprint>;
   /** Each of the page's blueprints opened on this visit, as it was left, so that opened again Undo still takes back what was done to it. */
   private readonly visits = new Map<Example, Visit>();
-  /** What was typed into the text of each of them and not applied: put away, the text keeps it, as every field keeps what is typed into it. */
-  private readonly drafts = new Map<Example, Draft>();
+  /** What was typed into the text of each of them and not applied — put away, the text keeps it, as every field keeps what is typed into it — where the page keeps it, or else here. */
+  private readonly drafts: NonNullable<BenchSetting["drafts"]>;
   private scheduled = false;
   private stopped = false;
   /** Run only once it is near the screen: a page of blueprints does not run all of them for a reader who reads the first. */
@@ -97,11 +103,12 @@ export class OpenBlueprint {
     private readonly phrases: WorkbenchSaid = workbenchSaid,
   ) {
     this.example = setting.start?.example ?? setting.examples[0] ?? NONE;
+    this.drafts = setting.drafts ?? heldHere();
     const own = setting.start?.text ?? setting.own.get(this.example);
     const visit = this.visit(this.example, own);
     this.original = visit.original;
     this.history = visit.history;
-    this.said = setting.start?.said ?? (setting.start?.text ? phrases.fromALink : own ? phrases.kept : "");
+    this.said = setting.start?.said ?? (setting.start?.text ? phrases.fromALink : this.draft ? phrases.draftKept : own ? phrases.kept : "");
     this.still = this.example === setting.examples[0] && !own ? setting.stillBoard : undefined;
     this.stopListening = setting.files.listen(() => this.schedule());
   }
@@ -152,7 +159,8 @@ export class OpenBlueprint {
     // What the one before made is not this one's: a node called as one of its nodes was may be another kind of node.
     this.evaluation = new Map();
     this.runs.clear();
-    this.say(known && this.canUndo ? this.phrases.resumed : this.own ? this.phrases.kept : this.phrases.opened(example.title));
+    // What was typed into its text and not applied is said first: it is what the reader would not otherwise know is there.
+    this.say(this.draft ? this.phrases.draftKept : known && this.canUndo ? this.phrases.resumed : this.own ? this.phrases.kept : this.phrases.opened(example.title));
     this.changed();
     this.setting.opened?.(example);
     this.wake();
@@ -161,7 +169,7 @@ export class OpenBlueprint {
 
   /** What was typed into the text of the blueprint open and not applied, if anything. */
   get draft(): Draft | null {
-    return this.drafts.get(this.example) ?? null;
+    return this.drafts.get(this.example);
   }
 
   /**
@@ -173,8 +181,10 @@ export class OpenBlueprint {
    */
   keep(draft: Draft | null): void {
     if (!draft) {
+      const had = this.draft !== null;
+      this.drafts.set(this.example, null);
       // Applied, or thrown away: what said it was kept would be saying what is no longer so.
-      if (this.drafts.delete(this.example) && this.said === this.phrases.draftKept) this.tell("");
+      if (had && this.said === this.phrases.draftKept) this.tell("");
       return;
     }
     this.drafts.set(this.example, draft);

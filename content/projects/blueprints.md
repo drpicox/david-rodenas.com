@@ -57,9 +57,10 @@ picture.
   screen.
 - **Examples** opens any of the twenty below; **Text** shows the blueprint
   as text, to read, to copy, or to write by hand. Each closes as it opened,
-  or with Escape; what you typed into the text is kept, not applied, and
-  shown there again until **Apply** writes it or **Throw away** lets it go.
-  Apply writes nothing while a line cannot be read, and says which.
+  or with Escape; what you typed into the text is kept in this browser, not
+  applied, and shown there again, even after another page, until **Apply**
+  writes it or **Throw away** lets it go. Apply writes nothing while a line
+  cannot be read, and says which.
 - **Full screen** gives the editor the whole window, and the tab its name:
   the canvas as wide as the window and as tall as it leaves room for, and
   the board under it. **Fit** there looks from no further than titles can

@@ -4,7 +4,7 @@ import { aKit } from "../../../platform/blueprint/aKit";
 import type { Example } from "../../../platform/blueprint/examplesOf";
 import { Site } from "../../../platform/content/Site";
 import { renderDocument } from "../../../platform/page/renderDocument";
-import type { Bench, BenchMaker } from "../../../platform/plugin/Bench";
+import type { Bench, BenchMaker, BenchSetting } from "../../../platform/plugin/Bench";
 import { mountTerminal } from "../../../platform/shell/browser/mountTerminal";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
 import { Workbench } from "../../../platform/workbench/browser/Workbench";
@@ -24,13 +24,13 @@ const site = new Site([{ file: "index.md", markdown: "---\ntitle: Home\n---\n# H
 const NIGHTS = { title: "Nights", slug: "nights", about: "", text: 'place = dial "Station" value: X4\nn = nights place: place\nbars "Nights a year" table: n' };
 
 /** The page the build writes, its prompt wired as the composition root wires it, and a bench on it with the page's blueprints. */
-function onAPage(make: BenchMaker, examples: readonly Example[] = [NIGHTS]): { bench: Bench; prompt: HTMLInputElement } {
+function onAPage(make: BenchMaker, examples: readonly Example[] = [NIGHTS], more: Partial<BenchSetting> = {}): { bench: Bench; prompt: HTMLInputElement } {
   const home = site.at("/");
   if (!home) throw new Error("no page at /");
   const html = renderDocument(site, home, { origin: "https://example.com" });
   document.replaceChild(document.adoptNode(new DOMParser().parseFromString(html, "text/html").documentElement), document.documentElement);
   mountTerminal(site, "/");
-  const bench = make({ kit: aKit, files: new FilesInBrowser(async () => ""), examples, own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+  const bench = make({ kit: aKit, files: new FilesInBrowser(async () => ""), examples, own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {}, ...more });
   document.querySelector("main")?.append(bench.element);
   const prompt = document.querySelector<HTMLInputElement>(".terminal form.prompt input");
   if (!prompt) throw new Error("no prompt on the page");
@@ -237,6 +237,25 @@ describe("what the page counts on of a bench, whichever it is", () => {
       writeIt();
       expect(typed(), "gone").toBe(false);
       bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} keeps what was typed into the text where the page keeps it: the page left by one of its links and come back to, the bench built again shows it again, and says so`, () => {
+      const store = new Map<Example, { readonly typed: string; readonly over: string } | null>();
+      const drafts: BenchSetting["drafts"] = { get: (one) => store.get(one) ?? null, set: (one, draft) => void store.set(one, draft) };
+      const area = (bench: Bench) => bench.element.querySelector<HTMLTextAreaElement>(".wb-text textarea");
+      const writeIt = (bench: Bench) => bench.element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]')!.click();
+      const left = onAPage(make, [NIGHTS], { drafts }).bench;
+      writeIt(left);
+      area(left)!.value += "\nmore = nights";
+      area(left)!.dispatchEvent(new Event("input"));
+      area(left)!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      left.stop();
+      const back = onAPage(make, [NIGHTS], { drafts }).bench;
+      expect(back.element.querySelector(".wb-status, .lc-status")?.textContent, "said").toBe(workbenchSaid.draftKept);
+      writeIt(back);
+      expect(area(back)?.value.endsWith("more = nights"), "shown again").toBe(true);
+      back.stop();
     });
 
   for (const [name, make] of Object.entries(BENCHES))

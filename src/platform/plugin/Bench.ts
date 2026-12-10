@@ -24,6 +24,13 @@ export interface BenchSetting {
   readonly stillBoard?: string;
   /** The reader's own version of each example, told after every edit, and told nothing when it is the example again. */
   readonly own: { get(example: Example): string | null; set(example: Example, text: string | null): void };
+  /**
+   * What was typed into the text of each example and not applied, and the
+   * text it was typed over, where the page keeps it: told nothing once it is
+   * applied or thrown away. Where it is not handed one, a bench keeps it
+   * while it stands on the page.
+   */
+  readonly drafts?: { get(example: Example): { readonly typed: string; readonly over: string } | null; set(example: Example, draft: { readonly typed: string; readonly over: string } | null): void };
   /** Told which example is open, once the reader opens another, so that the address can say it. */
   opened?(example: Example): void;
   /** Whether a flag is on: a kind on trial is offered only while its own is. */

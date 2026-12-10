@@ -6,6 +6,7 @@ import type { NodeKind } from "../../blueprint/NodeKind";
 import { askProgram } from "../../browser/askProgram";
 import type { Bench, BenchSetting } from "../../plugin/Bench";
 import type { Vocabulary } from "../../plugin/Vocabulary";
+import { hashOf } from "../hashOf";
 import { linkCodeOf } from "../linkCodeOf";
 import { mountWorkbench } from "./mountWorkbench";
 
@@ -104,6 +105,45 @@ describe("a blueprint written in a page, once the script is there", () => {
     mountWorkbench(aKit)(again);
     expect(again.querySelectorAll(".wb-node").length).toBe(2);
     expect(again.querySelector(".wb-status")?.textContent).toContain("As you left it");
+  });
+
+  it("keeps in the reader's browser what was typed into the text and not applied, so that the page left by one of its links and come back to, the bench built again, shows it again, saying so; applied, it is kept no more", () => {
+    const visit = () => {
+      const host = place("n = nights @ 0 0");
+      const stop = mountWorkbench(aKit)(host);
+      const text = () => host.querySelector<HTMLTextAreaElement>(".wb-text textarea");
+      host.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]')!.click();
+      return { host, stop, text };
+    };
+    const first = visit();
+    first.text()!.value += "\nmore = nights";
+    first.text()!.dispatchEvent(new Event("input"));
+    first.text()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    first.stop();
+    first.host.remove();
+    const second = visit();
+    expect([second.text()?.value.endsWith("more = nights"), second.host.querySelector<HTMLElement>(".wb-text-draft")?.hidden]).toEqual([true, false]);
+    [...second.host.querySelectorAll<HTMLButtonElement>(".wb-text button")].find((button) => button.textContent === "Apply")!.click();
+    second.stop();
+    second.host.remove();
+    const third = visit();
+    expect([third.host.querySelector<HTMLElement>(".wb-text-draft")?.hidden, third.host.querySelectorAll(".wb-node").length]).toEqual([true, 2]);
+  });
+
+  it("finds nothing typed where what its browser holds is not what it keeps — written by another version of the site, or by hand — and shows the blueprint", () => {
+    const shown = (held: string | null) => {
+      if (held !== null) window.localStorage.setItem(`blueprint:draft:/#${hashOf("n = nights @ 0 0")}`, held);
+      const host = place("n = nights @ 0 0");
+      const stop = mountWorkbench(aKit)(host);
+      host.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]')!.click();
+      const text = [host.querySelector<HTMLTextAreaElement>(".wb-text textarea")?.value, host.querySelector<HTMLElement>(".wb-text-draft")?.hidden];
+      stop();
+      host.remove();
+      return text;
+    };
+    const blueprint = shown(null);
+    expect(shown('{"typed":"m = nights","over":"n = nights"}'), "what it keeps").toEqual(["m = nights", false]);
+    for (const held of ["not written as it writes", "null", '"m = nights"', '{"typed":"m = nights"}', '{"over":"n = nights"}', '{"typed":1,"over":"n = nights"}']) expect(shown(held), held).toEqual([blueprint[0], true]);
   });
 
   it("puts an agent's blueprint on its canvas when asked, as an edit that can be undone", () => {

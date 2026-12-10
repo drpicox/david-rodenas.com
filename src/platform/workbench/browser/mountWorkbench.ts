@@ -39,6 +39,16 @@ function headingOver(element: Element): string | null {
   return null;
 }
 
+/** What was typed into the text and kept, read back: nothing, where what is there is not what was kept — written by another version of the site, or by hand. */
+function draftOf(kept: string | null): { readonly typed: string; readonly over: string } | null {
+  try {
+    const read = JSON.parse(kept ?? "null");
+    return typeof read?.typed === "string" && typeof read?.over === "string" ? { typed: read.typed, over: read.over } : null;
+  } catch {
+    return null;
+  }
+}
+
 const fetched = (path: string) => fetch(path).then((response) => (response.ok ? response.text() : Promise.reject(new Error(`${path}: ${response.status}`))));
 
 /**
@@ -85,6 +95,8 @@ export function mountWorkbench(
       start: { ...(asked && { example: asked }), ...(linked && { text: linked }) },
       ...(still && { stillBoard: still }),
       own: { get: (example) => kept.get(keyOf(example)), set: (example, text) => (text === null ? kept.forget(keyOf(example)) : kept.set(keyOf(example), text)) },
+      // Kept as the reader's own version is, so that following a link of the page and coming back loses nothing typed.
+      drafts: { get: (example) => draftOf(kept.get(`draft:${keyOf(example)}`)), set: (example, draft) => (draft === null ? kept.forget(`draft:${keyOf(example)}`) : kept.set(`draft:${keyOf(example)}`, JSON.stringify(draft))) },
       // The address says which is open, so that it is the one a reload, or a copied address, opens.
       opened: (example) => {
         if (mine.includes(example) && example.slug) window.history.replaceState(window.history.state, "", `${window.location.pathname}#${example.slug}`);
