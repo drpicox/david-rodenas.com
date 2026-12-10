@@ -33,9 +33,13 @@ other modules dimmed, the picture's bracket white. It lasts while that node
 is the one chosen and no wire is being drawn, and is not asked again by
 choosing that node again by hand: another node chosen, Escape, a wire
 drawn or another example opened lets it go. Pointing at the button lights
-the picture's own node, as pointing at the picture does. Two readers
-pressed the number itself, expecting it to answer; it does not yet, since a
-number is also read, chosen and copied, and the button says what it does.
+what pressing it would choose, and the line along the top says so as
+pressing it does, Each decade is worked out by Trend, the node lit on the
+canvas: it lit the number at first, as pointing at the number does, and
+named the number beside the trend the button had chosen, which seemed to
+disagree. Two readers pressed the number itself, expecting it to answer; it
+does not yet, since a number is also read, chosen and copied, and the button
+says what it does.
 
 Where the board takes a reader, the node that works a picture out or the
 step that holds one back, it is looked at in the middle of the view from no

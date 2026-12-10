@@ -150,6 +150,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     comesFrom: (picture: string, kind: string) => `${picture} comes from the ${kind} ${node.one} lit ${canvas.on}.`,
     /** The way to the step that holds a picture back pointed at: that step, which the picture does not come from, and the picture. */
     holdsBack: (step: string, picture: string) => `${step} holds ${picture} back: it is the ${node.one} lit ${canvas.on}.`,
+    /** The way to how a picture is worked out pointed at: the node pressing it would choose, another than the picture's own, said as what was said once it was pressed. */
+    worksOut: (picture: string, by: string) => `${picture} is worked out by ${by}, the ${node.one} lit ${canvas.on}.`,
     /**
      * Why a wire a hand drew cannot be, where the blueprint's own reason names
      * its parts: the rest it says in words that name none. A dial is named as

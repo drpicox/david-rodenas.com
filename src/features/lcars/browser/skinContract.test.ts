@@ -262,7 +262,7 @@ describe("the display's look, and the frame it restyles", () => {
     page.className = "app";
     const bench = new LcarsConsole({ kit, files: new FilesInBrowser(async () => ""), examples: [BARS], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
     benches.push(bench);
-    const canvas = new BoardView({ turn: () => {}, find: () => {}, trace: () => {}, point: () => {}, rename: () => {} });
+    const canvas = new BoardView({ turn: () => {}, find: () => {}, trace: () => {}, point: () => {}, pointHow: () => {}, rename: () => {} });
     canvas.show([], [{ node: "b", title: "Bars", painting: { html: "<svg></svg>" } }]);
     page.append(bench.element, canvas.element);
     document.body.replaceChildren(page);

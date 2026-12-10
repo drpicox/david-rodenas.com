@@ -167,6 +167,7 @@ export class Workbench implements Bench {
         find: (node) => this.find(node),
         trace: (picture) => this.trace(picture),
         point: (node, holds) => this.point(node, holds),
+        pointHow: (picture) => this.pointHow(picture),
         rename: (node, title) => this.edit(withTitle(this.work.now, node, title)),
       },
       phrases,
@@ -704,13 +705,32 @@ export class Workbench implements Bench {
    * which does not come from it, whatever kind it is, one not known too.
    */
   private point(id: string | null, holds?: string): void {
-    for (const [each, view] of this.views) view.element.classList.toggle("pointed", each === id);
+    this.lightPointed(id);
     const node = id ? this.work.now.nodes.find((each) => each.id === id) : undefined;
     if (node && holds !== undefined) return this.signs.point(this.phrases.holdsBack(this.scene.title(node.id), this.scene.title(holds)));
     const kind = node && this.setting.kit.kinds.get(node.kind);
     if (!node || !kind) return this.signs.point(null);
     const into = this.work.now.wires.filter((wire) => wire.from.node === node.id).map((wire) => this.pinSaid(wire.to.node, wire.to.pin, "input"));
     this.signs.point(kind.role === "dial" ? this.phrases.turns(node.title ?? this.phrases.bench.thisDial, into) : this.phrases.comesFrom(node.title ?? kind.title, kind.title));
+  }
+
+  /**
+   * The way to how a picture is worked out pointed at: what pressing it
+   * would choose lit, and said as pressing it says it, so that what is
+   * pointed at and what was done never seem to disagree — another node, the
+   * trend for a number, by its title; a picture's own, which draws it, as
+   * pointing at the picture says it.
+   */
+  private pointHow(picture: string): void {
+    const by = workedOutBy(this.work.now, this.setting.kit, picture);
+    if (by === picture) return this.point(picture);
+    this.lightPointed(by);
+    this.signs.point(this.phrases.worksOut(this.scene.title(picture), this.scene.title(by)));
+  }
+
+  /** The node pointed at from the board, lit on the canvas while it is; none, to light none. */
+  private lightPointed(id: string | null): void {
+    for (const [each, view] of this.views) view.element.classList.toggle("pointed", each === id);
   }
 
   /**

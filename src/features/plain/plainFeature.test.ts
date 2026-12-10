@@ -52,6 +52,7 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   turns: [["Place", ["place of Nights"]], ["Place", []]],
   comesFrom: [["Nights a year", "Bar chart"]],
   holdsBack: [["Straight-line trend", "Each decade"]],
+  worksOut: [["Each decade", "Straight-line trend"]],
   workedOut: [["Each decade", "Straight-line trend"], ["Bar chart", null]],
   "foot.unknown": [["weather"]],
   "next.nothingAfter": [["Nights"]],
@@ -134,7 +135,7 @@ function mounted(isOn: (flag: string) => boolean) {
  * chosen and every pin pointed at, the menu, the panels, a value put on the
  * board and the board pointed at, and the way to the step that holds a
  * picture back, a number offered as what comes next and
- * taken, and how it is worked out asked, a filter given another column its dial cannot follow, wires drawn
+ * taken, and how it is worked out asked and the way there pointed at, a filter given another column its dial cannot follow, wires drawn
  * where they cannot go, Undo, a node taken away, what a node with nothing to
  * work on gives, a picture with nothing to paint, a wire drawn, chosen and
  * taken away, a wire let go in empty space and what comes next taken, a
@@ -220,6 +221,8 @@ async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [stri
   listen("a number of it taken from what comes next");
   bench.querySelector<HTMLElement>('.bp-card:has(.bp-readout) .wb-how')!.click();
   listen("how the number is worked out asked");
+  pointAt(bench.querySelector('.bp-card:has(.bp-readout) .wb-how'));
+  listen("the way to how the number is worked out pointed at");
   const column = [...node("k").querySelectorAll(".wb-row.wb-in")].find((row) => row.querySelector('.wb-pin[data-pin="column"]'))!.querySelector("select")!;
   column.value = "nights";
   column.dispatchEvent(new Event("change", { bubbles: true }));
@@ -310,6 +313,7 @@ const REACHED: readonly { readonly at: string; readonly plain: string; readonly 
   { at: "the trend chosen", plain: "Among the answers: for each ten", canvas: "On the board: for each ten" },
   { at: "a number of it taken from what comes next", plain: "Number added, connected to Straight-line trend.", canvas: "Number added, wired from Trend." },
   { at: "how the number is worked out asked", plain: "Number is worked out by Straight-line trend, lit with what it stands on until another box is chosen.", canvas: "Number is worked out by Trend, lit with what it stands on until another node is chosen." },
+  { at: "the way to how the number is worked out pointed at", plain: "Number is worked out by Straight-line trend, the box lit in the drawing.", canvas: "Number is worked out by Trend, the node lit on the canvas." },
   { at: "a filter given another column", plain: "Some years still asks for what From gives, which sets other settings too: set it, or Undo.", canvas: "Some years still asks for what From gives, which turns other inputs too: turn it, or Undo." },
   { at: "dragging n.table.outputs to n.from.inputs", plain: "Not here: a box cannot feed itself.", canvas: "Not here: a node cannot feed itself." },
   { at: "dropped n.table.outputs on n.from.inputs", plain: "Not connected: a box cannot feed itself.", canvas: "Not wired: a node cannot feed itself." },

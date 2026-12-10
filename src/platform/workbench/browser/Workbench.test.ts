@@ -724,6 +724,25 @@ describe("a blueprint worked on in the page", () => {
       expect([canvas.classList.contains("tracing"), lit(element), element.querySelector(".bp-card.traced")], "another chosen").toEqual([false, [], null]);
     });
 
+    /**
+     * What the review of the button found: pointing at it lit the number it
+     * stands under, as pointing at the number does, and named the number on
+     * the line beside the trend the button had chosen.
+     */
+    it("lights, while it is pointed at, the node it would choose, and names it beside what was done: the trend for the number, a chart's own for a chart", async () => {
+      const { element } = bench(TRACED);
+      await settle();
+      const pointedAt = () => [[...element.querySelectorAll<HTMLElement>(".wb-node.pointed")].map((node) => node.dataset["node"]), element.querySelector(".wb-pointed")?.textContent];
+      asked(element, "readout").dispatchEvent(new Event("pointerover", { bubbles: true }));
+      expect(pointedAt()).toEqual([["t"], "Each decade is worked out by Trend, the node lit on the canvas."]);
+      asked(element, "readout").click();
+      expect([status(element), pointedAt()[1]], "what was done, and what is pointed at, agree").toEqual(["Each decade is worked out by Trend, lit with what it stands on until another node is chosen.", "Each decade is worked out by Trend, the node lit on the canvas."]);
+      asked(element, "bars").dispatchEvent(new Event("pointerover", { bubbles: true }));
+      expect(pointedAt()).toEqual([["bars"], "Nights a year comes from the Bars node lit on the canvas."]);
+      element.querySelector(".wb-board")!.dispatchEvent(new Event("pointerleave"));
+      expect(pointedAt()).toEqual([[], ""]);
+    });
+
     it("chooses a picture's own node where it draws what it shows, a chart from a table, and lights the table it is drawn from", async () => {
       const { element } = bench(TRACED);
       await settle();

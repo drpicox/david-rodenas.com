@@ -437,6 +437,16 @@ describe("a blueprint on the display of a starship", () => {
       expect(status()).toBe("Each decade is worked out by Trend, lit with the conduits it stands on until another module is chosen.");
     });
 
+    it("lights, while it is pointed at, the module it would choose: the trend for the number, a chart's own for a chart", async () => {
+      const { element, module } = display(TRACED);
+      await settle();
+      const pointed = () => ["t", "readout", "bars"].filter((id) => module(id)?.classList.contains("pointed"));
+      asked(element, "readout").dispatchEvent(new Event("pointerover", { bubbles: true }));
+      expect(pointed()).toEqual(["t"]);
+      asked(element, "bars").dispatchEvent(new Event("pointerover", { bubbles: true }));
+      expect(pointed()).toEqual(["bars"]);
+    });
+
     it("chooses a picture's own module where it draws what it shows, a chart from a table", async () => {
       const { element, module, status } = display(TRACED);
       await settle();

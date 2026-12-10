@@ -182,6 +182,8 @@ export class LcarsConsole implements Bench {
       find: (node) => this.choose(node),
       trace: (picture) => this.trace(picture),
       point: (node) => this.point(node),
+      // What pressing it would choose: the module that works the picture out, which pointing at the picture does not light.
+      pointHow: (picture) => this.point(workedOutBy(this.work.now, this.setting.kit, picture)),
       rename: (node, title) => this.work.edit(withTitle(this.work.now, node, title)),
     });
 

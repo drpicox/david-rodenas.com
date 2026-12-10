@@ -22,6 +22,8 @@ export interface BoardHands {
    * it `holds` back, which does not come from it; none, to light none.
    */
   point(node: string | null, holds?: string): void;
+  /** Light, on the canvas, while the way to how a picture is worked out is pointed at, what pressing it would choose: the node that works the picture out, which the board does not know. */
+  pointHow(picture: string): void;
   /** A dial given a name of its own, written on the board. */
   rename(node: string, title: string): void;
 }
@@ -59,8 +61,11 @@ export class BoardView {
       if (button?.dataset["trace"]) this.hands.trace(button.dataset["trace"]);
       else if (button?.dataset["node"]) this.hands.find(button.dataset["node"]);
     });
-    // Pointing at a dial or a picture lights the node it comes from, and at the way to the step that holds a picture back, that step: which is which, on the board and on the canvas.
+    // Pointing at a dial or a picture lights the node it comes from, at the way to the step that holds a picture back, that step, and at the way to
+    // how a picture is worked out, what it would choose: which is which, on the board and on the canvas.
     this.element.addEventListener("pointerover", (event) => {
+      const how = (event.target as Element | null)?.closest<HTMLElement>(".wb-how[data-trace]")?.dataset["trace"];
+      if (how) return this.hands.pointHow(how);
       const from = (event.target as Element | null)?.closest<HTMLElement>(".wb-dial[data-node], .bp-problem [data-node], [data-key^='card:']");
       const picture = from?.closest<HTMLElement>("[data-key^='card:']")?.dataset["key"]?.slice("card:".length);
       const node = from?.dataset["node"] ?? picture ?? null;
