@@ -14,7 +14,7 @@ import { openHelp } from "../../../platform/workbench/browser/openHelp";
 import { openKindMenu } from "../../../platform/workbench/browser/openKindMenu";
 import { openTextPanel } from "../../../platform/workbench/browser/openTextPanel";
 import { keyCommandOf } from "../../../platform/workbench/keyCommandOf";
-import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
+import { OpenBlueprint, type Put } from "../../../platform/workbench/OpenBlueprint";
 import { PanelSlot } from "../../../platform/workbench/PanelSlot";
 import { joinsOf } from "../joinsOf";
 import { questionOf } from "../questionOf";
@@ -51,9 +51,9 @@ const HELP: readonly (readonly [string, string])[] = [
   ["Drag the port a conduit arrives at", "to lift it: onto another module, or off into nothing, which takes it out."],
   ["Drag a module", "up or down its column to stand it on another row; with Alt, the arrows do it for the one chosen. Its column is the flow's to say. Tidy hands the layout back to the display."],
   ["Feed", "beside an output does the same pad by pad: the module pressed next is fed. Cut, beside an input, takes its conduit out."],
-  ["Next", "offers what could come after the module chosen: a press adds it, wired and written."],
+  ["Next", "offers what could come after the module chosen: a press puts it in after it, wired and written. A step that passes a table on, as keeping some of its rows does, goes into the flow, and whatever read the module reads it; a picture or a statistic is fed beside it."],
   ["Dial", "beside a value puts it on the board; a dial is turned there, or where it is chosen."],
-  ["Add", "adds a module of any kind; Remove, or Delete, takes the one chosen away; Undo, or Ctrl+Z, brings it back."],
+  ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives; Remove, or Delete, takes the one chosen away; Undo, or Ctrl+Z, brings it back."],
   ["Undo, or Ctrl+Z,", "takes back the last thing done, Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste; Redo, or Ctrl+Shift+Z, does it again."],
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
   ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
@@ -474,13 +474,23 @@ export class LcarsConsole implements Bench {
     this.drawSchematic();
   }
 
-  /** A next step taken: its module added, wired from the one it follows, written as offered, and chosen — so what could come after it is offered in turn. */
+  /** A next step taken, written as offered: put in after the module it follows, and chosen — so what could come after it is offered in turn. Where it stands is the schematic's to say. */
   private follow(id: string, label: string): void {
     const offer = this.work.nextFor(id).find((each) => each.label === label);
-    if (!offer) return;
-    // Where it stands is the schematic's to say.
-    this.choose(this.work.follow(id, offer, { x: 0, y: 0 }));
-    this.work.tell(`${offer.label}: added, wired from what was chosen. What could come after it is offered in turn.`);
+    const put = offer && this.work.follow(id, offer);
+    if (put) this.stepPut(put, id, label.replace(/…$/, ""));
+  }
+
+  /** A module put in after another, chosen, and said: into the chain, the modules that read it now; beside it, only that it was added. */
+  private stepPut(put: Put, after: string, what: string): void {
+    this.choose(put.added);
+    const readers = put.readers.map((id) => this.titleOf(id));
+    const read = readers.length < 2 ? readers.join("") : `${readers.slice(0, -1).join(", ")} and ${readers.at(-1)}`;
+    this.work.tell(
+      readers.length > 0
+        ? `${what}: put in after ${this.titleOf(after)}; ${read} now ${readers.length === 1 ? "reads" : "read"} it. What could come after it is offered in turn.`
+        : `${what}: added, wired from ${this.titleOf(after)}. What could come after it is offered in turn.`,
+    );
   }
 
   /** An input put on the board: a dial wired into it, holding what the input holds now. */
@@ -493,17 +503,37 @@ export class LcarsConsole implements Bench {
     this.work.tell("Taken out, with its conduits. Undo brings it back.");
   }
 
-  /** The menu of kinds, those on trial among them only while their flag is on — and, for a conduit let go where nothing stands, only those it could feed. The one chosen is added, fed by the conduit if there is one, and chosen: where it stands is the schematic's to say. */
+  /**
+   * The menu of kinds, those on trial among them only while their flag is
+   * on — and, for a conduit let go where nothing stands, only those it could
+   * feed. The one chosen is added, fed by the conduit if there is one, or put
+   * in after the module chosen, where it takes something that module gives,
+   * as Next puts what it offers; and chosen: where it stands is the
+   * schematic's to say.
+   */
   private offer(fed?: { readonly node: string; readonly pin: string; readonly type: string }): void {
     const { kit } = this.setting;
     const box = this.body.getBoundingClientRect();
-    this.say(fed ? "Choose what it feeds, typing to narrow it; Escape lets the conduit go." : "Choose what to add, typing to narrow it; Escape closes the menu. What it needs is run to it once it is there.");
+    const after = fed ? null : this.chosen;
+    this.say(
+      fed
+        ? "Choose what it feeds, typing to narrow it; Escape lets the conduit go."
+        : after !== null
+          ? `Choose what comes after ${this.titleOf(after)}, typing to narrow it; Escape closes the menu. It goes in after it, as Next puts what it offers.`
+          : "Choose what to add, typing to narrow it; Escape closes the menu. What it needs is run to it once it is there.",
+    );
     this.closeMenu = openKindMenu(
       this.body,
       { kinds: new Map([...kit.kinds].filter(([, kind]) => this.work.offers(kind))), types: kit.types },
       { left: 8, top: 8, ...(box.height > 0 && { height: Math.max(200, Math.min(420, box.height - 16)) }), side: box.width >= MENU_SIDE + 16 },
       fed && { type: fed.type, side: "output" },
-      ({ kind, pin }) => this.choose(this.work.add(kind.name, { x: 0, y: 0 }, fed && pin !== undefined ? { pin, from: { node: fed.node, pin: fed.pin } } : undefined)),
+      ({ kind, pin }) => {
+        if (after !== null) {
+          const put = this.work.putAfter(after, kind.name);
+          if (put) return this.stepPut(put, after, kind.title);
+        }
+        this.choose(this.work.add(kind.name, { x: 0, y: 0 }, fed && pin !== undefined ? { pin, from: { node: fed.node, pin: fed.pin } } : undefined));
+      },
       () => {
         this.closeMenu = null;
         this.say();

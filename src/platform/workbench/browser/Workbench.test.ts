@@ -669,6 +669,66 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector('.wb-node[data-node="keep"] .wb-foot')?.textContent).toBe("5 of 5 rows");
   });
 
+  /**
+   * The fourth task of the study of the blueprints: a filter added after a
+   * table stood on its own, keeping rows where no one looked, until it was
+   * wired in by hand, and what came after it wired again, with pins 2.8 px
+   * wide on a phone.
+   */
+  describe("a step put in after the node chosen", () => {
+    const READ_TWICE = "n = nights @ 0 0\nbars table: n @ 316 0\ntrend table: n y: nights @ 316 220";
+    const leftOf = (element: HTMLElement, id: string) => element.querySelector<HTMLElement>(`.wb-node[data-node="${id}"]`)?.style.left;
+    /** Each node of the blueprint kept as text, by what feeds its table. */
+    const readFrom = (text: string | null | undefined) => [...(text ?? "").matchAll(/^(\w+)\b.*?\btable: (\w+)/gm)].map(([, id, from]) => `${id} ← ${from}`);
+
+    it("goes into the chain from the row of what comes next, where it passes on what it follows: what read it reads the step, which stands between them, the line says so, and one Undo takes it all back", async () => {
+      const { element, kept } = bench(READ_TWICE);
+      await settle();
+      chooseNode(element, "n");
+      offerTaken(element, "Keep some years");
+      expect(readFrom(kept.at(-1))).toEqual(["bars ← keep", "trend ← keep", "keep ← n"]);
+      expect(status(element)).toBe("Keep some years put after Nights: Bars and Trend now read it.");
+      expect([leftOf(element, "keep"), leftOf(element, "bars"), leftOf(element, "trend")], "a column made for it, between what it follows and what reads it").toEqual([`${NODE.width + 80}px`, `${2 * (NODE.width + 80)}px`, `${2 * (NODE.width + 80)}px`]);
+      expect([...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"))).toEqual(["keep"]);
+      element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Undo"]')?.click();
+      expect([kept.at(-1), element.querySelector('.wb-node[data-node="keep"]'), leftOf(element, "bars")]).toEqual([null, null, `${NODE.width + 80}px`]);
+    });
+
+    it("is set beside what it follows where it only looks at it, as a picture does: wired from it, and said so", async () => {
+      const { element, kept } = bench(READ_TWICE);
+      await settle();
+      chooseNode(element, "n");
+      offerTaken(element, "Bars of nights");
+      expect(readFrom(kept.at(-1))).toEqual(["bars ← n", "trend ← n", "bars ← n"]);
+      expect(status(element)).toBe("Bars added, wired from Nights.");
+    });
+
+    it("goes in after the one node chosen from the menu ＋ Node opens, which says so while it is open", async () => {
+      const { element, kept } = bench(READ_TWICE);
+      await settle();
+      chooseNode(element, "n");
+      (element.querySelector(".wb-add") as HTMLButtonElement).click();
+      expect(status(element)).toBe("Choose what comes after Nights, typing to narrow it; Escape closes the menu.");
+      const search = element.querySelector(".wb-menu input") as HTMLInputElement;
+      search.value = "filter";
+      search.dispatchEvent(new Event("input"));
+      key(search, "Enter");
+      expect(readFrom(kept.at(-1))).toEqual(["bars ← keep", "trend ← keep", "keep ← n"]);
+      expect(status(element)).toBe("Keep rows put after Nights: Bars and Trend now read it.");
+      expect(leftOf(element, "keep")).toBe(`${NODE.width + 80}px`);
+    });
+
+    it("stands on its own where it takes nothing the node chosen gives, as ＋ Node adds it with nothing chosen", async () => {
+      const { element, kept } = bench(READ_TWICE);
+      await settle();
+      chooseNode(element, "bars");
+      (element.querySelector(".wb-add") as HTMLButtonElement).click();
+      expect(status(element)).toBe("Choose what comes after Bars, typing to narrow it; Escape closes the menu.");
+      (element.querySelector('.wb-menu [data-kind="keep"]') as HTMLElement).click();
+      expect([readFrom(kept.at(-1)), status(element)]).toEqual([["bars ← n", "trend ← n"], "Keep rows added."]);
+    });
+  });
+
   it("finds a kind in the menu ＋ Node opens by the word a reader looks for it by: filter, for Keep rows", () => {
     const { element } = bench("n = nights @ 0 0");
     (element.querySelector(".wb-add") as HTMLButtonElement).click();

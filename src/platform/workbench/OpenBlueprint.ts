@@ -6,14 +6,15 @@ import type { Example } from "../blueprint/examplesOf";
 import { freshId } from "../blueprint/freshId";
 import type { Literal, NodeKind } from "../blueprint/NodeKind";
 import { parseBlueprint } from "../blueprint/parseBlueprint";
+import { passesOn } from "../blueprint/passesOn";
 import { printBlueprint } from "../blueprint/printBlueprint";
 import { type Resolved, resolvedEditor } from "../blueprint/resolvedEditor";
 import { sameBlueprint } from "../blueprint/sameBlueprint";
 import { type Suggestion, suggestionsFor } from "../blueprint/suggestionsFor";
 import { tidyBlueprint } from "../blueprint/tidyBlueprint";
 import { withDial } from "../blueprint/withDial";
-import { withNext } from "../blueprint/withNext";
 import { withNode } from "../blueprint/withNode";
+import { withStepAfter } from "../blueprint/withStepAfter";
 import { withValue } from "../blueprint/withValue";
 import { withWire } from "../blueprint/withWire";
 import type { BenchSetting } from "../plugin/Bench";
@@ -40,6 +41,24 @@ interface Visit {
   readonly original: Blueprint;
   readonly history: EditHistory<Blueprint>;
 }
+
+/** A step put in after a node: what it is called, and the nodes that read it now — none, where it was set beside what it follows. */
+export interface Put {
+  readonly added: string;
+  readonly readers: readonly string[];
+}
+
+/**
+ * Where a bench stands a step put in: handed the blueprint with the step in
+ * it, standing nowhere yet, the outputs wired into it, the first first, the
+ * input that one goes into, and the nodes that read it now, it gives the
+ * blueprint back with the step where it stands, and whatever it moved to
+ * make room for it, in the same step for Undo. A bench that lays its nodes
+ * out itself leaves it as it is.
+ */
+export type StepPlaced = (blueprint: Blueprint, step: { readonly id: string; readonly feeds: readonly PinRef[]; readonly into: string; readonly readers: readonly string[] }) => Blueprint;
+
+const UNPLACED: StepPlaced = (blueprint) => blueprint;
 
 /** What a bench keeps of the blueprint open, and beside it. */
 export interface Keeping {
@@ -303,11 +322,32 @@ export class OpenBlueprint {
     return node.id;
   }
 
-  /** A next step taken, its node standing where the bench says: what it is called, to be chosen in turn. */
-  follow(id: string, offer: Suggestion, at: { readonly x: number; readonly y: number }): string {
-    const { blueprint, added } = withNext(this.history.now, id, offer, at);
-    this.edit(blueprint);
-    return added;
+  /**
+   * A next step taken after a node, written as offered: into the chain where
+   * it passes on what it follows, beside it otherwise (`put`), standing where
+   * the bench puts it. What it is called, to be chosen in turn, and what
+   * reads it now; nothing, for an offer that no longer fits the node.
+   */
+  follow(id: string, offer: Suggestion, placed: StepPlaced = UNPLACED): Put | null {
+    const node: PlacedNode = { id: freshId(this.history.now, offer.kind), kind: offer.kind, x: 0, y: 0, values: offer.values };
+    return this.put(node, { node: id, pin: offer.from }, offer.into, placed, offer.also);
+  }
+
+  /**
+   * A node of a kind put after another, as ＋ Node does with one node chosen:
+   * wired from the first of its outputs the kind takes, into the chain where
+   * it passes on what it is given, beside it otherwise, and standing where
+   * the bench puts it. Nothing, where the kind takes nothing the node gives,
+   * and nothing is done: the bench adds it on its own.
+   */
+  putAfter(id: string, kind: string, placed: StepPlaced = UNPLACED): Put | null {
+    const now = this.history.now;
+    const node: PlacedNode = { id: freshId(now, kind), kind, x: 0, y: 0, values: {} };
+    for (const output of this.setting.kit.kinds.get(now.nodes.find((each) => each.id === id)?.kind ?? "")?.outputs ?? []) {
+      const put = this.put(node, { node: id, pin: output.name }, undefined, placed);
+      if (put) return put;
+    }
+    return null;
   }
 
   /** An input put on the board: a dial wired into it, standing where the bench says, holding what the input holds now. What the dial is called; nothing, for an input that is not there. */
@@ -353,6 +393,43 @@ export class OpenBlueprint {
   /** Whether a kind is offered to be added: every kind, but one on trial while its flag is off. */
   offers(kind: NodeKind | undefined): boolean {
     return kind !== undefined && (kind.flag === undefined || this.setting.isOn?.(kind.flag) === true);
+  }
+
+  /**
+   * A step put in after an output, as one edit, which one Undo takes back
+   * whole. Into the chain (`withStepAfter`) — whatever read the output reads
+   * the step — where it passes on what it is given: run on it, it gives a
+   * table with every column of it, some of the rows kept, in another order,
+   * or with more columns beside them, as a filter, a sort or a join does, so
+   * that every picture and figure after it can still read it. Beside the
+   * output otherwise, wired from it alone: a picture, a statistic, a table
+   * made of the rows, a row a year of a row a month, which would leave a
+   * picture after it asking for a column there is no longer, or a step that
+   * cannot run yet, which would hold back every answer after it. Nothing put,
+   * where none of its inputs takes what the output gives.
+   */
+  private put(node: PlacedNode, after: PinRef, into: string | undefined, placed: StepPlaced, also?: Suggestion["also"]): Put | null {
+    const now = this.history.now;
+    const spliced = withStepAfter(now, this.setting.kit, after, node, into);
+    const input = spliced?.blueprint.wires.find((wire) => wire.to.node === node.id)?.to.pin;
+    if (!spliced || input === undefined) return null;
+    const joined = (blueprint: Blueprint) => (also ? withWire(blueprint, { from: also.from, to: { node: node.id, pin: also.into } }) : blueprint);
+    const chained = spliced.readers.length > 0 && this.passedOn(joined(spliced.blueprint), node.id, after);
+    const readers = chained ? spliced.readers : [];
+    const blueprint = joined(chained ? spliced.blueprint : withWire(withNode(now, node), { from: after, to: { node: node.id, pin: input } }));
+    this.edit(placed(blueprint, { id: node.id, feeds: [after, ...(also ? [also.from] : [])], into: input, readers }));
+    return { added: node.id, readers };
+  }
+
+  /** Whether a step put in after an output, run here on what the output gives, in a run that is then let go, passes it on. */
+  private passedOn(blueprint: Blueprint, step: string, after: PinRef): boolean {
+    const { kit, files } = this.setting;
+    const ran = evaluateBlueprint(blueprint, kit, { read: files.read }, this.evaluation);
+    const [given, gives] = [ran.get(after.node), ran.get(step)];
+    const out = blueprint.wires.find((wire) => wire.from.node === step)?.from.pin;
+    const type = kit.kinds.get(blueprint.nodes.find((each) => each.id === after.node)?.kind ?? "")?.outputs.find((pin) => pin.name === after.pin)?.type;
+    if (given?.state !== "done" || gives?.state !== "done" || out === undefined || type === undefined) return false;
+    return passesOn(type, given.outputs[after.pin], gives.outputs[out]);
   }
 
   /**

@@ -376,7 +376,18 @@ After a table, what comes first is keeping some of its rows — the years
 measured whole, and some of each key that holds more than one value, the
 season speaking for the months, every row at first, so that nothing changes
 until a value is chosen — since that is what a reader looks for first; and
-it takes none of the eight places of what else is offered. A kind is found
+it takes none of the eight places of what else is offered. What is taken
+there, or from the menu with one node chosen, is put in after that node
+(`OpenBlueprint.follow`, `putAfter`), at either bench, as one step: into the
+chain (`withStepAfter`), whatever read the node reading it, where run once on
+what the node gives it passes that on, a table with every column of it
+(`passesOn`) — a filter, a sort, a join; beside the node otherwise, a
+picture, a statistic, a table grouped into other rows, a step that cannot
+run yet, so that nothing that worked stops. Taken out again (`withoutStep`),
+what read it reads what fed it. The canvas makes room for it as it puts it
+in (`placedAfter`): whatever stands to the right of the node moves a column
+further on, as far as the step needs and no further, and the step stands in
+the column made; the display lays its modules out itself. A kind is found
 in the menu, at either bench, through one search (`kindsFor`), by its title,
 its name, and the words its own file may say a reader would look for it by
 (`NodeKind.words`: filter, for Keep rows; chart, for Bars), those a word

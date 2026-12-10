@@ -86,7 +86,7 @@ describe("a filter of the page of blueprints, worked on with the site's own data
     const open = opened("One season, year by year");
     await settle();
     expect([open.nextFor("whole")[0]?.label, open.nextFor("years")[0]?.label]).toEqual(["Keep some years…", "Keep some years…"]);
-    const added = open.follow("years", open.nextFor("years")[0]!, { x: 0, y: 0 });
+    const added = open.follow("years", open.nextFor("years")[0]!)?.added ?? "";
     await settle();
     const years = open.evaluation.get("years");
     const count = years?.state === "done" ? (years.outputs["table"] as { rows: unknown[] }).rows.length : 0;
@@ -119,5 +119,43 @@ describe("a filter of the page of blueprints, worked on with the site's own data
     await settle();
     const some = keptOf(footOf(open, "some"));
     expect([some.of > 0 && some.kept === some.of && some.asks, everyNodeAnswers(open)]).toEqual([true, true]);
+  });
+});
+
+/** The years a node of the blueprint open was handed, in the table it reads, and a number it gave. */
+const yearsReadBy = (open: OpenBlueprint, id: string) => {
+  const result = open.evaluation.get(id);
+  return result?.state === "done" ? (result.inputs["table"] as { rows: readonly { year: number }[] }).rows.map((row) => row.year) : [];
+};
+const givenBy = (open: OpenBlueprint, id: string, pin: string) => {
+  const result = open.evaluation.get(id);
+  return result?.state === "done" ? result.outputs[pin] : undefined;
+};
+
+/**
+ * Jordi's way through the fourth task of the study of the blueprints: in One
+ * season, a filter of the years from 2015 on, after A year a row. Added, it
+ * stood on its own, keeping rows where no one looked; wired by hand into one
+ * of the two that read the table, the figure moved and the chart, which still
+ * began in 2007, did not. Said of whatever years the site holds, from 2007 to
+ * the last.
+ */
+describe("a filter put in after a table of the page of blueprints, worked on with the site's own data", () => {
+  it("is read by the chart and the trend that read the table, which then agree on the years it keeps, the figure moving with them; in one step, which one Undo takes back whole", async () => {
+    const open = opened("One season, year by year");
+    await settle();
+    const before = { blueprint: open.now, years: yearsReadBy(open, "lines"), decade: givenBy(open, "trend", "per-ten") };
+    expect([before.years[0], yearsReadBy(open, "trend")]).toEqual([2007, before.years]);
+    const offer = open.nextFor("years")[0]!;
+    expect(open.follow("years", { ...offer, values: { ...offer.values, value: "2015" } })).toEqual({ added: "keep", readers: ["lines", "trend"] });
+    await settle();
+    const years = yearsReadBy(open, "lines");
+    expect([years[0], years.at(-1), yearsReadBy(open, "trend")]).toEqual([2015, before.years.at(-1), years]);
+    expect([givenBy(open, "trend", "per-ten") !== before.decade, open.evaluation.get("readout")?.state]).toEqual([true, "done"]);
+    expect(open.evaluation.get("readout")?.state === "done" && (open.evaluation.get("readout") as { inputs: Record<string, unknown> }).inputs["value"]).toBe(givenBy(open, "trend", "per-ten"));
+    open.undo();
+    expect([open.now, open.canUndo]).toEqual([before.blueprint, false]);
+    await settle();
+    expect([yearsReadBy(open, "lines"), givenBy(open, "trend", "per-ten")]).toEqual([before.years, before.decade]);
   });
 });

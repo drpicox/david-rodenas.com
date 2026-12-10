@@ -7,6 +7,48 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A step put in after a node goes into the chain (10 December 2026)
+In the study of the blueprints, a step added never joined the chain, in all
+seven sessions: ＋ Node, Next and the display's ADD each set down a box on its
+own. A filter of the years worked where no one looked, and the answers stayed
+as they were until the reader wired it in, and what came after it again, by
+hand, with pins 2.8 px wide on a phone; wired into one of the two that read
+the table, the figure moved and the chart did not. The fourth task, to
+change the method of One season and see the answer change, took from 15 to
+21 actions where it was done, and three sessions ended without it. David
+asked for the blueprints to be trivial for anyone. Now what is taken from
+the row of what comes next, or
+from the menu with one node chosen (＋ Node, the space bar, ADD at the
+display), is put in after that node, as one step that one Undo takes back
+whole: the filter, and every wire it took over.
+
+Into the chain, or beside: the kinds say what they take and give, so a step
+that takes a table and gives a table could go in by type alone, but a group
+of the months by year, put in before a picture of the months, would leave it
+asking for a column there is no longer. So the step is run once on what the
+node gives, in a run that is then let go, and goes in only where it passes
+that on: a table with every column of it, some of the rows kept, in another
+order, or with columns beside them — a filter, a sort, a formula, a join.
+Otherwise, and for a picture or a statistic, it is set beside the node, as
+every step was before. A step that cannot run yet, a formula with nothing
+written in it, stays beside too: put in the chain, it would hold back every
+answer after it until it was written.
+
+Where it stands: on the canvas, whatever stands to the right of the node
+moves a column further on, as far as the step needs and no further, and the
+step stands in the column made, so the data still flows from left to right
+and no wire runs backwards. One that stands far enough already does not
+move, nor does anything to the left. The display lays its modules out
+itself. The line along the top says who reads it now: Keep some years put
+after A year a row: The season's mean night and Trend now read it.
+
+Taken out again, what read it should read what fed it (`withoutStep`); it
+is written and tested, and wiring it to Delete is the next step of the
+going-over, which mends the chain where it is cut.
+
+The page's own examples are unchanged: every step in them is already wired
+where it reads.
+
 ### A picture keeps its last answer, and says what holds it back (10 December 2026)
 In the study of the blueprints, Anna set the filter of One season so that
 Trend had a single year to go through: the number of Each decade went from

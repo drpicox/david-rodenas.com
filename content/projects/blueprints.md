@@ -26,9 +26,12 @@ picture.
   read off what it gives: first, keeping some of its rows — only the years
   measured whole, or some of its years, seasons or stations, which keeps
   every one until you choose; then a picture of it, the season taken out, a
-  join with another source standing apart. A click adds it to its right,
-  where nothing else stands, wired and written, and offers what could come
-  after that.
+  join with another source standing apart. A click puts it in after the
+  node, wired and written, and offers what could come after that. A step
+  that passes the table on, as keeping some of its rows does, goes into the
+  chain: whatever read the node reads it now, a column further on, so the
+  picture and the figure after it change together, and one Undo takes it
+  all back. A picture or a figure of it stands beside the node instead.
 - **Press an output's name** to look at what it gives: a table's first rows,
   and what its columns are. A wire says what it carries when pointed at.
 - **Drag from a pin** to wire it. Let go on another pin to join them, or in
@@ -37,7 +40,9 @@ picture.
   of what it feeds, and on no other node.
 - **Double-click** the canvas, or press the space bar, to add any node; with
   fingers, tap **＋ Node**. Type what it is called, or what it does in your
-  own words: filter finds Keep rows, chart the pictures, average Group.
+  own words: filter finds Keep rows, chart the pictures, average Group. With
+  a node chosen, the space bar and ＋ Node put what you choose in after it,
+  as what comes next is, where it takes what that node gives.
 - **Drag a node by its title** to move it, and the canvas to move about;
   **Ctrl and the wheel** zoom. Shift and a drag choose several; Delete takes
   them away, and Ctrl+Z brings them back.

@@ -29,6 +29,8 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   draft: [[true], [false]],
   notApplied: [[3]],
   added: [["Bar chart", ["Nights"]], ["Setting", [], "place of Nights"], ["Nights", []]],
+  putAfter: [["Keep some years", "A year a row", ["Line chart"]], ["Keep some years", "A year a row", ["Line chart", "Straight-line trend"]]],
+  choosingAfter: [["Nights"]],
   dialled: [["place"]],
   wired: [["table of Nights", "table of Bar chart"]],
   notWired: [["a table cannot go into place, which takes some words"]],
@@ -131,8 +133,9 @@ function mounted(isOn: (flag: string) => boolean) {
  * taken, a filter given another column its dial cannot follow, wires drawn
  * where they cannot go, Undo, a node taken away, what a node with nothing to
  * work on gives, a picture with nothing to paint, a wire drawn, chosen and
- * taken away, a wire let go in empty space and what comes next taken,
- * another example, which paints nothing, and the whole window.
+ * taken away, a wire let go in empty space and what comes next taken, a
+ * filter put in after the node chosen from the menu, another example, which
+ * paints nothing, and the whole window.
  */
 async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [string, string])[]> {
   const { bench, heard, listen } = mounted(isOn);
@@ -181,6 +184,8 @@ async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [stri
   }
   node("n").querySelector<HTMLElement>(".wb-peek")!.click();
   listen("its table looked at");
+  key("Escape");
+  // Nights let go of, so that the menu adds a node of any kind standing on its own, as it does with nothing chosen.
   key("Escape");
   click("Add a");
   for (const _ of bench.querySelectorAll(".wb-menu [role=option]")) {
@@ -243,6 +248,15 @@ async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [stri
   inMenu("Enter");
   await settle();
   listen("what comes next taken");
+  choose("n");
+  click("Add a");
+  listen("the menu, a node chosen");
+  const filter = bench.querySelector<HTMLInputElement>(".wb-menu input")!;
+  filter.value = "filter";
+  filter.dispatchEvent(new Event("input"));
+  inMenu("Enter");
+  await settle();
+  listen("a filter put in after the node chosen");
   click("Open another");
   [...bench.querySelectorAll<HTMLElement>(".wb-examples button")].find((button) => button.querySelector("strong")?.textContent === "Alone")!.click();
   await settle();
@@ -296,6 +310,7 @@ const REACHED: readonly { readonly at: string; readonly plain: string; readonly 
   { at: "dragging n.table.outputs to empty space", plain: "Let go on a dot to connect it, or in empty space to choose what comes next.", canvas: "Let go on a pin to wire it, or in empty space to choose what comes next." },
   { at: "dropped n.table.outputs on empty space", plain: "Choose what comes next, typing to narrow it; Escape lets the connection go.", canvas: "Choose what comes next, typing to narrow it; Escape lets the wire go." },
   { at: "what comes next taken", plain: "Keep some rows added, connected to Nights.", canvas: "Keep rows added, wired from Nights." },
+  { at: "a filter put in after the node chosen", plain: "Keep some rows put after Nights: Keep some rows now reads it.", canvas: "Keep rows put after Nights: Keep rows now reads it." },
   { at: "another opened, which paints nothing", plain: "The pictures a blueprint paints come here. Add a box from the shelf called Paint — Bar chart, Line chart, Scatter chart — and connect a table to it.", canvas: "The pictures a blueprint paints come here. Add a node from the shelf called Paint — Bars, Lines, Scatter — and wire a table into it." },
   { at: "opened under fingers", plain: "An empty blueprint. Tap ＋ Box to add a box.", canvas: "An empty blueprint. Tap ＋ Node to add a node." },
   { at: "worked on with fingers, on the whole window", plain: "Drag a dot to connect it, or into empty space for what comes next. Tap ＋ Box to add a box.", canvas: "Drag a pin to wire it, or into empty space for what comes next. Tap ＋ Node to add a node." },

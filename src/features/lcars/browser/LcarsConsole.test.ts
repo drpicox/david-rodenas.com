@@ -173,6 +173,35 @@ describe("a blueprint on the display of a starship", () => {
     expect(offered().map((pad) => pad.textContent)).toContain("On the board: for each ten");
   });
 
+  /** The fourth task of the study of the blueprints, at the display as at the canvas: a filter added after a table it read stood apart, and the answers stayed as they were. */
+  it("puts what Next offers into the flow where it passes on what it follows: what read the module reads it, said, and one Undo takes it all back", async () => {
+    const { element, module, kept, status, key } = display("n = nights\nbars table: n\ntrend table: n y: nights");
+    await settle();
+    module("n")?.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".lc-next button")].find((pad) => pad.textContent === "Keep some years…")?.click();
+    expect(kept.at(-1)).toBe("n = nights\nbars table: keep\ntrend table: keep y: nights\nkeep = keep table: n column: year is: at-least value: 2000");
+    expect(module("keep")?.getAttribute("aria-pressed")).toBe("true");
+    expect(status()).toBe("Keep some years: put in after Nights; Bars and Trend now read it. What could come after it is offered in turn.");
+    key("undo").click();
+    expect(kept.at(-1)).toBeNull();
+  });
+
+  it("puts what ADD adds in after the module chosen, where it takes what that one gives, and says so while its menu is open", async () => {
+    const { element, module, kept, status, key, modules } = display("n = nights\nbars table: n");
+    await settle();
+    module("n")?.click();
+    key("add").click();
+    expect(status()).toBe("Choose what comes after Nights, typing to narrow it; Escape closes the menu. It goes in after it, as Next puts what it offers.");
+    element.querySelector<HTMLElement>('.wb-menu [data-kind="keep"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(kept.at(-1)).toBe("n = nights\nbars table: keep\nkeep = keep table: n");
+    expect(status()).toBe("Keep rows: put in after Nights; Bars now reads it. What could come after it is offered in turn.");
+    module("bars")?.click();
+    key("add").click();
+    element.querySelector<HTMLElement>('.wb-menu [data-kind="keep"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(modules(), "a module that takes nothing Bars gives, standing on its own").toEqual(["n", "bars", "keep", "keep-2"]);
+    expect(kept.at(-1)).toBe("n = nights\nbars table: keep\nkeep = keep table: n\nkeep");
+  });
+
   it("takes the module chosen away, with Remove or with Delete, and brings it back with Undo", async () => {
     const { element, module, modules, key } = display(NIGHTS);
     await settle();

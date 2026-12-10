@@ -24,10 +24,13 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
   const add = `＋ ${first(node.one)}`;
   /** What the hands do, said where the hands are, first what helps most. */
   const help: readonly (readonly [string, string])[] = [
-    [`Choose ${node.a}`, `and what could come next is offered under ${canvas.the}, some of its rows kept first: a click adds it to its right, where nothing else stands, ${wire.done} and written.`],
+    [
+      `Choose ${node.a}`,
+      `and what could come next is offered under ${canvas.the}, some of its rows kept first: a click puts it in after it. A step that passes a table on, as keeping some of its rows does, goes into the chain, and whatever read the ${node.one} reads it, a column further on; a picture or a statistic stands beside it. Either way it is ${wire.done} and written.`,
+    ],
     [`Press ${output.a}'s name`, "to look at what it gives: a table's first rows, and what its columns are."],
     [`Drag from ${pin.a}`, `to ${wire.verb} it: let go on another ${pin.one}, or in empty space to choose what comes next.`],
-    ["Double-click, or the space bar,", `to add any ${node.one}: type what it is called, or what it does in your own words — filter, chart, average.`],
+    ["Double-click, or the space bar,", `to add any ${node.one}, which the space bar and ${add} put in after the one chosen, as what comes next is: type what it is called, or what it does in your own words — filter, chart, average.`],
     [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; Ctrl and the wheel zoom; F fits it all; on the whole window, as much of it as can be read, from where its data comes in, or around what is chosen.`],
     ["Shift and drag", "chooses several; Delete takes them away, Ctrl+D copies them, Ctrl+Z undoes."],
     ["Undo, or Ctrl+Z,", "takes back the last thing done, Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste; Redo, or Ctrl+Shift+Z, does it again."],
@@ -75,6 +78,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     /** A node added: what it is, and the nodes it is wired from — or the input it is wired into, for one that feeds it. */
     added: (what: string, from: readonly string[], into?: string) =>
       from.length > 0 ? `${what} added, ${wire.done} ${wire.from} ${and(from)}.` : into ? `${what} added, ${wire.done} ${wire.into} ${into}.` : `${what} added.`,
+    /** A step put into the chain after a node: what it is, what it was put after, and whatever read that, which reads it now. */
+    putAfter: (what: string, after: string, readers: readonly string[]) => `${what} put after ${after}: ${and(readers)} now ${readers.length === 1 ? "reads" : "read"} it.`,
     dialled: (name: string) => `${name} is ${board.on} now, as ${dial.a} — and ${canvas.on}, beside the ${node.one} it ${dial.does}.`,
     wired: (from: string, into: string) => `${first(wire.done)}: ${from} ${wire.into} ${into}.`,
     notWired: (why: string) => `Not ${wire.done}: ${why}.`,
@@ -102,6 +107,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     // ---- what a hand is in the middle of, said while it is
 
     choosing: `Choose ${node.a}, typing to narrow it; Escape closes the menu.`,
+    /** The menu ＋ Node opens with one node chosen, which puts what it adds in after it. */
+    choosingAfter: (title: string) => `Choose what comes after ${title}, typing to narrow it; Escape closes the menu.`,
     choosingNext: `Choose what comes next, typing to narrow it; Escape lets the ${wire.one} go.`,
     wireChosen: `${first(wire.a)} chosen: Delete takes it away; or drag its end off the ${input.one} it goes into.`,
 

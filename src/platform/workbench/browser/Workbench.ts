@@ -27,9 +27,10 @@ import { Camera, type Fitting } from "../Camera";
 import { footSaid } from "../footSaid";
 import { type KeyCommand, keyCommandOf, type KeyedOn } from "../keyCommandOf";
 import type { Dragged, Offer } from "../kindsFor";
-import { OpenBlueprint } from "../OpenBlueprint";
+import { OpenBlueprint, type Put, type StepPlaced } from "../OpenBlueprint";
 import { PanelSlot } from "../PanelSlot";
 import { pinAt, type PinFound } from "../pinAt";
+import { placedAfter } from "../placedAfter";
 import { refusedSaid } from "../refusedSaid";
 import { type Scene, sceneOf } from "../sceneOf";
 import { type Placing, spotFor } from "../spotFor";
@@ -492,15 +493,28 @@ export class Workbench implements Bench {
     this.next.show(chosen ? { id: chosen, title: this.scene.title(chosen) } : null, offered);
   }
 
-  /** A next step taken: its node added a column to the right of the one it follows, where nothing stands, wired from it, written as offered, and chosen — so what could come after it is offered in turn. */
+  /** A next step taken, written as offered: put in after the node it follows, a column to its right, and chosen — so what could come after it is offered in turn. */
   private follow(id: string, label: string): void {
     const offer = this.work.nextFor(id).find((each) => this.offerSaid(id, each) === label);
-    if (!offer) return;
-    const feeds = [{ node: id, pin: offer.from }, ...(offer.also ? [offer.also.from] : [])];
-    const added = this.work.follow(id, offer, spotFor(this.scene, { after: feeds, into: offer.into }, nodeShapeOf(this.setting.kit.kinds.get(offer.kind))));
-    this.choose([added]);
-    this.reveal([added]);
-    this.work.tell(this.phrases.added(this.scene.title(added), feeds.map((feed) => this.scene.title(feed.node))));
+    const put = offer && this.work.follow(id, offer, this.stood);
+    // Said by what it was offered as, which says more than its kind's title: Keep some years, where Keep rows was added.
+    if (put) this.stepPut(put, id, label.replace(/…$/, ""), offer.also ? [offer.also.from.node] : []);
+  }
+
+  /** Where a step put in stands on the canvas: a column to the right of what it follows, room made for it there where it goes into the chain. */
+  private readonly stood: StepPlaced = (blueprint, step) => placedAfter(blueprint, this.setting.kit, step);
+
+  /**
+   * A step put in after a node, chosen and brought into view, with whatever
+   * reads it now, and said: put into the chain, the nodes that read it now,
+   * which may have moved a column on to make room for it, out of sight; set
+   * beside, what it is wired from.
+   */
+  private stepPut(put: Put, after: string, what: string, alsoFrom: readonly string[]): void {
+    this.choose([put.added]);
+    this.reveal([put.added, ...put.readers]);
+    const title = (id: string) => this.scene.title(id);
+    this.work.tell(put.readers.length > 0 ? this.phrases.putAfter(what, title(after), put.readers.map(title)) : this.phrases.added(title(put.added), [after, ...alsoFrom].map(title)));
   }
 
   /** What an offer under the canvas is called: as it is made, but a number put on the board of its own in the words of the bench. */
@@ -695,7 +709,9 @@ export class Workbench implements Bench {
     // Beside the list, what a kind does has room to be said whole; on a narrow canvas, it is said under it.
     const side = box.width >= MENU.side + 16;
     let taken = false;
-    this.menuSaid = dragged ? this.phrases.choosingNext : this.phrases.choosing;
+    // Asked for by ＋ Node, or the space bar, with one node chosen: what is taken is put in after it, as what comes next is.
+    const [after] = at === null && !dragged && this.selection.size === 1 ? [...this.selection] : [];
+    this.menuSaid = dragged ? this.phrases.choosingNext : after ? this.phrases.choosingAfter(this.scene.title(after)) : this.phrases.choosing;
     this.showSigns();
     this.closeMenu = openKindMenu(
       this.canvas,
@@ -704,7 +720,7 @@ export class Workbench implements Bench {
       dragged,
       (offer) => {
         taken = true;
-        this.add(offer, world, end);
+        this.add(offer, world, end, after);
         // The node added stands on the canvas, chosen: the keyboard goes there, to work on it. Put away, the menu gave it back where it was.
         this.canvas.focus({ preventScroll: true });
       },
@@ -739,8 +755,19 @@ export class Workbench implements Bench {
     return this.seen.get(kind) ?? [];
   }
 
-  /** A kind taken from the menu: its node standing where nothing else does — beside what feeds it, or what it feeds, the end of the wire dragged there where it was let go; or where the menu was asked for — wired to that wire, if one was dragged, and chosen. */
-  private add(offer: Offer, at: { x: number; y: number }, end?: PinFound): void {
+  /**
+   * A kind taken from the menu: put in after the node it was asked for
+   * after, where it takes something that node gives, as a next step is; or
+   * its node standing where nothing else does — beside what feeds it, or what
+   * it feeds, the end of the wire dragged there where it was let go; or where
+   * the menu was asked for — wired to that wire, if one was dragged, and
+   * chosen.
+   */
+  private add(offer: Offer, at: { x: number; y: number }, end?: PinFound, after?: string): void {
+    if (after !== undefined) {
+      const put = this.work.putAfter(after, offer.kind.name, this.stood);
+      if (put) return this.stepPut(put, after, offer.kind.title, []);
+    }
     const now = this.work.now;
     const id = freshId(now, offer.kind.name);
     const placing: Placing = end && offer.pin ? (end.side === "output" ? { after: [end], into: offer.pin, at } : { before: end, out: offer.pin, at }) : { at };
