@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { headlessChrome } from "./headlessChrome.mjs";
 import { keyboard } from "./look/keyboard.mjs";
+import { sightOf } from "./look/sightOf.mjs";
 import { stepsOf } from "./look/stepsOf.mjs";
 
 /**
@@ -28,8 +29,8 @@ Then, in the order given:
   --click <selector> --key <key: Escape, Meta+z, F6…>   --type <text>
   --eval <js>        its value, printed
   --shot <file>      a picture of the window, .png or .jpg; --of <selector> after it, of that
-                     element, brought into view; --full after it, of the whole page, scrolled
-                     through first so that what loads as it comes into view has
+                     element, brought clear of the prompt; --full after it, of the whole page,
+                     scrolled through first so that what loads as it comes into view has
 And:
   --console          every message the page logs, not only its errors
   SITE=              where a route is looked for (http://localhost:5180)
@@ -45,9 +46,10 @@ waitFor then waits ms, for what it did to show: go 1000 once the page has loaded
 
 A step that fails ends the run, and so does a command Chrome does not answer in 30 s.
 Errors the page logs or throws are printed, and the run exits 1.
-A picture that reaches beyond the window, --full or an element taller than the window,
-shows what no reader sees at once: what is fixed to the window, as the prompt is, is
-drawn where the window ended. To see what a reader sees, scroll there and take the window.`;
+A picture of more than a reader sees whole at once, --full or an element taller than the
+window less the prompt, says so in a note: what is fixed to the window, as the prompt is,
+is drawn across it where the window ends. To see what a reader sees, scroll there and
+take the window.`;
 
 const SITE = (process.env.SITE ?? "http://localhost:5180").replace(/\/$/, "");
 /** How long each step waits after itself, unless its ms says otherwise: long enough for what it did to show. */
@@ -67,6 +69,25 @@ const oneLine = (text) => text.replace(/\s+/g, " ").trim();
 const textOf = (remote) => (remote.type === "string" ? remote.value : (remote.unserializableValue ?? remote.description ?? (remote.value === undefined ? remote.type : JSON.stringify(remote.value))));
 /** Where in the page something happened, if it says. */
 const placeOf = (frame) => (frame?.url ? ` (${frame.url}:${(frame.lineNumber ?? 0) + 1})` : "");
+
+/**
+ * In the page, what sightOf needs to say how a reader sees an element: its
+ * box in the window and where that is in the page, the window, and what is
+ * fixed or held there that is not part of it, each with its box and whether
+ * it is drawn on top where it is.
+ */
+const MEASURE = (selector) => `(() => {
+  const element = document.querySelector(${JSON.stringify(selector)});
+  if (!element) return null;
+  const { top, bottom, left, right } = element.getBoundingClientRect();
+  const bars = [...document.querySelectorAll("body *")]
+    .filter((bar) => !bar.contains(element) && !element.contains(bar) && ["fixed", "sticky"].includes(getComputedStyle(bar).position))
+    .map((bar) => {
+      const edge = bar.getBoundingClientRect();
+      return { top: edge.top, bottom: edge.bottom, width: edge.width, height: edge.height, onTop: bar.contains(document.elementFromPoint(edge.left + edge.width / 2, edge.top + edge.height / 2)) };
+    });
+  return { box: { top, bottom, left, right }, at: { x: left + scrollX, y: top + scrollY }, bars, window: { width: innerWidth, height: innerHeight } };
+})()`;
 
 /** What a step is about, in a few words: where it goes, what it reads, takes, points at or presses. */
 function labelOf(step) {
@@ -116,21 +137,38 @@ async function look(page, steps, { everything }) {
   const mouse = (type, [x, y], more = {}) => page.send("Input.dispatchMouseEvent", { type, x, y, ...more });
   const finger = (type, point) => page.send("Input.dispatchTouchEvent", { type, touchPoints: point ? [{ x: point[0], y: point[1] }] : [] });
 
-  /** Where a step points: at [x, y], or at the middle of the first element a selector matches, brought into view first if it is out of it. */
+  /** Where an element is in the window and in the page, its middle, and how a reader sees it. */
+  const sightIn = async (selector) => {
+    const measured = await valueOf(MEASURE(selector));
+    if (!measured) throw new Error(`nothing matches ${selector}`);
+    const { box, at, bars, window } = measured;
+    const [x, y] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
+    return {
+      ...sightOf(box, bars, window),
+      clip: { x: at.x, y: at.y, width: box.right - box.left, height: box.bottom - box.top, scale: 1 },
+      middle: [x, y],
+      reached: sightOf({ top: y, bottom: y, left: x, right: x }, bars, window).whole,
+    };
+  };
+  /** The first element a selector matches, scrolled to the middle of the window and then by as much as asked, and two frames drawn since. */
+  const centre = (selector, by = 0) =>
+    valueOf(`(async () => {
+      document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+      scrollBy({ top: ${by}, behavior: "instant" });
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    })()`);
+
+  /**
+   * Where a step points: at [x, y], or at the middle of the first element a
+   * selector matches, brought into view first if a reader could not point
+   * there, out of the window or under the prompt, which a click would reach.
+   */
   const pointOf = async (target) => {
     if (Array.isArray(target)) return target;
-    const point = await valueOf(`(() => {
-      const element = document.querySelector(${JSON.stringify(target)});
-      if (!element) return null;
-      let box = element.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > innerHeight || box.right < 0 || box.left > innerWidth) {
-        element.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
-        box = element.getBoundingClientRect();
-      }
-      return [box.left + box.width / 2, box.top + box.height / 2];
-    })()`);
-    if (!point) throw new Error(`nothing matches ${target}`);
-    return point;
+    const sight = await sightIn(target);
+    if (sight.reached) return sight.middle;
+    await centre(target);
+    return (await sightIn(target)).middle;
   };
   const pointed = (step) => pointOf(step.selector ?? [step.x, step.y]);
 
@@ -157,49 +195,43 @@ async function look(page, steps, { everything }) {
       scrollTo({ top: back, behavior: "instant" });
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     })()`);
-  /** Where an element is in the page, and whether it is in view, or fits in the window at all. */
-  const boxOf = async (selector) => {
-    const box = await valueOf(`(() => {
-      const element = document.querySelector(${JSON.stringify(selector)});
-      if (!element) return null;
-      const box = element.getBoundingClientRect();
-      return { x: box.left + scrollX, y: box.top + scrollY, width: box.width, height: box.height, inView: box.top >= 0 && box.left >= 0 && box.bottom <= innerHeight && box.right <= innerWidth, fits: box.height <= innerHeight && box.width <= innerWidth };
-    })()`);
-    if (!box) throw new Error(`nothing matches ${selector}`);
-    return box;
-  };
   /**
    * A shot's clip: none, for the window as it is; an element, brought into
-   * view if it fits in the window, as a reader would bring it; or one taller
-   * than the window, or the whole page, scrolled through first and taken
-   * beyond the window, which lays the page out again at its whole height.
+   * the middle of what a reader sees uncovered if it fits there, as they
+   * would scroll it; or one taller than that, or the whole page, scrolled
+   * through first and taken beyond the window if it reaches there, which
+   * lays the page out again at its whole height. Says whether the picture
+   * is more than a reader sees whole.
    */
   const clipOf = async ({ selector, full }) => {
     if (full) {
       await scrollThrough(0, await valueOf("document.documentElement.scrollHeight"));
       const { cssContentSize } = await page.send("Page.getLayoutMetrics");
-      return { clip: { x: 0, y: 0, width: cssContentSize.width, height: cssContentSize.height, scale: 1 }, beyond: cssContentSize.height > state.height };
+      const beyond = cssContentSize.height > (await valueOf("innerHeight"));
+      return { clip: { x: 0, y: 0, width: cssContentSize.width, height: cssContentSize.height, scale: 1 }, beyond, more: beyond };
     }
     if (!selector) return {};
-    let box = await boxOf(selector);
-    if (box.fits && !box.inView) {
-      await valueOf(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: "center", inline: "center", behavior: "instant" })`);
-      box = await boxOf(selector);
-    } else if (!box.fits) {
-      await scrollThrough(box.y, box.y + box.height);
-      box = await boxOf(selector);
+    let sight = await sightIn(selector);
+    if (sight.fits && !sight.whole) {
+      // Centred in the window, then in what the prompt leaves clear, measured once centred: a page near its end scrolls less than it is asked.
+      await centre(selector);
+      sight = await sightIn(selector);
+      await centre(selector, sight.middle[1] - (sight.clear.top + sight.clear.bottom) / 2);
+      sight = await sightIn(selector);
+    } else if (!sight.fits) {
+      await scrollThrough(sight.clip.y, sight.clip.y + sight.clip.height);
+      sight = await sightIn(selector);
     }
-    const { x, y, width, height } = box;
-    return { clip: { x, y, width, height, scale: 1 }, beyond: !box.inView };
+    return { clip: sight.clip, beyond: sight.beyond, more: !sight.whole };
   };
   const shoot = async (step, file) => {
     const format = /\.jpe?g$/i.test(file) ? "jpeg" : "png";
-    const { clip, beyond } = await clipOf(step);
+    const { clip, beyond, more } = await clipOf(step);
     const { data } = await page.send("Page.captureScreenshot", { format, ...(format === "jpeg" && { quality: 85 }), ...(clip && { clip }), captureBeyondViewport: !!beyond });
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, Buffer.from(data, "base64"));
     say(`shot ${file}${step.selector ? ` of ${step.selector}` : step.full ? " of the whole page" : ""}`);
-    if (beyond) say(`note: ${file} reaches beyond the window, as no reader sees it at once: what is fixed to the window, as the prompt is, is drawn where the window ended`);
+    if (more) say(`note: ${file} is more than a reader sees whole at once: what is fixed to the window, as the prompt is, is drawn across it where the window ends`);
   };
 
   const act = {

@@ -11,9 +11,14 @@ type Asked = { help: true } | { problem: string } | { steps: Step[]; everything:
 type StepsOf = (args: string[], stdin?: () => string) => Asked;
 type Held = number | string[];
 type Keyboard = { pressOf(spec: string, held?: Held): Record<string, unknown>[]; heldOf(held?: Held): number };
+type Box = { top: number; bottom: number; left: number; right: number };
+type Bar = { top: number; bottom: number; width: number; height: number; onTop: boolean };
+type Sight = { clear: { top: number; bottom: number }; whole: boolean; fits: boolean; beyond: boolean };
+type SightOf = (box: Box, bars: Bar[], window: { width: number; height: number }) => Sight;
 
 const stepsOfLook = async () => ((await import(pathToFileURL(join(LOOK, "stepsOf.mjs")).href)) as { stepsOf: StepsOf }).stepsOf;
 const keyboardOfLook = async () => ((await import(pathToFileURL(join(LOOK, "keyboard.mjs")).href)) as { keyboard: Keyboard }).keyboard;
+const sightOfLook = async () => ((await import(pathToFileURL(join(LOOK, "sightOf.mjs")).href)) as { sightOf: SightOf }).sightOf;
 
 /** A file of steps of a test's own, in a folder taken away after. */
 function withStepsFile(text: string, check: (file: string) => void) {
@@ -35,7 +40,8 @@ const pressed = (key: string, code: string, vk: number, modifiers: number, text?
 
 /**
  * How tools/look.mjs reads what it is asked, before any Chrome is started:
- * a command line or a file of steps, and the keys a step names.
+ * a command line or a file of steps, and the keys a step names; and how a
+ * reader sees what a step points at or takes a picture of.
  */
 describe("look.mjs", () => {
   it("reads a command line as the steps a reader takes: what sets the page up before it loads, and the rest in the order given", async () => {
@@ -108,5 +114,32 @@ describe("look.mjs", () => {
     expect([keyboard.heldOf(), keyboard.heldOf(["Alt", "Shift"]), keyboard.heldOf(["Cmd"]), keyboard.heldOf(6)]).toEqual([0, 9, 4, 6]);
     expect(() => keyboard.pressOf("Hyper+x")).toThrow("there is no key Hyper to hold");
     expect(() => keyboard.pressOf("Launch")).toThrow("there is no key Launch");
+  });
+
+  it("sees an element as a reader does: whole only where no bar drawn over the window covers it, as the prompt covers its foot", async () => {
+    const sightOf = await sightOfLook();
+    const window = { width: 1400, height: 1000 };
+    const prompt = { top: 947, bottom: 1000, width: 1400, height: 53, onTop: true };
+    const from = (top: number, bottom: number, left = 0, right = 1056): Box => ({ top, bottom, left, right });
+
+    // The first network's program, in the window, its last row under the prompt: it could be seen whole, scrolled up.
+    expect(sightOf(from(597, 990), [prompt], window)).toEqual({ clear: { top: 0, bottom: 947 }, whole: false, fits: true, beyond: false });
+    expect(sightOf(from(277, 670), [prompt], window)).toMatchObject({ whole: true, fits: true, beyond: false });
+    // A workbench taller than the window less the prompt is never seen whole: a picture of it is more than a reader sees.
+    expect(sightOf(from(0, 960), [prompt], window)).toMatchObject({ whole: false, fits: false, beyond: false });
+    expect(sightOf(from(-40, 1084), [prompt], window)).toMatchObject({ whole: false, fits: false, beyond: true });
+    // A button whose middle is under the prompt is not where a click would reach it.
+    expect(sightOf(from(974, 974, 700, 700), [prompt], window).whole).toBe(false);
+    expect(sightOf(from(940, 940, 700, 700), [prompt], window).whole).toBe(true);
+    // A bar held at the top of the window covers what scrolls under it.
+    expect(sightOf(from(40, 300), [{ top: 0, bottom: 80, width: 1400, height: 80, onTop: true }], window)).toMatchObject({ clear: { top: 80, bottom: 1000 }, whole: false, fits: true });
+
+    // What covers nothing: a prompt something else covers, as a workbench on the full screen does; a bar too narrow to be one; a dialog over the whole window.
+    const whole = from(0, 1000, 0, 1400);
+    expect(sightOf(whole, [{ ...prompt, onTop: false }], window)).toEqual({ clear: { top: 0, bottom: 1000 }, whole: true, fits: true, beyond: false });
+    expect(sightOf(whole, [{ top: 900, bottom: 1000, width: 300, height: 100, onTop: true }], window).whole).toBe(true);
+    expect(sightOf(whole, [{ top: 0, bottom: 1000, width: 1400, height: 1000, onTop: true }], window).whole).toBe(true);
+    // An element wider than the window reaches beyond it.
+    expect(sightOf(from(100, 200, -10, 1500), [], window)).toMatchObject({ whole: false, fits: false, beyond: true });
   });
 });

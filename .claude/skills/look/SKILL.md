@@ -38,11 +38,12 @@ EOF
   before looking at one.
 - An `eval` step with `expect` makes a look a check.
 - A picture is what a reader sees only when it fits in the window: the
-  window, or `--of` an element no taller than it, which is brought into
-  view. `--full`, or `--of` an element taller than the window, is drawn
-  beyond it, with the prompt fixed to the window's foot drawn where the
-  window ended; look.mjs says so in a note. `--full` scrolls through the
-  page first, so pictures that load as they come into view have.
+  window, or `--of` an element that fits above the prompt, which is brought
+  there, as a click is brought clear of it. `--full`, or `--of` an element
+  taller than that, is more than a reader sees whole, with the prompt fixed
+  to the window's foot drawn across it where the window ends; look.mjs says
+  so in a note. `--full` scrolls through the page first, so pictures that
+  load as they come into view have.
 - Each run is a new reader, drawn afresh into each trial a feature runs
   (`trial: 0.5` in its flags), so a page may be laid out another way from
   one run to the next: name the side, `/?portfolio=on` or `=off`, to look
