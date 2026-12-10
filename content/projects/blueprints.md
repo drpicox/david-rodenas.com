@@ -138,7 +138,9 @@ and tangled, a program's own — and read every kind of data the site keeps.
 A trend gives the straight line it fits as well as how much it changes:
 wired into the fitted line of bars or lines of the same two columns, as in
 the first example, it is drawn over them where it was fitted, with the
-change it makes each decade beside it; and a number handed one of its
+change it makes each decade beside it — over bars, while they stand in
+order of the years, none missing between them, since over any others it
+would not be straight; and a number handed one of its
 figures says it with its sign, what it is for and which way it goes: more
 each decade, or less. A dial of the board says under it what the value
 chosen is, where its name does not: what a kind of day counts; and offers

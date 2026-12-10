@@ -436,9 +436,13 @@ it stays on a button when what stood before it goes. A trend gives the
 straight line it fits as well as its figures (`StraightLine`, along wires
 of a type of their own, `line`), and bars and lines of the same two columns
 draw it over what they show, from the first x it was fitted through to the
-last, stopping at the edge of the frame rather than stretching it
-(`lineOver`, `fitLine`), with how much it changes each decade beside it
-(`lineSaid`), so that a picture draws the line its words promise. A node
+last, the frame taking in the whole of it but below the bars' axis, where
+it stops (`lineOver`, `fitLine`), with how much it changes each decade
+beside it (`lineSaid`), so that a picture draws the line its words promise;
+bars draw it only while they stand in order of what it runs along, none
+missing between them, since a bar stands a band from the next whatever lies
+between them and over any others it would not be straight, and say so in
+their caption where they leave it out. A node
 may say of a figure it gives that it is a change, and how it is read
 (`Ran.changes`: a trend's for each ten, a decade, which way it goes each
 decade, from `changesAlong`); the run hands that on with the figure, to

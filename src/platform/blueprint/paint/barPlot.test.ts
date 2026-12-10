@@ -54,6 +54,20 @@ describe("a straight line over the bars", () => {
   });
 });
 
+describe("a straight line that rises above the bars", () => {
+  const fitted = barPlot({ categories: ["2024", "2025"], values: [10, 20], x: "year", y: "days", line: { at: [15, 40], said: "+250 days a decade" } }).html;
+
+  it("raises the axis to hold it, so that it is drawn whole, to the middle of the last bar it was fitted through", () => {
+    const ticks = [...fitted.matchAll(/class="tick y"[^>]*>([^<]+)</g)].map((match) => Number(match[1]));
+    expect(Math.max(...ticks)).toBeGreaterThanOrEqual(40);
+    const [x, y, width] = (/<rect class="bar" data-key="bar:2025" x="([^"]+)" y="([^"]+)" width="([^"]+)"/.exec(fitted) ?? []).slice(1).map(Number);
+    const end = (/<path class="fit" data-key="fit" d="[^"]* L(-?[\d.]+) (-?[\d.]+)"/.exec(fitted) ?? []).slice(1).map(Number);
+    expect(Math.abs((end[0] ?? 0) - ((x ?? 0) + (width ?? 0) / 2))).toBeLessThan(0.2);
+    expect(end[1], "above the bar").toBeLessThan(y ?? 0);
+    expect(end[1], "inside the frame").toBeGreaterThanOrEqual(PLOT.pad.top);
+  });
+});
+
 describe("a straight line that falls below the bars' floor", () => {
   const fitted = barPlot({ categories: ["2006", "2015", "2025"], values: [0, 2, 16], x: "year", y: "days", line: { at: [-1.5, 3.8, 9.2], said: "+5.65 days a decade" } }).html;
 

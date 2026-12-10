@@ -11,7 +11,25 @@ import { lineOver } from "./lineOver";
 const MOST = 240;
 const faint = (cell: unknown) => cell === 0 || cell === false || cell === "no" || cell === null;
 
-/** A bar a row, standing on zero, as tall as a column: nights a year, files a box; and over them, where a trend's is handed it, the straight line fitted through them. */
+/**
+ * Whether a straight line drawn through the bars it was fitted through is
+ * drawn straight: they stand side by side in order of what it runs along,
+ * rising or falling, each as far on from the one before as the second is
+ * from the first. Handed what each bar stands at, where the line goes
+ * through it, and nothing where it does not. A bar stands a band from the
+ * next whatever lies between them, so over bars in another order the line
+ * would zigzag, and over a year missing between two it would bend.
+ */
+function inStep(through: readonly (number | null)[]): boolean {
+  const drawn = through.flatMap((x, index) => (x === null ? [] : [{ x, index }]));
+  const step = (drawn[1]?.x ?? 0) - (drawn[0]?.x ?? 0);
+  return drawn.every((bar, at) => {
+    const before = drawn[at - 1];
+    return before === undefined || (bar.index === before.index + 1 && Math.abs(bar.x - before.x - step) <= Math.abs(step) * 1e-9);
+  });
+}
+
+/** A bar a row, standing on zero, as tall as a column: nights a year, files a box; and over them, where a trend's is handed it and they stand in order of what it runs along, the straight line fitted through them. */
 export const barsNode: NodeKind = {
   name: "bars",
   title: "Bars",
@@ -39,8 +57,13 @@ export const barsNode: NodeKind = {
     if (table.rows.length > MOST) throw new Error(`${table.rows.length} rows would be ${table.rows.length} bars: group them, or keep the top ones, first`);
     const faded = inputs["faded"] ? pickColumn(table, inputs["faded"] as string, "faint unless") : undefined;
     const over = lineOver(inputs["line"], x, y, "bars");
-    // Where the line stands at each bar it was fitted through, and nowhere else: of the rest it says nothing.
-    const at = (cell: unknown) => (over && typeof cell === "number" && cell >= over.line.from && cell <= over.line.to ? over.line.intercept + over.line.slope * cell : null);
+    // What each bar stands at, where the line was fitted through it, and nothing for the rest, of which it says nothing.
+    const through = table.rows.map((row) => {
+      const cell = row[x.name];
+      return over && typeof cell === "number" && cell >= over.line.from && cell <= over.line.to ? cell : null;
+    });
+    const few = through.filter((cell) => cell !== null).length < 2;
+    const drawn = over && !few && inStep(through) ? over : undefined;
     const html = barPlot({
       categories: table.rows.map((row) => cellLabel(row[x.name])),
       values: table.rows.map((row) => (typeof row[y.name] === "number" ? (row[y.name] as number) : null)),
@@ -48,8 +71,10 @@ export const barsNode: NodeKind = {
       x: x.name,
       y: y.name,
       ...(y.unit && { unit: y.unit }),
-      ...(over && { line: { at: table.rows.map((row) => at(row[x.name])), said: over.said } }),
+      ...(drawn && { line: { at: through.map((cell) => (cell === null ? null : drawn.line.intercept + drawn.line.slope * cell)), said: drawn.said } }),
     }).html;
-    return { painting: { html, caption: `${y.name} by ${x.name}, ${table.rows.length} bars${over?.caption ?? ""}`, credits: creditLines(table) }, settled: { x: x.name, y: y.name } };
+    // A line left out is said to be, and why, so that a reader who put the bars in another order is not left to wonder where it went.
+    const lined = drawn ? drawn.caption : !over ? "" : few ? `; ${over.fitted} stands over too few of them to be drawn` : `; ${over.fitted} is drawn only over bars in order of ${x.name}, none missing between them`;
+    return { painting: { html, caption: `${y.name} by ${x.name}, ${table.rows.length} bars${lined}`, credits: creditLines(table) }, settled: { x: x.name, y: y.name } };
   },
 };

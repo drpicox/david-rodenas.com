@@ -101,7 +101,15 @@ would be drawn where it does not belong. It is drawn between the first year
 it was fitted through and the last, and no further, since it says nothing
 of the rest; where it falls below the bars' floor, as a line through few
 nights a year does at its start, it stops at the axis rather than
-stretching the picture down to nights there cannot be.
+stretching the picture down to nights there cannot be. Over bars it is
+drawn only while they stand in order of the years it runs along, none
+missing between them: a bar stands a band from the next whatever lies
+between them, so over the bars sorted by how many nights each year had it
+zigzagged, and over a year left out it would bend, and a line that is not
+straight says something false of the trend. Where it is left out, the
+caption says so, and where it is drawn, or that it stands over too few of
+the bars to be seen; the bars are not refused for it, since in another
+order they are still worth seeing.
 
 The number beside it said 5.65 days, which a reader could not tell from
 fewer. It says now +5.65 days a decade, and under it, in ink, more each

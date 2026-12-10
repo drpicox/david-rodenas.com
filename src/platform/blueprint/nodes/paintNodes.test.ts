@@ -91,6 +91,66 @@ describe("a straight line a trend fitted, over a picture", () => {
   });
 });
 
+/**
+ * The line of the trend above stands at 30 in 2024 and 40 in 2025, as tall
+ * as the bars of those years, and would stand at 50 in 2026, a year it was
+ * not fitted through, where the bars draw 33: so where it is drawn can be
+ * read off the bars, and off the dots of a line of the same table.
+ */
+describe("where a straight line is drawn over a picture", () => {
+  const line: StraightLine = { x: "year", y: "days", unit: "nights", slope: 10, intercept: -20210, from: 2024, to: 2025 };
+  const three = { ...years, rows: years.rows.slice(0, 3) };
+  const fitOf = (html: string) => [...(/<path class="fit" data-key="fit" d="([^"]+)"/.exec(html)?.[1] ?? "").matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((match) => [Number(match[1]), Number(match[2])] as const);
+  /** The middle of a bar's top: where a line through its value crosses it. */
+  const topOf = (html: string, year: number) => {
+    const [x, y, width] = (new RegExp(`<rect class="bar[^"]*" data-key="bar:${year}" x="([^"]+)" y="([^"]+)" width="([^"]+)"`).exec(html) ?? []).slice(1).map(Number);
+    return [(x ?? 0) + (width ?? 0) / 2, y ?? 0] as const;
+  };
+  const near = (points: readonly (readonly [number, number])[], expected: readonly (readonly [number, number])[]) => {
+    expect(points).toHaveLength(expected.length);
+    points.forEach(([x, y], at) => {
+      expect(Math.abs(x - (expected[at]?.[0] ?? Number.NaN)), `x of point ${at}`).toBeLessThan(0.2);
+      expect(Math.abs(y - (expected[at]?.[1] ?? Number.NaN)), `y of point ${at}`).toBeLessThan(0.2);
+    });
+  };
+
+  it("runs over bars through the top of each bar it was fitted through, from the first to the last, and over none of the rest", () => {
+    const { html } = painting(barsNode, { table: three, x: "year", y: "days", line });
+    near(fitOf(html), [topOf(html, 2024), topOf(html, 2025)]);
+  });
+
+  it("runs over lines straight from where it stands at the first x it was fitted through to where it stands at the last, rising as it rises", () => {
+    const { html } = painting(linesNode, { table: three, x: "year", y: "days", line });
+    const dots = [...html.matchAll(/<circle class="dot" cx="([^"]+)" cy="([^"]+)"/g)].map((match) => [Number(match[1]), Number(match[2])] as const);
+    near(fitOf(html), [dots[0] ?? [0, 0], dots[1] ?? [0, 0]]);
+    expect(dots[1]?.[1], "2025 drawn higher than 2024").toBeLessThan(dots[0]?.[1] ?? 0);
+  });
+
+  it("runs over bars in falling order of what it runs along too, straight, from the first bar it was fitted through to the last", () => {
+    const { html } = painting(barsNode, { table: { ...three, rows: [...three.rows].reverse() }, x: "year", y: "days", line });
+    near(fitOf(html), [topOf(html, 2025), topOf(html, 2024)]);
+  });
+
+  /** Every bar stands a band from the next, whatever lies between them: over bars in another order the line zigzagged, and over a year missing it bent, as a straight line never does. */
+  it("is not drawn over bars out of order of what it runs along, nor over bars with one missing between them, and the caption says where it is drawn", () => {
+    const byDays = { ...three, rows: [...three.rows].sort((a, b) => Number(b["days"]) - Number(a["days"])) };
+    const sorted = painting(barsNode, { table: byDays, x: "year", y: "days", line });
+    expect(sorted.html).not.toContain('class="fit');
+    expect(sorted.caption).toBe("days by year, 3 bars; the straight line fitted from 2024 to 2025 is drawn only over bars in order of year, none missing between them");
+    const gap = { ...three, rows: [2024, 2026, 2027].map((year) => ({ station: "WU", year, days: 10 * year - 20210, whole: "yes" })) };
+    const missing = painting(barsNode, { table: gap, x: "year", y: "days", line: { ...line, to: 2027 } });
+    expect(missing.html).not.toContain('class="fit');
+    expect(missing.caption).toBe("days by year, 3 bars; the straight line fitted from 2024 to 2027 is drawn only over bars in order of year, none missing between them");
+  });
+
+  it("is not said to be drawn over bars of which it stands over fewer than two, where no line can be seen", () => {
+    const before = painting(barsNode, { table: three, x: "year", y: "days", line: { ...line, from: 2010, to: 2020 } });
+    expect(before.html).not.toContain('class="fit');
+    expect(before.caption).toBe("days by year, 3 bars; the straight line fitted from 2010 to 2020 stands over too few of them to be drawn");
+    expect(painting(barsNode, { table: three, x: "year", y: "days", line: { ...line, from: 2020, to: 2024 } }).caption).toBe("days by year, 3 bars; the straight line fitted from 2020 to 2024 stands over too few of them to be drawn");
+  });
+});
+
 describe("lines", () => {
   it("draw a line for each value of the column they are split by", () => {
     const { html, caption } = painting(linesNode, { table: years, x: "year", y: "days", split: "station" });

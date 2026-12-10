@@ -39,3 +39,14 @@ describe("a straight line over the lines", () => {
     expect(html).toMatch(/<text class="fit-said"[^>]*>\+12.5 °C a decade<\/text>/);
   });
 });
+
+describe("a straight line over the lines that ends beyond them", () => {
+  const html = linePlot({ series: [{ name: "tn", points: [[2000, 20], [2001, 21], [2002, 23]] }], x: "year", y: "tn", line: { from: [2000, 20], to: [2002, 30], said: "+50 a decade" } }).html;
+
+  it("is held whole by the frame, which takes in both its ends, rather than cut where it leaves the lines behind", () => {
+    const [, , x2] = (/<path class="fit" data-key="fit" d="M(-?[\d.]+) (-?[\d.]+) L(-?[\d.]+) (-?[\d.]+)"/.exec(html) ?? []).slice(1).map(Number);
+    const dots = [...html.matchAll(/<circle class="dot" cx="([^"]+)"/g)].map((match) => Number(match[1]));
+    expect(x2, "it ends at the last x it was fitted through").toBe(dots[2]);
+    expect(Math.max(...[...html.matchAll(/class="tick y"[^>]*>([^<]+)</g)].map((match) => Number(match[1])))).toBeGreaterThanOrEqual(30);
+  });
+});
