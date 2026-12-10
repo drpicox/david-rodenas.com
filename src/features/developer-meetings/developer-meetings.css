@@ -1,3 +1,11 @@
+/* The week and each heat map, framed as the charts beside them are. */
+.app .charts > .week,
+.app .maps > div {
+  border: 1px solid var(--rule);
+  border-radius: 0.25em;
+  padding: 0.8em;
+}
+
 /* the calendar and the heat maps share one grid */
 .app .week {
   display: grid;

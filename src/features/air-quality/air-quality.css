@@ -1,0 +1,74 @@
+/* ---- the air quality: NO2 a year, the table graded good to bad, and its scale ---- */
+
+.app figure.no2 {
+  margin: 0;
+}
+
+.app .scale {
+  width: min(22rem, 100%);
+  margin: 0.8em 0 1.6em auto;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--dim);
+}
+
+.app .scale .ramp {
+  height: 0.6em;
+  background: linear-gradient(to right in oklab, var(--paper), var(--heat) 50%, var(--heat-top));
+  border: 1px solid var(--rule);
+}
+
+.app .scale .ticks {
+  display: flex;
+  justify-content: space-between;
+}
+
+/*
+ * The NO2 table is graded good to bad in colours that mean the same in either
+ * theme, so what is written on them is black or white and not the page's ink.
+ */
+.app table.heat.graded td {
+  color: #10131a;
+}
+
+.app table.heat.graded td.deep {
+  color: #ffffff;
+}
+
+.app table.heat.graded td.none {
+  background: var(--sunken);
+}
+
+.app .scale .ticks.words {
+  justify-content: space-between;
+}
+
+.app figure.no2 svg.years .bar {
+  fill: var(--bar, var(--accent-soft));
+  opacity: 0.35;
+}
+
+.app figure.no2 svg.years .bar.chosen {
+  opacity: 1;
+}
+
+.app figure.no2 svg.years .bar.partial {
+  fill: none;
+  stroke: var(--bar, var(--accent));
+  stroke-width: 1.5;
+}
+
+/* The year still running is grey, as the frame draws it, because more of it is to come; said again, since the bars above outweigh the frame's. */
+.app figure.no2 svg.years .bar.running {
+  fill: color-mix(in oklab, var(--ink) 28%, transparent);
+  stroke: none;
+  opacity: 1;
+}
+
+.app figure.no2 svg.years line.reference {
+  stroke: var(--ink);
+}
+
+.app figure.no2 svg.years text.reference {
+  fill: var(--ink);
+}

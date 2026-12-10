@@ -10,7 +10,8 @@
  * So removing a feature is removing its folder, its line in allFeatures.ts
  * and its lines here. A rule the markup of more than one box meets is the
  * frame's, which offers it to whoever writes that markup, so that removing a
- * feature takes no other box's look with it.
+ * feature takes no other box's look with it; and a rule only one feature's
+ * markup meets is that feature's, so that removing it leaves none behind.
  *
  * Of two rules as specific as each other, the later wins, so this order is
  * the cascade's: the order the one stylesheet these came out of had them in.
@@ -18,6 +19,7 @@
  * said had to come between.
  */
 @import "./platform/page/page.css"; /* the colours, the sky, the paper, the words, the header */
+@import "./features/sky/sky.css";
 @import "./features/headline/headline.css";
 @import "./platform/shell/listing.css";
 @import "./platform/shell/browser/terminal.css";
@@ -27,6 +29,8 @@
 @import "./platform/page/footer.css";
 @import "./platform/page/media.css"; /* the page on a phone, from the keyboard, at rest and on paper */
 @import "./platform/charts/openData.css"; /* the heat maps and the bars of years the open data is drawn in */
+@import "./features/air-quality/air-quality.css";
+@import "./features/weather/weather.css";
 @import "./platform/browser/fields.css"; /* what a program is written in */
 @import "./features/next-word/next-word.css";
 @import "./features/rocket/rocket.css";
@@ -68,6 +72,7 @@
 @import "./features/architecture/shape.css"; /* the tangle, the ratchet and the network */
 @import "./platform/blueprint/blueprint.css";
 @import "./platform/blueprint/paint/paint.css";
+@import "./features/architecture/nodes/pictureNode.css";
 @import "./platform/blueprint/board.css";
 @import "./platform/blueprint/still.css";
 @import "./platform/workbench/browser/workbench.css";

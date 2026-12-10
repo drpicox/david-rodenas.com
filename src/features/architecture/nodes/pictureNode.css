@@ -1,0 +1,22 @@
+/* ---- the source painted by a blueprint's node: each file a ball, coloured by what it is measured by, or tangled on its threads ---- */
+
+.app .bp-picture svg.architecture .ball[class*="bp-s"] {
+  fill: var(--series);
+}
+
+.app .bp-picture svg.tangle .thread {
+  fill: none;
+  stroke: var(--accent-soft);
+  stroke-width: 0.7;
+  opacity: 0.4;
+}
+
+.app .bp-picture svg.tangle .ball {
+  fill: var(--accent);
+  stroke: var(--paper);
+  stroke-width: 0.6;
+}
+
+.app .bp-picture svg.tangle .ball.test {
+  fill: var(--hl-string);
+}

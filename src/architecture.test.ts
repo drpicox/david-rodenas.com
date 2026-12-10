@@ -304,7 +304,9 @@ describe("the stylesheets", () => {
    * an element carrying classes no other box's markup carries together. A
    * rule another box's markup needs — a textarea's, a board's, a file's —
    * stands in the frame, which offers it to whoever writes that markup, or
-   * with the box that writes it.
+   * with the box that writes it. And a rule of the frame's that only one
+   * feature's markup meets goes with that feature, or deleting the feature
+   * would leave it behind, meeting nothing.
    *
    * What a box writes is read from its source, and it is a reading, not a
    * proof. Another box's classes are those it spells out in a class
@@ -314,7 +316,7 @@ describe("the stylesheets", () => {
    * strings hold, and every start of a name it finishes with a value
    * (`lc-role-${role}`), so that what it builds is not mistaken for another's.
    */
-  describe("each feature's rules", () => {
+  describe("the rules of each box", () => {
     /** Rules whose classes other boxes write too, but which meet the feature's own markup alone where they stand, each with why. */
     const SCOPED_BY_WHERE_THEY_STAND = [
       // The page has one title, and only the headline types into it: the other carets, the next word's and a slide's, stand in none.
@@ -396,13 +398,32 @@ describe("the stylesheets", () => {
       return programs.some((name) => says(box, name)) || compounds.some((compound) => compound.every((name) => says(box, name)) && writersOf(compound).every((writer) => writer === box));
     };
 
-    it("meet only what the feature writes, so that deleting it takes no other box's look with it", () => {
+    it("of a feature meet only what the feature writes, so that deleting it takes no other box's look with it", () => {
       const strays = stylesheets
         .filter((sheet) => sheet.startsWith("features/"))
         .flatMap((sheet) => selectorsIn(cssOf(sheet)).filter((selector) => !ownBy(boxOf(sheet), selector)).map((selector) => `${sheet}: ${selector}`))
         .filter((stray) => !SCOPED_BY_WHERE_THEY_STAND.includes(stray));
       expect([...new Set(strays)], "a rule another box's markup meets stands in the frame, or with the box that writes that markup").toEqual([]);
       expect(written.size).toBeGreaterThan(20);
+    });
+
+    /** The feature that alone writes a class the frame never so much as names, if one does. */
+    const onlyFeatureWriting = (name: string) => {
+      const writers = [...written].filter(([, sets]) => sets.some((set) => set.has(name))).map(([box]) => box);
+      const frameNamesIt = [...said.keys()].some((box) => box.startsWith("platform/") && says(box, name));
+      return writers.length === 1 && writers[0]?.startsWith("features/") && !frameNamesIt ? writers[0] : undefined;
+    };
+
+    it("of the frame meet what the frame writes, or what more than one feature does, so that deleting a feature leaves none of its rules behind", () => {
+      const strays = stylesheets
+        .filter((sheet) => sheet.startsWith("platform/"))
+        .flatMap((sheet) =>
+          selectorsIn(cssOf(sheet)).flatMap((selector) => {
+            const features = [...new Set(partsOf(selector).compounds.flat().map(onlyFeatureWriting))].filter((feature) => feature !== undefined);
+            return features.length > 0 ? [`${sheet}: ${selector} (${features.join(", ")})`] : [];
+          }),
+        );
+      expect([...new Set(strays)], "move the rule to a stylesheet of the feature that alone writes what it meets, at the same place in the list").toEqual([]);
     });
   });
 });

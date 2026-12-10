@@ -48,12 +48,18 @@ went to that feature: the Genie's box for its words out of the step names',
 the dispatcher's headings out of the kata's. Each moved to its own place in
 the cascade, or past rules that meet other elements alone, so the build
 holds the same rules, a few in another order, and the computed style of
-every element on the pages that draw them is what it was. The frame's
-stylesheets still name some features' markup, which deleting those
-features leaves behind, meeting nothing: the pictures the architecture's
-node paints (`paint.css`), the meetings' week (`programs.css`), the sky a
-hand drives and the world grown in the header (`page.css`), and the air
-quality's and the weather's figures (`platform/charts/openData.css`).
+every element on the pages that draw them is what it was. The other way
+round, a rule of the frame's that only one feature's markup meets went to
+that feature, which deleting it would otherwise have left behind, meeting
+nothing: the pictures the architecture's node paints, out of the
+blueprints' (`features/architecture/nodes/pictureNode.css`); the meetings'
+week and heat maps, out of the programs'; the sky a hand drives and the
+world grown in the header, out of the page's (`features/sky/sky.css`,
+`world.css`); and the air quality's figure, its grades and its scale, and
+the weather's, its bars, its calendar and its record, out of the open
+data's (`air-quality.css`, `weather.css`), where the year still running,
+grey for every chart, is said again by each, since their bars outweigh the
+frame's.
 
 The build could gather each feature's stylesheet by a name agreed on, so
 that deleting a folder needed no line anywhere; that would put the order of
@@ -62,10 +68,13 @@ test covers, while a line left behind, or one never written, already fails
 the tests. `architecture.test.ts` holds that no code but `main.ts` imports a
 stylesheet, and `main.ts` only the list; that each is reached from the list
 once, through imports the build reads, and that only the list names another
-box's; that the list holds no rule; and that a feature's rules meet only
-what the feature writes, read from the classes each box spells out in its
-source, which is a reading and not a proof: classes another box only puts
-together from parts are not seen. `skinContract.test.ts` holds
+box's; that the list holds no rule; that a feature's rules meet only what
+the feature writes, and that the frame's name no class only one feature
+writes, read from the classes each box spells out in its source, which is a
+reading and not a proof: classes a box only puts together from parts are
+not seen, and a word the frame says anywhere is taken for a class it may
+write, as `.planet.grown` shows, which stands with the world all the same.
+`skinContract.test.ts` holds
 that the LCARS display restyles only classes of the frame it shows, and
 gives again every colour the blueprints give.
 

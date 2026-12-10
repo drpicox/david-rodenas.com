@@ -1,0 +1,14 @@
+/* ---- the sky, taken over by a hand on the world ---- */
+
+/*
+ * A hand on the world takes the sky over. The near layer simply stops
+ * drifting; the far one keeps twinkling, so it is the animation's name that is
+ * cut back to one, not the whole shorthand.
+ */
+:root[data-sky="stars"].sky-driven body::before {
+  animation: none;
+}
+
+:root[data-sky="stars"].sky-driven body::after {
+  animation-name: twinkle;
+}

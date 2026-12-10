@@ -38,7 +38,9 @@ its loader stops at a stylesheet (`DECISIONS.md` says more). A feature's
 stylesheet styles only what the feature writes; a rule the markup of more
 than one box meets — a program's textarea, a board of standings, a file
 shown in a test's example — is the frame's, which offers it, so deleting a
-feature takes no other box's look with it.
+feature takes no other box's look with it; and a rule only one feature's
+markup meets is that feature's, so deleting it leaves none of its rules
+behind.
 
 **The thick arrow only points one way.** The frame never imports a feature. If
 it did, you could not read the frame without knowing what a *theme* or a *sky*
@@ -321,7 +323,7 @@ features read them back off the root. Nothing else in the frame knows what
 | Nothing reachable from `renderDocument` touches the DOM | `architecture.test.ts` |
 | Every feature folder is installed in `allFeatures` | `architecture.test.ts` |
 | No code but `main.ts` imports a stylesheet, and it only the list; `styles.css` reaches each one once, and alone names another box's | `architecture.test.ts` |
-| A feature's stylesheet styles only what the feature writes | `architecture.test.ts` |
+| A feature's stylesheet styles only what the feature writes, and the frame's nothing only one feature writes | `architecture.test.ts` |
 | Every feature folder is drawn in this file | `architecture.test.ts` |
 
 The last one is why these diagrams should still be right when you read them: a

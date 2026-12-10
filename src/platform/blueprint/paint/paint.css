@@ -73,27 +73,6 @@
   transition: fill 0.35s ease;
 }
 
-.app .bp-picture svg.architecture .ball[class*="bp-s"] {
-  fill: var(--series);
-}
-
-.app .bp-picture svg.tangle .thread {
-  fill: none;
-  stroke: var(--accent-soft);
-  stroke-width: 0.7;
-  opacity: 0.4;
-}
-
-.app .bp-picture svg.tangle .ball {
-  fill: var(--accent);
-  stroke: var(--paper);
-  stroke-width: 0.6;
-}
-
-.app .bp-picture svg.tangle .ball.test {
-  fill: var(--hl-string);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .app .bp-plot * {
     transition: none !important;

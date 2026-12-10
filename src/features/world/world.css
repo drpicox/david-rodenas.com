@@ -11,3 +11,8 @@
 .app canvas.world:active {
   cursor: grabbing;
 }
+
+/* The world in the header is grown when the page opens; until then the page's disc of shade breathes in its place. */
+.planet.grown {
+  animation: none;
+}

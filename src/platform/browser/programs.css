@@ -77,13 +77,6 @@
   padding: 0.8em;
 }
 
-.app .charts > .week,
-.app .maps > div {
-  border: 1px solid var(--rule);
-  border-radius: 0.25em;
-  padding: 0.8em;
-}
-
 .app .chart h4 {
   margin: 0 0 0.3em;
   font-size: 0.85rem;

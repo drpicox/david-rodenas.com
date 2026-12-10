@@ -286,8 +286,10 @@ talk to each other.
 - **A feature's stylesheet styles what the feature writes.** Each of its
   rules names the feature's own program, its own flag, or classes no other
   box's markup carries together; a rule another box's markup meets is the
-  frame's, or the box's that writes that markup. `architecture.test.ts`
-  reads it from the classes each box spells out in its source. Nothing else
+  frame's, or the box's that writes that markup. And a rule of the frame's
+  that only one feature's markup meets is that feature's, so that deleting
+  it leaves nothing behind. `architecture.test.ts` reads both from the
+  classes each box spells out in its source. Nothing else
   reads a stylesheet, so what one agrees on with the code it styles is held
   by a test that runs both, as the LCARS display's look is
   (`features/lcars/browser/skinContract.test.ts`).

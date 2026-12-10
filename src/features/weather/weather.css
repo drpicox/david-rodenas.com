@@ -1,0 +1,30 @@
+/* ---- the weather: its bars solid, the days of a year as a calendar, and the record ---- */
+
+.app figure.weather {
+  margin: 0;
+}
+
+.app figure.weather svg.years .bar {
+  opacity: 1;
+  fill: var(--accent);
+}
+
+.app figure.weather svg.years .bar.partial {
+  fill: none;
+}
+
+.app table.heat.calendar th[scope="row"] {
+  width: 3.2em;
+}
+
+.app p.record {
+  font-size: 0.85rem;
+  color: var(--dim);
+}
+
+/* The year still running is grey, as the frame draws it, because more of it is to come; said again, since the bars above outweigh the frame's. */
+.app figure.weather svg.years .bar.running {
+  fill: color-mix(in oklab, var(--ink) 28%, transparent);
+  stroke: none;
+  opacity: 1;
+}

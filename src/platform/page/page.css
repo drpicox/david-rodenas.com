@@ -156,19 +156,6 @@
   }
 }
 
-/*
- * A hand on the world takes the sky over. The near layer simply stops
- * drifting; the far one keeps twinkling, so it is the animation's name that is
- * cut back to one, not the whole shorthand.
- */
-:root[data-sky="stars"].sky-driven body::before {
-  animation: none;
-}
-
-:root[data-sky="stars"].sky-driven body::after {
-  animation-name: twinkle;
-}
-
 /* The stars sit behind the body, so the body must not paint over them; the root's ground is enough. */
 :root[data-sky="stars"] body {
   background: transparent;
@@ -826,10 +813,6 @@ dl dd {
   /* The stretch is paint, not layout; the room it needs is asked for here. */
   margin-bottom: calc(12 * 0.2em);
   animation: breathe 1.6s ease-in-out infinite;
-}
-
-.planet.grown {
-  animation: none;
 }
 
 .planet span {
