@@ -82,6 +82,18 @@ describe("a module of the schematic, asked what it is", () => {
     expect(take("place").querySelector("select")).not.toBe(place);
   });
 
+  it("never builds again a control a hand is in, though how its input is written changed, but shows it what the input holds now: what Undo put back", () => {
+    const { view, shown, take } = query("n = nights from: 2015");
+    view.show(shown("n"));
+    document.body.append(view.element);
+    const field = take("from").querySelector<HTMLInputElement>('input[type="number"]')!;
+    field.focus();
+    const asked = shown("n", "n = nights");
+    view.show({ ...asked, editors: new Map([...asked.editors, ["from", { kind: "number", min: 1990, max: 2025 }]]) });
+    expect([take("from").querySelector('input[type="number"]'), field.value, document.activeElement]).toEqual([field, "", field]);
+    view.element.remove();
+  });
+
   it("says where a wired input comes from instead, as a pad that goes there, and writes it by hand again once the wire is gone", () => {
     const { view, asked, shown, take } = query("n = nights");
     view.show(shown("n", "n = nights", { from: new Map([["place", { node: "station", said: "Station" }]]) }));

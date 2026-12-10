@@ -152,8 +152,8 @@ export class QueryView {
     // A list or a box shows what the input starts with; a field is left empty, saying it in grey, so that rubbing it out goes back to it.
     const picked = editor.kind === "choice" || editor.kind === "flag";
     const value = node.values[input.name] ?? (picked ? input.initial : undefined);
-    if (row.control && row.signature === signature) return row.control.show(value);
-    if (row.control && row.value.contains(row.value.ownerDocument.activeElement)) return;
+    // A control a hand is in is not built again under it, only told what the input holds now, which Undo may have changed.
+    if (row.control && (row.signature === signature || row.value.contains(row.value.ownerDocument.activeElement))) return row.control.show(value);
     const shownSettled = settled ?? input.initial;
     const control = controlFor(editor, value, {
       style: "inline",

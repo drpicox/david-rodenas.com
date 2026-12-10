@@ -146,7 +146,10 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
     });
     field.addEventListener("change", () => changed(field.value === "" ? undefined : field.valueAsNumber, true));
     const show = (shown: Literal | undefined) => {
-      if (field.ownerDocument.activeElement !== field) field.value = shown === undefined ? "" : String(shown);
+      // A field a hand is in keeps what it typed, which is read as what is shown — 2.50 as 2.5 — unless another value is shown: Undo took the typing back.
+      const held = field.value === "" ? undefined : field.valueAsNumber;
+      if (field.ownerDocument.activeElement === field && held === (shown === undefined ? undefined : Number(shown))) return;
+      field.value = shown === undefined ? "" : String(shown);
     };
     show(value);
     return { element: field, show };
@@ -156,7 +159,9 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
   field.addEventListener("input", () => changed(field.value === "" && options.optional ? undefined : field.value, false));
   field.addEventListener("change", () => changed(field.value === "" && options.optional ? undefined : field.value, true));
   const show = (shown: Literal | undefined) => {
-    if (field.ownerDocument.activeElement !== field) field.value = shown === undefined ? "" : String(shown);
+    const written = shown === undefined ? "" : String(shown);
+    // Written again under a hand typing, the same words would put the caret at their end; other words are what Undo brought back.
+    if (field.value !== written) field.value = written;
   };
   show(value);
   return { element: field, show };

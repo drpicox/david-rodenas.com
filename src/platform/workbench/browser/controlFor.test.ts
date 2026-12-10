@@ -96,6 +96,36 @@ describe("the control that sets one input", () => {
     expect(told.splice(0)).toEqual([[22.5, false], [undefined, true]]);
   });
 
+  it("keeps what a hand is typing in a field for a number, read as the value it shows — 2.50 as 2.5 — and shows another value it is told, the keyboard left in it: what Undo put back", () => {
+    const control = controlFor({ kind: "number" }, 2007, { style: "inline", label: "value", changed });
+    const field = control.element as HTMLInputElement;
+    document.body.append(field);
+    field.focus();
+    field.value = "2.50";
+    control.show(2.5);
+    expect(field.value).toBe("2.50");
+    control.show(2007);
+    expect([field.value, document.activeElement === field]).toEqual(["2007", true]);
+    control.show(undefined);
+    expect(field.value, "rubbed out, as the node chooses").toBe("");
+    field.remove();
+  });
+
+  it("keeps what a hand is typing in a field for words, and shows other words it is told, the keyboard left in it", () => {
+    for (const editor of [{ kind: "text" as const }, { kind: "text" as const, lines: 4 }]) {
+      const control = controlFor(editor, "year", { style: "inline", label: "on", changed });
+      const field = control.element as HTMLInputElement | HTMLTextAreaElement;
+      document.body.append(field);
+      field.focus();
+      field.value = "year month";
+      control.show("year month");
+      expect(field.value).toBe("year month");
+      control.show("year");
+      expect([field.value, document.activeElement === field]).toEqual(["year", true]);
+      field.remove();
+    }
+  });
+
   it("is a field for words, or a box of several lines when its editor asks for them", () => {
     const one = controlFor({ kind: "text" }, "year month", { style: "inline", label: "on", changed });
     expect((one.element as HTMLInputElement).value).toBe("year month");

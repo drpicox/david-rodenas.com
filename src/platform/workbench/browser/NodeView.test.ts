@@ -72,6 +72,18 @@ describe("one node on the canvas", () => {
     expect((shown.element.querySelector('select[aria-label="of"]') as HTMLSelectElement).value).toBe("values");
   });
 
+  it("never builds again a control a hand is in, though how its input is written changed, but shows it what the input holds now: what Undo put back", () => {
+    const shown = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} });
+    const draw = (values: Record<string, Literal>, max: number) => shown.show({ node: { id: "n", kind: "nights", x: 0, y: 0, values }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map([["from", { kind: "number" as const, min: 1990, max }]]), selected: false });
+    draw({ from: 2015 }, 2030);
+    document.body.append(shown.element);
+    const field = shown.element.querySelector<HTMLInputElement>('input[aria-label="from"]')!;
+    field.focus();
+    draw({}, 2025);
+    expect([shown.element.querySelector('input[aria-label="from"]'), field.value, document.activeElement]).toEqual([field, "", field]);
+    shown.element.remove();
+  });
+
   it("puts an input on the board, and is renamed in place", () => {
     const shown = new NodeView(aKit, "n", { write: () => {}, promote: (_node, pin) => promoted.push(pin), rename: (_node, title) => renamed.push(title), peek: () => {} });
     shown.show({ node: { id: "n", kind: "nights", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map([["from", { kind: "number" as const }]]), selected: false });
