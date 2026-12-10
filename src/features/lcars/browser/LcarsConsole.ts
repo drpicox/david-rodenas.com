@@ -46,11 +46,14 @@ const SLACK = 4;
 const EDGE = 28;
 const CREEP = 14;
 const two = (count: number) => String(count).padStart(2, "0");
+/** Some names said as a person says them: one, two and three. */
+const and = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? ""));
 /** No module put anywhere by hand: the layout is all the display's. */
 const NOWHERE: ReadonlyMap<string, number> = new Map();
 /** What pressing does, said where the pads are: a pad, or what a hand does, then what it does. */
 const HELP: readonly (readonly [string, string])[] = [
-  ["Press a module", "to ask what it does, what it takes and what it gives: its inputs are written there, and a table nothing feeds yet is chosen from a list of what could."],
+  ["Press a module", "to ask what it does, what it takes and what it gives: its inputs are written there, and a table is chosen from a list of what could feed it, which says what does."],
+  ["The line at the top", "says what was just done, or what to do next. Pressed where it is cut short, it shows the whole of it."],
   ["Drag the port at a module's end", "onto the module it should feed: the display finds the input that takes it, and asks where several could. Let go where nothing stands, it offers what could take it."],
   ["Drag the port a conduit arrives at", "to lift it: onto another module, or off into nothing, which takes it out."],
   ["Drag a module", "up or down its column to stand it on another row; with Alt, the arrows do it for the one chosen. Its column is the flow's to say. Tidy hands the layout back to the display."],
@@ -115,6 +118,8 @@ export class LcarsConsole implements Bench {
   /** The blueprint open here: its history, its runs, the reader's own version of it. This display only draws it, and hands it what pads do. */
   private readonly work: OpenBlueprint;
   private chosen: string | null = null;
+  /** The list a module added on its own is to be told what it reads in, to be brought into view again once that module has run: what it says then, above the list, moves the list down. */
+  private reveal: { readonly node: string; readonly pin: string } | null = null;
   private pointed: string | null = null;
   private closeMenu: (() => void) | null = null;
   /** The conduit a hand is running, while one is. */
@@ -347,6 +352,7 @@ export class LcarsConsole implements Bench {
     this.moving = null;
     this.pointed = null;
     this.chosen = null;
+    this.reveal = null;
     this.swallow = false;
   }
 
@@ -405,6 +411,7 @@ export class LcarsConsole implements Bench {
     if (this.chosen !== null && !work.now.nodes.some((node) => node.id === this.chosen)) this.chosen = null;
     this.drawSchematic();
     this.showQuery();
+    if (this.reveal && work.evaluation.has(this.reveal.node)) this.revealList();
     if (work.ran || !work.still) this.board.show(work.dials(), work.cards());
     this.keys.undo.disabled = !work.canUndo;
     this.keys.redo.disabled = !work.canRedo;
@@ -447,7 +454,7 @@ export class LcarsConsole implements Bench {
         if (wire.to.node !== node.id || !source) return [];
         const output = sourceKind?.outputs.find((pin) => pin.name === wire.from.pin);
         const named = source.title ?? sourceKind?.title ?? source.kind;
-        return [[wire.to.pin, { node: source.id, said: (sourceKind?.outputs.length ?? 0) > 1 && output ? `${named} · ${output.label}` : named }] as const];
+        return [[wire.to.pin, { node: source.id, pin: wire.from.pin, said: (sourceKind?.outputs.length ?? 0) > 1 && output ? `${named} · ${output.label}` : named }] as const];
       }),
     );
     const result = this.work.evaluation.get(node.id);
@@ -467,9 +474,10 @@ export class LcarsConsole implements Bench {
     });
   }
 
-  /** The line at the top of the work: what was just done, what a conduit asked for at a pad waits for, or how to begin; whole where the pointer rests, where a phone's three lines cut it. */
+  /** The line at the top of the work: what was just done, what a conduit asked for at a pad waits for, or how to begin; whole where the pointer rests, or once it is pressed, where a phone's three lines cut it, until it says something else. */
   private say(words?: string): void {
     const said = words ?? (this.running && !this.running.held ? PRESS : this.work.notice || HINT);
+    if (said !== this.status.textContent) this.status.classList.remove("whole");
     this.status.textContent = said;
     this.status.title = said;
   }
@@ -500,12 +508,41 @@ export class LcarsConsole implements Bench {
   private stepPut(put: Put, after: string, what: string): void {
     this.choose(put.added);
     const readers = put.readers.map((id) => this.titleOf(id));
-    const read = readers.length < 2 ? readers.join("") : `${readers.slice(0, -1).join(", ")} and ${readers.at(-1)}`;
     this.work.tell(
       readers.length > 0
-        ? `${what}: put in after ${this.titleOf(after)}; ${read} now ${readers.length === 1 ? "reads" : "read"} it. What could come after it is offered in turn.`
+        ? `${what}: put in after ${this.titleOf(after)}; ${and(readers)} now ${readers.length === 1 ? "reads" : "read"} it. What could come after it is offered in turn.`
         : `${what}: added, wired from ${this.titleOf(after)}. What could come after it is offered in turn.`,
     );
+  }
+
+  /**
+   * A module added on its own, chosen and said; and where it reads a table
+   * nothing feeds yet, where that is chosen, the list, brought into view. On
+   * a phone the list stood a screen below the schematic, under a line that
+   * still said how to begin.
+   */
+  private addedAlone(id: string, what: string): void {
+    this.choose(id);
+    const { kit } = this.setting;
+    const blueprint = this.work.now;
+    const kind = this.kindOf(id);
+    const fed = (pin: string) => blueprint.wires.some((wire) => wire.to.node === id && wire.to.pin === pin);
+    // What it cannot run without that no hand writes, and nothing feeds: what its foot asks to be chosen.
+    const unfed = (kind?.inputs ?? []).filter((pin) => kit.types.get(pin.type)?.writable !== true && pin.initial === undefined && pin.optional !== true && !fed(pin.name));
+    const listed = unfed.filter((pin) => sourcesOf(blueprint, kit, { node: id, pin: pin.name }).length > 0);
+    if (unfed.length === 0) return this.work.tell(`${what} added.`);
+    if (listed.length === 0) return this.work.tell(`${what} added: no module here gives it ${kit.types.get(unfed[0]?.type ?? "")?.label ?? "what it reads"} yet.`);
+    this.work.tell(`${what} added: choose where it reads its ${and(listed.map((pin) => pin.label || pin.name))} from in the ${listed.length === 1 ? "list" : "lists"} below.`);
+    this.reveal = { node: id, pin: listed[0]?.name ?? "" };
+    this.revealList();
+  }
+
+  /** The list a module added on its own reads from, brought into view while that module is the one asked; once it has run, for the last time. */
+  private revealList(): void {
+    const { reveal } = this;
+    if (!reveal) return;
+    if (reveal.node === this.chosen) this.query.element.querySelector(`.lc-take[data-pin="${reveal.pin}"] .lc-reads`)?.scrollIntoView?.({ block: "nearest" });
+    if (reveal.node !== this.chosen || this.work.evaluation.has(reveal.node)) this.reveal = null;
   }
 
   /** An input put on the board: a dial wired into it, holding what the input holds now. */
@@ -547,7 +584,7 @@ export class LcarsConsole implements Bench {
           const put = this.work.putAfter(after, kind.name);
           if (put) return this.stepPut(put, after, kind.title);
         }
-        this.choose(this.work.add(kind.name, { x: 0, y: 0 }, fed && pin !== undefined ? { pin, from: { node: fed.node, pin: fed.pin } } : undefined));
+        this.addedAlone(this.work.add(kind.name, { x: 0, y: 0 }, fed && pin !== undefined ? { pin, from: { node: fed.node, pin: fed.pin } } : undefined), kind.title);
       },
       () => {
         this.closeMenu = null;
@@ -799,7 +836,7 @@ export class LcarsConsole implements Bench {
     this.work.tell(this.fedSaid(wire));
   }
 
-  /** A conduit run into the module asked, from what its input was chosen to read from in the list beside it: the module stays chosen, and the page where the hand is. */
+  /** A conduit run into the module asked, from what its input was chosen to read from in its list, in place of any that fed it: the module stays chosen, and the page and the keyboard where the hand is. */
   private readFrom(wire: Wired): void {
     this.work.edit(withWire(this.work.now, wire));
     this.work.tell(this.fedSaid(wire));
@@ -839,7 +876,7 @@ export class LcarsConsole implements Bench {
     this.render();
   }
 
-  /** The conduit into an input, taken out: the input is written by hand again. */
+  /** The conduit into an input, taken out: the input is written by hand again, or, where no hand writes it, a table, its list asks again where it reads from. */
   private cut(node: string, pin: string): void {
     this.work.edit(withoutWires(this.work.now, { node, pin }, "input"));
     this.work.tell("Conduit taken out. Undo brings it back.");
@@ -921,6 +958,8 @@ export class LcarsConsole implements Bench {
   }
 
   private listen(): void {
+    // A finger has no pointer to rest on the line for its title, where a phone's three lines cut it short: pressed, it shows the whole.
+    this.status.addEventListener("click", () => this.status.classList.toggle("whole"));
     this.schematic.addEventListener("pointerdown", (event) => this.pressed(event));
     this.schematic.addEventListener("click", (event) => {
       if (this.swallow) return void (this.swallow = false);

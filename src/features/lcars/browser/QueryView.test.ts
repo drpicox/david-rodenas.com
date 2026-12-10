@@ -119,7 +119,7 @@ describe("a module of the schematic, asked what it is", () => {
 
   it("says where a wired input comes from instead, as a pad that goes there, and writes it by hand again once the wire is gone", () => {
     const { view, asked, shown, take } = query("n = nights");
-    view.show(shown("n", "n = nights", { from: new Map([["place", { node: "station", said: "Station" }]]) }));
+    view.show(shown("n", "n = nights", { from: new Map([["place", { node: "station", pin: "value", said: "Station" }]]) }));
     expect(take("place").classList.contains("wired")).toBe(true);
     expect(take("place").querySelector("select")).toBeNull();
     const go = take("place").querySelector(".lc-from") as HTMLButtonElement;
@@ -177,24 +177,67 @@ describe("a module of the schematic, asked what it is", () => {
     ]);
   });
 
-  it("leaves the keyboard on where a table now comes from, once it is chosen in its list, and on the list again once that conduit is cut", () => {
-    const { view, shown, take } = query("n = nights\nk = keep");
-    const sources = () => [{ node: "n", pin: "table", said: "Nights" }];
-    view.show(shown("k", "n = nights\nk = keep", { sources }));
+  it("keeps the list a table is chosen in as the input's own, wired or not, saying where it reads from with Cut beside it: what is chosen there runs another conduit, never takes the list away nor the keyboard off it, so that the next key goes on down it", () => {
+    const BOTH = "n = nights\nm = nights\nk = keep";
+    const { view, asked, shown, take } = query(BOTH);
+    const sources = () => [
+      { node: "n", pin: "table", said: "Nights" },
+      { node: "m", pin: "table", said: "More nights" },
+    ];
+    const readingFrom = (node: string, said: string) => ({ sources, from: new Map([["table", { node, pin: "table", said }]]) });
+    view.show(shown("k", BOTH, { sources }));
     document.body.append(view.element);
-    take("table").querySelector("select")?.focus();
-    view.show(shown("k", "n = nights\nk = keep table: n", { from: new Map([["table", { node: "n", said: "Nights" }]]) }));
-    expect(document.activeElement, "chosen").toBe(take("table").querySelector(".lc-from"));
-    expect(take("table").querySelector<HTMLButtonElement>(".lc-cut")?.title, "what Cut says of a table").toBe("Take this conduit out: it asks again where it reads from");
+    const list = take("table").querySelector("select")!;
+    list.focus();
+    // What a browser does with a closed list at ArrowDown on Windows, or at a letter typed anywhere: the next chosen, and said to be.
+    list.selectedIndex = 1;
+    list.dispatchEvent(new Event("change"));
+    view.show(shown("k", `${BOTH} table: n`, readingFrom("n", "Nights")));
+    const cut = take("table").querySelector<HTMLButtonElement>(".lc-cut");
+    expect([take("table").querySelector("select"), document.activeElement, list.selectedIndex, take("table").classList.contains("wired"), cut?.title], "chosen").toEqual([list, list, 1, true, "Take this conduit out: it asks again where it reads from"]);
+    list.selectedIndex = 2;
+    list.dispatchEvent(new Event("change"));
+    view.show(shown("k", `${BOTH} table: m`, readingFrom("m", "More nights")));
+    expect([take("table").querySelector("select"), document.activeElement, list.selectedIndex], "the next chosen").toEqual([list, list, 2]);
+    expect(asked).toEqual([
+      ["readFrom", "k", "table", { node: "n", pin: "table" }],
+      ["readFrom", "k", "table", { node: "m", pin: "table" }],
+    ]);
     take("table").querySelector<HTMLButtonElement>(".lc-cut")?.focus();
-    view.show(shown("k", "n = nights\nk = keep", { sources }));
-    expect(document.activeElement, "cut").toBe(take("table").querySelector("select"));
+    view.show(shown("k", BOTH, { sources }));
+    expect([take("table").querySelector("select"), document.activeElement, list.selectedIndex, take("table").querySelector(".lc-cut")], "cut, with the keyboard on Cut").toEqual([list, list, 0, null]);
     view.element.remove();
+  });
+
+  it("says where a table reads from though the list would not offer it, a conduit written in the text, say", () => {
+    const { view, shown, take } = query("n = nights\nk = keep table: n");
+    view.show(shown("k", "n = nights\nk = keep table: n", { from: new Map([["table", { node: "n", pin: "table", said: "Nights" }]]) }));
+    const list = take("table").querySelector("select")!;
+    expect([[...list.options].map((option) => option.textContent), list.selectedIndex, take("table").querySelector(".lc-cut") !== null]).toEqual([["Choose…", "Nights"], 1, true]);
+  });
+
+  it("builds the list again once what could feed the table changes, the keyboard kept in it if it was there, and left where it was if it was not", () => {
+    const BOTH = "n = nights\nm = nights\nk = keep";
+    const { view, shown, take } = query(BOTH);
+    const one = () => [{ node: "n", pin: "table", said: "Nights" }];
+    const two = () => [...one(), { node: "m", pin: "table", said: "More nights" }];
+    const elsewhere = document.createElement("button");
+    document.body.append(view.element, elsewhere);
+    view.show(shown("k", BOTH, { sources: one }));
+    elsewhere.focus();
+    view.show(shown("k", BOTH, { sources: two }));
+    const offered = () => [...take("table").querySelector("select")!.options].map((option) => option.textContent);
+    expect([offered(), document.activeElement], "the keyboard elsewhere").toEqual([["Choose…", "Nights", "More nights"], elsewhere]);
+    take("table").querySelector("select")?.focus();
+    view.show(shown("k", BOTH, { sources: one }));
+    expect([offered(), document.activeElement], "the keyboard in it").toEqual([["Choose…", "Nights"], take("table").querySelector("select")]);
+    view.element.remove();
+    elsewhere.remove();
   });
 
   it("asks for the conduit into a wired input to be taken out, beside where it comes from, saying what is asked of the input then", () => {
     const { view, asked, shown, take } = query("n = nights");
-    view.show(shown("n", "n = nights", { from: new Map([["place", { node: "station", said: "Station" }]]) }));
+    view.show(shown("n", "n = nights", { from: new Map([["place", { node: "station", pin: "value", said: "Station" }]]) }));
     const cut = take("place").querySelector(".lc-cut") as HTMLButtonElement;
     expect([cut.getAttribute("aria-label"), cut.title]).toEqual(["Take out the conduit into place", "Take this conduit out: the input is written by hand again"]);
     cut.click();
@@ -207,7 +250,7 @@ describe("a module of the schematic, asked what it is", () => {
     view.show(shown("n"));
     (take("from").querySelector(".lc-promote") as HTMLButtonElement).click();
     expect(asked).toEqual([["promote", "n", "from"]]);
-    view.show(shown("bars", "n = nights\nbars table: n", { from: new Map([["table", { node: "n", said: "Nights" }]]) }));
+    view.show(shown("bars", "n = nights\nbars table: n", { from: new Map([["table", { node: "n", pin: "table", said: "Nights" }]]) }));
     expect(take("table").querySelector(".lc-promote")).toBeNull();
     expect(take("x").querySelector(".lc-promote")).not.toBeNull();
   });

@@ -167,7 +167,9 @@
   font-size: 0.72rem;
 }
 
-.app .lcars .lc-take.wired .lc-from {
+/* Where a pad stands after what is written or chosen, the pad ends the pill. */
+.app .lcars .lc-take.wired .lc-from,
+.app .lcars .lc-take.wired .lc-reads {
   border-radius: 0;
 }
 

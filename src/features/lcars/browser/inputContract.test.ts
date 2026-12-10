@@ -4,6 +4,7 @@ import { aKit } from "../../../platform/blueprint/aKit";
 import type { Literal } from "../../../platform/blueprint/NodeKind";
 import type { Resolved } from "../../../platform/blueprint/resolvedEditor";
 import { NodeView } from "../../../platform/workbench/browser/NodeView";
+import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
 import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";
 import { QueryView } from "./QueryView";
 
@@ -63,10 +64,16 @@ describe("an input written by hand, on either bench", () => {
     });
 
   for (const [name, made] of Object.entries(VIEWS))
-    it(`${name} offers no field to write a table in, which no hand writes, and the blueprint open gives no way to: words written there were never read`, () => {
+    it(`${name} offers no field to write a table in, which no hand writes, as the blueprint open gives no way to, beside a control for each input a hand does write: words written there were never read`, () => {
       const { element, shows } = made();
-      shows({ table: "a year a row" }, new Map([["x", list("year", "nights")]]), { kind: "bars", settled: { x: "year" } });
-      expect([element.querySelector('[aria-label="table"]'), element.querySelectorAll("input, textarea").length]).toEqual([null, 0]);
+      const open = new OpenBlueprint(
+        { kit: aKit, files: { read: () => "", listen: () => () => {} }, examples: [{ title: "", slug: "", about: "", text: "bars" }], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} },
+        () => {},
+        { positions: false },
+      );
+      const values = { table: "a year a row" };
+      shows(values, open.editorsOf({ id: "n", kind: "bars", x: 0, y: 0, values }), { kind: "bars", settled: { x: "year" } });
+      expect(["table", "x", "height", "faint unless"].map((label) => element.querySelector(`[aria-label="${label}"]`)?.tagName ?? null)).toEqual([null, "SELECT", "SELECT", "SELECT"]);
     });
 
   for (const [name, made] of Object.entries(VIEWS))

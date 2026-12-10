@@ -15,11 +15,11 @@ import type { Source } from "../sourcesOf";
 export interface QueryShown {
   readonly node: PlacedNode;
   readonly result: NodeResult | undefined;
-  /** The module each wired input comes from, and how that is said. */
-  readonly from: ReadonlyMap<string, { readonly node: string; readonly said: string }>;
+  /** What each wired input comes from — the module, and which of what it gives — and how that is said. */
+  readonly from: ReadonlyMap<string, Source>;
   /** How each input a hand writes is written: one that takes a table has none. */
   readonly editors: ReadonlyMap<string, Resolved>;
-  /** What an input could read from, asked of one that nothing feeds and no hand writes. */
+  /** What an input could read from, asked of one that no hand writes. */
   readonly sources: (input: string) => readonly Source[];
   /** What could come after it, a press away: what each pad says, and the kind of node it adds. */
   readonly next: readonly { readonly label: string; readonly kind: string }[];
@@ -67,10 +67,11 @@ interface Row {
  * input written here or said to come from another module — with a pad that
  * takes that conduit out — what it gives, with a look at it and a pad that
  * runs a conduit from it, and pads for what could come next. A table, which
- * no hand writes, is chosen where nothing feeds it, from a list of what
- * could. Everything a node of the workbench carries on its own face is here
- * instead, so the schematic stays a diagram. A field a hand is typing in is
- * never built again under it (`InputRow`).
+ * no hand writes, is chosen from a list of what could feed it, which says
+ * what feeds it once something does. Everything a node of the workbench
+ * carries on its own face is here instead, so the schematic stays a
+ * diagram. A field a hand is typing in is never built again under it
+ * (`InputRow`), nor is that list.
  */
 export class QueryView {
   readonly element: HTMLElement;
@@ -127,9 +128,9 @@ export class QueryView {
       const from = shown.from.get(input.name);
       const editor = shown.editors.get(input.name);
       row.row.classList.toggle("wired", from !== undefined);
-      if (from) this.showFrom(node, input, row, from);
-      else if (editor) this.showControl(node, input, row, editor, settled[input.name]);
-      else this.showSources(node, input, row, shown.sources(input.name));
+      if (!editor) this.showSources(node, input, row, shown.sources(input.name), from);
+      else if (from) this.showFrom(node, input, row, from);
+      else this.showControl(node, input, row, editor, settled[input.name]);
     }
     this.showGives(shown);
     this.showNext(shown);
@@ -163,39 +164,67 @@ export class QueryView {
     if (held) cell.querySelector<HTMLElement>("select, button")?.focus();
   }
 
-  /** A wired input says where it comes from, as a pad that goes there, with one beside it that takes the conduit out. */
-  private showFrom(node: PlacedNode, input: InputPin, row: Row, from: { node: string; said: string }): void {
+  /** A wired input a hand writes says where it comes from, as a pad that goes there, with one beside it that takes the conduit out. */
+  private showFrom(node: PlacedNode, input: InputPin, row: Row, from: Source): void {
     const said = `from\u0000${from.node}\u0000${from.said}`;
     if (row.said === said) return;
     const go = el("button", { type: "button", class: "lc-from", title: "Go to the module it comes from" }, from.said);
     go.addEventListener("click", () => this.hands.go(from.node));
+    this.stand(row, said, go, this.cutPad(node, input));
+  }
+
+  /** The pad that takes out the conduit into an input, saying what the input asks for then. */
+  private cutPad(node: PlacedNode, input: InputPin): HTMLElement {
     const after = this.kit.types.get(input.type)?.writable === true ? "the input is written by hand again" : "it asks again where it reads from";
     const cut = el("button", { type: "button", class: "lc-cut", title: `Take this conduit out: ${after}`, "aria-label": `Take out the conduit into ${input.label || input.name}` }, "Cut");
     cut.addEventListener("click", () => this.hands.cut(node.id, input.name));
-    this.stand(row, said, go, cut);
+    return cut;
   }
 
   /**
-   * An input nothing feeds that takes what no hand writes, a table, asks
-   * where it reads from: a list of what could feed it, the one chosen
-   * running that conduit, two presses for a finger. A field stood here, and
-   * a hand typed into it the name of the module to read from: words, handed
-   * to the run as the table, which threw. With nothing to choose from, it
-   * says what to do.
+   * An input that takes what no hand writes, a table, is chosen from a list
+   * of what could feed it, whether or not something does: the list says
+   * which, with Cut beside it once one does, and choosing another runs the
+   * conduit from it in place of the last. A field stood here, and a hand
+   * typed into it the name of the module to read from: words, handed to the
+   * run as the table, which threw. The list is the input's own, built again
+   * only when what it offers changes: what is chosen in it never takes it
+   * away, nor the keyboard off it, as it did when what fed the table was
+   * said in its place — and a browser chooses in a closed list at a letter
+   * typed, or at an arrow on Windows and Linux, so that the first key ran a
+   * conduit from whatever it landed on and the rest went to what stood there
+   * then.
+   * With nothing to choose from, it says what to do.
    */
-  private showSources(node: PlacedNode, input: InputPin, row: Row, sources: readonly Source[]): void {
-    const said = `sources\u0000${sources.map((source) => `${source.node}\u0000${source.pin}\u0000${source.said}`).join("\u0000")}`;
-    if (row.said === said) return;
-    if (sources.length === 0) return this.stand(row, said, el("span", { class: "lc-reads-none" }, `No module here gives ${this.kit.types.get(input.type)?.label ?? input.type} yet: Add one.`));
-    // Asked in a word, which a phone's narrow row shows whole beside what the input is called: the list says the rest to whoever reads it aloud.
-    const list = el("select", { class: "lc-reads", "aria-label": `Where ${input.label || input.name} reads from` }, el("option", { disabled: true }, "Choose…"), ...sources.map((source) => el("option", {}, source.said)));
-    // Nothing chosen yet: a list shows the first it may choose, which would say the table read from there already.
-    list.selectedIndex = 0;
+  private showSources(node: PlacedNode, input: InputPin, row: Row, sources: readonly Source[], from: Source | undefined): void {
+    const same = (source: Source) => from !== undefined && source.node === from.node && source.pin === from.pin;
+    // What feeds it is said though the list would not offer it: a conduit the text ran, that a hand could not.
+    const offered = from === undefined || sources.some(same) ? sources : [...sources, from];
+    const said = `sources\u0000${offered.map((source) => `${source.node}\u0000${source.pin}\u0000${source.said}`).join("\u0000")}`;
+    if (offered.length === 0) return this.stand(row, said, el("span", { class: "lc-reads-none" }, `No module here gives ${this.kit.types.get(input.type)?.label ?? input.type} yet: Add one.`));
+    if (row.said !== said) this.stand(row, said, this.listOf(node, input, offered));
+    const cell = row.input.element;
+    const list = cell.querySelector<HTMLSelectElement>(".lc-reads");
+    if (!list) return;
+    // Nothing chosen yet, it asks: a list shows the first it may choose, which would say the table read from there already.
+    list.selectedIndex = offered.findIndex(same) + 1;
+    const cut = cell.querySelector<HTMLElement>(".lc-cut");
+    if (from && !cut) cell.append(this.cutPad(node, input));
+    if (from || !cut) return;
+    const held = cut.contains(cell.ownerDocument.activeElement);
+    cut.remove();
+    // Cut with the keyboard on it, which is gone: the list asks again, and the keyboard is on it.
+    if (held) list.focus();
+  }
+
+  /** The list of what an input could read from, asked in a word, which a phone's narrow row shows whole beside what the input is called: the list says the rest to whoever reads it aloud. */
+  private listOf(node: PlacedNode, input: InputPin, offered: readonly Source[]): HTMLSelectElement {
+    const list = el("select", { class: "lc-reads", "aria-label": `Where ${input.label || input.name} reads from` }, el("option", { disabled: true }, "Choose…"), ...offered.map((source) => el("option", {}, source.said)));
     list.addEventListener("change", () => {
-      const source = sources[list.selectedIndex - 1];
+      const source = offered[list.selectedIndex - 1];
       if (source) this.hands.readFrom(node.id, input.name, { node: source.node, pin: source.pin });
     });
-    this.stand(row, said, list);
+    return list;
   }
 
   /** The control of one input, and beside it, where a dial can stand for it, a pad that puts it on the board. */

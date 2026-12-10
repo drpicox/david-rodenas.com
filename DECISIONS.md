@@ -7,6 +7,36 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A table is chosen, never written by hand (10 December 2026)
+The LCARS display offered a field for every input nothing fed, a table's
+among them, and in the study of the blueprints Jordi typed into it the name
+of what it should read from: the words were handed to the run as a table,
+and the page threw. A type now says whether a hand writes it
+(`PinType.writable`: a number, some words, yes or no, a dial's value), and
+neither bench offers to write any other; words written where only a wire
+brings what is wanted are never handed to a run, which lacks it as though
+nothing were written there and says to choose where it reads it from. The
+canvas has its wires for it.
+
+At the module asked, the display offers instead a list of what could feed
+the table, the modules a conduit from would fit (`sourcesOf`). It is the
+input's own, whether or not something feeds it: it says what does, with Cut
+beside it, and choosing another runs the conduit from that one in place of
+the last. The first list stood only while nothing fed the table, and gave
+its place, and the keyboard, to what then did; but a browser chooses in a
+closed list at a letter typed, and at an arrow on Windows and Linux, so a
+keyboard ran a conduit from whatever its first key landed on, and the rest
+of what it typed went to the pad that stood there then, which took the
+reader to another module. Now that it stays, the list behaves as the
+display's other lists do: whatever is chosen in it is run, and is a step
+Undo takes back, and the next key goes on from there. A pad for each module that could feed it, as the
+question the display asks where a conduit is let go, was the other way: it
+reads well where there is room, but the row of a table on a phone is a
+hundred and fifty pixels wide, and a list opens the phone's own picker,
+where every name is whole. What the list gave up is the pad that took a
+reader to the module the table comes from: the schematic, just above, has
+it, and its conduit leads there.
+
 ### A step put in after a node goes into the chain (10 December 2026)
 In the study of the blueprints, a step added never joined the chain, in all
 seven sessions: ＋ Node, Next and the display's ADD each set down a box on its
@@ -388,19 +418,6 @@ place — the display's without where its nodes stand. And a finger on a
 module moves the page, not the module; Alt and an arrow move the one
 chosen. The blueprint's text is a pad away for the rest, and the workbench
 a flag away.
-
-A table is never written by hand (10 December 2026). The display offered a
-field for every input nothing fed, a table's among them, and in the study
-of the blueprints Jordi typed into it the name of what it should read from:
-the words were handed to the run as a table, and the page threw. A type now
-says whether a hand writes it (`PinType.writable`: a number, some words,
-yes or no, a dial's value), and neither bench offers to write any other;
-words written where only a wire brings what is wanted are never handed to
-a run, which lacks it as though nothing were written there and says to
-choose where it reads it from. At the module asked, the display offers in
-place of the field a list of what could feed it, the modules a conduit from
-would fit (`sourcesOf`), which a finger works in two presses; the canvas
-has its wires.
 
 It cost the frame one seam and one refactor, and both stand without it. A
 feature may bring a bench (`Feature.benches`, by flag; `plugin/Bench` says

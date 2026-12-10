@@ -159,10 +159,31 @@ describe("a blueprint on the display of a starship", () => {
     list.dispatchEvent(new Event("change"));
     expect(status()).toBe("Hot nights now feeds table of Keep rows.");
     await settle();
-    expect([take().querySelector(".lc-from")?.textContent, element.querySelector(".lc-query-said")?.textContent]).toEqual(["Hot nights", "changes no answer · 5 of 5 rows · choose a value"]);
+    const chosen = take().querySelector("select");
+    expect([chosen?.options[chosen.selectedIndex]?.textContent, take().querySelector(".lc-cut")?.textContent, element.querySelector(".lc-query-said")?.textContent]).toEqual(["Hot nights", "Cut", "changes no answer · 5 of 5 rows · choose a value"]);
     expect(kept.at(-1)).toBe('n = nights "Hot nights"\nbars table: n\nkeep table: n');
     window.removeEventListener("error", heard);
     expect(thrown).toEqual([]);
+  });
+
+  it("lets a keyboard alone choose where a table reads from, one module after another as the keys go down the list, each conduit run in place of the last, the list and the keyboard kept: the list once went at the first key, running a conduit from whatever that landed on", async () => {
+    const { element, module, key, status } = display('a = nights "Hot nights"\nb = nights "Cool nights"\nc = nights "Warm nights"\nk = keep');
+    await settle();
+    module("k")?.click();
+    const list = element.querySelector<HTMLSelectElement>('.lc-take[data-pin="table"] select')!;
+    list.focus();
+    // What a browser does with a closed list at each ArrowDown on Windows and Linux, or at each letter typed: the next chosen, and said to be.
+    for (const at of [1, 2, 3]) {
+      list.selectedIndex = at;
+      list.dispatchEvent(new Event("change"));
+    }
+    await settle();
+    const reads = () => [...element.querySelectorAll<HTMLElement>(".lc-conduit")].map((conduit) => conduit.dataset["key"]).filter((wire) => wire?.startsWith("wire:k.table:"));
+    const shown = () => list.options[list.selectedIndex]?.textContent;
+    expect([element.querySelector('.lc-take[data-pin="table"] select'), document.activeElement, shown(), reads(), status()]).toEqual([list, list, "Warm nights", ["wire:k.table:c.table"], "Warm nights now feeds table of Keep rows."]);
+    // Each one chosen is a step Undo takes back, as a value chosen in any list is.
+    key("undo").click();
+    expect([shown(), reads()]).toEqual(["Cool nights", ["wire:k.table:b.table"]]);
   });
 
   it("keeps every row of a filter given another column at the query, as the workbench does, and says what it asked before", async () => {
@@ -382,7 +403,7 @@ describe("a blueprint on the display of a starship", () => {
   it("brings a panel it opens over the decks whole into view, the page's blueprints, the text or the help, which open at the top of the decks, on a phone a long way down the window: and nothing when it puts one away", () => {
     const brought: (string | null)[] = [];
     Element.prototype.scrollIntoView = function (this: Element, how?: boolean | ScrollIntoViewOptions) {
-      if (typeof how === "object" && how.block === "nearest" && this.getAttribute("role") === "dialog") brought.push(this.getAttribute("aria-label"));
+      brought.push(typeof how === "object" && how.block === "nearest" && this.getAttribute("role") === "dialog" ? this.getAttribute("aria-label") : this.className);
     };
     try {
       const { key } = display(MANY);
@@ -434,6 +455,51 @@ describe("a blueprint on the display of a starship", () => {
     element.querySelector<HTMLElement>('.wb-menu [data-kind="bars"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(modules()).toEqual(["n", "bars"]);
     expect(module("bars")?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("says, of a module added on its own, what it was, and where what it reads is to be chosen: on a phone the list stood a screen below, under the line still saying how to begin", () => {
+    const added = (on: ReturnType<typeof display>, kind: string) => {
+      on.key("add").click();
+      on.element.querySelector<HTMLElement>(`.wb-menu [data-kind="${kind}"]`)?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      // Let go of, so that what is added next is added on its own too, not after it.
+      on.element.querySelector<HTMLElement>(".lc-schematic")?.click();
+      return on.status();
+    };
+    const nights = display("n = nights");
+    expect(added(nights, "keep")).toBe("Keep rows added: choose where it reads its table from in the list below.");
+    expect(added(nights, "join")).toBe("Join added: choose where it reads its left and right from in the lists below.");
+    expect(added(nights, "nights")).toBe("Nights added.");
+    expect(added(nights, "readout"), "what a hand writes, left empty, is written in its field").toBe("Number added.");
+    expect(added(display("n = nights\nk = keep table: n"), "keep"), "beside another whose table is fed").toBe("Keep rows added: choose where it reads its table from in the list below.");
+    expect(added(display(""), "bars"), "nothing to choose from").toBe("Bars added: no module here gives it a table yet.");
+  });
+
+  it("brings the list a module added on its own reads from into view, and again once the module has run, since what it says then, above the list, moves the list down: and never after", async () => {
+    const brought: Element[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      brought.push(this);
+    };
+    try {
+      const { element, key } = display("n = nights");
+      const list = () => element.querySelector('.lc-take[data-pin="table"] select');
+      const listBrought = () => brought.splice(0).filter((one) => one === list()).length;
+      key("add").click();
+      element.querySelector<HTMLElement>('.wb-menu [data-kind="keep"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      expect(listBrought(), "added").toBe(1);
+      await settle();
+      expect(listBrought(), "run").toBe(1);
+      const column = element.querySelector<HTMLSelectElement>('.lc-take[data-pin="column"] select')!;
+      column.selectedIndex = 1;
+      column.dispatchEvent(new Event("change"));
+      await settle();
+      expect(listBrought(), "run again").toBe(0);
+      key("add").click();
+      element.querySelector<HTMLElement>('.wb-menu [data-kind="nights"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await settle();
+      expect(brought.some((one) => one.matches("select")), "a module that reads nothing").toBe(false);
+    } finally {
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+    }
   });
 
   it("finds a kind in ADD's menu by the word a reader looks for it by, as the canvas's menu does: filter, for Keep rows", () => {
@@ -533,6 +599,23 @@ describe("a blueprint on the display of a starship", () => {
     module("n")?.click();
     (element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement).click();
     expect([status(), line.title]).toEqual(["Press the module it should feed: those that can take it are lit. Escape, or Feed again, lets it go.", "Press the module it should feed: those that can take it are lit. Escape, or Feed again, lets it go."]);
+  });
+
+  it("shows the whole of the line at the top once it is pressed, where a phone's three lines cut it and a finger has no pointer to rest on it, until it is pressed again or says something else", async () => {
+    const { element, module } = display("n = nights\nbars table: n");
+    await settle();
+    const line = element.querySelector<HTMLElement>(".lc-status")!;
+    const whole = () => line.classList.contains("whole");
+    line.click();
+    expect(whole(), "pressed").toBe(true);
+    await settle();
+    module("bars")?.click();
+    expect(whole(), "the same words said again, as the display is drawn again").toBe(true);
+    line.click();
+    expect(whole(), "pressed again").toBe(false);
+    line.click();
+    element.querySelector<HTMLButtonElement>(".lc-remove")?.click();
+    expect(whole(), "something else said").toBe(false);
   });
 
   it("leaves the keyboard on a dial of the board on Escape, the schematic maybe a screen away: in the page Escape there lets go of nothing; on the whole window it goes on to the module chosen, and then the window", async () => {
@@ -727,7 +810,7 @@ describe("a conduit run by hand on the display of a starship", () => {
   });
 
   it("offers what could take it where it is let go on nothing, and adds the one chosen already fed, as one step", async () => {
-    const { element, module, modules, key } = display("n = nights");
+    const { element, module, modules, key, status } = display("n = nights");
     await settle();
     drag(out(module("n")), element.querySelector(".lc-schematic")!);
     const offered = [...element.querySelectorAll<HTMLElement>(".wb-menu [role=option]")].map((item) => item.dataset["kind"]);
@@ -737,6 +820,7 @@ describe("a conduit run by hand on the display of a starship", () => {
     expect(modules()).toEqual(["n", "bars"]);
     expect(keys(element)).toEqual(["wire:bars.table:n.table"]);
     expect(module("bars")?.getAttribute("aria-pressed")).toBe("true");
+    expect(status(), "fed already, with nothing left to choose").toBe("Bars added.");
     key("undo").click();
     expect([modules(), keys(element)]).toEqual([["n"], []]);
   });

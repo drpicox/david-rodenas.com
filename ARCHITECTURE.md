@@ -460,7 +460,7 @@ row (`InputRow`), which keeps a field a hand is typing in, written the same
 way, and builds again, the keyboard handed to it, a list, a box or a
 slider once its input is written another way, where it would show nothing
 it offers. Only an input a hand writes has a control: a number, some
-words, yes or no, as its type says (`PinType.writable`); a table is read
+words, yes or no, a dial's value, as its type says (`PinType.writable`); a table is read
 from what feeds it, so no bench offers to write one, and words written in
 its place, which a run handed them as a table threw at, are no table: the
 run lacks it as though nothing were written there, and what a filter offers
@@ -519,12 +519,15 @@ it and what leaves it (`faceOf`), and what flows along each conduit, in
 step with the rest (`flowOf`). It is worked by pressing pads, by running a
 conduit from a module's port onto another module — which input takes it is
 the display's to work out, or to ask (`joinsOf`) — and by carrying a
-module to another row of its column (`withRow`); a table that nothing feeds
-is chosen at the module asked from a list of what could feed it, the
-modules a conduit from would fit (`sourcesOf`). What was just done, or what
+module to another row of its column (`withRow`); a table is chosen at the
+module asked from a list of what could feed it, the modules a conduit from
+would fit (`sourcesOf`), which says what feeds it once something does: the
+list is the input's own, and choosing in it runs the conduit in place of the
+last, never taking the list away nor the keyboard off it, since a browser
+chooses in a closed list at a letter typed. What was just done, or what
 to do next, is said at the top of the work, above the schematic and the
 module asked, and held at the top of the window while any of it is on
-screen, as the canvas holds its line; a panel opened over the decks is
+screen, as the canvas holds its line, the whole of it once pressed; a panel opened over the decks is
 brought whole into view and scrolls inside itself, where the display's
 glass cut off what stood out of it. It draws the frame's own
 board and panels, which its stylesheets restyle as black glass by the
