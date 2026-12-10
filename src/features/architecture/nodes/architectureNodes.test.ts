@@ -77,6 +77,11 @@ describe("the source, as a graph", () => {
     expect(editor.kind === "number" && editor.show?.(1)).toBe("2 Sep, commit 2 of 3");
     expect(historyIn(context.read).history.commits.length).toBe(3);
   });
+
+  it("is, in the words of someone who has never wired anything, a ball a file, as its picture draws it: a box there is a step of the blueprint", () => {
+    expect(sourceNode.plain?.summary).toContain("a ball a file, an arrow a file that needs another");
+    expect(pictureNode.summary).toContain("each ball");
+  });
 });
 
 describe("a graph as a table", () => {
