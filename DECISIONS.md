@@ -75,6 +75,18 @@ what tells the rows apart: each year comes more than once: choose one
 station; or, for lines, or a line for each station; or, where nothing
 does, group the rows by year first.
 
+The change each decade is fitted through the whole years only, and the bars
+beside it draw every year, the first one faint and no taller than nothing:
+the words around the board said which years the line went through, and
+nothing on the board did. Under a picture the board now names the rows a step before it
+left out of what it shows, where they are three or fewer, by their keys and
+by the step's own title: 2005 and 2026 left out by Only the whole years.
+The step's title says why in the blueprint's own words, which a rule worked
+out from what the step asks (whole is not yes) would not. More than three
+are not named at all, since naming only some would say the rest were
+there; and a picture that draws every row says nothing of a line fitted
+over it without some, whose own words say where it was fitted.
+
 ### How is this worked out?, under every picture of the board (10 December 2026)
 In the study of the blueprints, the third task asked which node works out
 the change each decade, and every reader, at both benches, was taken to the

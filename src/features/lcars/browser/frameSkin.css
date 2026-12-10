@@ -191,7 +191,8 @@
 }
 
 .app .lcars .bp-readout .about,
-.app .lcars .bp-caption {
+.app .lcars .bp-caption,
+.app .lcars .bp-left-out {
   color: var(--lc-peach);
   font-size: 0.8rem;
   line-height: 1.3;

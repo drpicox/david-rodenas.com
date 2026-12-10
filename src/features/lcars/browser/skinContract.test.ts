@@ -100,7 +100,7 @@ const kit = kitOf([...aKit.kinds.values(), fetched], [...aKit.types.values()]);
 /**
  * A dial a slider turns, a dial a list turns that says what its value is, a table, a column that says what it is, a picture, a table and a figure painted, two
  * series and their legend, a fitted line, a table with more rows than it shows, a number with its unit and what
- * it is, a change with which way it goes, a picture waiting for a file, a picture with nothing to paint, and a filter that keeps a stretch of years,
+ * it is, a change with which way it goes and the years its line was fitted without, a picture waiting for a file, a picture with nothing to paint, and a filter that keeps a stretch of years,
  * written as two lists; and a number painted, kept while the file it is drawn from is asked for anew.
  */
 const EVERYTHING: Example = {
@@ -117,7 +117,7 @@ const EVERYTHING: Example = {
     'lines "Both" table: f x: "year" y: "nights" and: "twice"',
     'scatter "Against twice" table: f',
     'readout "One" value: 1 unit: "night" about: "the first"',
-    "t = trend table: n",
+    "t = trend table: k",
     'readout "Each decade" value: t.per-ten unit: "nights"',
     "w = fetched",
     'readout "Waiting" value: w',

@@ -107,6 +107,7 @@ export class BoardView {
       tag("p", { class: "bp-problem" }, this.whyOf(card)),
       shown ? tag("div", { class: "bp-painting" }, { html: shown.html }) : null,
       shown?.caption ? tag("p", { class: "bp-caption" }, shown.caption) : null,
+      card.leftOut ? tag("p", { class: "bp-left-out" }, card.leftOut) : null,
       (shown?.credits ?? []).length > 0 ? tag("p", { class: "bp-credits" }, `Source: ${(shown?.credits ?? []).join(" ")}`) : null,
       // Keyed, so that a picture that comes or goes before it never takes the button a hand, or the keyboard, is on.
       tag("button", { type: "button", class: "wb-how", "data-key": "how", "data-trace": card.node, "aria-label": this.phrases.board.howOf(card.title) }, this.phrases.board.how),

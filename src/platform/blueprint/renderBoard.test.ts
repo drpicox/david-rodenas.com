@@ -25,6 +25,11 @@ describe("a blueprint's board, before any script", () => {
     expect(html).toContain('<p class="bp-credits">Source: Made up.</p>');
   });
 
+  it("says under a picture the few rows a step before it left out of what it shows, before whose numbers they are", () => {
+    expect(board(["n = nights", 'some = keep "From 2001" table: n column: year is: at-least value: 2001', 'bars "Nights a year" table: some'].join("\n"))).toContain('<p class="bp-caption">nights by year, 4 bars</p><p class="bp-left-out">2000 left out by From 2001</p><p class="bp-credits">');
+    expect(html, "where none were").not.toContain("bp-left-out");
+  });
+
   it("says why a picture could not be made, where it would have been", () => {
     expect(html).toContain('<figure class="bp-card unpainted" data-node="readout"><figcaption>Too few</figcaption><p class="bp-problem">choose where it reads its value from</p></figure>');
   });

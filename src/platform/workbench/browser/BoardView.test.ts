@@ -287,6 +287,18 @@ describe("a picture the blueprint cannot paint anew", () => {
     expect(view.element.querySelector(".bp-problem")?.textContent).toBe(`${said} Find The slope`);
   });
 
+  it("says under a picture the few rows a step before it left out, as the page said it before any script", () => {
+    const { blueprint } = parseBlueprint('n = nights\nsome = keep "Not the last" table: n column: year is: below value: 2004\nfit = trend table: some y: nights\nreadout "Each decade" value: fit.per-ten', aKit);
+    const evaluation = evaluateBlueprint(blueprint, aKit, { read: () => "" });
+    const still = document.createElement("div");
+    still.innerHTML = renderBoard(blueprint, aKit, evaluation, () => "");
+    const view = board();
+    view.show([], cardsOf(blueprint, aKit, evaluation));
+    expect([still.querySelector(".bp-left-out")?.textContent, view.element.querySelector(".bp-left-out")?.textContent]).toEqual(["2004 left out by Not the last", "2004 left out by Not the last"]);
+    view.show([], [{ node: "readout", title: "Each decade", painting: NUMBER(7) }]);
+    expect(view.element.querySelector(".bp-left-out"), "and nothing, where none were").toBeNull();
+  });
+
   /** The page's board said of a picture with nothing wired into it that it needed value, the board in the browser to wire a value into it, and its node's foot to choose where it reads its value from. */
   it("says of a picture its node cannot paint what the page said of it before any script, and its node's foot", () => {
     const { blueprint } = parseBlueprint('readout "Each decade"', aKit);

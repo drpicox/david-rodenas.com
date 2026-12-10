@@ -23,6 +23,12 @@ describe("the pictures of a blueprint's board, one for every node that paints", 
     expect(lines).toEqual({ node: "lines", title: "Lines", problem: "choose where it reads its table from" });
   });
 
+  it("say under a picture the few rows a step before it left out of what it shows, and by which step", () => {
+    const { blueprint: kept } = parseBlueprint('n = nights\nsome = keep "From 2001" table: n column: year is: at-least value: 2001\nbars "Nights a year" table: some', aKit);
+    expect(cardsOf(kept, aKit, evaluateBlueprint(kept, aKit, { read: () => "" }))[0]).toMatchObject({ title: "Nights a year", leftOut: "2000 left out by From 2001" });
+    expect(cardsOf(blueprint, aKit, evaluateBlueprint(blueprint, aKit, { read: () => "" }))[0], "where none were").not.toHaveProperty("leftOut");
+  });
+
   /** Before the blueprint had run, every picture said it was fetching its data, whether it needed a file or not. */
   it("say nothing while the blueprint has not run: not that a file is on its way, which no one has asked for yet", () => {
     expect(cardsOf(blueprint, aKit, new Map())).toEqual([

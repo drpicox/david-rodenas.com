@@ -74,6 +74,18 @@ describe("the board of Nights that do not cool, read without opening anything", 
     expect(offered.filter((label) => /^every /.test(label))).toEqual([]);
   });
 
+  it("says under its change each decade which years the straight line was fitted without, and why: the ones not measured whole", async () => {
+    const open = await opened("Nights that do not cool");
+    const all = (given(open, "days", "table") as { rows: { year: number; whole: string }[] }).rows;
+    const kept = new Set((given(open, "whole", "table") as { rows: { year: number }[] }).rows.map((row) => row.year));
+    const without = all.filter((row) => !kept.has(row.year)).map((row) => String(row.year));
+    expect(without.length, "a few years, which a line can name").toBeGreaterThan(0);
+    expect(without.length).toBeLessThanOrEqual(3);
+    const named = without.length > 1 ? `${without.slice(0, -1).join(", ")} and ${without.at(-1)}` : without[0];
+    expect(card(open, "Each decade").leftOut).toBe(`${named} left out by Only the whole years`);
+    expect(card(open, "Days a year").leftOut, "the bars draw every year").toBeUndefined();
+  });
+
   it("says its change each decade with its sign, and in words which way it goes: more such nights each decade, or fewer", async () => {
     const open = await opened("Nights that do not cool");
     const perTen = given(open, "trend", "per-ten") as number;

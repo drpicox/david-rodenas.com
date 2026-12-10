@@ -2,6 +2,7 @@ import type { Blueprint, PlacedNode } from "../blueprint/Blueprint";
 import type { Evaluation, NodeResult } from "../blueprint/Evaluation";
 import { footOf } from "../blueprint/footOf";
 import type { Kit } from "../blueprint/kitOf";
+import { leftOutOf } from "../blueprint/leftOutOf";
 import type { Painting } from "../blueprint/NodeKind";
 
 /** A picture on the board, or why there is none: what a board needs to show it, in no one's words yet. */
@@ -18,6 +19,8 @@ export interface Card {
   readonly held?: { readonly node: string; readonly title: string; readonly kind: string; readonly result: NodeResult | undefined };
   /** A file it needs is on its way: it is painted once that comes. */
   readonly waiting?: boolean;
+  /** The few rows a step before it left out of what it shows, and which step: 2005 and 2026 left out by Only the whole years. */
+  readonly leftOut?: string;
 }
 
 /**
@@ -27,8 +30,9 @@ export interface Card {
  * a wire, said as its foot says it, so that the board and the canvas give
  * one instruction; a node before it, however far back, cannot run, which
  * one; or a file is on its way; and, where a run cannot paint it anew, with
- * the last picture there was. Before the blueprint has run, nothing is said
- * of it.
+ * the last picture there was. Under a picture, the few rows a step before it
+ * left out of what it shows, which a reader would otherwise take it to hold.
+ * Before the blueprint has run, nothing is said of it.
  */
 export function cardsOf(blueprint: Blueprint, kit: Kit, evaluation: Evaluation): Card[] {
   const byId = new Map(blueprint.nodes.map((node) => [node.id, node]));
@@ -39,7 +43,11 @@ export function cardsOf(blueprint: Blueprint, kit: Kit, evaluation: Evaluation):
       const result = evaluation.get(node.id);
       const card: Card = { node: node.id, title: titleOf(node) };
       if (result === undefined || result.state === "unknown") return card;
-      if (result.state === "done") return result.painting ? { ...card, painting: result.painting } : card;
+      if (result.state === "done") {
+        if (!result.painting) return card;
+        const leftOut = leftOutOf(blueprint, kit, evaluation, node.id);
+        return { ...card, painting: result.painting, ...(leftOut && { leftOut }) };
+      }
       const kept: Card = result.was?.painting ? { ...card, was: result.was.painting } : card;
       if (result.state === "failed" || result.state === "missing") return { ...kept, problem: footOf(result, node.kind).said };
       if (result.state === "waiting" || result.fetching !== undefined) return { ...kept, waiting: true };
