@@ -28,6 +28,8 @@ describe("what the workbench says", () => {
     expect(workbenchSaid.takenAway(["Days of a kind"])).toBe("Days of a kind taken away, with its wires. Undo brings it back.");
     expect(workbenchSaid.takenAway(["Nights", "Bars"])).toBe("2 nodes taken away, with their wires. Undo brings them back.");
     expect(workbenchSaid.unwired("place of Nights")).toBe("The wire into place of Nights taken away. Undo brings it back.");
+    expect(workbenchSaid.unwiredOut("table of Nights", 1)).toBe("The wire out of table of Nights taken away. Undo brings it back.");
+    expect(workbenchSaid.unwiredOut("table of Nights", 2)).toBe("2 wires out of table of Nights taken away. Undo brings them back.");
   });
 
   it("of a wire made or refused: between what, or why not", () => {

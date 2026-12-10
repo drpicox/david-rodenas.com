@@ -1,6 +1,6 @@
 import { el } from "../../browser/el";
 import { keyboardKept } from "../../browser/keyboardKept";
-import type { Blueprint, PlacedNode, Wire } from "../../blueprint/Blueprint";
+import type { Blueprint, PinRef, PlacedNode, Wire } from "../../blueprint/Blueprint";
 import { duplicated } from "../../blueprint/duplicated";
 import { footOf } from "../../blueprint/footOf";
 import type { Example } from "../../blueprint/examplesOf";
@@ -490,11 +490,20 @@ export class Workbench implements Bench {
     }
   }
 
-  /** The wire into an input taken away, and said, so that what Undo would bring back is known. */
-  private unwire(to: { readonly node: string; readonly pin: string }): void {
-    const said = workbenchSaid.unwired(this.pinSaid(to.node, to.pin, "input"));
-    this.edit(withoutWires(this.work.now, to, "input"));
-    this.work.tell(said);
+  /**
+   * The wire into an input taken away, or every wire out of an output, and
+   * said, so that what Undo would bring back is known; where there is none,
+   * nothing is done, and nothing is kept for undoing, where a step that
+   * changed nothing took one Undo to get past.
+   */
+  private unwire(pin: PinRef, side: "input" | "output" = "input"): void {
+    const now = this.work.now;
+    const next = withoutWires(now, pin, side);
+    const gone = now.wires.length - next.wires.length;
+    if (gone === 0) return;
+    const named = this.pinSaid(pin.node, pin.pin, side);
+    this.edit(next);
+    this.work.tell(side === "input" ? workbenchSaid.unwired(named) : workbenchSaid.unwiredOut(named, gone));
   }
 
   private duplicate(): void {
@@ -781,7 +790,7 @@ export class Workbench implements Bench {
       return (found.side === "output" ? kind?.outputs : kind?.inputs)?.find((pin) => pin.name === found.pin)?.type ?? "value";
     };
     if (event.altKey) {
-      this.edit(withoutWires(now, { node: end.node, pin: end.pin }, end.side));
+      this.unwire({ node: end.node, pin: end.pin }, end.side);
       return;
     }
     const existing = end.side === "input" ? now.wires.find((wire) => wire.to.node === end.node && wire.to.pin === end.pin) : undefined;

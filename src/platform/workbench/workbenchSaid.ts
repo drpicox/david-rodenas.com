@@ -36,6 +36,8 @@ export const workbenchSaid = {
   notWired: (why: string) => `Not wired: ${why}.`,
   takenAway: (what: readonly string[]) => (what.length === 1 ? `${what[0]} taken away, with its wires. Undo brings it back.` : `${what.length} nodes taken away, with their wires. Undo brings them back.`),
   unwired: (input: string) => `The wire into ${input} taken away. Undo brings it back.`,
+  /** The wires out of an output taken away, which may be several: an output feeds as many inputs as are wired to it. */
+  unwiredOut: (output: string, count: number) => (count === 1 ? `The wire out of ${output} taken away. Undo brings it back.` : `${count} wires out of ${output} taken away. Undo brings them back.`),
   linkCopied: "A link to this blueprint, as it is now, is copied: whoever opens it sees it so.",
 
   // ---- what a hand is in the middle of, said while it is

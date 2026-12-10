@@ -301,6 +301,23 @@ describe("a blueprint worked on in the page", () => {
     expect([element.querySelector(".wb-menu"), status(element)]).toEqual([null, workbenchSaid.begin.hand]);
   });
 
+  it("takes away, with Alt and a click on a pin, the wire into an input, or every wire out of an output, and says so; on a pin with none, takes nothing, keeping nothing for undoing", () => {
+    const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0\nalso = bars table: n @ 400 300");
+    const canvas = element.querySelector(".wb-canvas")!;
+    const altPress = (node: string, side: "input" | "output") => {
+      const at = pinPoint(element, node, "table", side === "input" ? "inputs" : "outputs");
+      press(element.querySelector(`.wb-node[data-node="${node}"] .wb-pin[data-side="${side}"]`)!, at, { altKey: true });
+      release(canvas, at);
+    };
+    altPress("bars", "input");
+    expect([element.querySelectorAll(".wb-wire").length, status(element)]).toEqual([1, "The wire into table of Bars taken away. Undo brings it back."]);
+    altPress("bars", "input");
+    key(canvas, "z", { ctrlKey: true });
+    expect(element.querySelectorAll(".wb-wire").length, "one Undo brings it back: the click on a pin with no wire kept nothing").toBe(2);
+    altPress("n", "output");
+    expect([element.querySelectorAll(".wb-wire").length, status(element)]).toEqual([0, "2 wires out of table of Nights taken away. Undo brings them back."]);
+  });
+
   it("moves a wire pulled off its input onto another input, where it then goes alone, and says so", () => {
     const { element } = bench("n = nights @ 0 0\nbars table: n @ 400 0\nscatter = scatter @ 400 300");
     const canvas = element.querySelector(".wb-canvas")!;
