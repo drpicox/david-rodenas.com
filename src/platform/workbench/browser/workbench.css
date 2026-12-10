@@ -511,7 +511,15 @@
   pointer-events: auto;
 }
 
-.app .wb-plus:hover,
+/* Ringed where a pointer that hovers is on it, and never left ringed by a finger, which a browser keeps hovering where it last touched. */
+@media (hover: hover) {
+  .app .wb-plus:hover {
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent),
+      0 1px 4px rgb(0 0 0 / 0.3);
+  }
+}
+
 .app .wb-plus:focus-visible {
   box-shadow:
     0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent),
@@ -519,12 +527,28 @@
   outline: none;
 }
 
+/*
+ * As big as a fingertip where it is pressed, and drawn inside that no bigger
+ * than it needs to be seen: a disc as big as the fingertip hid the whole of
+ * a short wire chosen under it, which is now seen on either side of it.
+ * Weighing what the fill of a button under a pointer weighs (.app
+ * button:hover), which a finger's tap leaves on, and no more.
+ */
 @media (pointer: coarse) {
-  .app .wb-plus {
+  .app button.wb-plus {
     width: 44px;
     height: 44px;
     margin: -22px 0 0 -22px;
-    font-size: 24px;
+    border: 0;
+    background: radial-gradient(closest-side, var(--accent) 12px, var(--paper) 12.5px 14px, transparent 14.5px);
+    box-shadow: none;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
+    font-size: 18px;
+  }
+
+  .app .wb-plus:focus-visible {
+    background: radial-gradient(closest-side, var(--accent) 12px, var(--paper) 12.5px 14px, color-mix(in srgb, var(--accent) 35%, transparent) 14.5px 18px, transparent 18.5px);
+    box-shadow: none;
   }
 }
 

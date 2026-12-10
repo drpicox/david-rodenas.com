@@ -246,8 +246,11 @@ in and out by hand. It stands on every wire out of the one node chosen,
 which a finger can do, on the wire chosen, and on a wire under a hand's
 pointer, which it stays on for a moment once the pointer leaves the wire,
 long enough to be reached from anywhere along it; on a coarse pointer it is
-44 px across, at any zoom, being drawn over the canvas rather than in it.
-Under fingers it stands only on the whole window, where Work on it takes
+44 px across, at any zoom, being drawn over the canvas rather than in it,
+and drawn inside that as a disc of 28, since one as big as a fingertip hid
+the whole of a short wire chosen under it; and it is ringed under a pointer
+that hovers, or the keyboard, never by a finger, whose tap a browser keeps
+as hovering where it last touched. Under fingers it stands only on the whole window, where Work on it takes
 them: in the page they scroll it and do not work on it, and the review of
 the ＋ found How is this worked out? choosing a node there and its ＋ taking
 a tap that opened the menu of kinds over the page. None stands on a wire
