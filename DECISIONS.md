@@ -107,6 +107,13 @@ but it is no version of the reader's, and Reset has nothing to take back.
 A version kept that is the page's own, as the bench writes it, is the
 page's own, so a browser that kept one is not believed.
 
+At the canvas, whose it is stands in one piece with Reset, words with no
+frame round them: drawn as a pill, it was one more button among the
+bar's, to be pressed for nothing, and on a phone it took the bar a third
+row, or, on the whole window, started a row of its own away from Reset.
+On a phone it stands under Reset, as the display writes it under its pad,
+and the bar keeps the two rows it had.
+
 ### The board says what the words say (10 December 2026)
 In the study of the blueprints, every reader read the first example, Nights
 that do not cool, off its board, and every one looked for what its words

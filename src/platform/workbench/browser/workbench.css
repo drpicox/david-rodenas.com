@@ -48,20 +48,39 @@
   font-weight: 600;
 }
 
-/* Beside Reset, whose the blueprint open is: the page's own, quiet; yours, or a link's, in the colour of what a hand did, which Reset would take back. */
+/*
+ * Reset, and beside it whose the blueprint open is: the page's own, quiet;
+ * yours, or a link's, in the colour of what a hand did, which Reset would
+ * take back. Words, with no frame round them, which would make them one
+ * more button among the bar's, to be pressed for nothing.
+ */
+.app .wb-bar .wb-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
 .app .wb-bar .wb-whose {
-  align-self: center;
-  padding: 0.05em 0.6em;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
   color: var(--dim);
   font-size: 0.72rem;
   white-space: nowrap;
 }
 
 .app .wb-bar .wb-whose:not([data-whose="page"]) {
-  border-color: var(--accent);
   color: var(--accent);
+}
+
+/* On a phone, under Reset, as the display writes it: beside it, the bar took a row more, the canvas's room. */
+@media (max-width: 40rem) {
+  .app .wb-bar .wb-reset {
+    flex-direction: column;
+    gap: 0.1em;
+  }
+
+  .app .wb-bar .wb-whose {
+    font-size: 0.62rem;
+    line-height: 1.1;
+  }
 }
 
 .app .wb-bar .wb-browser-full[aria-pressed="true"] {

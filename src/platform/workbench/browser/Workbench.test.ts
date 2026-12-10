@@ -447,10 +447,12 @@ describe("a blueprint worked on in the page", () => {
     expect([heard(), status(element)?.trim(), element.querySelectorAll(".wb-node").length], "the second time").toEqual([true, workbenchSaid.undone("Nights taken out"), 2]);
   });
 
-  it("names on Undo and Redo what each would take back or do again, Tidy by its own name, and says beside Reset whose the blueprint is", () => {
+  it("names on Undo and Redo what each would take back or do again, Tidy by its own name, and says beside Reset whose the blueprint is, in one piece with it, which a bar that wraps never parts", () => {
     const { element } = bench("n = nights @ 0 0\nbars table: n @ 900 900");
     const button = (name: string) => element.querySelector<HTMLButtonElement>(`.wb-bar button[title^="${name}"]`)!;
     const whose = () => element.querySelector(".wb-bar .wb-whose")?.textContent;
+    const piece = button("Reset").parentElement!;
+    expect([piece.classList.contains("wb-bar"), piece.querySelector(".wb-whose")?.textContent], "Reset, and whose it is, wrapped as one").toEqual([false, "the page's own"]);
     expect([button("Undo").title, whose()]).toEqual(["Undo (Ctrl+Z)", "the page's own"]);
     button("Tidy").click();
     expect([button("Undo").title, button("Undo").getAttribute("aria-label"), whose()]).toEqual(["Undo: Tidy (Ctrl+Z)", "Undo: Tidy (Ctrl+Z)", "yours"]);

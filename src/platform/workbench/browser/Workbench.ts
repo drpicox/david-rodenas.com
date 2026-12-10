@@ -218,8 +218,8 @@ export class Workbench implements Bench {
       this.buttons.fit,
       button("Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
       button("Link", "Copy a link to the blueprint as it is now", () => void this.share()),
-      this.buttons.reset,
-      this.whose,
+      // Whose the blueprint is stands with Reset, which takes it back to the page's: one piece, which a bar that wraps never parts.
+      el("span", { class: "wb-reset" }, this.buttons.reset, this.whose),
       button("?", "Help: how to use it", () => this.toggleHelp(), "wb-help-button"),
       this.buttons.browserFull,
       this.buttons.full,
