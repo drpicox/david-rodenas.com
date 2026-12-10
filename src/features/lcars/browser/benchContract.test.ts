@@ -286,6 +286,7 @@ describe("what the page counts on of a bench, whichever it is", () => {
       expect([titleOf("Undo"), titleOf("Redo"), whose()?.textContent, whose()?.dataset["whose"]], "as the page wrote it").toEqual(["Undo (Ctrl+Z)", "Redo (Ctrl+Shift+Z)", "the page's own", "page"]);
       turn(bench, "WU");
       expect([titleOf("Undo"), whose()?.textContent, whose()?.title]).toEqual(["Undo: Station set to Badalona (Ctrl+Z)", "yours", workbenchSaid.whose.yours.about]);
+      expect(marked(), "one neither opened nor kept, the reader's nowhere").toEqual([["Nights", "yours"], ["Bars", null]]);
       choose("Bars");
       expect(whose()?.textContent, "another, as the page wrote it").toBe("the page's own");
       expect(marked(), "once another is open").toEqual([["Nights", "yours"], ["Bars", null]]);
@@ -301,7 +302,7 @@ describe("what the page counts on of a bench, whichever it is", () => {
       bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]')!.click();
       const help = new Map([...bench.element.querySelectorAll("[role=dialog] li")].map((line) => [line.querySelector("strong")?.textContent, line.textContent?.slice((line.querySelector("strong")?.textContent?.length ?? 0) + 1)]));
       expect(help.get("Undo, or Ctrl+Z,"), "its help").toMatch(/^takes back the last thing done, which it names, pointed at, and the line says once it has;/);
-      expect(help.get("Reset")).toBe("goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own, or yours, which this browser keeps, and ● marks among the Examples.");
+      expect(help.get("Reset")).toBe("goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples.");
       bench.stop();
     });
 

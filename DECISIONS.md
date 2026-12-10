@@ -93,6 +93,20 @@ with connections and boxes. `editSaid` is handed how the bench names a
 node and a value rather than reaching for it, so that it needs nothing
 of the kit, and the deepest core of the source stays at five.
 
+Whose a blueprint is, what is kept as the reader's, what ● marks and what
+the line says of one opened, are all read from one thing: the text the
+bench keeps of it, and links to, set beside the text it would keep of the
+page's own. The review of this found them read from two: the chip from
+the blueprint and what the bench drew beside it, and what was kept from
+the text. A module put on another row of the LCARS display was called
+the reader's, and the page's own kept as their version, which carries no
+rows; opened again, the page marked an untouched example yours, and said
+it was as the reader left it, under a chip calling it the page's own. A
+module moved there is a step for Undo, and Tidy hands the layout back,
+but it is no version of the reader's, and Reset has nothing to take back.
+A version kept that is the page's own, as the bench writes it, is the
+page's own, so a browser that kept one is not believed.
+
 ### The board says what the words say (10 December 2026)
 In the study of the blueprints, every reader read the first example, Nights
 that do not cool, off its board, and every one looked for what its words

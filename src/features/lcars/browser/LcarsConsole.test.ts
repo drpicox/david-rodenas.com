@@ -1215,6 +1215,27 @@ describe("a module moved by hand on the display of a starship", () => {
     expect(top("bars")).toBe(0);
   });
 
+  it("is no change to the reader's version, which is the blueprint's text and says nothing of rows: nothing is kept of it, Reset has nothing to take back, the blueprint is still the page's own and marked yours nowhere, and Undo or Tidy put it back; nor is a version kept as the page wrote it the reader's, the page opened again", async () => {
+    const examples = [anExample(FAN, "Fan"), anExample(FAN, "Another")];
+    const { element, module, key, kept } = display(examples);
+    await settle();
+    const whose = () => element.querySelector(".lc-whose")?.textContent;
+    const marked = () => {
+      key("examples").click();
+      const listed = [...element.querySelectorAll("[role=dialog] li button")].map((button) => button.querySelector(".wb-mine") !== null);
+      key("examples").click();
+      return listed;
+    };
+    carry(module("bars"), Number.parseFloat(module("show-table")?.style.top ?? ""))();
+    expect([kept, whose(), key("reset").disabled, key("undo").disabled, key("tidy").disabled]).toEqual([[null], "the page's own", true, false, false]);
+    expect(marked()).toEqual([false, false]);
+    const again = display(examples, {}, { Fan: FAN });
+    expect([again.status(), again.element.querySelector(".lc-whose")?.textContent, again.key("reset").disabled], "kept as the page wrote it, by a display that kept rows so").toEqual([expect.not.stringContaining("As you left it"), "the page's own", true]);
+    const other = display(examples, { start: { example: examples[1]! } }, { Fan: FAN });
+    other.key("examples").click();
+    expect([...other.element.querySelectorAll("[role=dialog] li button")].map((button) => button.querySelector(".wb-mine") !== null), "not opened yet").toEqual([false, false]);
+  });
+
   it("is left where it stood when it is let go on its own row, or the hand is called away, and a press is still a press", async () => {
     const { module, key } = display(FAN);
     await settle();

@@ -9,7 +9,7 @@ import { Pending } from "../blueprint/Pending";
 import type { Suggestion } from "../blueprint/suggestionsFor";
 import { withWire } from "../blueprint/withWire";
 import type { BenchSetting } from "../plugin/Bench";
-import { OpenBlueprint } from "./OpenBlueprint";
+import { type Keeping, OpenBlueprint } from "./OpenBlueprint";
 import { workbenchSaid } from "./workbenchSaid";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
@@ -17,7 +17,7 @@ const anExample = (text: string, title = ""): Example => ({ title, slug: title.t
 const ids = (open: OpenBlueprint) => open.now.nodes.map((node) => node.id);
 
 /** A blueprint open nowhere in particular: what it keeps, what it tells, and how often it asks to be drawn again. */
-function opened(example: string | readonly Example[], more: Partial<BenchSetting> = {}, left: Readonly<Record<string, string>> = {}, kept: { positions: boolean } = { positions: false }) {
+function opened(example: string | readonly Example[], more: Partial<BenchSetting> = {}, left: Readonly<Record<string, string>> = {}, kept: Keeping = { positions: false }) {
   const told: (string | null)[] = [];
   const shown: Example[] = [];
   let drawn = 0;
@@ -47,7 +47,8 @@ describe("a blueprint open at a bench", () => {
     const still = { stillBoard: "<figure></figure>" };
     expect(opened(MANY, still).open.still).toBe("<figure></figure>");
     expect(opened(MANY, { ...still, start: { example: MANY[1]! } }).open.still).toBeUndefined();
-    expect(opened(MANY, still, { "Hot nights": "n = nights" }).open.still).toBeUndefined();
+    expect(opened(MANY, still, { "Hot nights": "n = nights\nbars table: n" }).open.still, "as the reader left it").toBeUndefined();
+    expect(opened(MANY, still, { "Hot nights": "nights" }).open.still, "kept as the page wrote it").toBe("<figure></figure>");
   });
 
   it("keeps the reader's version after every edit, with where its nodes stand only where that is asked, and forgets it once it is the page's own again", () => {
@@ -188,7 +189,7 @@ describe("a blueprint open at a bench", () => {
     expect(shown).toEqual([MANY[1]]);
     expect(open.open(MANY[1]!)).toBe(false);
     open.open(MANY[0]!);
-    expect(open.notice).toBe(workbenchSaid.resumed);
+    expect(open.notice).toBe(workbenchSaid.resumed(true));
     await settle();
     expect(Object.fromEntries(open.runs)).toEqual({ n: 1 });
   });
@@ -201,7 +202,7 @@ describe("a blueprint open at a bench", () => {
     expect([open.canUndo, open.notice]).toEqual([false, "Opened here: Bars"]);
     open.write("m", "from", 2015, true);
     open.open(MANY[0]!);
-    expect([open.now.nodes[0]?.values, open.canUndo, open.canRedo, open.notice]).toEqual([{ from: 2010, to: 2020 }, true, false, workbenchSaid.resumed]);
+    expect([open.now.nodes[0]?.values, open.canUndo, open.canRedo, open.notice]).toEqual([{ from: 2010, to: 2020 }, true, false, workbenchSaid.resumed(true)]);
     open.write("n", "to", 2021, true);
     open.undo();
     expect(open.now.nodes[0]?.values, "the value typed before it went, kept as a step").toEqual({ from: 2010, to: 2020 });
@@ -213,6 +214,18 @@ describe("a blueprint open at a bench", () => {
     open.open(MANY[0]!);
     open.open(MANY[1]!);
     expect([open.canRedo, open.notice], "with nothing to take back, opened as the page wrote it").toEqual([true, "Opened here: Bars"]);
+  });
+
+  it("says of one opened again with something for Undo to take back that it is as the reader left it, and that Reset goes back to the page's own only while it is not", () => {
+    const { open } = opened(MANY);
+    open.write("n", "from", 2010, true);
+    open.open(MANY[1]!);
+    open.open(MANY[0]!);
+    expect(open.notice).toBe("As you left it: Undo still takes back what you did to it, and Reset goes back to the page's own.");
+    open.reset();
+    open.open(MANY[1]!);
+    open.open(MANY[0]!);
+    expect([open.canUndo, open.own, open.notice], "reset").toEqual([true, false, "As you left it: Undo still takes back what you did to it."]);
   });
 
   it("keeps what was typed into its text and not applied, for the blueprint open, until it is applied or thrown away, and says so where it is kept", () => {
@@ -338,17 +351,19 @@ describe("a blueprint open at a bench", () => {
     open.write("n", "from", 2010, true);
     open.write("n", "from", undefined, true);
     expect(open.whose.is, "written back as the page had it").toBe("page");
-    const linked = opened(MANY, { start: { text: "x = nights" } }).open;
+    const linked = opened(MANY, { start: { text: "x = nights place: X4" } }).open;
     expect(linked.whose).toEqual({ is: "link", ...workbenchSaid.whose.link });
     linked.write("x", "from", 2010, true);
     expect(linked.whose.is, "changed").toBe("yours");
     linked.undo();
     expect(linked.whose.is, "as the link had it again").toBe("link");
     expect(opened(MANY, { start: { text: "n = nights" } }).open.whose.is, "a link to the page's own").toBe("page");
+    expect(opened(MANY, { start: { text: "x = nights" } }).open.whose.is, "the page's own under another name for a node nothing reads, which nothing shows").toBe("page");
     expect(opened(MANY, {}, { "Hot nights": "n = nights\nbars table: n" }).open.whose.is, "as the reader left it").toBe("yours");
   });
 
   it("knows which of the page's blueprints the reader changed: those opened on the visit, as they were left, the others as the reader's browser keeps them", () => {
+    expect(opened(MANY).open.mine(MANY[1]!), "one neither opened nor kept").toBe(false);
     const { open } = opened(MANY, {}, { Bars: "m = nights" });
     const mine = () => MANY.map((example) => open.mine(example));
     expect(mine(), "Bars, kept from another visit").toEqual([false, true]);
@@ -358,6 +373,29 @@ describe("a blueprint open at a bench", () => {
     open.reset();
     expect(mine(), "Bars reset, though the browser kept it as it was when the page was opened").toEqual([true, false]);
     expect(opened(MANY, { start: { text: "x = nights" } }).open.mine(MANY[0]!), "as a link carried it, which the reader did not change").toBe(false);
+  });
+
+  /**
+   * What the review of whose a blueprint is found: at the display, a module
+   * put on another row was kept as the reader's version, which carries no
+   * rows, so that once the page was opened again the page's own was marked
+   * yours among the examples, and said to be as the reader left it, beside
+   * a chip calling it the page's own.
+   */
+  it("calls the reader's own only what their browser can keep of it, the blueprint's text: what a bench draws beside it, a display's modules on other rows, is a step for Undo and no version of theirs, kept, marked or said to be kept; nor is a version kept that is the page's own", () => {
+    const rows = new WeakMap<object, string>();
+    const { open, told } = opened(MANY, {}, {}, { positions: false, beside: (state) => rows.get(state) ?? "" });
+    const moved = { ...open.now };
+    rows.set(moved, "n on the second row");
+    open.edit(moved, "Hot nights put on another row");
+    expect([open.undoing, told, open.own, open.whose.is, open.mine(MANY[0]!)], "a module put on another row").toEqual(["Hot nights put on another row", [null], false, "page", false]);
+    open.open(MANY[1]!);
+    expect(open.mine(MANY[0]!), "and left so").toBe(false);
+    const again = opened(MANY, {}, { "Hot nights": "nights" }).open;
+    expect([again.own, again.whose.is, again.notice, again.canUndo], "kept as the page wrote it, as a display wrote it").toEqual([false, "page", "", false]);
+    again.open(MANY[1]!);
+    expect(again.mine(MANY[0]!), "opened, and left").toBe(false);
+    expect(opened(MANY, { start: { example: MANY[1]! } }, { "Hot nights": "nights" }).open.mine(MANY[0]!), "not opened on the visit").toBe(false);
   });
 
   it("counts each thing it says, the same words again among them, so that they can be read aloud again; an edit, which wipes what was said, or a run, is not one", async () => {

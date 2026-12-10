@@ -109,7 +109,8 @@ export interface Keeping {
    * two steps, where a display that lays its nodes out itself had them put by
    * hand on other rows. Told apart as words and numbers are, by what they
    * are: what a reader sees, so that a hand that moved nothing a reader can
-   * see made no step for Undo to take back.
+   * see made no step for Undo to take back. Kept for Undo only: the reader's
+   * version is the blueprint's text, which carries none of it.
    */
   readonly beside?: (state: Blueprint) => string;
 }
@@ -162,10 +163,10 @@ export class OpenBlueprint {
   ) {
     this.example = setting.start?.example ?? setting.examples[0] ?? NONE;
     this.drafts = setting.drafts ?? heldHere();
-    const own = setting.start?.text ?? setting.own.get(this.example);
-    this.visiting = this.visit(this.example, own, Boolean(setting.start?.text));
-    this.said = setting.start?.said ?? (setting.start?.text ? phrases.fromALink : this.draft ? phrases.draftKept : own ? phrases.kept : "");
-    this.still = this.example === setting.examples[0] && !own ? setting.stillBoard : undefined;
+    this.visiting = this.visit(this.example, setting.start?.text ?? setting.own.get(this.example), Boolean(setting.start?.text));
+    // What the browser kept that is the page's own, as this bench writes it, is no version of the reader's to be said to be kept.
+    this.said = setting.start?.said ?? (setting.start?.text ? phrases.fromALink : this.draft ? phrases.draftKept : this.own ? phrases.kept : "");
+    this.still = this.example === setting.examples[0] && !this.own ? setting.stillBoard : undefined;
     this.stopListening = setting.files.listen(() => this.schedule());
   }
 
@@ -183,9 +184,16 @@ export class OpenBlueprint {
     return this.history.now;
   }
 
-  /** Whether it is the reader's own by now, and no longer as the page wrote it: written back as the page had it, it is the page's again. */
+  /**
+   * Whether it is the reader's own by now, and no longer as the page wrote
+   * it: whether what this bench keeps of it, and links to, is no longer what
+   * it would keep of the page's. Written back as the page had it, it is the
+   * page's again; and what the text of it does not carry — a module a
+   * display put on another row, which Undo takes back — makes no version of
+   * the reader's: kept, it would be opened again as the page's own.
+   */
   get own(): boolean {
-    return !this.same(this.history.now, this.original);
+    return this.whoseIn(this.visiting) !== "page";
   }
 
   /** What there is to say of the last thing done, as it was told: the bench says it until the next thing is done. */
@@ -225,11 +233,15 @@ export class OpenBlueprint {
   /**
    * Whether the reader has changed one of the page's blueprints: one opened
    * on this visit, as it was left here; any other, as their browser keeps
-   * it, which keeps nothing of one that is as the page wrote it.
+   * it, where it keeps one that is not, as this bench writes it, the page's
+   * own — which a display that kept the page's own, with nothing changed but
+   * where it drew its modules, once did.
    */
   mine(example: Example): boolean {
     const visit = this.visits.get(example);
-    return visit ? this.whoseIn(visit) === "yours" : this.setting.own.get(example) !== null;
+    if (visit) return this.whoseIn(visit) === "yours";
+    const kept = this.setting.own.get(example);
+    return kept !== null && this.keptOf(this.laidOut(kept)) !== this.keptOf(this.laidOut(example.text));
   }
 
   /**
@@ -250,7 +262,7 @@ export class OpenBlueprint {
     this.evaluation = new Map();
     this.runs.clear();
     // What was typed into its text and not applied is said first: it is what the reader would not otherwise know is there.
-    this.say(this.draft ? this.phrases.draftKept : known && this.canUndo ? this.phrases.resumed : this.own ? this.phrases.kept : this.phrases.opened(example.title));
+    this.say(this.draft ? this.phrases.draftKept : known && this.canUndo ? this.phrases.resumed(this.own) : this.own ? this.phrases.kept : this.phrases.opened(example.title));
     // Drawn, and not written: opening changes nothing, and what is kept of it may be newer, written since by another tab of the page.
     this.drawn();
     this.setting.opened?.(example);
@@ -500,7 +512,7 @@ export class OpenBlueprint {
 
   /** A link that opens the blueprint as it now is. */
   link(): string {
-    return this.setting.linkTo(this.example, printBlueprint(this.history.now, this.setting.kit, this.kept));
+    return this.setting.linkTo(this.example, this.keptOf(this.history.now));
   }
 
   /** The dials of the board, as they now stand. */
@@ -673,10 +685,20 @@ export class OpenBlueprint {
     return visit;
   }
 
-  /** Whose a blueprint of the page is, as it stands in what became of it: the page's own, as a link carried it, or else the reader's. */
+  /**
+   * Whose a blueprint of the page is, as it stands in what became of it, told
+   * by what this bench keeps of it: the page's own, as a link carried it, or
+   * else the reader's.
+   */
   private whoseIn({ original, history, linked }: Visit): Whose {
-    if (this.same(history.now, original)) return "page";
-    return linked && this.same(history.now, linked) ? "link" : "yours";
+    const now = this.keptOf(history.now);
+    if (now === this.keptOf(original)) return "page";
+    return linked && now === this.keptOf(linked) ? "link" : "yours";
+  }
+
+  /** What this bench keeps of a state of the blueprint, and links to: its text, saying where its nodes stand where that is asked, and nothing of what the bench draws beside it. */
+  private keptOf(state: Blueprint): string {
+    return printBlueprint(state, this.setting.kit, this.kept);
   }
 
   /**
@@ -704,14 +726,13 @@ export class OpenBlueprint {
     },
   };
 
-  /** Whether two blueprints are one at this bench: the same nodes, where they stood, written and wired as they were, and the same beside them. */
+  /** Whether two blueprints are one step at this bench, for Undo: the same nodes, where they stood, written and wired as they were, and the same beside them. */
   private same(one: Blueprint, other: Blueprint): boolean {
     return sameBlueprint(one, other) && this.kept.beside?.(one) === this.kept.beside?.(other);
   }
 
   private changed(): void {
-    const now = this.history.now;
-    this.setting.own.set(this.example, this.own ? printBlueprint(now, this.setting.kit, this.kept) : null);
+    this.setting.own.set(this.example, this.own ? this.keptOf(this.history.now) : null);
     this.drawn();
     this.schedule();
   }

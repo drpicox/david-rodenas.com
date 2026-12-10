@@ -559,7 +559,10 @@ carried it, until it is changed (`OpenBlueprint.whose`), beside Reset at
 both benches; of the others, whether the reader changed one is read from
 what became of it on the visit, or else from the version their browser
 keeps (`OpenBlueprint.mine`), which ● marks among the page's blueprints
-(`openExamples`). Ctrl+Z in a
+(`openExamples`). All of it is told by the text the bench keeps of a
+blueprint, and links to, which says nothing of what a bench draws beside
+it: a module put on another row of the display is a step for Undo, and no
+version of the reader's. Ctrl+Z in a
 field is the bench's Undo too (`keyCommandOf`), and the control a hand is
 in shows what Undo put back: every input written by hand, in a node, in the
 module the display is asked about, as a dial of the board, is drawn by one
