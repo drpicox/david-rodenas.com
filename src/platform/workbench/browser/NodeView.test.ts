@@ -20,7 +20,25 @@ describe("one node on the canvas", () => {
     expect([element.style.left, element.style.top]).toEqual(["40px", "80px"]);
     expect(element.querySelector(".wb-title")?.textContent).toBe("Bars");
     expect([...element.querySelectorAll(".wb-in .wb-label")].map((label) => label.textContent)).toEqual(["table", "x", "height", "faint unless"]);
-    expect(element.querySelector(".wb-foot")?.textContent).toBe("wire or write: table");
+    expect(element.querySelector(".wb-foot")?.textContent).toBe("choose where it reads its table from");
+  });
+
+  it("says at its foot what it is handed to say in place of what came out, as a dial says its value by name, in no trouble; but why, where it did not answer", () => {
+    const shown = new NodeView(aKit, "where", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} }, workbenchSaid);
+    const dial = { id: "where", kind: "dial", x: 0, y: 0, values: { value: "X4" } };
+    const said = () => [shown.element.querySelector(".wb-foot")?.textContent, shown.element.classList.contains("trouble")];
+    shown.show({ node: dial, result: { state: "done", inputs: {}, outputs: { value: "X4" }, settled: {}, said: "X4", key: [] }, wiredIn: new Set(), wiredOut: new Set(["value"]), editors: new Map(), selected: false, foot: "on the board: el Raval" });
+    expect(said()).toEqual(["on the board: el Raval", false]);
+    shown.show({ node: dial, result: { state: "failed", inputs: {}, message: "there is no such place", key: [] }, wiredIn: new Set(), wiredOut: new Set(["value"]), editors: new Map(), selected: false, foot: "on the board: el Raval" });
+    expect(said()).toEqual(["there is no such place", true]);
+  });
+
+  it("names at its foot the node that holds it back by the title it is handed, not by the name the text gives it", () => {
+    const shown = view();
+    shown.show({ node: { id: "b", kind: "bars", x: 0, y: 0, values: {} }, result: { state: "blocked", by: "spanned" }, wiredIn: new Set(["table"]), wiredOut: new Set(), editors: new Map(), selected: false, holder: "The day's span, added" });
+    expect(shown.element.querySelector(".wb-foot")?.textContent).toBe("held back by The day's span, added");
+    shown.show({ node: { id: "b", kind: "bars", x: 0, y: 0, values: {} }, result: { state: "blocked", by: "days", fetching: "/data/weather/WU.json" }, wiredIn: new Set(["table"]), wiredOut: new Set(), editors: new Map(), selected: false, holder: "Weather by day" });
+    expect(shown.element.querySelector(".wb-foot")?.textContent).toBe("waits for Weather by day");
   });
 
   it("titles each pin with what the line along the top of the canvas says of it, but for what flows along it now", () => {

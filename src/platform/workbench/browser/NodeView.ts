@@ -19,6 +19,8 @@ export interface NodeShown {
   readonly selected: boolean;
   /** What the foot says instead of what came out, when the holder knows better: a dial says its value by name. */
   readonly foot?: string;
+  /** The title of the node that holds it back, where one does: the foot names it, as a reader knows it. */
+  readonly holder?: string;
 }
 
 /** What a node's view asks of whoever holds the blueprint. */
@@ -43,7 +45,7 @@ const DIALLED = new Set(["number", "text", "flag"]);
 interface NodeSaid {
   pin(pin: { readonly name: string; readonly type: string; readonly flowing?: string; readonly side: "input" | "output"; readonly hint?: string }): string;
   readonly nodes: { readonly rename: string; readonly promote: string; promoteLabel(name: string): string; unknown(kind: string): string };
-  readonly foot: { missing(pins: readonly string[]): string; unknown(kind: string): string };
+  readonly foot: { unknown(kind: string): string };
 }
 
 /**
@@ -76,11 +78,11 @@ export class NodeView {
     this.title.addEventListener("dblclick", () => this.renaming());
   }
 
-  show({ node, result, wiredIn, wiredOut, editors, selected, foot: said }: NodeShown): void {
+  show({ node, result, wiredIn, wiredOut, editors, selected, foot: said, holder }: NodeShown): void {
     const kind = this.kit.kinds.get(node.kind);
     if (this.kind !== node.kind) this.build(node);
     const shape = nodeShapeOf(kind);
-    const foot = said !== undefined && (result === undefined || result.state === "done") ? { said, trouble: false } : footSaid(result, node.kind, this.phrases);
+    const foot = said !== undefined && (result === undefined || result.state === "done") ? { said, trouble: false } : footSaid(result, node.kind, this.phrases, holder);
     this.element.className = ["wb-node", `wb-role-${kind?.role ?? "unknown"}`, selected ? "selected" : "", foot.trouble ? "trouble" : "", result?.state === "waiting" ? "waiting" : ""].filter(Boolean).join(" ");
     this.element.style.left = `${node.x}px`;
     this.element.style.top = `${node.y}px`;

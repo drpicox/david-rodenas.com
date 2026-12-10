@@ -42,6 +42,10 @@ export function renderBlueprintSvg(blueprint: Blueprint, kit: Kit, evaluation: E
   const bottom = Math.max(0, ...blueprint.nodes.map((node) => node.y + (shapes.get(node.id)?.height ?? 0)));
   const [left, top] = [Math.min(0, ...blueprint.nodes.map((node) => node.x)), Math.min(0, ...blueprint.nodes.map((node) => node.y))];
   const byId = new Map(blueprint.nodes.map((node) => [node.id, node]));
+  const titleOf = (id: string) => {
+    const node = byId.get(id);
+    return node ? (node.title ?? kit.kinds.get(node.kind)?.title ?? node.kind) : id;
+  };
 
   const wires = blueprint.wires.flatMap(({ from, to }) => {
     const [a, b] = [byId.get(from.node), byId.get(to.node)];
@@ -57,7 +61,7 @@ export function renderBlueprintSvg(blueprint: Blueprint, kit: Kit, evaluation: E
     const shape = shapes.get(node.id) ?? nodeShapeOf(undefined);
     const result = evaluation.get(node.id);
     const settled = result?.state === "done" ? result.settled : {};
-    const foot = footOf(result, node.kind);
+    const foot = footOf(result, node.kind, result?.state === "blocked" ? titleOf(result.by) : undefined);
     const wired = new Set(blueprint.wires.filter((wire) => wire.to.node === node.id).map((wire) => wire.to.pin));
     const outputs = (kind?.outputs ?? []).map((pin) => {
       const y = shape.outputs.get(pin.name)?.y ?? 0;

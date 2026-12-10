@@ -135,11 +135,29 @@ describe("a blueprint, run", () => {
     const blueprint: Blueprint = { nodes: [node("seven", "fetched"), node("shown", "painter")], wires: [wire("seven", "value", "shown", "value")] };
     const waiting = evaluateBlueprint(blueprint, kit, files({}));
     expect(waiting.get("seven")).toEqual({ state: "waiting", path: "/data/seven.txt" });
-    expect(waiting.get("shown")).toEqual({ state: "blocked", by: "seven" });
+    expect(waiting.get("shown")).toEqual({ state: "blocked", by: "seven", fetching: "/data/seven.txt" });
     const arrived = evaluateBlueprint(blueprint, kit, files({ "/data/seven.txt": "7" }), waiting);
     expect(done(arrived.get("shown"))?.painting).toEqual({ html: "<b>7</b>", caption: "a number in bold" });
   });
 
+  /**
+   * A node held back said it waited for the node just before it, which
+   * waited too, and so on back: what held them all back, a node that failed
+   * or a file on its way, was never said after the first of them.
+   */
+  it("holds back every node after one that did not answer, however far along, by that one, and says which file it waits for where it waits for one", () => {
+    const blueprint: Blueprint = {
+      nodes: [node("ns", "numbers", { count: 2 }), node("sum", "total"), node("half", "fragile"), node("quarter", "fragile"), node("shown", "painter")],
+      wires: [wire("ns", "table", "sum", "table"), wire("sum", "sum", "half", "value"), wire("half", "value", "quarter", "value"), wire("quarter", "value", "shown", "value")],
+    };
+    const failed = evaluateBlueprint(blueprint, kit, files({}));
+    expect([failed.get("quarter"), failed.get("shown")]).toEqual([
+      { state: "blocked", by: "half" },
+      { state: "blocked", by: "half" },
+    ]);
+    const far: Blueprint = { nodes: [node("seven", "fetched"), node("half", "fragile"), node("shown", "painter")], wires: [wire("seven", "value", "half", "value"), wire("half", "value", "shown", "value")] };
+    expect(evaluateBlueprint(far, kit, files({})).get("shown")).toEqual({ state: "blocked", by: "seven", fetching: "/data/seven.txt" });
+  });
   it("runs again only the nodes whose inputs changed, and what follows them", () => {
     const blueprint: Blueprint = {
       nodes: [node("ns", "numbers", { count: 3 }), node("sum", "total"), node("other", "numbers", { count: 1 })],

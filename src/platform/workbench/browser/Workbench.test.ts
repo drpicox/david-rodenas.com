@@ -195,6 +195,15 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-board .bp-problem")?.textContent).toBe("Held back: Your numbers cannot run — paste a table: a first line of names, then a line a row");
   });
 
+  it("names, at the foot of every node a node before it holds back, and where an output of one is looked at, that node by its title, however far back it stands", async () => {
+    const { element } = bench('mine = your-data "Your numbers" text: "" @ 0 0\nfit = trend table: mine @ 300 0\nreadout "Each decade" value: fit.per-ten @ 600 0');
+    await settle();
+    const foot = (id: string) => element.querySelector(`.wb-node[data-node="${id}"] .wb-foot`)?.textContent;
+    expect([foot("fit"), foot("readout")]).toEqual(["held back by Your numbers", "held back by Your numbers"]);
+    element.querySelector<HTMLButtonElement>('.wb-node[data-node="fit"] .wb-peek')?.click();
+    expect(element.querySelector(".wb-peek-body")?.textContent).toBe("held back by Your numbers");
+  });
+
   it("wires an output into an input by dragging from one pin to the other", async () => {
     const { element } = bench("n = nights @ 0 0\nbars @ 400 0");
     const canvas = element.querySelector(".wb-canvas")!;

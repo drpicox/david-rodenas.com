@@ -55,6 +55,11 @@ describe("blueprints, as a tool an agent writes them for", () => {
   it("refuses, by line, a blueprint it cannot read, and says what went wrong at each node that went wrong", async () => {
     expect(await tool.answer({ text: "bars tabel: x" }, nothing)).toEqual({ refused: "line 1: bars takes no tabel" });
     const reply = await tool.answer({ text: "bars" }, nothing);
-    expect((reply as { summary: string }).summary).toBe("bars: wire or write: table");
+    expect((reply as { summary: string }).summary).toBe("bars: choose where it reads its table from");
+  });
+
+  it("says a node is held back by the node that holds it back, as a reader shown the blueprint knows it: by its title", async () => {
+    const reply = await tool.answer({ text: 'n = nights\nt = trend table: n y: rain\nreadout "Each decade" value: t.per-ten' }, nothing);
+    expect((reply as { summary: string }).summary).toBe("t: of: the table has no column rain — it has year, nights; Each decade: held back by Trend");
   });
 });

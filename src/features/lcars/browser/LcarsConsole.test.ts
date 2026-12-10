@@ -83,6 +83,13 @@ describe("a blueprint on the display of a starship", () => {
     expect(key("examples").querySelector(".lc-key-code")?.textContent).toBe("01-02");
   });
 
+  it("says of a module held back, asked, the module that holds it back, by its title, however far back it stands", async () => {
+    const { element, module } = display('mine = your-data "Your numbers" text: ""\nfit = trend table: mine\nreadout "Each decade" value: fit.per-ten');
+    await settle();
+    module("readout")?.click();
+    expect(element.querySelector(".lc-query-said")?.textContent).toBe("held back by Your numbers");
+  });
+
   it("says what a module pressed is, what it takes and what it gives, with a look at it", async () => {
     const { element, module } = display(NIGHTS);
     await settle();

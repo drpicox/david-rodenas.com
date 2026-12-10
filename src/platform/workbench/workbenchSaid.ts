@@ -135,9 +135,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       itself: `${node.a} cannot feed itself`,
       dial: `${dial.asNode ?? dial.a} is ${dial.done} by hand, and takes no ${wire.one}`,
     },
-    /** The line at a node's foot, where it names the parts of a blueprint: what it lacks, or that its kind is not known. */
+    /** The line at a node's foot, where it names a part of a blueprint: that its kind is not known. */
     foot: {
-      missing: (pins: readonly string[]) => `${wire.verb} or write: ${pins.join(", ")}`,
       unknown: (kind: string) => `there is no kind of ${node.one} called ${kind}`,
     },
 

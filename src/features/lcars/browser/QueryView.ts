@@ -21,6 +21,8 @@ export interface QueryShown {
   readonly next: readonly { readonly label: string; readonly kind: string }[];
   /** What it says instead of what came out, when the holder knows better: a dial says its value by name. */
   readonly said?: string;
+  /** The title of the module that holds it back, where one does: what it says names it, as a reader knows it. */
+  readonly holder?: string;
   /** The output of it a conduit is being run from, pad by pad, while one is. */
   readonly feeding?: string;
 }
@@ -97,7 +99,7 @@ export class QueryView {
     const { node, result } = shown;
     const kind = this.kit.kinds.get(node.kind);
     if (this.shown?.id !== node.id || this.shown.kind !== node.kind) this.build(node);
-    const foot = footOf(result, node.kind);
+    const foot = footOf(result, node.kind, shown.holder);
     this.title.textContent = node.title ?? kind?.title ?? node.kind;
     this.kindSaid.textContent = node.title !== undefined && kind && node.title !== kind.title ? kind.title : "";
     this.summary.textContent = kind?.summary ?? `There is no kind of node called ${node.kind}.`;
@@ -177,10 +179,10 @@ export class QueryView {
   }
 
   /** What each output gives, with a look at it: a table's first rows, a number as it is. */
-  private showGives({ node, result, feeding }: QueryShown): void {
+  private showGives({ node, result, feeding, holder }: QueryShown): void {
     const kind = this.kit.kinds.get(node.kind);
     const html = (kind?.outputs ?? []).map((pin) => {
-      const look = result?.state === "done" && pin.name in result.outputs ? peekOf(result.outputs[pin.name], pin.type, this.kit) : tag("p", { class: "bp-peek-said" }, footOf(result, node.kind).said || "It has not run yet.");
+      const look = result?.state === "done" && pin.name in result.outputs ? peekOf(result.outputs[pin.name], pin.type, this.kit) : tag("p", { class: "bp-peek-said" }, footOf(result, node.kind, holder).said || "It has not run yet.");
       const dot = tag("i", { class: "lc-port", style: `--pin: var(${this.kit.types.get(pin.type)?.colour ?? "--dim"})`, "aria-hidden": "true" });
       const feed = tag("button", { type: "button", class: "lc-feed", "data-feed": pin.name, "aria-pressed": String(feeding === pin.name), title: "Run a conduit from it: the module pressed next is what it feeds" }, "Feed");
       return tag("div", { class: "lc-give", "data-key": `give:${pin.name}`, "data-pin": pin.name }, tag("dt", {}, dot, pin.label || pin.name, feed), tag("dd", { class: "lc-peek" }, look)).html;

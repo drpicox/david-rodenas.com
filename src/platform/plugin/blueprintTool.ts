@@ -72,10 +72,16 @@ export function blueprintTool(kit: Kit): AgentTool {
       if (problems.length > 0) return { refused: problems.map((problem) => `line ${problem.line}: ${problem.message}`).join("; ") };
       const { blueprint, evaluation } = await evaluatedFetching(text, kit, read);
       if (blueprint.nodes.length === 0) return { refused: "the blueprint has no nodes: write one a line, as `heat = weather-months station: WU`" };
+      // A node held back names the node that holds it back as the reader shown the blueprint knows it: by its title.
+      const footAt = (id: string, kind: string) => {
+        const result = evaluation.get(id);
+        const holder = result?.state === "blocked" ? blueprint.nodes.find((each) => each.id === result.by) : undefined;
+        return footOf(result, kind, holder && (holder.title ?? kit.kinds.get(holder.kind)?.title ?? holder.kind));
+      };
       const nodes = blueprint.nodes.map((node) => {
         const kind = kit.kinds.get(node.kind);
         const result = evaluation.get(node.id);
-        const foot = footOf(result, node.kind);
+        const foot = footAt(node.id, node.kind);
         const numbers = result?.state === "done" ? Object.fromEntries(Object.entries(result.outputs).filter(([, value]) => typeof value === "number").map(([pin, value]) => [pin, rounded(value)])) : {};
         const drawn = kind?.role === "paint" && result?.state === "done" ? (result.inputs["table"] as Table | undefined) : undefined;
         return {
@@ -89,7 +95,7 @@ export function blueprintTool(kit: Kit): AgentTool {
       });
       const said = blueprint.nodes.flatMap((node) => {
         const role = kit.kinds.get(node.kind)?.role;
-        const foot = footOf(evaluation.get(node.id), node.kind);
+        const foot = footAt(node.id, node.kind);
         return role === "paint" || role === "statistic" || foot.trouble ? [`${node.title ?? node.id}: ${foot.said}`] : [];
       });
       const route = pageShowing(site, "blueprint")?.route;

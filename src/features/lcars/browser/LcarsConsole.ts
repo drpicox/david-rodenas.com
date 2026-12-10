@@ -439,14 +439,17 @@ export class LcarsConsole implements Bench {
         return [[wire.to.pin, { node: source.id, said: (sourceKind?.outputs.length ?? 0) > 1 && output ? `${named} · ${output.label}` : named }] as const];
       }),
     );
+    const result = this.work.evaluation.get(node.id);
+    const holder = result?.state === "blocked" ? blueprint.nodes.find((each) => each.id === result.by) : undefined;
     this.query.show({
       node,
-      result: this.work.evaluation.get(node.id),
+      result,
       from,
       // A dial is turned the way the input it is wired into is written.
       editors: dial ? new Map([["value", dial.editor]]) : this.work.editorsOf(node),
       next: this.work.nextFor(node.id),
       ...(dial && { said: `on the board: ${dial.said}` }),
+      ...(holder && { holder: holder.title ?? kit.kinds.get(holder.kind)?.title ?? holder.kind }),
       ...(this.running && !this.running.held && this.running.from.node === node.id && { feeding: this.running.from.port }),
     });
   }

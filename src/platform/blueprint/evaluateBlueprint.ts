@@ -57,7 +57,7 @@ function resolve(node: PlacedNode, kind: NodeKind, { into, kindOf }: Surveyed, k
     const wire = into.get(pinKey(node.id, pin.name));
     if (wire) {
       const upstream = results.get(wire.from.node);
-      if (upstream?.state !== "done") return { result: { state: "blocked", by: wire.from.node } };
+      if (upstream?.state !== "done") return { result: heldBack(wire.from.node, upstream) };
       const given = kindOf.get(wire.from.node)?.outputs.find((output) => output.name === wire.from.pin);
       if (!given) return { result: { state: "failed", inputs, message: `${wire.from.node} gives no ${wire.from.pin}`, key: [] } };
       const made = handed(upstream.outputs[wire.from.pin], given.type, pin, kit);
@@ -68,6 +68,17 @@ function resolve(node: PlacedNode, kind: NodeKind, { into, kindOf }: Surveyed, k
     else if (!pin.optional) missing.push(pin.name);
   }
   return missing.length > 0 ? { result: { state: "missing", pins: missing } } : { inputs };
+}
+
+/**
+ * A node held back by one before it that did not answer: by what holds that
+ * one back, where it is held back too, so that every node after one that
+ * failed names the one that failed, and every node after a file on its way,
+ * the file.
+ */
+function heldBack(from: string, upstream: NodeResult | undefined): NodeResult {
+  if (upstream?.state === "blocked") return { state: "blocked", by: upstream.by, ...(upstream.fetching !== undefined && { fetching: upstream.fetching }) };
+  return { state: "blocked", by: from, ...(upstream?.state === "waiting" && { fetching: upstream.path }) };
 }
 
 /** What flows out of one pin, made into what the input it is wired to takes. */

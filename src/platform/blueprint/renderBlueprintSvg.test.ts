@@ -31,6 +31,11 @@ describe("a blueprint drawn for the page before any script", () => {
     expect(html).toMatch(/class="foot trouble"[^>]*><title>height: the table has no column rain — it has year, nights<\/title>height: the table has no column/);
   });
 
+  it("names, at the foot of a node held back, the node that holds it back by its title, however far back it stands", () => {
+    const held = drawn(['n = nights "Hot nights"', 'fit = trend "The slope" table: n y: rain', 'readout "Each decade" value: fit.per-ten'].join("\n"));
+    expect(held).toMatch(/class="foot"[^>]*>held back by The slope</);
+  });
+
   it("writes a note's words on it, wrapped", () => {
     expect(html).toContain("<tspan");
     expect(html).toContain("Try another place:");

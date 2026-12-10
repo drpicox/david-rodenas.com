@@ -434,15 +434,17 @@ export class Workbench implements Bench {
         this.nodes.append(view.element);
       }
       const dial = dials.get(node.id);
+      const result = this.work.evaluation.get(node.id);
       view.show({
         node,
-        result: this.work.evaluation.get(node.id),
+        result,
         wiredIn: this.scene.wiredInto(node.id),
         wiredOut: this.scene.wiredOutOf(node.id),
         editors: dial ? new Map([["value", dial.editor]]) : this.work.editorsOf(node),
         selected: this.selection.has(node.id),
         // A dial says what it is set to as the board does: a station by its name, not its code.
         ...(dial && { foot: this.phrases.bench.dialFoot(dial.said) }),
+        ...(result?.state === "blocked" && { holder: this.scene.title(result.by) }),
       });
     }
     for (const [id, view] of this.views)
@@ -524,7 +526,8 @@ export class Workbench implements Bench {
     const output = this.scene.declared(id, pin, "output");
     if (!node || !output) return;
     const result = this.work.evaluation.get(id);
-    const html = result?.state === "done" && pin in result.outputs ? peekOf(result.outputs[pin], output.type, kit).html : tag("p", {}, footSaid(result, node.kind, this.phrases).said || "It has not run yet.").html;
+    const said = () => footSaid(result, node.kind, this.phrases, result?.state === "blocked" ? this.scene.title(result.by) : undefined).said;
+    const html = result?.state === "done" && pin in result.outputs ? peekOf(result.outputs[pin], output.type, kit).html : tag("p", {}, said() || "It has not run yet.").html;
     this.closePeek?.();
     this.closePeek = openPeek(this.canvas, this.phrases.gives(this.scene.title(id), output.label), html, anchor);
   }

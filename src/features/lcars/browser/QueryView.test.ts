@@ -48,10 +48,17 @@ describe("a module of the schematic, asked what it is", () => {
   it("says in red what a module in trouble lacks, and what the holder knows better than the module does", () => {
     const { view, element, shown } = query("bars");
     view.show(shown("bars"));
-    expect(element.querySelector(".lc-query-said")?.textContent).toBe("wire or write: table");
+    expect(element.querySelector(".lc-query-said")?.textContent).toBe("choose where it reads its table from");
     expect(element.querySelector(".lc-query-said")?.classList.contains("trouble")).toBe(true);
     view.show(shown("bars", "bars", { said: "on the board: el Raval" }));
     expect(element.querySelector(".lc-query-said")?.textContent).toBe("on the board: el Raval");
+  });
+
+  it("names the module that holds it back by the title it is handed, where it says what came out and where it looks at what it gives", () => {
+    const { view, element, shown } = query("n = nights\nt = trend table: n");
+    view.show({ ...shown("t"), result: { state: "blocked", by: "n" }, holder: "Hot nights" });
+    expect(element.querySelector(".lc-query-said")?.textContent).toBe("held back by Hot nights");
+    expect([...element.querySelectorAll(".lc-peek")].map((look) => look.textContent)).toEqual(["held back by Hot nights", "held back by Hot nights", "held back by Hot nights"]);
   });
 
   it("has a control for each input, as its kind asks for it to be written, and tells what is written there", () => {
