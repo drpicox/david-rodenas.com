@@ -683,7 +683,14 @@ Escape, and what was typed is kept, as before. The button of each panel says
 whether it is open (`aria-expanded`), to whoever hears the bar read aloud,
 and on the canvas is drawn pressed while it is; a press on it is left to it,
 so that pressed again it puts its panel away, where the press would have
-closed it and its click opened it again. A panel taken off the page with its
+closed it and its click opened it again. The display's Add says so of its
+menu of kinds, and that it opens one (`aria-haspopup`), and the menu leaves
+a press on it to it, as a panel does: the review of the display found the
+menu closed by the press and opened again by its click, where the
+keyboard's Add put it away. A press on a panel's button, its panel open
+beside the menu, as the text can be at the canvas, still puts the menu
+away. The canvas's + Node opens the menu again where it is pressed, as it
+always has, and says nothing. A panel taken off the page with its
 bench, as a move to another page without a load takes it, hears nothing
 more, and keeps no Escape from the next page. On the canvas a panel opens
 right after the bar, where its last row ends, and is read next after it: on

@@ -41,7 +41,12 @@ function inputsSaid(offer: Offer, kit: Kit): HTMLElement {
  * kind that fits, shelf by shelf — or, typed into, the kinds that have the
  * words, best first. Pulled out of a pin with a wire, it offers only what the
  * wire could go into. Arrows move, Enter takes, Escape closes, and so do Tab,
- * moving on, and a click anywhere else. What the lit kind does is said under
+ * moving on, and a click anywhere else, but on the button of its own bench
+ * that says it opens it and that it is open (`aria-haspopup`,
+ * `aria-expanded`), which puts it away itself, as a panel's does: heard here
+ * too, the menu went as the press began and came back at its click. A
+ * panel's button, its panel open beside the menu, is anywhere else. What the
+ * lit kind does is said under
  * the list; where there is room, beside it, with what each of its inputs is
  * for and the examples it is found in, which are where to see it at work.
  * The keyboard stays in its search while it is open, wherever it is pressed,
@@ -116,7 +121,10 @@ export function openKindMenu(
     chose(offer);
   };
   const outside = (event: Event) => {
-    if (!menu.contains(event.target as Node)) close(event);
+    const target = event.target as Node;
+    const opener = target instanceof Element ? target.closest('button[aria-haspopup="dialog"][aria-expanded="true"]') : null;
+    if (menu.contains(target) || (opener && (host.closest("[data-bench]") ?? host).contains(opener))) return;
+    close(event);
   };
 
   search.addEventListener("input", fill);

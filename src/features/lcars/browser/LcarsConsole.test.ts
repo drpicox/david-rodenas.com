@@ -1107,6 +1107,26 @@ describe("a blueprint on the display of a starship", () => {
     expect([said(), open()], "the text, at a press on the schematic, which is a look at what it says").toEqual([["false", "false", "true", "false"], "wb-text"]);
   });
 
+  /** What the review of the display's pads found: Add pressed again by a hand put its menu away as the press began, and opened it again at its click, where the keyboard's put it away; and the menu searched for a node, the canvas's word. */
+  it("says on Add whether its menu of kinds is open, and puts the menu away at Add pressed again, a press and its click, as at a press elsewhere; the menu in the display's words", () => {
+    const { element, key } = display("n = nights");
+    const pressed = (target: Element) => {
+      point(target, "pointerdown");
+      point(target, "pointerup");
+      (target as HTMLElement).click();
+    };
+    const menu = () => element.querySelector(".wb-menu");
+    expect([key("add").getAttribute("aria-haspopup"), key("add").getAttribute("aria-expanded")], "closed").toEqual(["dialog", "false"]);
+    pressed(key("add"));
+    expect([menu() !== null, key("add").getAttribute("aria-expanded")], "open").toEqual([true, "true"]);
+    expect([menu()?.getAttribute("aria-label"), element.querySelector<HTMLInputElement>(".wb-menu input")?.placeholder], "its words").toEqual(["Add a module", "Search for a module…"]);
+    pressed(key("add"));
+    expect([menu(), key("add").getAttribute("aria-expanded")], "Add pressed again").toEqual([null, "false"]);
+    pressed(key("add"));
+    point(element.querySelector(".lc-schematic")!, "pointerdown");
+    expect([menu(), key("add").getAttribute("aria-expanded")], "a press elsewhere").toEqual([null, "false"]);
+  });
+
   it("keeps the board the build wrote until the blueprint has run here", async () => {
     const { element } = display(NIGHTS, { stillBoard: '<figure class="bp-card"><figcaption>From the build</figcaption></figure>' });
     expect(element.querySelector(".wb-board figcaption")?.textContent).toBe("From the build");

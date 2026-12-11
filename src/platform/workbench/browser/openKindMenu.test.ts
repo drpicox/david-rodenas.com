@@ -240,4 +240,35 @@ describe("the menu a node is added from", () => {
     keyed.key("Escape");
     expect(keyed.closedBy).toEqual([undefined]);
   });
+
+  /** What the review of the LCARS display found: its Add pressed again by a hand put the menu away as the press began, and its click opened it again, where the keyboard's put it away. */
+  it("leaves a press on the button of its own bench that says it opens it and that it is open to that button, which puts it away itself; a panel's button open beside it, a button of another bench, or one that says nothing, closes it", () => {
+    const bench = document.createElement("section");
+    bench.dataset["bench"] = "";
+    const button = (...said: readonly string[]) => {
+      const made = document.createElement("button");
+      for (const name of said) made.setAttribute(name, name === "aria-haspopup" ? "dialog" : "true");
+      return made;
+    };
+    const opener = button("aria-haspopup", "aria-expanded");
+    const silent = button();
+    const panel = button("aria-expanded");
+    const elsewhere = button("aria-haspopup", "aria-expanded");
+    const host = document.createElement("div");
+    bench.append(opener, silent, panel, host);
+    document.body.append(bench, elsewhere);
+    const closedBy: (Event | undefined)[] = [];
+    const open = () => openKindMenu(host, aKit, { left: 10, top: 20 }, undefined, () => {}, (by) => closedBy.push(by));
+    open();
+    opener.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect([closedBy.length, host.querySelector(".wb-menu") !== null], "its own button").toEqual([0, true]);
+    silent.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(closedBy.length, "a button that says nothing").toBe(1);
+    open();
+    panel.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(closedBy.length, "the button of a panel open beside it, as the text can be at the canvas").toBe(2);
+    open();
+    elsewhere.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(closedBy.length, "a button of another bench").toBe(3);
+  });
 });

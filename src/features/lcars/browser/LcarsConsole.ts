@@ -263,7 +263,9 @@ export class LcarsConsole implements Bench {
       back: key("back", "← Back to the page", "Back to the page (Esc)", () => this.focus.leave()),
       browserFull: key("browser-full", "⤢ Whole screen", "Whole screen: hide the browser's own frame too", () => this.focus.toggleBrowserFull()),
     };
-    for (const kind of PANELS) this.keys[kind].setAttribute("aria-expanded", "false");
+    for (const kind of [...PANELS, "add"] as const) this.keys[kind].setAttribute("aria-expanded", "false");
+    // Add opens the menu of kinds, a dialog, which leaves a press on it to it, as a panel leaves one on its own pad.
+    this.keys.add.setAttribute("aria-haspopup", "dialog");
     const flip = (name: string, label: string, title: string, by: number) => {
       const made = el("button", { type: "button", class: `lc-flip lc-flip-${name}`, title, "aria-label": title }, label);
       made.addEventListener("click", () => this.flip(by));
@@ -798,31 +800,37 @@ export class LcarsConsole implements Bench {
           ? `Choose what comes after ${this.titleOf(after)}, ${narrow}; ${away} closes the menu. It goes in after it, as Next puts what it offers.`
           : `Choose what to add, ${narrow}; ${away} closes the menu. What it needs is run to it once it is there.`,
     );
-    this.panels.toggle("menu", (closed) =>
-      openKindMenu(
-        this.body,
-        { kinds: new Map([...kit.kinds].filter(([, kind]) => this.work.offers(kind))), types: kit.types },
-        // In the decks' own pixels, which on the whole window scroll inside them.
-        { left: where.left + this.body.scrollLeft, top: where.top + this.body.scrollTop, ...(where.box.height > 0 && { height: where.height }), side: where.side },
-        fed && { type: fed.type, side: "output" },
-        ({ kind, pin }) => {
-          if (after !== null) {
-            const put = this.work.putAfter(after, kind.name);
-            if (put) return this.stepPut(put, after);
-          }
-          const note = kind.role === "note";
-          this.addedAlone(this.work.add(kind.name, { x: 0, y: 0 }, fed && pin !== undefined ? { pin, from: { node: fed.node, pin: fed.pin } } : undefined, note && about !== null ? about : undefined), kind.title);
-          // A note's words are all it is: the keyboard goes into its box, to write them at once, and the box into view, on a phone a screen below the schematic.
-          if (note) this.query.element.querySelector<HTMLTextAreaElement>('.lc-take[data-pin="text"] textarea')?.focus();
-        },
-        () => {
-          closed();
-          this.say();
-        },
-        undefined,
-        undefined,
-        () => this.setting.told?.("search-none"),
-      ),
+    // Asked for at Add, Add says it is open, and a press on it is its own, which puts the menu away, as a panel's pad does.
+    const marked = fed ? undefined : (open: boolean) => this.keys.add.setAttribute("aria-expanded", String(open));
+    this.panels.toggle(
+      "menu",
+      (closed) =>
+        openKindMenu(
+          this.body,
+          { kinds: new Map([...kit.kinds].filter(([, kind]) => this.work.offers(kind))), types: kit.types },
+          // In the decks' own pixels, which on the whole window scroll inside them.
+          { left: where.left + this.body.scrollLeft, top: where.top + this.body.scrollTop, ...(where.box.height > 0 && { height: where.height }), side: where.side },
+          fed && { type: fed.type, side: "output" },
+          ({ kind, pin }) => {
+            if (after !== null) {
+              const put = this.work.putAfter(after, kind.name);
+              if (put) return this.stepPut(put, after);
+            }
+            const note = kind.role === "note";
+            this.addedAlone(this.work.add(kind.name, { x: 0, y: 0 }, fed && pin !== undefined ? { pin, from: { node: fed.node, pin: fed.pin } } : undefined, note && about !== null ? about : undefined), kind.title);
+            // A note's words are all it is: the keyboard goes into its box, to write them at once, and the box into view, on a phone a screen below the schematic.
+            if (note) this.query.element.querySelector<HTMLTextAreaElement>('.lc-take[data-pin="text"] textarea')?.focus();
+          },
+          () => {
+            closed();
+            this.say();
+          },
+          undefined,
+          // In the display's own words: a module searched for, not a node.
+          this.work.phrases,
+          () => this.setting.told?.("search-none"),
+        ),
+      marked,
     );
   }
 
