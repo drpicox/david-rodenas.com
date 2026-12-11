@@ -141,16 +141,34 @@ describe("where the canvas looks", () => {
 
     it("moves no more than it has to, so that it stands a margin inside the edge it was out past", () => {
       const camera = new Camera(0, 0, 0.5);
-      camera.reveal({ x: 1300, y: 900, width: 200, height: 100 }, view, 24);
+      camera.reveal({ x: 1300, y: 900, width: 200, height: 100 }, view, undefined, 24);
       expect([camera.x, camera.y]).toEqual([600 - 24 - 1500 * 0.5, 400 - 24 - 1000 * 0.5]);
-      camera.reveal({ x: -100, y: -60, width: 100, height: 60 }, view, 24);
+      camera.reveal({ x: -100, y: -60, width: 100, height: 60 }, view, undefined, 24);
       expect(camera.toWorld(24, 24)).toEqual({ x: -100, y: -60 });
     });
 
     it("keeps the left and top edges of a box bigger than the view in view, where it begins", () => {
       const camera = new Camera(0, 0, 1);
-      camera.reveal({ x: 100, y: 100, width: 2000, height: 1000 }, view, 24);
+      camera.reveal({ x: 100, y: 100, width: 2000, height: 1000 }, view, undefined, 24);
       expect(camera.toWorld(24, 24)).toEqual({ x: 100, y: 100 });
+    });
+
+    /** A Sum up put beside A year a row, the canvas run past the window's top, had its title under the line held there. */
+    it("brings it into the part of the view a reader sees, where something stands over the rest or it runs out of the window: below what covers its top, above what covers its foot", () => {
+      const camera = new Camera(0, 0, 1);
+      camera.reveal({ x: 100, y: 10, width: 200, height: 100 }, view, { top: 46, bottom: 400 }, 24);
+      expect(camera.toWorld(100, 46 + 24), "its top edge a margin under what covers the view's").toEqual({ x: 100, y: 10 });
+      camera.reveal({ x: 100, y: 300, width: 200, height: 100 }, view, { top: 0, bottom: 250 }, 24);
+      expect(camera.toWorld(100, 250 - 24), "its foot a margin over the end of what is seen").toEqual({ x: 100, y: 400 });
+      const still = new Camera(10, 20, 1);
+      still.reveal({ x: 100, y: 100, width: 200, height: 100 }, view, { top: 46, bottom: 250 });
+      expect([still.x, still.y], "seen already").toEqual([10, 20]);
+    });
+
+    it("brings it into the whole view where too little of it is seen to hold a margin, as where it will be once the view is scrolled to", () => {
+      const camera = new Camera(0, 0, 1);
+      camera.reveal({ x: 100, y: 500, width: 200, height: 100 }, view, { top: 400, bottom: 400 }, 24);
+      expect(camera.toWorld(100, 400 - 24), "none of it seen").toEqual({ x: 100, y: 600 });
     });
   });
 

@@ -10,6 +10,8 @@ export interface Box {
 type At = { readonly x: number; readonly y: number };
 /** How big the view is, in the canvas's pixels. */
 type View = { readonly width: number; readonly height: number };
+/** The part of the view a reader sees, from its top down, in its pixels. */
+type Seen = { readonly top: number; readonly bottom: number };
 
 /** What Fit looks at: a blueprint's bounds, the farthest it may look from, and what is chosen in it, which it looks at where the whole cannot be seen so near. */
 export interface Fitting {
@@ -127,11 +129,19 @@ export class Camera {
    * view moved no more than it has to — and not at all when the box is in
    * view already: whoever is looking keeps what they were looking at, and
    * sees what was added out of sight. A box bigger than the view shows where
-   * it begins, its left and top edges.
+   * it begins, its left and top edges. In view is in the part of it a reader
+   * sees, from `seen.top` down to `seen.bottom`, where the rest runs out of
+   * the window or under something held over it; where too little is seen to
+   * hold a margin, in the whole view, where the box will be once it is
+   * scrolled to.
    */
-  reveal(box: Box, view: View, margin = 24): void {
+  reveal(box: Box, view: View, seen: Seen = { top: 0, bottom: view.height }, margin = 24): void {
     if (view.width <= 0 || view.height <= 0) return;
-    this.panBy(shiftFor(box.x * this.zoom + this.x, (box.x + box.width) * this.zoom + this.x, view.width, margin), shiftFor(box.y * this.zoom + this.y, (box.y + box.height) * this.zoom + this.y, view.height, margin));
+    const { top, bottom } = seen.bottom - seen.top > margin * 2 ? seen : { top: 0, bottom: view.height };
+    this.panBy(
+      shiftFor(box.x * this.zoom + this.x, (box.x + box.width) * this.zoom + this.x, view.width, margin),
+      shiftFor(box.y * this.zoom + this.y - top, (box.y + box.height) * this.zoom + this.y - top, bottom - top, margin),
+    );
   }
 
   /**

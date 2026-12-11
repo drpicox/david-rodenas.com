@@ -1134,11 +1134,11 @@ export class Workbench implements Bench {
     return id;
   }
 
-  /** Some nodes brought into view, the canvas moved no more than it has to: a node added out of sight is a node not added, for whoever is looking. */
+  /** Some nodes brought into view, the canvas moved no more than it has to: a node added out of sight is a node not added, for whoever is looking. In view is in the part of the canvas a reader sees, clear of the line held over its top and of whatever the page or the whole window has scrolled it under. */
   private reveal(ids: readonly string[]): void {
     const box = this.scene.around(ids);
     if (!box) return;
-    this.camera.reveal(box, this.canvas.getBoundingClientRect());
+    this.camera.reveal(box, this.canvas.getBoundingClientRect(), seenRoomOf(this.canvas));
     this.applyCamera();
   }
 

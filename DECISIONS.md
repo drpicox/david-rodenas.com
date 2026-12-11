@@ -7,6 +7,26 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### What the bench brings into view, it brings into the part a reader sees (11 December 2026)
+The going-over that is to make the blueprints trivial for anyone, as David
+asked, found a step put in after another — by what could come next, by a ＋
+on a wire, by ＋ Node — brought into view on the whole of the canvas, though
+not all of the canvas is seen: at a desk, the page scrolled so that the
+canvas ran past the window's top, a Sum up put beside A year a row stood
+with its title under the line the bench holds there; on a phone, on the
+whole window, its main part scrolled down to what could come next, a trend
+stood above that part's top, under the bar. A step is now brought into the
+part of the canvas a reader sees: inside the window, inside what the
+canvas scrolls in, up to the whole window, which the page is scrolled
+under wherever it was, and clear of the line held over its top and of the
+prompt over its foot (`seenRoomOf`); where too little of it is seen to
+hold a margin, into the whole of it, where it will be once a reader
+scrolls there (`Camera.reveal`). The menu of kinds, which is placed in the
+same part, is placed there on the whole window too. What the board takes a
+reader to, by Find or How is this worked out?, brings the canvas into view
+and looks at the node in its middle, and was seen whole already; it is as
+it was.
+
 ### The help says first how a blueprint is changed, and the keys last (11 December 2026)
 The study of the blueprints, in the going-over that is to make them trivial
 for anyone, as David asked, found the page and the help teaching the desktop

@@ -685,14 +685,16 @@ left of the input it turns, or, for a note added with a node chosen, under
 that node, which it is about, and right after it in the blueprint's order
 (`withNode`), then down or up to the nearest place where it stands on no
 other (`freeSpot`); and how far the view moves to bring it in
-sight, no further than it has to (`Camera`), and, for a node the board takes
+sight, no further than it has to, into the part of the canvas a reader
+sees (`Camera.reveal`), and, for a node the board takes
 a reader to, how near it comes for its title to be read, never further than
 `LEGIBLE` (`Camera.lookAt`), which is as far as Fit looks from too, in the
 page as on the whole window (`Camera.fit`), a whole fitted clear of +, −
 and Fit over the canvas's right edge (`Fitting.aside`); and where the menu of kinds
 stands, inside the part of the canvas a reader sees (`menuPlacement`),
-which only the browser can measure, clear of the window's edges and of the
-site's prompt over its foot (`seenRoomOf`), at either bench, the LCARS
+which only the browser can measure, clear of the window's edges, of what
+the whole window's main part has scrolled it under, of the line held over
+its top and of the site's prompt over its foot (`seenRoomOf`), at either bench, the LCARS
 display's decks measured as the canvas is. What was just done is told to
 the blueprint open (`OpenBlueprint.tell`), by either bench, and kept until
 the next edit, so a run that ends a moment later does not wipe it. What the

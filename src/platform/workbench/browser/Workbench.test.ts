@@ -312,6 +312,33 @@ describe("a blueprint worked on in the page", () => {
     expect(translation(), "out of sight: its right edge brought a margin inside the canvas's").toEqual([900 - 24 - right, 0]);
   });
 
+  /**
+   * Seen at a desk: a Sum up put beside A year a row, with the page scrolled
+   * so that the canvas ran 13 pixels past the window's top, stood with its
+   * title under the line the bench holds there; on a phone, on the whole
+   * window, the bench's main part scrolled down to what could come next,
+   * a trend stood under the bar. The canvas is moved for what a reader sees.
+   */
+  it("brings a step put in after a node into the part of the canvas a reader sees: below the line held at the window's top, where the canvas runs past it", async () => {
+    vi.stubGlobal("innerHeight", 1000);
+    const { element } = bench("n = nights @ 0 0");
+    await settle();
+    chooseNode(element, "n");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(new DOMRect(0, -13, 1400, 493));
+    const line = element.querySelector<HTMLElement>(".wb-signs")!;
+    vi.spyOn(line, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1400, 33));
+    document.elementFromPoint = (_, y) => (y < 33 ? line.firstElementChild : canvas);
+    try {
+      offerTaken(element, "Bars of nights");
+      const added = element.querySelector<HTMLElement>(".wb-node.selected")!;
+      const { y, zoom } = looking(element);
+      expect(-13 + y + Number.parseFloat(added.style.top) * zoom, "its top on the window, a margin under the line").toBe(33 + 24);
+    } finally {
+      Reflect.deleteProperty(document, "elementFromPoint");
+    }
+  });
+
   it("refuses, in words, a wire between what cannot meet", () => {
     const { element } = bench("n = nights @ 0 0\nreadout @ 400 0");
     const canvas = element.querySelector(".wb-canvas")!;
