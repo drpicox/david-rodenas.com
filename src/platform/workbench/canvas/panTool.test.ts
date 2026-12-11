@@ -15,8 +15,12 @@ describe("a hand dragging the empty space of the canvas", () => {
     const still = panTool({ screen: { x: 100, y: 100 }, look: { x: 0, y: 0 } });
     still.moved(at(102, 102));
     expect(still.released(at(102, 102)).chosen, "a tremor").toEqual([]);
+    const three = panTool({ screen: { x: 100, y: 100 }, look: { x: 0, y: 0 } });
+    three.moved(at(103, 100));
+    expect(three.released(at(103, 100)).chosen, "three pixels, still a tremor").toEqual([]);
     const dragged = panTool({ screen: { x: 100, y: 100 }, look: { x: 0, y: 0 } });
     dragged.moved(at(104, 100));
+    dragged.moved(at(100, 100));
     expect(dragged.released(at(100, 100)).chosen, "brought back where it came down").toBeUndefined();
   });
 

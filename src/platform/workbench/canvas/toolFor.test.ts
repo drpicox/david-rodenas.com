@@ -52,6 +52,22 @@ describe("what a press on the canvas begins", () => {
     expect([begun.chosen, begun.wire, begun.tool]).toEqual([[], BLUEPRINT.wires[1], null]);
   });
 
+  it("chooses, of two wires into one node, the one into the input pressed", () => {
+    const blueprint: Blueprint = {
+      nodes: [
+        { id: "since", kind: "dial", x: 0, y: 0, values: { value: 2010 } },
+        { id: "place", kind: "dial", x: 0, y: 200, values: { value: "X4" } },
+        { id: "n", kind: "nights", x: 300, y: 0, values: {} },
+      ],
+      wires: [
+        { from: { node: "since", pin: "value" }, to: { node: "n", pin: "from" } },
+        { from: { node: "place", pin: "value" }, to: { node: "n", pin: "place" } },
+      ],
+    };
+    const begun = toolFor(press({ wire: { node: "n", pin: "place" } }), { blueprint, scene: sceneOf(blueprint, aKit), chosen: new Set<string>() });
+    expect(begun.wire).toEqual(blueprint.wires[1]);
+  });
+
   it("chooses no wire where none goes into the input pressed, one taken away meanwhile", () => {
     expect(toolFor(press({ wire: { node: "n", pin: "from" } }), standing()).wire).toBeNull();
   });

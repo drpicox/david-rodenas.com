@@ -1945,6 +1945,30 @@ describe("a blueprint worked on in the page", () => {
     expect([...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"))).toEqual(["a", "b"]);
   });
 
+  it("draws a rectangle dragged with Shift where the hand has it, and moves a node dragged as far as the hand went, on a view come nearer and moved about", () => {
+    const { element } = bench("a = nights @ 0 0\nb = nights @ 0 200");
+    sized(element, 800, 600);
+    const canvas = element.querySelector(".wb-canvas")!;
+    element.querySelector<HTMLButtonElement>('button[title^="Zoom in"]')!.click();
+    press(canvas, { clientX: 700, clientY: 500 });
+    move(canvas, { clientX: 650, clientY: 470 });
+    release(canvas, { clientX: 650, clientY: 470 });
+    const { x, y, zoom } = looking(element);
+    expect([zoom === 1, x === 0, y === 0], `looked at from ${x}, ${y}, ${zoom}`).toEqual([false, false, false]);
+    press(canvas, { clientX: 600, clientY: 300 }, { shiftKey: true });
+    move(canvas, { clientX: 480, clientY: 350 });
+    const { left, top, width, height } = element.querySelector<HTMLElement>(".wb-marquee")!.style;
+    expect([left, top, width, height].map((px) => Math.round(Number.parseFloat(px)))).toEqual([480, 300, 120, 50]);
+    release(canvas, { clientX: 480, clientY: 350 });
+    /** Where a's title is on the screen, a little way into it from the corner that stands at 0, 0 of the blueprint. */
+    const title = { clientX: x + 20 * zoom, clientY: y + 10 * zoom };
+    press(element.querySelector('.wb-node[data-node="a"] .wb-head')!, title);
+    move(canvas, { clientX: title.clientX + 50, clientY: title.clientY + 25 });
+    release(canvas, { clientX: title.clientX + 50, clientY: title.clientY + 25 });
+    const a = element.querySelector<HTMLElement>('.wb-node[data-node="a"]')!;
+    expect([a.style.left, a.style.top], "as far as the hand went, in the blueprint's units").toEqual([`${Math.round(50 / zoom)}px`, `${Math.round(25 / zoom)}px`]);
+  });
+
   it("takes into a rectangle only what it touches: one drawn just beside a dial, narrower than other nodes, takes nothing", () => {
     const { element } = bench('place = dial "Station" value: X4 @ 0 0\nn = nights place: place @ 400 0');
     const canvas = element.querySelector(".wb-canvas")!;
@@ -2220,10 +2244,12 @@ describe("the whole window, to work on it", () => {
     resized(1000, 400);
     expect(looking(element).zoom, "fitted again, nearer").toBeGreaterThan(before.zoom);
     const canvas = element.querySelector(".wb-canvas")!;
+    const fitted = looking(element);
     press(canvas, { clientX: 300, clientY: 200 });
     move(canvas, { clientX: 250, clientY: 200 });
     release(canvas, { clientX: 250, clientY: 200 });
     const moved = looking(element);
+    expect([Math.round(moved.x - fitted.x), Math.round(moved.y - fitted.y), moved.zoom], "moved with the hand, from where it looked").toEqual([-50, 0, fitted.zoom]);
     resized(800, 400);
     expect(looking(element)).toEqual({ x: moved.x - 100, y: moved.y, zoom: moved.zoom });
   });
