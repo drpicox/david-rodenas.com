@@ -221,6 +221,235 @@
   overflow-x: auto;
 }
 
+/* What can come after a step stands at its foot, as wide as the step: between it and the next, where what is put in goes. */
+.app .st-after {
+  grid-column: 1 / -1;
+}
+
+.app .st-add {
+  margin: 0.3em 0 0;
+  padding: 0.15em 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.app .st-add:hover,
+.app .st-add[aria-expanded="true"] {
+  text-decoration: underline;
+}
+
+/* What a step a reader put in applies to: each step that uses what it gives, a chip, taken off it by its ✕. */
+.app .st-applies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.4em;
+  margin: 0.4em 0 0;
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+
+.app .st-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0 0 0.65em;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--ink);
+}
+
+.app .st-chip-off {
+  padding: 0 0.5em;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.app .st-chip-off:hover {
+  color: var(--warn);
+}
+
+/*
+ * What can be put in after a step: the frame's menu of what to add, laid in
+ * the list where the step stands, as wide as it, rather than floating over
+ * the steps it is about; in the list's own type.
+ */
+.app .st-chooser.wb-menu {
+  position: static;
+  z-index: auto;
+  display: block;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  margin: 0.4em 0 0;
+  padding: 0.5em 0.75em 0.65em;
+  box-shadow: none;
+  font: inherit;
+  font-size: 0.9rem;
+  /* Brought into view as it opens clear of the strip of the answers at the window's top and of the prompt at its foot, as a step is. */
+  scroll-margin: 4.5rem 0 4.5rem;
+}
+
+.app .st-chooser-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+
+.app .st-chooser-at {
+  margin: 0;
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+
+.app .st-chooser-close {
+  padding: 0 0.35em;
+  border: none;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.app .st-chooser-title {
+  margin: 0.65em 0 0.3em;
+}
+
+.app .st-chooser-why {
+  font-weight: normal;
+  color: var(--dim);
+}
+
+.app .st-chooser ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app .st-chooser li {
+  margin: 0;
+}
+
+.app .st-chooser .st-offer,
+.app .st-chooser .st-value {
+  padding: 0.25em 0.7em;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app .st-chooser .st-offer:hover,
+.app .st-chooser .st-value:hover,
+.app .st-chooser .st-value.st-previewed {
+  border-color: var(--accent);
+}
+
+.app .st-chooser-uses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.9em;
+  margin: 0 0 0.45em;
+  padding: 0;
+  border: none;
+  font-size: 0.85rem;
+}
+
+.app .st-chooser-uses legend {
+  float: left;
+  margin: 0 0.2em 0 0;
+  padding: 0;
+  color: var(--dim);
+}
+
+.app .st-chooser-use {
+  cursor: pointer;
+}
+
+.app .st-chooser-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0.75em 0 0;
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+
+.app .st-chooser.wb-menu input[type="search"] {
+  flex: 1 1 12rem;
+  margin: 0;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.app .st-chooser-none {
+  margin: 0.5em 0 0;
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+
+.app .st-chooser-back {
+  padding: 0.1em 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.app .st-chooser-asks {
+  margin: 0.4em 0 0.35em;
+  font-weight: 600;
+}
+
+/* What the answers would become with the value under a hand: its line kept, so that nothing moves under the hand as it fills. */
+.app .st-chooser-answer {
+  min-height: 1lh;
+  margin: 0 0 0.35em;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+/* The values in as many columns as there is room for: a short list to run the eye over, each with what it keeps under it. */
+.app .st-chooser-values ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+}
+
+.app .st-chooser .st-value {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.app .st-value-label {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.app .st-gives {
+  color: var(--dim);
+  font-size: 0.8rem;
+}
+
 /* The way to the canvas stands at the bar's right end, as the way to the whole window does at the canvas. */
 .app .st-key-instead {
   margin-left: auto;
@@ -237,6 +466,33 @@
     width: 1.4rem;
     height: 1.4rem;
     vertical-align: middle;
+  }
+
+  /* What is pressed with a finger, as tall as one: what can come after a step, a chip's ✕, a choice. */
+  .app .st-add,
+  .app .st-chip-off,
+  .app .st-chooser-close,
+  .app .st-chooser-back,
+  .app .st-chooser .st-offer,
+  .app .st-chooser .st-value,
+  .app .st-chooser.wb-menu input[type="search"] {
+    min-height: 2.75rem;
+  }
+
+  .app .st-chip-off,
+  .app .st-chooser-close {
+    min-width: 2.75rem;
+  }
+
+  .app .st-chooser-use input {
+    width: 1.4rem;
+    height: 1.4rem;
+    vertical-align: middle;
+  }
+
+  /* A field written in with a finger at less than 16 pixels is zoomed into by a phone, which moves the page under it. */
+  .app .st-chooser.wb-menu input[type="search"] {
+    font-size: 16px;
   }
 }
 

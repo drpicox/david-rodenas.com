@@ -793,9 +793,10 @@ counts on of any bench — the keys pressed on it its own, the keyboard never
 left nowhere, nothing of one blueprint left over the next — is held of
 every bench the site has, the canvas and each a feature brings, beside the
 list of features (`benchPromises.test.ts`), each check shown a bench that
-breaks it, and a part a bench does not offer yet — the list of steps adds
-nothing yet, so has no menu to add from — named there, held to be lacking,
-and every other part held of it; what the canvas and the display do alike
+breaks it, and a part a bench does not offer yet named there, held to be
+lacking, and every other part held of it — none now, since the list of steps
+opens what can be put in after a step through the same menu; what the canvas
+and the display do alike
 besides, `benchContract.test.ts` holds of both. So is what a reader does at
 any of them told, to be counted, by what it is alone, from one closed list
 (`BENCH_EVENTS`, `BenchSetting.told`): what every bench does alike — a dial
@@ -919,3 +920,25 @@ each choice of a list would give before it is chosen, running that one step
 on what it was handed, as a hand writes it (`literalAs`), and never fetching
 a file (`choicePreview`), and a trend's dots with the line it fits
 (`trendPreview`).
+
+What can be put in after a step opens under it, in place, at its foot —
+never floating over the steps it is about — through the frame's menu of what
+to add laid in the list (`StepChooser`, which draws and asks only what it is
+handed): what changes the rows on their way and what only looks at them,
+which of the steps that read what it gives a step that changes the rows is
+to hand them on to, asked where there are two or more, each ticked, a field
+for words under them, not offered the keyboard under a finger; and, for an
+offer that asks for a value of its column from a list, its values, each
+with what it would keep, and over them what the answers would become with
+the one under a hand, within a time budget. What it is handed is worked out
+in plain node (`choosingAfter`): the offers after each thing the step gives,
+the readers by the names a reader knows them by — a trend by the figures it
+works out, Each decade (`knownAs`) —, the step put in handed on only to the
+readers chosen (`withStepHandedTo`, over `withStepAfter`), the values it asks
+for, run on what it was last handed (`valuesToChoose`), and the answers the
+board would show, worked out on the last run so that only what the change
+reaches runs again, and nothing is fetched (`answersAfter`). Putting one in
+is one edit, the reader taken to it. A step a reader put in says what it
+applies to, each step that reads it taken off it by its ✕, that one reading
+again what the step reads (`handsOnTo`, `withoutReader`, mended as
+`withoutStep` mends a chain).

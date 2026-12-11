@@ -284,10 +284,26 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
       element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)?.click();
       listen();
     }
+    // What can be put in after a step, said in the same words: a figure shown among the answers, a value's answer, what a step applies to.
+    element.querySelector<HTMLButtonElement>('.st-step[data-node="trend"] .st-add')?.click();
+    listen();
+    expect([...element.querySelectorAll(".st-chooser button.st-offer")].map((button) => button.textContent)).toContain("Among the answers: over it all");
+    element.querySelector<HTMLButtonElement>('.st-step[data-node="days"] .st-add')?.click();
+    typeInto(element.querySelector<HTMLInputElement>(".st-chooser input[type=search]"), "qqxzq", false);
+    listen();
+    typeInto(element.querySelector<HTMLInputElement>(".st-chooser input[type=search]"), "", false);
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent === "Keep some years…")?.click();
+    const year = element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-value")[3];
+    year?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    listen();
+    expect(element.querySelector(".st-chooser-answer")?.textContent).toMatch(/^\d{4} → Each decade: /);
+    year?.click();
+    await until(() => element.querySelector(".st-applies:not([hidden]) .st-chip") !== null);
+    listen();
     expect([...said].filter((words) => JARGON.test(words))).toEqual([]);
     expect(said).toContain("Work on it as boxes and connections");
     expect(said).toContain("As boxes and connections");
-    expect(stepsOf(element)[3], "a step another hands its line called by the plain title of its kind").toContain(", with the fitted line from Straight-line trend");
+    expect(stepOf(element, "bars"), "a step another hands its line called by the plain title of its kind").toContain(", with the fitted line from Straight-line trend");
   });
 });
 
@@ -600,5 +616,142 @@ describe("the list, asked to be the canvas instead", () => {
     const bench = new StepsBench({ kit: aKit, files: new FilesInBrowser(async () => ""), examples: [example], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
     made.push(bench);
     expect(bench.element.querySelector("button.st-key-instead")).toBeNull();
+  });
+});
+
+describe("a step put in where it reads the steps: One season, year by year", () => {
+  const SEASON = "One season, year by year";
+  /** The years the chart draws a dot for, as their dots are titled: how many, and from which to which. */
+  const chartOf = (element: HTMLElement) => {
+    const years = [...(card(element, "The season's mean night, year by year")?.querySelectorAll("svg circle") ?? [])].map((dot) => /(\d{4}):/.exec(dot.textContent ?? "")?.[1]);
+    return `${years.length} years, ${years[0]} to ${years.at(-1)}`;
+  };
+  /** A step's button, by the step and what the button is. */
+  const pressOn = (element: HTMLElement, node: string, what: string) => {
+    const button = element.querySelector<HTMLButtonElement>(`.st-step[data-node="${node}"] ${what}`);
+    if (!button) throw new Error(`no ${what} on ${node}`);
+    button.focus();
+    button.click();
+  };
+  const offersIn = (element: HTMLElement) => [...element.querySelectorAll(".st-chooser-group")].map((group) => [...group.querySelectorAll("button.st-offer")].map((button) => button.textContent));
+  const value = (element: HTMLElement, year: string) => [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-value")].find((button) => button.dataset["value"] === year);
+  /** The step a reader put in, by its node: the one the page did not write. */
+  const keptBy = (element: HTMLElement) => [...element.querySelectorAll<HTMLElement>(".st-step")].map((step) => step.dataset["node"] ?? "").find((node) => !["months", "only", "whole", "years", "trend", "lines"].includes(node)) ?? "";
+  async function seasonWithAChooser(): Promise<HTMLElement> {
+    const element = opened(SEASON);
+    await until(() => decadeOf(element) === "+1.12");
+    pressOn(element, "years", ".st-add");
+    return element;
+  }
+  async function keptFrom(year: string): Promise<HTMLElement> {
+    const element = await seasonWithAChooser();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent === "Keep some years…")?.click();
+    value(element, year)?.click();
+    await until(() => decadeOf(element) === "+1.01");
+    return element;
+  }
+
+  it("offers + Add a step here under A year a row, which opens in place, between it and the step after it, in two groups that say what a choice does, and asks which of the two steps that read the years a filter is to hand them on to", async () => {
+    const element = await seasonWithAChooser();
+    const add = element.querySelector<HTMLButtonElement>('.st-step[data-node="years"] .st-add');
+    expect([add?.textContent, add?.title, add?.getAttribute("aria-expanded")]).toEqual(["+ Add a step here", "Add a step here, after step 4: A year a row", "true"]);
+    const chooser = element.querySelector('.st-step[data-node="years"] .st-after .st-chooser');
+    expect(chooser?.closest(".st-step")?.nextElementSibling?.getAttribute("data-node")).toBe("trend");
+    expect(chooser?.querySelector(".st-chooser-at")?.textContent).toBe("After step 4, A year a row — 19 years, 2007 to 2025.");
+    expect([...element.querySelectorAll(".st-chooser-group .st-chooser-title")].map((head) => head.textContent)).toEqual(["Change the rows on their way — what comes after uses them", "Look at them here — nothing after changes"]);
+    const [change, look] = offersIn(element);
+    expect(change).toContain("Keep some years…");
+    expect(look).toContain("Bars of tn, year by year");
+    expect(element.querySelector(".st-chooser-uses")?.textContent).toBe("Will use them: The season's mean night, year by year Each decade");
+    expect([...element.querySelectorAll<HTMLInputElement>(".st-chooser-uses input")].every((box) => box.checked)).toBe(true);
+    expect(document.activeElement).toBe(chooser?.querySelector("input[type=search]"));
+  });
+
+  it("finds Keep some years… for the word filter", async () => {
+    const element = await seasonWithAChooser();
+    const search = element.querySelector<HTMLInputElement>(".st-chooser input[type=search]");
+    typeInto(search, "filter", false);
+    expect(offersIn(element)).toEqual([["Keep some years…"]]);
+  });
+
+  it("lists, for Keep some years…, the years from 2007 to 2025, each saying what it keeps, and the one under the pointer what the answer would become, nothing put in yet", async () => {
+    const element = await seasonWithAChooser();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent === "Keep some years…")?.click();
+    expect(element.querySelector(".st-chooser-asks")?.textContent).toBe("Keep the rows where year is at least …");
+    const years = [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-value")].map((button) => button.dataset["value"]);
+    expect(years).toEqual(Array.from({ length: 19 }, (_, at) => String(2007 + at)));
+    expect(value(element, "2007")?.querySelector(".st-gives")?.textContent).toBe("all 19 years");
+    expect(value(element, "2015")?.querySelector(".st-gives")?.textContent).toBe("keeps 11 of 19 years");
+    value(element, "2015")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(element.querySelector(".st-chooser-answer")?.textContent).toBe("2015 → Each decade: +1.01 °C a decade, was +1.12.");
+    expect(decadeOf(element)).toBe("+1.12");
+    expect(keptBy(element)).toBe("");
+  });
+
+  it("puts in Keep the rows where year is at least 2015, read by the chart and the trend, as one edit: Each decade 1.12 → 1.01 °C, the chart on 2015 to 2025, the reader taken to the step; and one Undo takes it back whole", async () => {
+    const element = await keptFrom("2015");
+    const kept = keptBy(element);
+    expect(stepOf(element, kept)).toBe("Keep the rows where year is at least 2015");
+    expect(gaveOf(element, kept)).toBe("Keeps 11 of 19 years, 2015 to 2025.");
+    expect(chartOf(element)).toBe("11 years, 2015 to 2025");
+    expect(element.querySelector(".st-chooser")).toBeNull();
+    expect(document.activeElement).toBe(element.querySelector(`.st-step[data-node="${kept}"]`));
+    expect(element.querySelector(`.st-step[data-node="${kept}"] .st-told`)?.textContent).toBe("Keep rows put after A year a row: The season's mean night, year by year and Each decade now read it.");
+    expect(element.querySelector(".wb-report")?.textContent).toContain("Each decade: +1.01 °C a decade, was +1.12.");
+    element.querySelector<HTMLButtonElement>("button.st-key-undo")?.click();
+    await until(() => decadeOf(element) === "+1.12");
+    expect(keptBy(element)).toBe("");
+    expect(chartOf(element)).toBe("19 years, 2007 to 2025");
+  });
+
+  it("counts a step put in, a value chosen with it, as a step added that feeds the answer, as every bench counts it; words that find nothing, once", async () => {
+    const told: string[] = [];
+    const element = opened(SEASON, { told: (what) => told.push(what) });
+    await until(() => decadeOf(element) === "+1.12");
+    told.splice(0);
+    pressOn(element, "years", ".st-add");
+    typeInto(element.querySelector<HTMLInputElement>(".st-chooser input[type=search]"), "qqxzq", false);
+    typeInto(element.querySelector<HTMLInputElement>(".st-chooser input[type=search]"), "", false);
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent === "Keep some years…")?.click();
+    value(element, "2015")?.click();
+    await until(() => decadeOf(element) === "+1.01");
+    await settle();
+    expect(told).toEqual(["search-none", "step-added", "answer-moved", "step-feeds-answer"]);
+  });
+
+  it("says what the step put in applies to, and a chip taken off leaves the chart on every year, the trend on the years kept, as one edit", async () => {
+    const element = await keptFrom("2015");
+    const kept = keptBy(element);
+    const chips = () => [...element.querySelectorAll(`.st-step[data-node="${kept}"] .st-applies .st-chip`)].map((chip) => chip.textContent);
+    expect(element.querySelector(`.st-step[data-node="${kept}"] .st-applies`)?.firstChild?.textContent).toBe("Applies to");
+    expect(chips()).toEqual(["The season's mean night, year by year✕", "Each decade✕"]);
+    const off = element.querySelector<HTMLButtonElement>(`.st-step[data-node="${kept}"] .st-chip-off`);
+    expect(off?.title).toBe("Take The season's mean night, year by year off this step: it reads A year a row again");
+    off?.click();
+    await until(() => chartOf(element) === "19 years, 2007 to 2025");
+    expect(decadeOf(element)).toBe("+1.01");
+    expect(chips()).toEqual(["Each decade✕"]);
+    expect(element.querySelector<HTMLButtonElement>("button.st-key-undo")?.title).toBe("Undo: The season's mean night, year by year reads A year a row again (Ctrl+Z)");
+    element.querySelector<HTMLButtonElement>("button.st-key-undo")?.click();
+    await until(() => chartOf(element) === "11 years, 2015 to 2025");
+    expect(chips()).toHaveLength(2);
+  });
+
+  it("says nothing of what a step the page wrote applies to", async () => {
+    const element = opened(SEASON);
+    await until(() => decadeOf(element) === "+1.12");
+    expect(element.querySelectorAll(".st-applies:not([hidden])")).toHaveLength(0);
+  });
+
+  it("closes on Escape, the keyboard back on the button that opened it, and once the blueprint changes under it", async () => {
+    const element = await seasonWithAChooser();
+    const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    document.activeElement?.dispatchEvent(escape);
+    expect(element.querySelector(".st-chooser")).toBeNull();
+    expect(escape.defaultPrevented, "the list's, one thing let go of at a time, and not the page's too").toBe(true);
+    expect(document.activeElement).toBe(element.querySelector('.st-step[data-node="years"] .st-add'));
+    pressOn(element, "years", ".st-add");
+    choose(dialOf(element, "Season"), "winter");
+    expect(element.querySelector(".st-chooser")).toBeNull();
   });
 });

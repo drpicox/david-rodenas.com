@@ -144,4 +144,40 @@ describe("a step of a blueprint, read as a sentence", () => {
     card.show(shown(FILTER(""), new Map()));
     expect(told?.hidden).toBe(true);
   });
+
+  it("says, of a step a reader put in, what it applies to: each step that reads it, by name, with a ✕ that takes it off where it can be; the ✕ a hand is on kept as it is drawn again saying the same, doing what it was last told", () => {
+    const card = new StepCard("keep");
+    document.body.append(card.element);
+    const did: string[] = [];
+    const applies = (said: string): StepShown["applies"] => ({
+      said: "Applies to",
+      to: [{ name: "The season's mean night", off: { about: "Take The season's mean night off this step", act: () => did.push(`${said}: lines`) } }, { name: "Each decade" }],
+    });
+    card.show(shown(FILTER(""), new Map(), { applies: applies("first") }));
+    const line = card.element.querySelector<HTMLElement>(".st-applies");
+    expect([line?.hidden, [...(line?.querySelectorAll(".st-chip") ?? [])].map((chip) => chip.textContent)]).toEqual([false, ["The season's mean night✕", "Each decade"]]);
+    const off = line?.querySelector<HTMLButtonElement>(".st-chip-off");
+    expect(off?.title).toBe("Take The season's mean night off this step");
+    off?.focus();
+    card.show(shown(FILTER(""), new Map(), { applies: applies("second") }));
+    expect(document.activeElement).toBe(off);
+    off?.click();
+    expect(did).toEqual(["second: lines"]);
+    card.show(shown(FILTER(""), new Map(), { applies: { said: "Nothing after it uses what it gives.", to: [] } }));
+    expect(line?.textContent).toBe("Nothing after it uses what it gives.");
+    card.show(shown(FILTER(""), new Map()));
+    expect(line?.hidden).toBe(true);
+  });
+
+  it("offers at its foot a button that opens what can be put in after it, handing the step to what opens it; none where none is offered", () => {
+    const opened: string[] = [];
+    const card = new StepCard("years", { add: (step) => opened.push(`add after ${step.node}`) });
+    card.show(shown(FILTER(""), new Map(), { add: { label: "+ Add a step here", about: "Add a step here, after step 2" } }));
+    expect([card.add.hidden, card.add.textContent, card.add.title]).toEqual([false, "+ Add a step here", "Add a step here, after step 2"]);
+    expect(card.element.lastElementChild).toBe(card.after);
+    card.add.click();
+    expect(opened).toEqual(["add after years"]);
+    card.show(shown(FILTER(""), new Map()));
+    expect(card.add.hidden).toBe(true);
+  });
 });

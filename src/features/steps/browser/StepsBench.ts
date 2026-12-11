@@ -13,10 +13,13 @@ import { PanelSlot } from "../../../platform/workbench/PanelSlot";
 import { plainKitOf } from "../../../platform/workbench/plainKitOf";
 import { type WorkbenchSaid, workbenchSaid } from "../../../platform/workbench/workbenchSaid";
 import { chainOf } from "../chainOf";
+import { choosingAfter } from "../choosingAfter";
+import { handsOnTo } from "../handsOnTo";
 import { stepSaidOf } from "../stepSaidOf";
 import { type Step, stepsOf } from "../stepsOf";
 import { MapView } from "./MapView";
 import { StepCard, type StepShown } from "./StepCard";
+import { type ChooserHands, type ChooserSaid, StepChooser } from "./StepChooser";
 
 /*
  * What the list is handed and works with, named through the blueprint open
@@ -29,6 +32,8 @@ type Kit = BenchSetting["kit"];
 type Card = ReturnType<OpenBlueprint["cards"]>[number];
 type Dial = ReturnType<OpenBlueprint["dials"]>[number];
 type InputShown = StepShown["controls"] extends ReadonlyMap<string, infer Shown> ? Shown : never;
+type Choosing = ReturnType<typeof choosingAfter>;
+type Offer = Parameters<Choosing["put"]>[0];
 
 const PANELS = ["examples", "text", "help"] as const;
 type PanelKind = (typeof PANELS)[number];
@@ -54,6 +59,8 @@ function ownSaid({ node, wire, dial, canvas, board }: WorkbenchSaid["words"]) {
       ["How is this worked out?", `under a picture ${board.on} lights the steps it stands on, the rest standing back, and takes you to the step that works it out. Show all, or Escape, brings every step back.`],
       [`Under the ${dial.many}`, "is what the last change did: what was done, then each figure it changed, as it is now and as it was. ↶ Undo there takes it back."],
       ["Undo, or Ctrl+Z,", "takes back the last change, and Redo, or Ctrl+Shift+Z, does it again. Reset goes back to the blueprint as the page wrote it; beside it is whose the one open is."],
+      ["+ Add a step here", "under a step opens what can come after it, in two groups: what changes the rows on their way, which the steps after it then use, and what only looks at them. Where a step asks for a value, each value says what it would keep, and the one under the pointer what the answers would become. Or say in words what you want."],
+      ["Applies to", "under a step you put in names the steps that use what it gives: ✕ takes one off it, and that one reads what it read before."],
       [`As ${drawn}`, "under the steps, draws the blueprint as it now is, to look at."],
       ...(instead ? [[`Work on it as ${drawn}`, `puts ${canvas.the} in this place, on the blueprint as it now is, where steps are added and taken out by hand. The steps are a flag away: flags steps on.`] as const] : []),
       ["Examples", "opens another of the page's blueprints here, or one of your own. Your changes to each are kept apart, in this browser."],
@@ -62,8 +69,28 @@ function ownSaid({ node, wire, dial, canvas, board }: WorkbenchSaid["words"]) {
     ],
     keys: [
       ["Ctrl+Z", "takes back the last change, in a box too; Ctrl+Shift+Z, or Ctrl+Y, does it again. On a Mac, ⌘ does what Ctrl does."],
-      ["Escape", "closes what is open over the steps, then brings every step back."],
+      ["Escape", "closes what is open under a step or over the steps, then brings every step back."],
     ] as const,
+    add: "+ Add a step here",
+    addAbout: (number: number, name: string) => `Add a step here, after step ${number}: ${name}`,
+    at: (number: number, name: string, gave: string) => `After step ${number}, ${name}${gave ? ` — ${gave}` : ""}`,
+    chooser: (number: number): ChooserSaid => ({
+      label: `Add a step after step ${number}`,
+      close: "Close: add nothing here (Escape)",
+      change: ["Change the rows on their way", "what comes after uses them"],
+      look: ["Look at them here", "nothing after changes"],
+      uses: "Will use them:",
+      words: "or say what you want:",
+      hint: "filter, average, chart…",
+      none: "Nothing here is called that: try filter, average or chart.",
+      nothing: "Nothing can come after this step here.",
+      back: "← Other steps",
+      would: (value: string, answers: string) => `${value} → ${answers}`,
+    }),
+    applies: "Applies to",
+    appliesNone: "Nothing after it uses what it gives.",
+    offAbout: (reader: string, from: string) => `Take ${reader} off this step: it reads ${from} again`,
+    readsAgain: (reader: string, from: string) => `${reader} reads ${from} again`,
   };
 }
 
@@ -117,6 +144,10 @@ export class StepsBench {
   private landed: { readonly node: string; readonly said: string } | null = null;
   /** What is pointed at on the board, whose steps are marked while it is. */
   private pointed: string | null = null;
+  /** What is open under a step — what can be put in after it — and the blueprint, and the run of it, it was opened on: closed once the blueprint changes, offering again what a newer run offers. */
+  private opened: { readonly node: string; readonly chooser?: StepChooser<Offer>; readonly blueprint: OpenBlueprint["now"]; evaluation: OpenBlueprint["evaluation"] } | null = null;
+  /** What each step gave, as last said under it: said again where what can come after it opens. */
+  private readonly gaveOf = new Map<string, string>();
 
   constructor(private readonly setting: BenchSetting) {
     this.phrases = workbenchSaid.in(setting.words);
@@ -230,6 +261,8 @@ export class StepsBench {
     const { work } = this;
     // A picture taken away, by Undo or by an agent's blueprint, is asked no longer.
     if (this.traced && !work.now.nodes.some((node) => node.id === this.traced?.picture)) this.forgetTrace();
+    // What was open under a step was about the blueprint as it stood: another, by any hand, closes it.
+    if (this.opened && this.opened.blueprint !== work.now) this.closeOpen();
     const cards = work.cards();
     // The board the build wrote stays until the blueprint has run here, so that the pictures do not blink out while it does.
     if (work.ran || !work.still) {
@@ -250,6 +283,12 @@ export class StepsBench {
     this.whose.title = whose.about;
     this.status.textContent = work.notice;
     this.map.show(work.now, this.kit, work.evaluation, this.setting.files.read, this.said.drawing(work.now.nodes.length, work.now.wires.length));
+    const open = this.opened;
+    // A newer run of the same blueprint, a file come or the first run since it opened, offers what it now can.
+    if (open?.chooser && open.evaluation !== work.evaluation) {
+      open.evaluation = work.evaluation;
+      open.chooser.refresh(this.choosingHands(open.node));
+    }
     if (keyboard) keyboardKept(this.element, this.column);
   }
 
@@ -264,9 +303,11 @@ export class StepsBench {
     const figures = new Map(cards.map((card) => [card.node, { title: card.title, ...(card.painting?.figure && { said: [card.painting.figure.said, card.painting.figure.unit].filter(Boolean).join(" ") }) }]));
     this.head.textContent = this.said.head(this.steps.length);
     const drawn = this.steps.map((step, at) => {
-      const card = this.cards.get(step.node) ?? new StepCard(step.node);
+      const card = this.cards.get(step.node) ?? new StepCard(step.node, { add: (opened) => this.openChooser(opened) });
       this.cards.set(step.node, card);
-      card.show(this.shownOf(step, at + 1, dials, figures));
+      const shown = this.shownOf(step, at + 1, dials, figures);
+      this.gaveOf.set(step.node, shown.gave);
+      card.show(shown);
       card.element.classList.toggle("st-dim", lit !== null && !lit.has(step.node));
       card.element.classList.toggle("st-landed", step.node === this.landed?.node);
       return card.element;
@@ -293,6 +334,10 @@ export class StepsBench {
     const { landed } = this;
     const told = landed?.node === step.node && work.notice === landed.said ? { told: landed.said } : {};
     if (!node || !kind) return { number, controls, ...said, ...told };
+    const around = {
+      ...(work.followable(node.id) && { add: { label: this.said.add, about: this.said.addAbout(number, this.titleOf(node.id)) } }),
+      ...this.appliesOf(node.id),
+    };
     const editors = work.editorsOf(node);
     // What it settled on, as its last run did while it waits for a file: the column a trend runs along does not flicker to auto and back as a station's data comes.
     const result = work.evaluation.get(node.id);
@@ -327,7 +372,31 @@ export class StepsBench {
         });
       }
     }
-    return { number, controls, ...said, ...told };
+    return { number, controls, ...said, ...told, ...around };
+  }
+
+  /**
+   * What a step the reader put in applies to: each step that reads what it
+   * hands on, by the name the reader knows it by, with a ✕ that takes it off
+   * where it can be, that one reading again what the step reads, as one
+   * edit. Said of no step the page wrote, which would say it of every one.
+   */
+  private appliesOf(id: string): Pick<StepShown, "applies"> {
+    const { work, kit } = this;
+    const node = work.now.nodes.find((each) => each.id === id);
+    if (!node || kit.kinds.get(node.kind)?.role !== "step" || work.original.nodes.some((each) => each.id === id && each.kind === node.kind)) return {};
+    const from = this.titleOf(work.now.wires.find((wire) => wire.to.node === id && kit.kinds.get(work.now.nodes.find((each) => each.id === wire.from.node)?.kind ?? "")?.role !== "dial")?.from.node ?? "");
+    const to = handsOnTo(work.now, kit, id).map((reader) => {
+      const { off } = reader;
+      return { name: reader.name, ...(off && { off: { about: this.said.offAbout(reader.name, from), act: () => this.takeOff(id, off, this.said.readsAgain(reader.name, from)) } }) };
+    });
+    return { applies: { said: to.length > 0 ? this.said.applies : this.said.appliesNone, to } };
+  }
+
+  /** A step taken off one a reader put in, as one edit, the keyboard kept on the step it was taken off. */
+  private takeOff(step: string, off: OpenBlueprint["now"], said: string): void {
+    this.work.edit(off, said);
+    this.cards.get(step)?.element.focus({ preventScroll: true });
   }
 
   /** A node by the title a reader sees it by. */
@@ -406,6 +475,76 @@ export class StepsBench {
     for (const [node, card] of this.cards) card.element.classList.toggle("st-pointed", at.has(node));
   }
 
+  // ---- what opens under a step
+
+  /** What can be put in after a step, opened at its foot, in place of anything else open under a step; pressed again, put away. */
+  private openChooser(card: StepCard): void {
+    const was = this.opened;
+    this.closeOpen();
+    if (was?.node === card.node && was.chooser) return;
+    const number = this.steps.findIndex((step) => step.node === card.node) + 1;
+    const chooser = new StepChooser(card.after, this.choosingHands(card.node), this.said.chooser(number));
+    this.opened = { node: card.node, chooser, blueprint: this.work.now, evaluation: this.work.evaluation };
+    card.add.setAttribute("aria-expanded", "true");
+  }
+
+  /** What the chooser after a step is handed: what can come after it on the blueprint as it last ran (`choosingAfter`), said in the reader's words, and putting one in. */
+  private choosingHands(node: string): ChooserHands<Offer> {
+    const { work, kit } = this;
+    const choosing = choosingAfter(work.now, kit, work.evaluation, node, (flag) => this.setting.isOn?.(flag) === true);
+    const outputs = kit.kinds.get(work.now.nodes.find((each) => each.id === node)?.kind ?? "")?.outputs ?? [];
+    // A figure shown is offered in the words the reader is told for where the answers stand, as the canvas offers it.
+    const said = (offer: Offer): Offer => (offer.kind === "readout" ? { ...offer, label: this.phrases.next.shown(outputs.find((output) => output.name === offer.from)?.label ?? offer.from) } : offer);
+    const number = this.steps.findIndex((step) => step.node === node) + 1;
+    return {
+      at: this.said.at(number, this.titleOf(node), this.gaveOf.get(node) ?? ""),
+      readers: choosing.readers,
+      offers: (words) => {
+        const { change, look } = choosing.offers(words);
+        return { change: change.map(said), look: look.map(said) };
+      },
+      values: (offer, readers) => choosing.values(offer, readers),
+      answer: (offer, readers, written) =>
+        choosing
+          .answers(offer, readers, written)
+          .map((answer) => (answer.said === undefined ? this.phrases.report.stopped([answer.title]) : this.phrases.report.figure(answer.title, answer.said, answer.was)))
+          .join(" "),
+      put: (offer, readers, written) => this.put(choosing, node, offer, readers, written),
+      foundNothing: () => this.setting.told?.("search-none"),
+      closed: () => this.closeOpen(),
+    };
+  }
+
+  /**
+   * A step put in after another, as chosen, as one edit, which one Undo takes
+   * back whole: handed on to the steps ticked, its value written. Said, and
+   * the reader taken to it, the keyboard on it, its line saying there what
+   * reads it now.
+   */
+  private put(choosing: Choosing, after: string, offer: Offer, readers: readonly string[], written?: Readonly<Record<string, string>>): void {
+    const made = choosing.put(offer, readers, written);
+    if (!made) return;
+    this.closeOpen();
+    const what = this.kit.kinds.get(offer.kind)?.title ?? offer.kind;
+    const reads = choosing.readers.filter((reader) => made.blueprint.wires.some((wire) => wire.from.node === made.node && wire.to.node === reader.node)).map((reader) => reader.name);
+    const said = reads.length > 0 ? this.phrases.putAfter(what, this.titleOf(after), reads) : this.phrases.added(what, [this.titleOf(after)]);
+    this.work.edit(made.blueprint);
+    this.landed = { node: made.node, said };
+    this.work.tell(said);
+    this.land(made.node);
+  }
+
+  /** What is open under a step put away, the keyboard given back to the button that opened it. Says whether there was one. */
+  private closeOpen(): boolean {
+    const open = this.opened;
+    if (!open) return false;
+    this.opened = null;
+    open.chooser?.close();
+    const card = this.cards.get(open.node);
+    card?.add.setAttribute("aria-expanded", "false");
+    return true;
+  }
+
   // ---- the bar
 
   /**
@@ -416,12 +555,14 @@ export class StepsBench {
   private forgetHand(): void {
     if (this.element.querySelector(".wb-examples, .wb-text, .wb-help")?.contains(document.activeElement)) this.column.focus({ preventScroll: true });
     this.panels.close();
+    this.closeOpen();
     this.forgetTrace();
     this.pointed = null;
   }
 
-  /** The last thing opened let go of: a panel, then the steps an answer stands on, lit. Says whether there was one: with none, Escape is the page's. */
+  /** The last thing opened let go of: what is open under a step, a panel, then the steps an answer stands on, lit. Says whether there was one: with none, Escape is the page's. */
   private dismiss(): boolean {
+    if (this.closeOpen()) return true;
     if (this.panels.close()) return true;
     if (this.traced) {
       this.untrace();

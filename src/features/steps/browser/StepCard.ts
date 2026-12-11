@@ -20,6 +20,21 @@ export interface StepShown {
   readonly stale?: boolean;
   /** Why a reader was taken to it, said over its sentence while they are: an answer asked how it is worked out, or a picture it holds back. */
   readonly told?: string;
+  /** What a step a reader put in hands what it gives on to: the line's words, and each step that reads it, by name. */
+  readonly applies?: { readonly said: string; readonly to: readonly Applied[] };
+  /** The button under it that opens what can be put in after it: its words and its title. None, where nothing can come after it. */
+  readonly add?: { readonly label: string; readonly about: string };
+}
+
+/** A step that reads what a step hands on, by its name, and how it is taken off that step, where it can be: what its ✕ says it does, and does. */
+export interface Applied {
+  readonly name: string;
+  readonly off?: { readonly about: string; readonly act: () => void };
+}
+
+/** What the button at a step's foot opens, which the list opens in the step's place: what can be put in after it. */
+export interface CardHands {
+  add(card: StepCard): void;
 }
 
 /** Words as they read, or a blank a hand writes: a yes or no, written as a box to tick, with its words beside it. */
@@ -101,16 +116,28 @@ export class StepCard {
   private readonly told = el("p", { class: "st-told" });
   private readonly gave = el("p", { class: "st-gave" });
   private readonly picture = el("div", { class: "st-picture" });
+  private readonly applies = el("p", { class: "st-applies", hidden: true });
+  /** Opens what can be put in after it, under it, where it opens. */
+  readonly add = el("button", { type: "button", class: "st-add", "aria-expanded": "false" });
+  /** At its foot, between it and the next step: the button that opens what can be put in after it, and that, once open. */
+  readonly after = el("div", { class: "st-after" }, this.add);
   /** The cell each blank's control stands in, kept from one drawing to the next, by the blank's name. */
   private readonly rows = new Map<string, InputRow>();
   /** Each part in brackets as drawn, in the order the sentence says them: standing back while it is not said. */
   private runs: HTMLElement[] = [];
   private shape = "";
   private drawn: string | undefined;
+  /** What it applies to as last drawn, and as last said, its line written again only once that changes, so that a ✕ a hand is on stays under it. */
+  private applied: StepShown["applies"];
+  private appliedSaid = "";
 
-  constructor(readonly node: string) {
+  constructor(
+    readonly node: string,
+    hands?: CardHands,
+  ) {
     // Reachable by the list, not by Tab: a reader taken to a step is put on it, and moves on from there.
-    this.element = el("li", { class: "st-step", "data-node": node, tabindex: -1 }, this.number, el("div", { class: "st-body" }, this.told, this.sentence, this.gave, this.picture));
+    this.element = el("li", { class: "st-step", "data-node": node, tabindex: -1 }, this.number, el("div", { class: "st-body" }, this.told, this.sentence, this.gave, this.picture, this.applies), this.after);
+    this.add.addEventListener("click", () => hands?.add(this));
   }
 
   show(shown: StepShown): void {
@@ -135,6 +162,28 @@ export class StepCard {
     }
     this.picture.hidden = shown.picture === undefined;
     this.picture.classList.toggle("st-stale", shown.stale === true);
+    this.showApplied(shown.applies);
+    this.add.textContent = shown.add?.label ?? "";
+    this.add.title = shown.add?.about ?? "";
+    this.add.hidden = shown.add === undefined;
+  }
+
+  /** The line of what it applies to: each step that reads what it gives, by name, with a ✕ that takes it off where it can be. */
+  private showApplied(applies: StepShown["applies"]): void {
+    this.applied = applies;
+    const said = JSON.stringify(applies && [applies.said, applies.to.map((each) => [each.name, each.off?.about])]) ?? "";
+    this.applies.hidden = applies === undefined;
+    if (said === this.appliedSaid) return;
+    this.appliedSaid = said;
+    this.applies.replaceChildren(
+      applies?.said ?? "",
+      ...(applies?.to ?? []).map((each, at) => {
+        const off = each.off && el("button", { type: "button", class: "st-chip-off", title: each.off.about, "aria-label": each.off.about }, "✕");
+        // What it does is the one drawn last: the line is written again only once it says something else.
+        off?.addEventListener("click", () => this.applied?.to[at]?.off?.act());
+        return el("span", { class: "st-chip" }, el("span", {}, each.name), off);
+      }),
+    );
   }
 
   /** The sentence written anew, piece by piece: each blank's cell the one it had, and the keyboard back on the blank it was on. */

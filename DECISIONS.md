@@ -7,6 +7,53 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A step is put in where it reads the steps, in place, saying what it would do (11 December 2026)
+The list of steps, behind its flag, added nothing: a reader who wanted
+another step went to the canvas. In the going-over that is to make the
+blueprints trivial for anyone, as David asked, the fourth task of the study,
+in One season, year by year, keep only some years and see the answer change,
+is now six actions on a phone, a scroll among them. The decisions:
+
+- **+ Add a step here stands at the foot of each step that gives
+  something**, between it and the next — none after a picture, which gives
+  nothing — and opens **in place**, under the step, never floating over the
+  steps it is about. It is the frame's menu of what to add, laid in the list,
+  so every promise a bench makes of that menu is held of the list too, which
+  lacks no part of them now.
+- **Two groups that say what a choice does before it is made**: change the
+  rows on their way, which what comes after then uses, and look at them here,
+  after which nothing changes; under them a field to say in words what is
+  wanted, which a finger is not offered the keyboard for, since it would rise
+  over the list on a phone. Words that find nothing say so, told once.
+- **Where two or more steps read what a step gives, the reader is asked
+  first** which a step that changes the rows is to hand them on to — Will use
+  them: the chart, Each decade — each ticked, since handing it on to every
+  one is what was asked for every time in the study. A step is named as the
+  reader meets it: a trend by the figures it works out.
+- **A value chosen from a list is chosen in the chooser**, so that putting
+  the step in and choosing its value is one edit, which one Undo takes back
+  whole: the years a filter keeps from, as the step's own box would offer
+  them, each saying what it would keep. Over them, one line says what the
+  answers would become with the one under the pointer, the finger or the
+  keyboard — one line, its room kept, rather than one under each value, so
+  that nothing moves under the hand — worked out on the last run, so that
+  only what the change reaches runs again, and never fetching a file, within
+  forty milliseconds a value, past which no more are while it is open. A
+  finger shows it as it lands and chooses as it lifts: one press, not two,
+  since the strip of the answers then says the same, with what it was.
+- **A step a reader put in says what it applies to**, each step that reads
+  it a chip whose ✕ takes it off, that one reading what the step reads, as
+  one edit; nothing of the kind is said of a step the page wrote, which would
+  say it of every one.
+- **What is open under a step closes once the blueprint changes**, by any
+  hand — Undo, a dial, an agent — and offers again what a newer run of the
+  same blueprint offers, the words and the ticks kept.
+- **The names of its groups are no headings**: the page's headings are its
+  own, and a list of what to add is no part of what the page is about.
+
+Not done: what each offer would give before it is chosen (Mean of tn by
+month: 12 months), which only a value's list says.
+
 ### The step a reader is taken to stands clear of what covers the window, and says why (11 December 2026)
 The review of the list of steps, in the going-over that is to make the
 blueprints trivial for anyone, as David asked, found a step taken to by How
