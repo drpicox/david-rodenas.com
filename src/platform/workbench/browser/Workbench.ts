@@ -216,8 +216,15 @@ export class Workbench implements Bench {
     this.board = new BoardView(
       {
         turn: (node, value, done) => this.write(node, "value", value, done),
-        find: (node) => this.find(node),
-        trace: (picture) => this.trace(picture),
+        // How a picture is worked out, or what holds it back, asked of the board: counted, as the canvas finding a node for itself is not.
+        find: (node) => {
+          this.setting.told?.("traced");
+          this.find(node);
+        },
+        trace: (picture) => {
+          this.setting.told?.("traced");
+          this.trace(picture);
+        },
         point: (node, holds) => this.point(node, holds),
         pointHow: (picture) => this.pointHow(picture),
         rename: (node, title) => this.edit(withTitle(this.work.now, node, title)),
@@ -284,6 +291,7 @@ export class Workbench implements Bench {
       home: () => this.canvas,
       wake: () => this.wake(),
       changed: () => this.focusChanged(),
+      entered: () => this.setting.told?.("full"),
     });
     this.focusChanged();
     // The canvas changes size with the window, a phone turned, the whole window taken or given back: the view follows it.
@@ -1058,6 +1066,7 @@ export class Workbench implements Bench {
       },
       (kind) => this.seenIn(kind.name),
       this.phrases,
+      () => this.setting.told?.("search-none"),
     );
   }
 
@@ -1140,6 +1149,7 @@ export class Workbench implements Bench {
         this.phrases,
       ),
     );
+    if (this.panels.kind === "text") this.setting.told?.("text");
   }
 
   /** A panel opened over the bench in place of any other, or, its own button pressed again, put away: however it closes, the bench knows it has. */

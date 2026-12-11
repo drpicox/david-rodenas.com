@@ -13,16 +13,31 @@ describe("the programs a page makes room for, the blueprint's workbench among th
     expect(Object.keys(pageAppsOf([{ name: "one", programs: [aProgram] }], () => false)).sort()).toEqual(["blueprint", "savings"]);
   });
 
-  it("fill a blueprint's place with the workbench, which can name every node the features bring", () => {
+  /** A place a page gives a blueprint, with its still. */
+  const place = () => {
     const host = document.createElement("div");
     host.className = "app";
     host.dataset["app"] = "blueprint";
     host.dataset["source"] = "grown = savings";
     host.innerHTML = "<p>the still</p>";
     document.body.append(host);
+    return host;
+  };
+
+  it("fill a blueprint's place with the workbench, which can name every node the features bring", () => {
+    const host = place();
     const stop = pageAppsOf([{ name: "one", programs: [aProgram] }], () => false)["blueprint"]?.(host, { site: undefined as never });
     expect(host.textContent).not.toContain("the still");
     expect([...host.querySelectorAll(".workbench .wb-node")].map((node) => node.getAttribute("data-node"))).toEqual(["grown"]);
+    stop?.();
+  });
+
+  it("tell what the reader does at the bench a blueprint opens at, the bench a flag asked for named as it wakes", () => {
+    const told: string[] = [];
+    const host = place();
+    const other = () => ({ element: document.createElement("div"), placed() {}, wake() {}, open() {}, ask() {}, stop() {} });
+    const stop = pageAppsOf([{ name: "one", programs: [aProgram], benches: { other } }], (flag) => flag === "other", { told: (what) => told.push(what) })["blueprint"]?.(host, { site: undefined as never });
+    expect(told).toEqual(["woke-other"]);
     stop?.();
   });
 });

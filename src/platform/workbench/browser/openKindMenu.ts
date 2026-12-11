@@ -52,6 +52,7 @@ function inputsSaid(offer: Offer, kit: Kit): HTMLElement {
  *
  * @param closed told once it has closed, taking something or not, and by which press, if a press elsewhere closed it: heard
  *   on its way in, that press reaches whatever it was on after the menu has closed, which can then tell it was the menu's
+ * @param foundNothing told, to be counted, as the words typed into the search come to find nothing: once, however much more is typed that finds nothing either
  */
 export function openKindMenu(
   host: HTMLElement,
@@ -62,6 +63,7 @@ export function openKindMenu(
   closed: (by?: Event) => void,
   seenIn: (kind: NodeKind) => readonly string[] = () => [],
   phrases: WorkbenchSaid = workbenchSaid,
+  foundNothing: () => void = () => {},
 ): () => void {
   const search = el("input", { type: "search", placeholder: dragged ? `What does ${kit.types.get(dragged.type)?.label ?? dragged.type} go ${dragged.side === "output" ? "into" : "come from"}?` : phrases.menu.search, "aria-label": phrases.menu.searchLabel, spellcheck: false });
   const list = el("ul", { role: "listbox", "aria-label": phrases.menu.listLabel });
@@ -70,6 +72,8 @@ export function openKindMenu(
   const menu = el("div", { class: where.side ? "wb-menu side" : "wb-menu", role: "dialog", "aria-label": phrases.menu.label, tabindex: -1, style: `left: ${Math.round(where.left)}px; top: ${Math.round(where.top)}px;${height}` }, search, list, about);
   let offers: Offer[] = [];
   let lit = 0;
+  /** Whether the words in the search found nothing, so that words typed on after them, finding nothing either, are not told again. */
+  let none = false;
   const back = keyboardBack(host.ownerDocument);
 
   const light = (at: number) => {
@@ -96,6 +100,8 @@ export function openKindMenu(
     });
     list.replaceChildren(...items);
     light(0);
+    if (query && offers.length === 0 && !none) foundNothing();
+    none = query !== "" && offers.length === 0;
   };
   const close = (by?: Event) => {
     back(menu);

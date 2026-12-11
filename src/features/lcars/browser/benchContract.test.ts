@@ -693,7 +693,7 @@ describe("a blueprint of the reader's own, begun at either bench on the site's d
   const page = readFileSync(join(ROOT, "content/projects/blueprints.md"), "utf8");
   const SOURCE = /^```::blueprint\n([\s\S]*?)^```/m.exec(page)?.[1] ?? "";
   const kit = blueprintKitOf(allFeatures);
-  const WHERE: Readonly<Record<string, () => BenchMaker | undefined>> = { "the workbench": () => undefined, "the display": () => (setting) => new LcarsConsole(setting) };
+  const WHERE: Readonly<Record<string, () => { readonly flag: string; readonly make: BenchMaker } | undefined>> = { "the workbench": () => undefined, "the display": () => ({ flag: "lcars", make: (setting) => new LcarsConsole(setting) }) };
   let stops: (() => void)[] = [];
 
   beforeEach(() => {
@@ -718,7 +718,7 @@ describe("a blueprint of the reader's own, begun at either bench on the site's d
   });
 
   /** The page of blueprints loaded, its place filled by the bench asked for, as the script fills it. */
-  function loaded(another: () => BenchMaker | undefined): HTMLElement {
+  function loaded(another: () => { readonly flag: string; readonly make: BenchMaker } | undefined): HTMLElement {
     for (const stop of stops.splice(0)) stop();
     document.body.replaceChildren();
     const host = document.createElement("div");

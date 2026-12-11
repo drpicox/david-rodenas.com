@@ -58,6 +58,9 @@ function pressed(bench: Bench, selector: string): boolean {
 /** A key pressed wherever the keyboard is. */
 const key = (name: string) => document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
 
+/** Long enough for a run of the blueprint, which comes a moment after what asked for it. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+
 /** The keys pressed on a bench, answered or not, are its own: the site's prompt takes a letter typed anywhere else. What reached it instead. */
 function keysReachingThePrompt(make: BenchMaker): string[] {
   const { bench, prompt } = onAPage(make);
@@ -125,11 +128,56 @@ function leftOverTheNext(make: BenchMaker): string[] {
   return broken;
 }
 
+/**
+ * What a reader does at it told once each time it is done, to be counted:
+ * what only a bench knows — the text opened, a search of what to add that
+ * found nothing, how an answer is worked out asked under it, the whole
+ * window taken, where it offers one — and what the blueprint open tells of
+ * every bench, reached from it: a dial turned on the board, told as it is
+ * let go, and nothing more once it has run. What was told otherwise.
+ */
+async function toldOtherwise(make: BenchMaker): Promise<string[]> {
+  const told: string[] = [];
+  const { bench } = onAPage(make, [NIGHTS], { told: (what) => told.push(what) });
+  bench.placed();
+  bench.wake();
+  await settle();
+  const broken: string[] = [];
+  const heard = (done: string, what: readonly string[]) => {
+    const said = told.splice(0);
+    if (JSON.stringify(said) !== JSON.stringify(what)) broken.push(`${done}: told ${JSON.stringify(said)}`);
+  };
+  heard("woken and run", []);
+  pressed(bench, 'button[title^="The blueprint as text"]');
+  heard("the text opened", ["text"]);
+  pressed(bench, 'button[title^="The blueprint as text"]');
+  heard("the text put away", []);
+  pressed(bench, 'button[title^="Add a"]');
+  const search = bench.element.querySelector<HTMLInputElement>(".wb-menu input[type=search]");
+  for (const words of ["qqxzq", "qqxzqq"]) {
+    if (search) search.value = words;
+    search?.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  heard("words that find nothing to add typed, and more", ["search-none"]);
+  key("Escape");
+  bench.element.querySelector<HTMLButtonElement>(".wb-how[data-trace]")?.click();
+  heard("how an answer is worked out asked", ["traced"]);
+  const dial = bench.element.querySelector<HTMLSelectElement>(".wb-dial select");
+  if (dial) dial.value = "WU";
+  dial?.dispatchEvent(new Event("input", { bubbles: true }));
+  dial?.dispatchEvent(new Event("change", { bubbles: true }));
+  await settle();
+  heard("a dial turned on the board, and run", ["dial"]);
+  if (pressed(bench, 'button[title^="Full"]')) heard("the whole window taken", ["full"]);
+  bench.stop();
+  return broken;
+}
+
 /** The canvas, broken by hand in one way: a bench as a reader would meet one written without that promise in mind. */
 const canvasThat = (breaks: (bench: Bench) => Bench): BenchMaker => (setting) => breaks(new Workbench(setting));
 
 /** What every bench promises the page; what its check names where it is broken; and a bench that breaks it, and how. */
-const PROMISES: readonly { readonly said: string; readonly broken: (make: BenchMaker) => string[]; readonly names: string; readonly breaker: { readonly as: string; readonly make: BenchMaker } }[] = [
+const PROMISES: readonly { readonly said: string; readonly broken: (make: BenchMaker) => string[] | Promise<string[]>; readonly names: string; readonly breaker: { readonly as: string; readonly make: BenchMaker } }[] = [
   {
     said: "keeps the keys pressed on it, answered or not, from the prompt that takes a letter typed anywhere",
     broken: keysReachingThePrompt,
@@ -175,6 +223,21 @@ const PROMISES: readonly { readonly said: string; readonly broken: (make: BenchM
       })),
     },
   },
+  {
+    said: "tells what a reader does at it, once each time it is done, to be counted",
+    broken: toldOtherwise,
+    names: 'the text put away: told ["text"]',
+    breaker: {
+      as: "a canvas that tells the text opened again as it is put away",
+      make: (setting) => {
+        const bench = new Workbench(setting);
+        bench.element.addEventListener("click", (event) => {
+          if ((event.target as Element).closest('button[title^="The blueprint as text"]') && !bench.element.querySelector(".wb-text")) setting.told?.("text");
+        });
+        return bench;
+      },
+    },
+  },
 ];
 
 beforeEach(() => {
@@ -191,14 +254,14 @@ describe("what the page counts on of every bench the site has", () => {
 
   for (const [name, make] of Object.entries(BENCHES))
     for (const promise of PROMISES)
-      it(`${name} ${promise.said}`, () => {
-        expect(promise.broken(make)).toEqual([]);
+      it(`${name} ${promise.said}`, async () => {
+        expect(await promise.broken(make)).toEqual([]);
       });
 });
 
 describe("each promise every bench is held to", () => {
   for (const promise of PROMISES)
-    it(`is told of a bench that breaks it: ${promise.breaker.as}`, () => {
-      expect(promise.broken(promise.breaker.make)).toContain(promise.names);
+    it(`is told of a bench that breaks it: ${promise.breaker.as}`, async () => {
+      expect(await promise.broken(promise.breaker.make)).toContain(promise.names);
     });
 });

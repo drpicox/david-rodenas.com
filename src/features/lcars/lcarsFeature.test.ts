@@ -14,8 +14,9 @@ describe("the blueprints as a starship's display, on trial", () => {
   });
 
   it("is, under that flag, the bench a blueprint in a page opens at", () => {
-    const make = benchOf([lcarsFeature], (flag) => flag === "lcars");
-    const bench = make?.({ kit: aKit, files: new FilesInBrowser(async () => ""), examples: [{ title: "Nights", slug: "nights", about: "", text: "n = nights" }], own: { get: () => null, set: () => {} }, linkTo: () => "", copy: async () => {} });
+    const asked = benchOf([lcarsFeature], (flag) => flag === "lcars");
+    expect(asked?.flag).toBe("lcars");
+    const bench = asked?.make({ kit: aKit, files: new FilesInBrowser(async () => ""), examples: [{ title: "Nights", slug: "nights", about: "", text: "n = nights" }], own: { get: () => null, set: () => {} }, linkTo: () => "", copy: async () => {} });
     expect(bench?.element.classList.contains("lcars")).toBe(true);
     expect(bench?.element.querySelector('.lc-module[data-node="n"]')).not.toBeNull();
   });

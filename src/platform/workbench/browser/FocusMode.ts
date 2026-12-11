@@ -10,6 +10,8 @@ export interface Focused {
   wake(): void;
   /** Told whenever it is entered or left, or the browser's own full screen is taken or given back: the bench shows the way out, or the way in. */
   changed(): void;
+  /** Told once each time the reader goes in by its way in, to be counted; not as the browser's Forward brings them back. */
+  entered?(): void;
 }
 
 /** The keyboard API that lets Escape reach a page on the browser's own full screen, where the browser has it: held down, it still leaves. */
@@ -96,6 +98,7 @@ export class FocusMode {
     if (this.on) return;
     window.history.pushState({ ...window.history.state, focus: this.id }, "");
     this.show(from);
+    this.hands.entered?.();
   }
 
   /** The way out: back in the browser's history, once, however often it is asked for on the way. */

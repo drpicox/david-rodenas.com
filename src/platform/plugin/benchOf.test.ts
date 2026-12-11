@@ -15,11 +15,11 @@ describe("the bench a blueprint in a page opens at, when a feature brings anothe
     expect(benchOf(features, (flag) => flag === "plain")).toBeUndefined();
   });
 
-  it("is the one whose flag is on", () => {
-    expect(benchOf(features, (flag) => flag === "two")).toBe(console2);
+  it("is the one whose flag is on, with the flag, which names the bench where what is done at it is counted", () => {
+    expect(benchOf(features, (flag) => flag === "two")).toEqual({ flag: "two", make: console2 });
   });
 
   it("is the first installed, where two are asked for at once", () => {
-    expect(benchOf(features, () => true)).toBe(console1);
+    expect(benchOf(features, () => true)).toEqual({ flag: "one", make: console1 });
   });
 });

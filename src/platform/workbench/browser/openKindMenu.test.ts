@@ -31,6 +31,27 @@ const opened = (dragged?: Parameters<typeof openKindMenu>[3]) => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("the menu a node is added from", () => {
+  it("tells, to be counted, as the words typed into its search come to find nothing: once, however much more is typed that finds nothing, and again after words that found something", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    let none = 0;
+    openKindMenu(host, aKit, { left: 0, top: 0 }, undefined, () => {}, () => {}, undefined, undefined, () => (none += 1));
+    const search = host.querySelector("input") as HTMLInputElement;
+    const typed = (words: string) => {
+      search.value = words;
+      search.dispatchEvent(new Event("input"));
+    };
+    typed("bars");
+    typed("");
+    expect(none, "words that find something, and none").toBe(0);
+    typed("qqxz");
+    typed("qqxzq");
+    expect(none).toBe(1);
+    typed("ba");
+    typed("baqqxz");
+    expect(none).toBe(2);
+  });
+
   it("shows every kind, shelf by shelf, the features' shelves first, at the place it was asked for", () => {
     const { host, options } = opened();
     expect(options()[0]).toBe("nights");

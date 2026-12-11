@@ -1,5 +1,6 @@
 import type { Example } from "../blueprint/examplesOf";
 import type { Kit } from "../blueprint/kitOf";
+import type { BenchEvent } from "./BENCH_EVENTS";
 
 /**
  * The files the site serves, as a bench in the browser reads them: at once
@@ -62,6 +63,13 @@ export interface BenchSetting {
   /** A link that opens this blueprint as it now is, a version of the example it came from. */
   linkTo(example: Example, text: string): string;
   copy(text: string): Promise<void>;
+  /**
+   * Told what the reader did at it, to be counted, once each time it is
+   * done, by what it is alone (`BENCH_EVENTS`): what every bench does alike
+   * is told by the blueprint open (`OpenBlueprint`), what only a bench knows,
+   * by the bench.
+   */
+  told?(what: BenchEvent): void;
 }
 
 /**

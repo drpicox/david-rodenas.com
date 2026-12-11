@@ -751,7 +751,22 @@ left nowhere, nothing of one blueprint left over the next — is held of
 every bench the site has, the canvas and each a feature brings, beside the
 list of features (`benchPromises.test.ts`), each check shown a bench that
 breaks it; what these two do alike besides, `benchContract.test.ts` holds
-of both. Escape lets go of one thing at a
+of both. So is what a reader does at any of them told, to be counted, by
+what it is alone, from one closed list (`BENCH_EVENTS`, `BenchSetting.told`):
+what every bench does alike — a dial turned, as it is let go, an input
+written, a step added or taken out, a step added reaching a picture once it
+has run, an answer moved or a picture in trouble after the reader's own
+edit, Undo, Reset, another blueprint opened — by the blueprint open
+(`OpenBlueprint`, the board read by `runToldOf`); what only a bench knows —
+the text opened, the whole window taken (`FocusMode`'s way in), a search of
+what to add that found nothing (`openKindMenu`), how an answer is worked out
+asked — by the bench; and which bench woke near the screen, the canvas or
+the flag that asked for another (`benchOf`), by the place. The composition
+counts each under the blueprints' name and again under the side of each
+trial of a bench the reader is in (`benchEventNamesOf`), and nothing outside
+the list, so that no name carries a title, a word typed, a station or an
+id; the page counts on that too, and `benchPromises.test.ts` holds it of
+every bench. Escape lets go of one thing at a
 time, in one order on both — a menu or a panel, a drag, the keyboard in a
 field of what is worked on, given back to it, what is chosen — each bench
 saying what it held (`dismiss`); then the browser's own full screen, where

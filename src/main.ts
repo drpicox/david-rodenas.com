@@ -15,6 +15,7 @@ import { siteInBrowser } from "./platform/browser/siteInBrowser";
 import { flagsCommand } from "./platform/flags/flagsCommand";
 import { enterTrials } from "./platform/flags/enterTrials";
 import { flagsInAddress } from "./platform/flags/flagsInAddress";
+import { benchEventNamesOf } from "./platform/plugin/benchEventNamesOf";
 import { commandsOf } from "./platform/plugin/commandsOf";
 import { toolsOf } from "./platform/plugin/toolsOf";
 import { siteCommands } from "./platform/shell/commands/siteCommands";
@@ -47,9 +48,14 @@ function mount(): void {
   );
 
   const commands = [...siteCommands, ...commandsOf(allFeatures), flagsCommand(flags, flagStore)];
+  // What a reader does at a blueprint's bench is counted by what it is alone, and again under the side of each trial of a bench they are in.
+  const benchEventNames = benchEventNamesOf(allFeatures, trials);
+  const told = (what: string) => {
+    for (const name of benchEventNames(what)) countEvent(name);
+  };
   // The programs the pages make room for, the blueprint's workbench among them, handed every feature, since a blueprint a page writes can name the nodes of any;
   // it opens at the workbench, unless a feature brings another bench behind a flag that is on.
-  const apps = pageAppsOf(allFeatures, (name) => flagStore.isOn(name));
+  const apps = pageAppsOf(allFeatures, (name) => flagStore.isOn(name), { told });
 
   const here = (path: string) => (path.endsWith("/") ? path : `${path}/`);
   const route = here(window.location.pathname);

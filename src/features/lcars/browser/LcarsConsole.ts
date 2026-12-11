@@ -189,8 +189,15 @@ export class LcarsConsole implements Bench {
     });
     this.board = new BoardView({
       turn: (node, value, done) => this.work.write(node, "value", value, done),
-      find: (node) => this.choose(node),
-      trace: (picture) => this.trace(picture),
+      // How a picture is worked out, or what holds it back, asked of the board: counted, as the display choosing a module for itself is not.
+      find: (node) => {
+        this.setting.told?.("traced");
+        this.choose(node);
+      },
+      trace: (picture) => {
+        this.setting.told?.("traced");
+        this.trace(picture);
+      },
       point: (node) => this.point(node),
       // What pressing it would choose: the module that works the picture out, which pointing at the picture does not light.
       pointHow: (picture) => this.point(workedOutBy(this.work.now, this.setting.kit, picture) ?? picture),
@@ -279,6 +286,7 @@ export class LcarsConsole implements Bench {
       home: () => this.schematic,
       wake: () => this.wake(),
       changed: () => this.focusChanged(),
+      entered: () => this.setting.told?.("full"),
     });
     this.focusChanged();
 
@@ -700,6 +708,9 @@ export class LcarsConsole implements Bench {
         this.closeMenu = null;
         this.say();
       },
+      undefined,
+      undefined,
+      () => this.setting.told?.("search-none"),
     );
   }
 
@@ -1018,6 +1029,7 @@ export class LcarsConsole implements Bench {
     this.toggle("text", (closed) =>
       openTextPanel(this.body, { text: this.work.text(), draft: this.work.draft, kit: this.setting.kit, chosen: this.chosen === null ? [] : [this.chosen] }, { applied: (text) => this.rewrite(text), kept: (draft) => this.work.keep(draft) }, closed),
     );
+    if (this.panels.kind === "text") this.setting.told?.("text");
   }
 
   /**

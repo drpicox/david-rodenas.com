@@ -7,6 +7,50 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### One measure for every bench (11 December 2026)
+The going-over that is to make the blueprints trivial for anyone, as David
+asked, is to try other benches behind flags, a list of steps first, against
+the canvas, and the simulated tasks decide; GoatCounter is to confirm, on
+the site, over weeks. So what a reader does at a bench is counted the same
+way at every bench, by what it is alone, from one closed list
+(`BENCH_EVENTS`): `blueprint-dial` for every reader, which gives a rate
+before and after a change of the canvas, and `steps-on-blueprint-dial`,
+`steps-off-blueprint-dial` for a reader in the trial of a bench, which sets
+the sides against each other. A trial that changes no bench, as the
+portfolio's, is not named again: it would say nothing of the blueprints.
+Nothing outside the list is counted, whatever a bench tells, so no name can
+carry a title, a word typed, a station or an id. What every bench does
+alike is told by the blueprint open, so that two benches cannot count one
+thing two ways; what only a bench knows, by the bench; and the bench that
+woke near the screen, by the place, which is what everything else is set
+against.
+
+When each is told was decided so, with no one to ask. A dial is told as
+the hand lets it go, once however many values it passed, and not where it
+came back to where it began; any other input written, as a choice, and a
+table pasted into one of the reader's own, as their own. A step is told
+added however a bench adds it, from the menu, after a node, into a chain,
+by a ＋, duplicated or named anew in the text, since the measure is whether
+a reader got a step onto the blueprint; a dial or a note is no step, which
+works nothing out. Each step added is watched until a run of it, having
+run, reaches a picture of the board, and told then, once: that is a reader
+getting the answer to change by a step of their own, the fourth task of the
+study, live. An answer moved and trouble are told once of an edit, at the
+run that shows them, the edits of one hand one edit: an answer moved where
+a picture that stood shows another figure or picture after an edit that
+turned no dial, since a dial moves an answer as it is meant to; trouble
+where a picture that did not fail, nor was held back, does now, a picture
+added that is not yet fed among them, since that is what a reader sees.
+Undo is told only where it took a step back, and Reset only where it took
+the blueprint back: one that changes nothing is a fright of its own, and is
+not regret. Another blueprint opened is told, from the bench or by a link
+of the page, and not the first opened for one thrown away, or one of the
+reader's own begun. How an answer is worked out, asked, and the step that
+holds it back, found from the board, are traced; the whole window is told
+by its way in, and not as the browser's Forward brings it back; a search
+that finds nothing, once, as the words come to find nothing; the text,
+as it opens.
+
 ### An output wired by two presses (11 December 2026)
 Marta, on a phone, could not drag from a dot 2.8 pixels across to another,
 and David sometimes found the LCARS display's Feed, a press beside an output

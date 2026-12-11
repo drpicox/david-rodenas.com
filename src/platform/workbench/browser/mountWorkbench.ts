@@ -3,6 +3,7 @@ import { type Example, examplesOf } from "../../blueprint/examplesOf";
 import type { Kit } from "../../blueprint/kitOf";
 import { PROGRAM_ASKED } from "../../browser/PROGRAM_ASKED";
 import type { BenchMaker, Yours } from "../../plugin/Bench";
+import type { BenchEvent } from "../../plugin/BENCH_EVENTS";
 import type { Vocabulary } from "../../plugin/Vocabulary";
 import { hashOf } from "../hashOf";
 import { linkCodeOf } from "../linkCodeOf";
@@ -75,18 +76,23 @@ const fetched = (path: string) => fetch(path).then((response) => (response.ok ? 
  * asked each time a place is filled, since a flag can be switched between
  * two pages. Where other words are asked for, the frame's own workbench says
  * them for the parts of a blueprint, and calls the kinds of node by their
- * plain titles if the words say to; another bench keeps its own.
+ * plain titles if the words say to; another bench keeps its own. What the
+ * reader does at whichever bench is told, to be counted (`hands.told`), and
+ * so is the bench, as it wakes near the screen: by the flag that asked for
+ * it, or as the canvas.
  */
 export function mountWorkbench(
   kit: Kit,
   isOn: (flag: string) => boolean = () => false,
-  another: () => BenchMaker | undefined = () => undefined,
+  another: () => { readonly flag: string; readonly make: BenchMaker } | undefined = () => undefined,
   words: () => Vocabulary | undefined = () => undefined,
+  hands: { readonly told?: (what: BenchEvent) => void } = {},
 ): (host: HTMLElement) => () => void {
+  const told = hands.told ?? (() => {});
   return (host) => {
     const other = another();
     const vocabulary = other ? undefined : words();
-    const make: BenchMaker = other ?? ((setting) => new Workbench(vocabulary?.plainTitles ? { ...setting, kit: plainKitOf(setting.kit) } : setting, vocabulary));
+    const make: BenchMaker = other?.make ?? ((setting) => new Workbench(vocabulary?.plainTitles ? { ...setting, kit: plainKitOf(setting.kit) } : setting, vocabulary));
     files ??= new FilesInBrowser(fetched);
     const places = [...document.querySelectorAll<HTMLElement>('.app[data-app="blueprint"]')];
     host.id ||= `blueprint-${places.indexOf(host) + 1}`;
@@ -154,6 +160,7 @@ export function mountWorkbench(
         `${window.location.origin}${window.location.pathname}?blueprint=${linkCodeOf(text)}${yours().includes(example as Yours) ? `&name=${encodeURIComponent(example.title)}` : ""}#${(mine.includes(example) && example.slug) || host.id}`,
       copy: (text) => navigator.clipboard.writeText(text),
       isOn,
+      told,
     });
     // Where a link to each of them lands: on the place, whichever of them is open.
     const anchors = mine.filter((example) => example.slug).map((example) => el("span", { id: example.slug, class: "wb-anchor" }));
@@ -161,7 +168,11 @@ export function mountWorkbench(
     workbench.placed();
     // The browser went where the address points before the place was drawn; drawn, the place stands elsewhere. One the reader began has no anchor of its own: it is the place's, as one a link of someone's own carried, which the address names now.
     if (asked || name) (asked && mine.includes(asked) ? document.getElementById(asked.slug) : host)?.scrollIntoView?.();
-    const stopWatching = wakeWhenNear(host, () => workbench.wake());
+    // Counted once there to be used, by the bench shown: how often each was, which is what everything done at it is set against.
+    const stopWatching = wakeWhenNear(host, () => {
+      told(`woke-${other?.flag ?? "canvas"}`);
+      workbench.wake();
+    });
     const followed = () => {
       const example = named();
       if (example) workbench.open(example);

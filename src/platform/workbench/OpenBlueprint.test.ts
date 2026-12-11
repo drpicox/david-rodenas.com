@@ -10,6 +10,7 @@ import { Pending } from "../blueprint/Pending";
 import type { Suggestion } from "../blueprint/suggestionsFor";
 import { withWire } from "../blueprint/withWire";
 import type { BenchSetting, Yours } from "../plugin/Bench";
+import type { BenchEvent } from "../plugin/BENCH_EVENTS";
 import { type Keeping, OpenBlueprint } from "./OpenBlueprint";
 import { workbenchSaid } from "./workbenchSaid";
 
@@ -1338,5 +1339,141 @@ describe("what the last edit did, said under the dials", () => {
     arrived();
     await settle();
     expect(open.report?.answers).toBe("The number: 8, was 7.");
+  });
+});
+
+/** A blueprint open, and what it has told of what the reader did at it, in the order told. */
+function heard(example: string | readonly Example[]) {
+  const events: BenchEvent[] = [];
+  return { ...opened(example, { told: (what) => events.push(what) }), events };
+}
+
+describe("what the reader does at it, told to be counted once each time, as it is done", () => {
+  it("tells a dial turned once the hand lets it go, however many values it passed through; nothing of a hand that came back where it began, nor of a field left as it was", async () => {
+    const { open, events } = heard(MEAN);
+    open.wake();
+    await settle();
+    open.write("from", "value", 2001, false);
+    open.write("from", "value", 2002, false);
+    expect(events, "still in the hand").toEqual([]);
+    open.write("from", "value", 2002, true);
+    expect(events).toEqual(["dial"]);
+    open.write("from", "value", 2003, false);
+    open.write("from", "value", 2002, true);
+    open.write("from", "value", 2002, true);
+    expect(events).toEqual(["dial"]);
+  });
+
+  it("tells an input that is no dial written as a choice, and a table written into one of the reader's own as their own", () => {
+    const { open, events } = heard("n = nights\nt = your-data\nbars table: t");
+    open.write("n", "from", 2001, true);
+    open.write("t", "text", "year, value\n2024, 3", false);
+    open.write("t", "text", "year, value\n2024, 3", true);
+    expect(events).toEqual(["choice", "own"]);
+  });
+
+  it("tells a step added as it is added, and that it feeds an answer only after the run in which it first reaches a picture, once", async () => {
+    const { open, events } = heard('n = nights\nbars "Nights a year" table: n');
+    open.wake();
+    await settle();
+    const alone = open.add("keep", { x: 0, y: 0 });
+    expect(events, "added, and not yet run").toEqual(["step-added"]);
+    await settle();
+    expect(events, "run, it reaches no picture").toEqual(["step-added"]);
+    open.edit(withWire(withWire(open.now, { from: { node: "n", pin: "table" }, to: { node: alone, pin: "table" } }), { from: { node: alone, pin: "table" }, to: { node: "bars", pin: "table" } }));
+    expect(events, "wired, and not yet run").toEqual(["step-added"]);
+    await settle();
+    expect(events).toEqual(["step-added", "step-feeds-answer"]);
+    open.write(alone, "is", "at-least", true);
+    await settle();
+    expect(events.filter((what) => what === "step-feeds-answer"), "once").toHaveLength(1);
+  });
+
+  it("tells a step put in after another, which reaches the picture after it at once, as added and then as feeding the answer once it has run; and a note added, or an input put on the board as a dial, as nothing: neither works anything out", async () => {
+    const { open, events } = heard('n = nights\nbars "Nights a year" table: n');
+    open.wake();
+    await settle();
+    open.putAfter("n", "keep");
+    open.add("note", { x: 0, y: 0 });
+    open.promote("n", "from", { x: 0, y: 0 });
+    expect(events).toEqual(["step-added"]);
+    await settle();
+    expect(events).toEqual(["step-added", "step-feeds-answer"]);
+  });
+
+  it("forgets the steps added to a blueprint left for another: one called as one of them was there feeds an answer of its own", async () => {
+    const { open, events } = heard([anExample('n = nights\nbars "Nights a year" table: n', "Alone"), anExample("n = nights\nkeep = keep table: n\nbars table: keep", "Kept")]);
+    open.wake();
+    await settle();
+    expect(open.add("keep", { x: 0, y: 0 })).toBe("keep");
+    open.open(open.examples[1]!);
+    await settle();
+    expect(events).toEqual(["step-added", "example"]);
+  });
+
+  it("tells an answer moved once, at the run in which an edit that turned no dial changed a figure or picture; never of a dial", async () => {
+    const { open, events } = heard(MEAN);
+    open.wake();
+    await settle();
+    open.write("from", "value", 2002, true);
+    await settle();
+    expect(events, "a dial").toEqual(["dial"]);
+    open.write("n", "from", 2001, true);
+    expect(events, "not yet run").toEqual(["dial", "choice"]);
+    await settle();
+    expect(events).toEqual(["dial", "choice", "answer-moved"]);
+    open.wake();
+    await settle();
+    expect(events, "run again, the same edit").toEqual(["dial", "choice", "answer-moved"]);
+  });
+
+  it("tells trouble once, at the run in which the reader's own edit left a picture failing that did not, and nothing of one that failed already", async () => {
+    const { open, events } = heard('n = nights\nm = nights\nbars "Nights a year" table: n\nlines "Again" table: m');
+    open.wake();
+    await settle();
+    open.takeOut(["n"]);
+    expect(events, "not yet run").toEqual(["step-removed"]);
+    await settle();
+    expect(events).toEqual(["step-removed", "trouble"]);
+    open.wake();
+    await settle();
+    expect(events, "run again, the same edit").toEqual(["step-removed", "trouble"]);
+    open.write("m", "from", 2001, true);
+    await settle();
+    expect(events, "the picture failing still is no news").toEqual(["step-removed", "trouble", "choice", "answer-moved"]);
+  });
+
+  it("tells an Undo only where it took a step back, and Reset only where it took the blueprint back to the page's", () => {
+    const { open, events } = heard("n = nights");
+    open.undo();
+    open.reset();
+    expect(events).toEqual([]);
+    open.write("n", "from", 2001, true);
+    open.undo();
+    open.redo();
+    open.reset();
+    expect(events).toEqual(["choice", "undo", "reset"]);
+  });
+
+  it("tells another blueprint opened, and not the one open opened again, one of the reader's own begun, or the first opened for one thrown away", () => {
+    const { open, events } = heard(MANY);
+    open.open(MANY[1]!);
+    open.open(MANY[1]!);
+    expect(events).toEqual(["example"]);
+    const begun = open.begin("nights");
+    open.throwAway(begun);
+    expect(events).toEqual(["example"]);
+  });
+
+  it("tells nothing of what an agent wrote, nor of the first picture a blueprint of the reader's own is given", async () => {
+    const { open, events } = heard(MEAN);
+    open.wake();
+    await settle();
+    open.ask(MEAN.replace("value: 2000", "value: 2002").replace("n = nights", "n = nights from: 2001\nx = nights"));
+    open.begin("nights");
+    await settle();
+    await settle();
+    expect(open.now.nodes.map((node) => node.kind)).toEqual(["nights", "bars"]);
+    expect(events).toEqual([]);
   });
 });

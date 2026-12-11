@@ -168,13 +168,16 @@ describe("a blueprint written in a page, once the script is there", () => {
     expect(offered((flag) => flag === "recipes")).toContain("big-bars");
   });
 
-  /** A bench that only says what it was asked: what any other bench is handed, and told. */
-  const another = (asked: string[], handed: BenchSetting[] = []) => (setting: BenchSetting): Bench => {
-    handed.push(setting);
-    const element = document.createElement("div");
-    element.className = "another-bench";
-    return { element, placed: () => asked.push("placed"), wake: () => asked.push("wake"), open: (example) => asked.push(`open ${example.title}`), ask: (text) => asked.push(`ask ${text}`), stop: () => asked.push("stop") };
-  };
+  /** A bench that only says what it was asked, behind a flag of its own: what any other bench is handed, and told. */
+  const another = (asked: string[], handed: BenchSetting[] = []) => ({
+    flag: "another",
+    make: (setting: BenchSetting): Bench => {
+      handed.push(setting);
+      const element = document.createElement("div");
+      element.className = "another-bench";
+      return { element, placed: () => asked.push("placed"), wake: () => asked.push("wake"), open: (example) => asked.push(`open ${example.title}`), ask: (text) => asked.push(`ask ${text}`), stop: () => asked.push("stop") };
+    },
+  });
 
   it("keeps in the reader's browser the blueprints they began, by name and in order, each with its text apart from any other begun the same way and from the page's own; and a reload opens the one the address names, on the place", () => {
     const landed: Element[] = [];
@@ -286,6 +289,32 @@ describe("a blueprint written in a page, once the script is there", () => {
     askProgram(host, { text: "x = nights" });
     stop();
     expect(asked).toEqual(["placed", "wake", "open Hot nights", "ask x = nights", "stop"]);
+  });
+
+  it("tells, to be counted, the bench that woke once it comes near the screen — the canvas, or the flag that asked for another — and hands the bench where to tell what is done at it", () => {
+    let near: (entries: { isIntersecting: boolean }[]) => void = () => {};
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(seen: typeof near) {
+          near = seen;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const told: string[] = [];
+    const handed: BenchSetting[] = [];
+    mountWorkbench(aKit, undefined, () => another([], handed), undefined, { told: (what) => told.push(what) })(place(MANY));
+    expect(told, "not yet near the screen").toEqual([]);
+    near([{ isIntersecting: true }]);
+    handed[0]?.told?.("undo");
+    expect(told).toEqual(["woke-another", "undo"]);
+    mountWorkbench(aKit, undefined, undefined, undefined, { told: (what) => told.push(what) })(place("n = nights"));
+    near([{ isIntersecting: false }]);
+    near([{ isIntersecting: true }]);
+    expect(told).toEqual(["woke-another", "undo", "woke-canvas"]);
+    vi.unstubAllGlobals();
   });
 
   /** Other words for the parts of a blueprint, as a feature may bring them, and the kit with a kind of node that says a plain title of its own. */

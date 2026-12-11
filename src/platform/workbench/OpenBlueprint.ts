@@ -8,6 +8,7 @@ import { freshId } from "../blueprint/freshId";
 import type { Literal, NodeKind } from "../blueprint/NodeKind";
 import { parseBlueprint } from "../blueprint/parseBlueprint";
 import { printBlueprint } from "../blueprint/printBlueprint";
+import { reachesAnswer } from "../blueprint/reachesAnswer";
 import { type Resolved, resolvedEditor } from "../blueprint/resolvedEditor";
 import { sameBlueprint } from "../blueprint/sameBlueprint";
 import { sameTable } from "../blueprint/sameTable";
@@ -23,10 +24,12 @@ import { withStepAfter } from "../blueprint/withStepAfter";
 import { withValue } from "../blueprint/withValue";
 import { withWire } from "../blueprint/withWire";
 import type { BenchSetting, Yours } from "../plugin/Bench";
+import type { BenchEvent } from "../plugin/BENCH_EVENTS";
 import { type Card, cardsOf } from "./cardsOf";
 import { EditHistory } from "./EditHistory";
 import { editSaid, type Naming } from "./editSaid";
 import { type LastEdit, type RunReport, runReportOf } from "./runReportOf";
+import { runToldOf } from "./runToldOf";
 import { type WorkbenchSaid, workbenchSaid } from "./workbenchSaid";
 
 const NONE: Example = { title: "", slug: "", about: "", text: "" };
@@ -181,6 +184,10 @@ export class OpenBlueprint {
   private readonly yours: Yours[];
   /** The one open, while it waits for its first picture: until its source answers and the picture has run, or the reader turns to something else. */
   private begun: Begun | null = null;
+  /** The steps the reader added to the one open that no run has yet seen reach a picture of the board: told once one does. */
+  private readonly feeding = new Set<string>();
+  /** The reader's own last edit, while what its runs do to the board is still to be told: whether an answer it moved has been, or is not to be, being a dial's; and trouble it brought. */
+  private judging: { moved: boolean; troubled: boolean } | null = null;
   private scheduled = false;
   private stopped = false;
   /** Run only once it is near the screen: a page of blueprints does not run all of them for a reader who reads the first. */
@@ -317,9 +324,16 @@ export class OpenBlueprint {
    * One of the page's examples, opened: as it was left on this visit, Undo
    * still stepping back through what was done to it, or else as the reader
    * left it on another, if they did; and Reset going back to it. Says whether
-   * it was another than the one open.
+   * it was another than the one open, which is told.
    */
   open(example: Example): boolean {
+    const another = this.opening(example);
+    if (another) this.told("example");
+    return another;
+  }
+
+  /** Another blueprint opened, as the reader opens one, or as one begun or thrown away leaves another open (`open`). */
+  private opening(example: Example): boolean {
     if (example === this.example) return false;
     // What a hand did to the one it leaves is a step of its own, whatever it does there when it comes back.
     this.history.close();
@@ -332,6 +346,8 @@ export class OpenBlueprint {
     this.evaluation = new Map();
     this.runs.clear();
     this.last = null;
+    this.judging = null;
+    this.feeding.clear();
     // What was typed into its text and not applied is said first: it is what the reader would not otherwise know is there.
     this.say(this.draft ? this.phrases.draftKept : known && this.canUndo ? this.phrases.resumed(this.canReset) : this.canReset ? this.phrases.kept : this.phrases.opened(example.title));
     // Drawn, and not written: opening changes nothing, and what is kept of it may be newer, written since by another tab of the page.
@@ -373,6 +389,7 @@ export class OpenBlueprint {
     if (this.history.now === before) this.tell(this.phrases.byAnAgentTheSame);
     else {
       this.last = { said: this.history.undoing, how: "done", before: this.evaluation };
+      this.judging = null;
       this.say(this.phrases.byAnAgent);
       this.changed();
     }
@@ -429,7 +446,7 @@ export class OpenBlueprint {
     const called = kit.kinds.get(kind)?.title ?? kind;
     const source: PlacedNode = { id: kind, kind, x: 0, y: 0, values: {} };
     const begun = this.added(called, this.phrases.yours.about(called), printBlueprint({ nodes: [source], wires: [] }, kit, { positions: false }));
-    this.open(begun);
+    this.opening(begun);
     this.tell(this.phrases.yours.begun(begun.title));
     return begun;
   }
@@ -500,7 +517,7 @@ export class OpenBlueprint {
   throwAway(example: Example): void {
     this.refreshed();
     if (!this.isYours(example)) return;
-    if (example === this.example) this.open(this.setting.examples[0] ?? NONE);
+    if (example === this.example) this.opening(this.setting.examples[0] ?? NONE);
     this.yours.splice(this.yours.indexOf(example as Yours), 1);
     this.visits.delete(example);
     this.setting.own.set(example, null);
@@ -603,15 +620,43 @@ export class OpenBlueprint {
    * the first of them — where the slider dragged began, not its last move —
    * or as nothing, where they came back to where they began.
    */
-  private step(next: Blueprint, key?: string, said?: string): void {
+  private step(next: Blueprint, key?: string, said?: string, dial = false): void {
     const before = this.history.now;
     const joining = this.history.joins(key);
     this.history.push(next, key, said);
     if (this.history.now === before) return this.drawn();
     const cameBack = joining && !this.history.joins(key);
     this.last = cameBack ? null : { said: this.history.undoing, how: "done", before: joining && this.last ? this.last.before : this.evaluation };
+    // What its runs do to the board is told once of the whole edit, however many runs it takes: an edit joined to the one under way is part of it. A dial turned moves an answer as it is meant to.
+    this.judging = cameBack ? null : joining && this.judging ? this.judging : { moved: dial, troubled: false };
     this.say("");
     this.changed();
+    this.stepsTold(before, this.history.now);
+  }
+
+  /**
+   * The steps an edit of the reader's added and took out, told one by one,
+   * however the bench added them — from a menu, after a node, into a chain,
+   * by a ＋, written into the text — and each added watched for until a run
+   * reaches a picture with it. A dial or a note is no step: it works nothing
+   * out.
+   */
+  private stepsTold(before: Blueprint, after: Blueprint): void {
+    const { kit } = this.setting;
+    const steps = (blueprint: Blueprint) => new Set(blueprint.nodes.filter((node) => !["dial", "note"].includes(kit.kinds.get(node.kind)?.role ?? "")).map((node) => node.id));
+    const was = steps(before);
+    const is = steps(after);
+    for (const id of is)
+      if (!was.has(id)) {
+        this.feeding.add(id);
+        this.told("step-added");
+      }
+    for (const id of was) if (!is.has(id)) this.told("step-removed");
+  }
+
+  /** What the reader did, told to be counted (`BenchSetting.told`). */
+  private told(what: BenchEvent): void {
+    this.setting.told?.(what);
   }
 
   /** A step back, said with what it took back, so a key pressed is seen to have done something, and what: where there is none to take, nothing happens and nothing is said. */
@@ -620,8 +665,10 @@ export class OpenBlueprint {
     const what = this.history.undoing;
     this.history.undo();
     this.last = { said: what, how: "undone", before: this.evaluation };
+    this.judging = null;
     this.say(this.phrases.undone(what));
     this.changed();
+    this.told("undo");
   }
 
   redo(): void {
@@ -629,6 +676,7 @@ export class OpenBlueprint {
     const what = this.history.redoing;
     this.history.redo();
     this.last = { said: what, how: "redone", before: this.evaluation };
+    this.judging = null;
     this.say(this.phrases.redone(what));
     this.changed();
   }
@@ -638,9 +686,12 @@ export class OpenBlueprint {
     if (this.isYours(this.example)) return;
     const before = this.history.now;
     this.history.push(this.original, undefined, this.phrases.edit.reset);
-    if (this.history.now !== before) this.last = { said: this.history.undoing, how: "done", before: this.evaluation };
+    const back = this.history.now !== before;
+    if (back) this.last = { said: this.history.undoing, how: "done", before: this.evaluation };
+    this.judging = null;
     this.say(this.phrases.backToThePage);
     this.changed();
+    if (back) this.told("reset");
   }
 
   /**
@@ -654,13 +705,26 @@ export class OpenBlueprint {
    */
   write(id: string, pin: string, value: Literal | undefined, done: boolean): void {
     const now = this.history.now;
+    const key = `${id}\u0000${pin}`;
+    const as = this.writtenAs(id, pin);
     if (now.nodes.find((node) => node.id === id)?.values[pin] !== value) {
       const written = withValue(now, id, pin, value);
       const refit = this.refitted(written, id, pin);
-      this.step(refit?.blueprint ?? written, `${id}\u0000${pin}`);
+      this.step(refit?.blueprint ?? written, key, undefined, as === "dial");
       if (refit) this.tell(refit.said);
     }
-    if (done) this.history.close();
+    if (!done) return;
+    // Told as the hand lets go, once, where what it wrote stands: a hand that came back where it began wrote nothing.
+    if (this.history.joins(key)) this.told(as);
+    this.history.close();
+  }
+
+  /** What writing an input is, to be counted: a dial turned, a table of the reader's own written in, or any other input written. */
+  private writtenAs(id: string, pin: string): "dial" | "own" | "choice" {
+    const kind = this.setting.kit.kinds.get(this.history.now.nodes.find((node) => node.id === id)?.kind ?? "");
+    if (kind?.role === "dial") return "dial";
+    const editor = kind?.inputs.find((input) => input.name === pin)?.editor;
+    return typeof editor === "object" && editor.kind === "text" && editor.pasted === true ? "own" : "choice";
   }
 
   /**
@@ -1071,6 +1135,34 @@ export class OpenBlueprint {
     this.schedule();
   }
 
+  /**
+   * What the run that just ended did of what the reader did, told once
+   * each: a step they added that, run, reaches a picture of the board now;
+   * and, of their own last edit, an answer it moved, where it turned no
+   * dial, and a picture it left failing or held back (`runToldOf`).
+   */
+  private heard(): void {
+    if (!this.setting.told) return;
+    const { kit } = this.setting;
+    const now = this.history.now;
+    for (const id of this.feeding)
+      if (this.evaluation.get(id)?.state === "done" && reachesAnswer(now, kit, id)) {
+        this.feeding.delete(id);
+        this.told("step-feeds-answer");
+      }
+    const { judging, last } = this;
+    if (!judging || !last || (judging.moved && judging.troubled)) return;
+    const { moved, trouble } = runToldOf(cardsOf(now, kit, last.before), cardsOf(now, kit, this.evaluation), changedOf(last.before, this.evaluation));
+    if (moved && !judging.moved) {
+      judging.moved = true;
+      this.told("answer-moved");
+    }
+    if (trouble && !judging.troubled) {
+      judging.troubled = true;
+      this.told("trouble");
+    }
+  }
+
   /** Run the blueprint soon — once, however many edits come before — so a slider dragged runs it once a frame, not once an event. */
   private schedule(): void {
     if (this.scheduled || this.stopped || !this.awake) return;
@@ -1084,6 +1176,7 @@ export class OpenBlueprint {
       for (const [id, result] of this.evaluation) if (result.state === "done" && result !== before.get(id)) this.runs.set(id, (this.runs.get(id) ?? 0) + 1);
       // The board the build wrote stays until every picture can be drawn here: it would only blink out into "fetching".
       this.ran ||= [...this.evaluation.values()].every((result) => result.state !== "waiting");
+      this.heard();
       const pictured = this.picture();
       this.drawn();
       if (pictured !== null) this.pictured(pictured);

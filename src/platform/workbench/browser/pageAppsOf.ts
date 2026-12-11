@@ -1,6 +1,7 @@
 import { appsOf } from "../../browser/appsOf";
 import { benchOf } from "../../plugin/benchOf";
 import { blueprintKitOf } from "../../plugin/blueprintKitOf";
+import type { BenchEvent } from "../../plugin/BENCH_EVENTS";
 import type { App, Feature } from "../../plugin/Feature";
 import { wordsOf } from "../../plugin/wordsOf";
 import { mountWorkbench } from "./mountWorkbench";
@@ -10,12 +11,13 @@ import { mountWorkbench } from "./mountWorkbench";
  * the features' (`appsOf`), and the blueprint's workbench, handed every
  * feature, since a blueprint a page writes can name the nodes of any of them;
  * it opens at another bench where a feature brings one behind a flag that is
- * on, and says a blueprint's parts in other words where one brings those. The
+ * on, and says a blueprint's parts in other words where one brings those;
+ * and tells what the reader does at it, to be counted (`told`). The
  * browser's side of the stills the build draws in the same places
  * (`stillsOf`): a page reached without a load holds no still, so a place no
  * program here fills is left blank.
  */
-export function pageAppsOf(features: readonly Feature[], isOn: (flag: string) => boolean): Record<string, App> {
+export function pageAppsOf(features: readonly Feature[], isOn: (flag: string) => boolean, hands: { readonly told?: (what: BenchEvent) => void } = {}): Record<string, App> {
   return {
     ...appsOf(features),
     blueprint: mountWorkbench(
@@ -23,6 +25,7 @@ export function pageAppsOf(features: readonly Feature[], isOn: (flag: string) =>
       isOn,
       () => benchOf(features, isOn),
       () => wordsOf(features, isOn),
+      hands,
     ),
   };
 }

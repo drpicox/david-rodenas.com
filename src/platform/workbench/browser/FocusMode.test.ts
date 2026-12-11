@@ -149,6 +149,25 @@ describe("focus mode: the whole window, to work on a blueprint", () => {
     expect(told.filter((each) => each === "changed")).toHaveLength(2);
   });
 
+  it("tells the bench each time the reader goes in by its way in, to be counted, and not as the browser's Forward brings them back, nor as it is left", async () => {
+    const { focus, button, told } = onAPage({ entered: () => told.push("entered") });
+    focus.enter(button);
+    focus.enter(button);
+    expect(told.filter((each) => each === "entered"), "once, however often its way in is pressed").toHaveLength(1);
+    const back = travelled();
+    focus.leave();
+    await back;
+    const forth = travelled();
+    window.history.forward();
+    await forth;
+    expect([focus.open, told.filter((each) => each === "entered")]).toEqual([true, ["entered"]]);
+    const again = travelled();
+    focus.leave();
+    await again;
+    focus.enter(button);
+    expect(told.filter((each) => each === "entered")).toHaveLength(2);
+  });
+
   it("is a step of the browser's history: its way out goes back, and so does the browser's own Back, which leaves it as well", async () => {
     const { focus, button } = onAPage();
     window.history.replaceState({ route: "/projects/blueprints/" }, "", "");
