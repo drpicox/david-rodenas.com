@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../platform/blueprint/aKit";
-import { evaluateBlueprint } from "../../platform/blueprint/evaluateBlueprint";
+import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
 import type { NodeKind } from "../../platform/blueprint/NodeKind";
-import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
+import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
 import type { Table } from "../../platform/blueprint/Table";
 import { choicePreview } from "./choicePreview";
 

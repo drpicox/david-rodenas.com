@@ -1,5 +1,5 @@
 import type { NodeResult } from "../blueprint/Evaluation";
-import { footOf } from "../blueprint/footOf";
+import { footOf } from "../blueprint/run/footOf";
 
 /**
  * The line at a node's foot, as a bench says it: footOf's, the node that

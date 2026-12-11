@@ -1,6 +1,6 @@
 import { defineNode } from "../defineNode";
-import { meansBy } from "../meansBy";
-import { pickColumn } from "../pickColumn";
+import { meansBy } from "../tables/meansBy";
+import { pickColumn } from "../tables/pickColumn";
 import type { Row } from "../Table";
 
 /**

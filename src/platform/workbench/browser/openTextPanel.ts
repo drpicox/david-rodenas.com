@@ -1,8 +1,8 @@
 import { el } from "../../browser/el";
 import { keyboardBack } from "../../browser/keyboardBack";
 import type { Kit } from "../../blueprint/kitOf";
-import { type BlueprintRead, parseBlueprint } from "../../blueprint/parseBlueprint";
-import { unreadSaid } from "../../blueprint/unreadSaid";
+import { type BlueprintRead, parseBlueprint } from "../../blueprint/text/parseBlueprint";
+import { unreadSaid } from "../../blueprint/text/unreadSaid";
 import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
 import { dismissible } from "./dismissible";
 

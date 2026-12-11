@@ -1,4 +1,4 @@
-import { evaluateBlueprint } from "../../platform/blueprint/evaluateBlueprint";
+import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
 import { cardsOf } from "../../platform/workbench/cardsOf";
 
 /*

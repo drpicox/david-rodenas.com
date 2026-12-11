@@ -1,7 +1,7 @@
 import { defineNode } from "../../../platform/blueprint/defineNode";
-import { groupedBy } from "../../../platform/blueprint/groupedBy";
-import { meansBy } from "../../../platform/blueprint/meansBy";
-import { pickColumn } from "../../../platform/blueprint/pickColumn";
+import { groupedBy } from "../../../platform/blueprint/tables/groupedBy";
+import { meansBy } from "../../../platform/blueprint/tables/meansBy";
+import { pickColumn } from "../../../platform/blueprint/tables/pickColumn";
 import type { Column, Row } from "../../../platform/blueprint/Table";
 
 /** Two hours written as one input, as 13 16: from the one to the other, both in. */

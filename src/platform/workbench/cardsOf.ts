@@ -1,9 +1,9 @@
 import type { Blueprint, PlacedNode } from "../blueprint/Blueprint";
-import { type Emptied, emptiedBy } from "../blueprint/emptiedBy";
+import { type Emptied, emptiedBy } from "../blueprint/answers/emptiedBy";
 import type { Evaluation, NodeResult } from "../blueprint/Evaluation";
-import { footOf } from "../blueprint/footOf";
+import { footOf } from "../blueprint/run/footOf";
 import type { Kit } from "../blueprint/kitOf";
-import { leftOutOf } from "../blueprint/leftOutOf";
+import { leftOutOf } from "../blueprint/answers/leftOutOf";
 import type { Painting } from "../blueprint/NodeKind";
 
 /** A picture on the board, or why there is none: what a board needs to show it, in no one's words yet. */

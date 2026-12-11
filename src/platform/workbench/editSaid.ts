@@ -1,8 +1,8 @@
 import type { Blueprint, PlacedNode, Wire } from "../blueprint/Blueprint";
-import type { Resolved } from "../blueprint/resolvedEditor";
-import { saidBy } from "../blueprint/saidBy";
-import type { SentencePart } from "../blueprint/sentenceOf";
-import { sentenceText } from "../blueprint/sentenceText";
+import type { Resolved } from "../blueprint/run/resolvedEditor";
+import { saidBy } from "../blueprint/run/saidBy";
+import type { SentencePart } from "../blueprint/sentences/sentenceOf";
+import { sentenceText } from "../blueprint/sentences/sentenceText";
 
 /**
  * How the bench a blueprint is open at names what an edit changed: a node by

@@ -1,6 +1,6 @@
-import { pluralOf } from "../../platform/blueprint/pluralOf";
+import { pluralOf } from "../../platform/blueprint/tables/pluralOf";
 import type { Column, Table } from "../../platform/blueprint/Table";
-import { timesOf } from "../../platform/blueprint/timesOf";
+import { timesOf } from "../../platform/blueprint/tables/timesOf";
 
 /** What one row of a table is called, and more than one. */
 export interface Called {

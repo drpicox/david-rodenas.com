@@ -1,4 +1,4 @@
-import { withTitle } from "../../../platform/blueprint/withTitle";
+import { withTitle } from "../../../platform/blueprint/edits/withTitle";
 import { el } from "../../../platform/browser/el";
 import type { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
 import { choosingAfter } from "../choosingAfter";

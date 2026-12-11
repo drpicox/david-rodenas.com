@@ -1,5 +1,5 @@
 import { defineNode } from "../defineNode";
-import { groupedBy } from "../groupedBy";
+import { groupedBy } from "../tables/groupedBy";
 import type { Column, Row, Table } from "../Table";
 import { uniqueName } from "../uniqueName";
 import { mergedCredits } from "./mergedCredits";

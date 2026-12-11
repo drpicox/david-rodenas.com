@@ -1,4 +1,4 @@
-import type { Example } from "../blueprint/examplesOf";
+import type { Example } from "../blueprint/text/examplesOf";
 import type { Kit } from "../blueprint/kitOf";
 import type { BenchEvent } from "./BENCH_EVENTS";
 import type { Vocabulary } from "./Vocabulary";

@@ -1,6 +1,6 @@
-import { noAnswerOf } from "../../../platform/blueprint/noAnswerOf";
-import { workedOutBy } from "../../../platform/blueprint/workedOutBy";
-import { withTitle } from "../../../platform/blueprint/withTitle";
+import { noAnswerOf } from "../../../platform/blueprint/answers/noAnswerOf";
+import { workedOutBy } from "../../../platform/blueprint/answers/workedOutBy";
+import { withTitle } from "../../../platform/blueprint/edits/withTitle";
 import { el } from "../../../platform/browser/el";
 import { keyboardKept } from "../../../platform/browser/keyboardKept";
 import { AnswersStrip } from "../../../platform/workbench/browser/AnswersStrip";

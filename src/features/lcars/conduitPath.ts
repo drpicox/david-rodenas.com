@@ -1,4 +1,4 @@
-import type { Point } from "../../platform/blueprint/nodeShapeOf";
+import type { Point } from "../../platform/blueprint/layout/nodeShapeOf";
 
 const round = (value: number) => Math.round(value * 10) / 10;
 const said = ({ x, y }: Point) => `${round(x)} ${round(y)}`;

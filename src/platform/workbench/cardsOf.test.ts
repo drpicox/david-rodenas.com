@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../blueprint/aKit";
 import type { NodeResult } from "../blueprint/Evaluation";
-import { evaluateBlueprint } from "../blueprint/evaluateBlueprint";
-import { parseBlueprint } from "../blueprint/parseBlueprint";
+import { evaluateBlueprint } from "../blueprint/run/evaluateBlueprint";
+import { parseBlueprint } from "../blueprint/text/parseBlueprint";
 import { cardsOf } from "./cardsOf";
 
 const TEXT = 'n = nights\nbars "Nights a year" table: n\nbars "Rain" table: n y: rain\nlines';

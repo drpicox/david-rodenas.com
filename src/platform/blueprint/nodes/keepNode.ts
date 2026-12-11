@@ -1,8 +1,8 @@
 import { defineNode } from "../defineNode";
-import { filterRefit } from "../filterRefit";
-import { keptRows } from "../keptRows";
-import { pickColumn } from "../pickColumn";
-import { ROW_TESTS, type RowTest } from "../ROW_TESTS";
+import { filterRefit } from "../tables/filterRefit";
+import { keptRows } from "../tables/keptRows";
+import { pickColumn } from "../tables/pickColumn";
+import { ROW_TESTS, type RowTest } from "../tables/ROW_TESTS";
 
 /** Only the rows whose column is as asked: a month of summer, the years between two, a file in one box, the rows that have a value. */
 export const keepNode = defineNode({

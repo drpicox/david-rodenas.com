@@ -1,6 +1,6 @@
 import type { Blueprint } from "../../platform/blueprint/Blueprint";
 import type { Kit } from "../../platform/blueprint/kitOf";
-import { wireRefused } from "../../platform/blueprint/wireRefused";
+import { wireRefused } from "../../platform/blueprint/edits/wireRefused";
 
 /** An output an input could read from: the module, which of what it gives, and how that is said. */
 export interface Source {

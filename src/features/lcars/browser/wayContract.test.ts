@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
-import { evaluateBlueprint } from "../../../platform/blueprint/evaluateBlueprint";
-import { parseBlueprint } from "../../../platform/blueprint/parseBlueprint";
+import { evaluateBlueprint } from "../../../platform/blueprint/run/evaluateBlueprint";
+import { parseBlueprint } from "../../../platform/blueprint/text/parseBlueprint";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
 import { Workbench } from "../../../platform/workbench/browser/Workbench";
 import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";

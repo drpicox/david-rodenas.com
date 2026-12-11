@@ -1,6 +1,6 @@
-import { evaluateBlueprint } from "../../platform/blueprint/evaluateBlueprint";
-import { resolvedEditor } from "../../platform/blueprint/resolvedEditor";
-import { sentenceText } from "../../platform/blueprint/sentenceText";
+import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
+import { resolvedEditor } from "../../platform/blueprint/run/resolvedEditor";
+import { sentenceText } from "../../platform/blueprint/sentences/sentenceText";
 import { choicePreview } from "./choicePreview";
 import { stepSaidOf } from "./stepSaidOf";
 

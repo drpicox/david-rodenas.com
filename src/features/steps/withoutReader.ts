@@ -1,6 +1,6 @@
 import type { Blueprint } from "../../platform/blueprint/Blueprint";
 import type { Kit } from "../../platform/blueprint/kitOf";
-import { withoutStep } from "../../platform/blueprint/withoutStep";
+import { withoutStep } from "../../platform/blueprint/edits/withoutStep";
 
 /**
  * A step taken off one of the steps that read it: that one reads again what

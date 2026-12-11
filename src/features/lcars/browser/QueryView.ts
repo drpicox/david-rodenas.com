@@ -1,10 +1,10 @@
 import type { PlacedNode } from "../../../platform/blueprint/Blueprint";
 import type { NodeResult } from "../../../platform/blueprint/Evaluation";
-import { footOf } from "../../../platform/blueprint/footOf";
+import { footOf } from "../../../platform/blueprint/run/footOf";
 import type { Kit } from "../../../platform/blueprint/kitOf";
 import type { InputPin, Literal } from "../../../platform/blueprint/NodeKind";
-import { peekOf } from "../../../platform/blueprint/peekOf";
-import type { Resolved } from "../../../platform/blueprint/resolvedEditor";
+import { peekOf } from "../../../platform/blueprint/run/peekOf";
+import type { Resolved } from "../../../platform/blueprint/run/resolvedEditor";
 import { tag } from "../../../platform/blueprint/tag";
 import { el } from "../../../platform/browser/el";
 import { InputRow } from "../../../platform/workbench/browser/InputRow";

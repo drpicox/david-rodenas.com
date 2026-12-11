@@ -1,5 +1,5 @@
 import { defineNode } from "../defineNode";
-import { pickColumn } from "../pickColumn";
+import { pickColumn } from "../tables/pickColumn";
 import type { Cell } from "../Table";
 
 /** Two cells in order: numbers as numbers, words as a dictionary has them, and nothing after everything. */

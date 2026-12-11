@@ -1,7 +1,7 @@
 import { defineNode } from "../defineNode";
-import { meansBy } from "../meansBy";
+import { meansBy } from "../tables/meansBy";
 import { heatPlot } from "../paint/heatPlot";
-import { pickColumn } from "../pickColumn";
+import { pickColumn } from "../tables/pickColumn";
 import type { Cell, Table } from "../Table";
 import { CAPTION } from "./CAPTION";
 import { cellLabel } from "./cellLabel";

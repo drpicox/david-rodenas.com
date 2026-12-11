@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { coreTypes } from "../../../platform/blueprint/coreTypes";
-import { evaluateBlueprint } from "../../../platform/blueprint/evaluateBlueprint";
+import { evaluateBlueprint } from "../../../platform/blueprint/run/evaluateBlueprint";
 import { kitOf } from "../../../platform/blueprint/kitOf";
 import type { Editor, NodeKind } from "../../../platform/blueprint/NodeKind";
 import { readoutNode } from "../../../platform/blueprint/nodes/readoutNode";
-import { parseBlueprint } from "../../../platform/blueprint/parseBlueprint";
-import { renderBoard } from "../../../platform/blueprint/renderBoard";
+import { parseBlueprint } from "../../../platform/blueprint/text/parseBlueprint";
+import { renderBoard } from "../../../platform/blueprint/still/renderBoard";
 import type { Table } from "../../../platform/blueprint/Table";
 import type { History } from "../History";
 import { architectureNodes } from "./architectureNodes";

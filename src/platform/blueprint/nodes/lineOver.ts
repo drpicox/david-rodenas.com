@@ -1,4 +1,4 @@
-import { lineSaid } from "../lineSaid";
+import { lineSaid } from "../statistics/lineSaid";
 import { numberSaid } from "../numberSaid";
 import type { StraightLine } from "../StraightLine";
 import type { Column } from "../Table";

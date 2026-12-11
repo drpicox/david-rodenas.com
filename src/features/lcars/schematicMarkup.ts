@@ -1,8 +1,8 @@
 import type { Blueprint } from "../../platform/blueprint/Blueprint";
 import type { Evaluation } from "../../platform/blueprint/Evaluation";
-import { footOf } from "../../platform/blueprint/footOf";
+import { footOf } from "../../platform/blueprint/run/footOf";
 import type { Kit } from "../../platform/blueprint/kitOf";
-import { noAnswerOf } from "../../platform/blueprint/noAnswerOf";
+import { noAnswerOf } from "../../platform/blueprint/answers/noAnswerOf";
 import { tag } from "../../platform/blueprint/tag";
 import { conduitPath } from "./conduitPath";
 import { faceOf, type Port } from "./faceOf";

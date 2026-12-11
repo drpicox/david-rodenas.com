@@ -365,10 +365,10 @@ node, whose pins are its program's.
 ```mermaid
 graph LR
   text["a fenced ```::blueprint<br/>in a page's markdown"]
-  lines["statementsOf<br/><i>one node a line,<br/>knowing no kind</i>"]
-  parse["parseBlueprint<br/><i>with the kinds: a name<br/>that fits an input is a wire</i>"]
-  run["evaluateBlueprint<br/><i>in the order the wires need;<br/>what did not change is kept;<br/>a file on its way is waited for</i>"]
-  still["blueprintStill<br/><i>node, at build time:<br/>the board, the blueprint drawn,<br/>its text</i>"]
+  lines["text/statementsOf<br/><i>one node a line,<br/>knowing no kind</i>"]
+  parse["text/parseBlueprint<br/><i>with the kinds: a name<br/>that fits an input is a wire</i>"]
+  run["run/evaluateBlueprint<br/><i>in the order the wires need;<br/>what did not change is kept;<br/>a file on its way is waited for</i>"]
+  still["still/blueprintStill<br/><i>node, at build time:<br/>the board, the blueprint drawn,<br/>its text</i>"]
   open["workbench/OpenBlueprint<br/><i>the one open: its history, its runs,<br/>the reader's own version, kept</i>"]
   bench["workbench/browser<br/><i>the canvas and the board:<br/>wires dragged by hand</i>"]
   other["a feature's bench<br/><i>behind a flag: lcars, a schematic<br/>laid out by the display, pads,<br/>conduits run and modules moved by hand</i>"]
@@ -626,6 +626,39 @@ range is pasted after another.
 heading is linked by, so the features' nodes, the plugin and the workbench
 can all need it; the workbench
 is needed by the composition, and by a feature that brings a bench of its own.
+
+The engine stands in folders named for what they are, so that what a
+blueprint is made of is found apart from what is done with it. At the root
+stand the nouns — the `Blueprint`, `NodeKind`, `PinType`, a `Table`, what a
+run gives (`Evaluation`, `Pending`), the `StraightLine` a trend fits — the
+kit (`kitOf`, `fits`, `defineNode`, the kinds and the types every blueprint
+has, `coreNodes` and `coreTypes`, and `aKit` for the tests), and the few
+small rules shared beyond any one folder: a number as a reader reads it
+(`numberSaid`), yes or no (`flagOf`), words said on one line (`oneLine`), a
+name nobody has yet (`uniqueName`), markup (`tag`), and a file that may not
+be there (`optionalRead`). Each folder is something done with them: `text/`,
+the blueprint read and written as text, and the many a page holds
+(`statementsOf`, `parseBlueprint`, `printBlueprint`, `examplesOf`);
+`edits/`, the edits a bench makes, each a new blueprint, why a wire cannot
+be drawn, and whether two blueprints are one to whoever looks at them
+(`withStepAfter`, `withoutStep`, `wireRefused`, `sameBlueprint`); `run/`,
+the run (`evaluateBlueprint`) and
+what is read off it — a node's foot, a look at an output, what could come
+next, how an input is written by hand and said, the dials, what a run
+changed; `answers/`, what each answer of the board stands on, and what the
+steps before it did to it (`lineageOf`, `workedOutBy`, `noAnswerOf`,
+`leftOutOf`, `emptiedBy`); `layout/`, where nodes stand, how big they and
+their wires are drawn, and how far the canvas looks from them (`NODE`,
+`nodeShapeOf`, `tidyBlueprint`, `LEGIBLE`); `still/`, the
+board and the blueprint drawn before any script, with their stylesheets;
+`tables/`, what is done to a table's rows and columns (`ROW_TESTS`,
+`keptRows`, `pickColumn`, `groupedBy`, `meansBy`); `statistics/`, a fit,
+ranks, a summary, and how a change is said; `sentences/`, each step said as
+a sentence; `nodes/`, the kinds every blueprint has; and `paint/`, the
+pictures they draw. The folders are inside one box, so no rule of the
+architecture reads them: they are for whoever looks for something. They
+were made by moving the files alone, in one commit, which the history reads
+as a sweep and follows, each file keeping its past under its new name.
 
 A bench is what a page's blueprint is worked on at (`plugin/Bench`), and
 there can be more than one. What is the same at every bench is not a bench's:

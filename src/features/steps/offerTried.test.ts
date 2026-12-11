@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { aKit } from "../../platform/blueprint/aKit";
 import { coreNodes } from "../../platform/blueprint/coreNodes";
 import { coreTypes } from "../../platform/blueprint/coreTypes";
-import { evaluateBlueprint } from "../../platform/blueprint/evaluateBlueprint";
+import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
 import { kitOf } from "../../platform/blueprint/kitOf";
 import type { NodeKind } from "../../platform/blueprint/NodeKind";
 import { Pending } from "../../platform/blueprint/Pending";
-import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
+import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
 import { offerTried } from "./offerTried";
 
 const blueprintOf = (...lines: string[]) => parseBlueprint(lines.join("\n"), aKit).blueprint;

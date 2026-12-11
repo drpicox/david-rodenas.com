@@ -1,5 +1,5 @@
-import { renderBlueprintSvg } from "../../../platform/blueprint/renderBlueprintSvg";
-import { tidyBlueprint } from "../../../platform/blueprint/tidyBlueprint";
+import { renderBlueprintSvg } from "../../../platform/blueprint/still/renderBlueprintSvg";
+import { tidyBlueprint } from "../../../platform/blueprint/layout/tidyBlueprint";
 import { el } from "../../../platform/browser/el";
 
 /** What the drawing is made of: the blueprint as it now is, its kit, its last run, and how a file is read. */

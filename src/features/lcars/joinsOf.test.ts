@@ -3,7 +3,7 @@ import { aKit } from "../../platform/blueprint/aKit";
 import type { Wire } from "../../platform/blueprint/Blueprint";
 import { kitOf } from "../../platform/blueprint/kitOf";
 import type { NodeKind } from "../../platform/blueprint/NodeKind";
-import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
+import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
 import { workbenchSaid } from "../../platform/workbench/workbenchSaid";
 import { joinsOf } from "./joinsOf";
 import { lcarsWords } from "./lcarsWords";

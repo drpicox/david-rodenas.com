@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Blueprint } from "./Blueprint";
 import { coreTypes } from "./coreTypes";
 import { defineNode } from "./defineNode";
-import { evaluateBlueprint } from "./evaluateBlueprint";
+import { evaluateBlueprint } from "./run/evaluateBlueprint";
 import { kitOf } from "./kitOf";
 import type { InputPin, Literal, OutputPin } from "./NodeKind";
 import { dialNode } from "./nodes/dialNode";

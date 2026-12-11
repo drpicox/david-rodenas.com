@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { examplesOf } from "../platform/blueprint/examplesOf";
+import { examplesOf } from "../platform/blueprint/text/examplesOf";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { OpenBlueprint } from "../platform/workbench/OpenBlueprint";
 import { allFeatures } from "./allFeatures";

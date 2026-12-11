@@ -2,11 +2,11 @@
 import { describe, expect, it } from "vitest";
 import { coreNodes } from "../../../platform/blueprint/coreNodes";
 import { coreTypes } from "../../../platform/blueprint/coreTypes";
-import type { Example } from "../../../platform/blueprint/examplesOf";
+import type { Example } from "../../../platform/blueprint/text/examplesOf";
 import { kitOf } from "../../../platform/blueprint/kitOf";
 import type { Literal, NodeKind } from "../../../platform/blueprint/NodeKind";
 import { keepNode } from "../../../platform/blueprint/nodes/keepNode";
-import { resolvedEditor } from "../../../platform/blueprint/resolvedEditor";
+import { resolvedEditor } from "../../../platform/blueprint/run/resolvedEditor";
 import { controlFor } from "../../../platform/workbench/browser/controlFor";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
 import { Workbench } from "../../../platform/workbench/browser/Workbench";

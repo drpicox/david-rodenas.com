@@ -1,7 +1,7 @@
 import { defineNode } from "../../../platform/blueprint/defineNode";
 import { CAPTION } from "../../../platform/blueprint/nodes/CAPTION";
 import { creditLines } from "../../../platform/blueprint/nodes/creditLines";
-import { pickColumn } from "../../../platform/blueprint/pickColumn";
+import { pickColumn } from "../../../platform/blueprint/tables/pickColumn";
 import { layoutArchitecture } from "../layoutArchitecture";
 import { renderArchitectureSvg } from "../renderArchitectureSvg";
 import { graphTableOf } from "./graphTableOf";

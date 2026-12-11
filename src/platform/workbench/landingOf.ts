@@ -1,7 +1,7 @@
 import type { Blueprint, PinRef, Wire } from "../blueprint/Blueprint";
 import { fits } from "../blueprint/fits";
 import type { Kit } from "../blueprint/kitOf";
-import { wireRefused } from "../blueprint/wireRefused";
+import { wireRefused } from "../blueprint/edits/wireRefused";
 
 /**
  * What a press on a box does with an output held: a wire into the one input

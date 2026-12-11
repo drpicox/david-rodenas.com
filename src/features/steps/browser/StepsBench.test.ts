@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
 import { coreTypes } from "../../../platform/blueprint/coreTypes";
-import { type Example, examplesOf } from "../../../platform/blueprint/examplesOf";
+import { type Example, examplesOf } from "../../../platform/blueprint/text/examplesOf";
 import { kitOf } from "../../../platform/blueprint/kitOf";
 import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import type { BenchSetting } from "../../../platform/plugin/Bench";

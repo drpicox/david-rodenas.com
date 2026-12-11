@@ -1,5 +1,5 @@
 import { defineNode } from "../defineNode";
-import { pickColumn } from "../pickColumn";
+import { pickColumn } from "../tables/pickColumn";
 import { scaleOf } from "../paint/scaleOf";
 import type { Table } from "../Table";
 

@@ -1,7 +1,7 @@
 import { el } from "../../browser/el";
 import { keyboardBack } from "../../browser/keyboardBack";
 import { dismissible } from "./dismissible";
-import type { Example } from "../../blueprint/examplesOf";
+import type { Example } from "../../blueprint/text/examplesOf";
 
 /** What a bench does with the blueprints the reader began, which are listed apart from the page's: which they are, and how one is renamed, or thrown away. */
 export interface OwnBlueprints {

@@ -1,5 +1,5 @@
 import { defineNode } from "../../../platform/blueprint/defineNode";
-import { meansBy } from "../../../platform/blueprint/meansBy";
+import { meansBy } from "../../../platform/blueprint/tables/meansBy";
 import type { Column, Row, Table } from "../../../platform/blueprint/Table";
 import { seaPointChoice } from "./seaPointChoice";
 import { seaPointsRead } from "./seaPointsRead";

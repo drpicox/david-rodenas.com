@@ -1,6 +1,6 @@
 import type { Blueprint, Wire } from "../blueprint/Blueprint";
 import type { Kit } from "../blueprint/kitOf";
-import { type NodeShape, nodeShapeOf, type Point } from "../blueprint/nodeShapeOf";
+import { type NodeShape, nodeShapeOf, type Point } from "../blueprint/layout/nodeShapeOf";
 import type { Box } from "./Camera";
 
 /** A node as it stands on the canvas: its box, in the blueprint's own units, and where its pins are inside it. */

@@ -1,7 +1,7 @@
 import { defineNode } from "../defineNode";
 import { numberSaid } from "../numberSaid";
-import { pickColumn } from "../pickColumn";
-import { summaryOf } from "../summaryOf";
+import { pickColumn } from "../tables/pickColumn";
+import { summaryOf } from "../statistics/summaryOf";
 import type { Table } from "../Table";
 
 const FIGURES = [

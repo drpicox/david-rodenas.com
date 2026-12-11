@@ -1,4 +1,4 @@
-import { freshId } from "../../platform/blueprint/freshId";
+import { freshId } from "../../platform/blueprint/edits/freshId";
 import { type AnswerAfter, answersAfter } from "./answersAfter";
 import { appliesTo } from "./appliesTo";
 import { type Chooser, chooserOf } from "./chooserOf";

@@ -1,9 +1,9 @@
 import type { Blueprint, PlacedNode, Wire } from "../../platform/blueprint/Blueprint";
 import type { Evaluation } from "../../platform/blueprint/Evaluation";
 import type { Kit } from "../../platform/blueprint/kitOf";
-import { resolvedEditor } from "../../platform/blueprint/resolvedEditor";
-import { saidBy } from "../../platform/blueprint/saidBy";
-import { wrapped } from "../../platform/blueprint/wrapped";
+import { resolvedEditor } from "../../platform/blueprint/run/resolvedEditor";
+import { saidBy } from "../../platform/blueprint/run/saidBy";
+import { wrapped } from "../../platform/blueprint/still/wrapped";
 import { codeOf } from "./codeOf";
 
 /** About how many letters of a note's words the narrowest module has room for on a line, and how many lines of them it shows: the rest is on the board. */

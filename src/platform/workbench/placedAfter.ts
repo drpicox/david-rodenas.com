@@ -1,6 +1,6 @@
 import type { Blueprint, PinRef } from "../blueprint/Blueprint";
 import type { Kit } from "../blueprint/kitOf";
-import { type NodeShape, nodeShapeOf } from "../blueprint/nodeShapeOf";
+import { type NodeShape, nodeShapeOf } from "../blueprint/layout/nodeShapeOf";
 import { sceneOf } from "./sceneOf";
 import { spotFor } from "./spotFor";
 

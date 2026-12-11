@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import type { Example } from "../../blueprint/examplesOf";
+import type { Example } from "../../blueprint/text/examplesOf";
 import { openExamples, type OwnBlueprints } from "./openExamples";
 
 const example = (title: string, about = ""): Example => ({ title, slug: title.toLowerCase(), about, text: "" });

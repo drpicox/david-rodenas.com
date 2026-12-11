@@ -1,7 +1,7 @@
 import { defineNode } from "../defineNode";
 import { numberSaid } from "../numberSaid";
 import { readoutMarkup } from "../paint/readoutMarkup";
-import { wayOf } from "../wayOf";
+import { wayOf } from "../statistics/wayOf";
 import { CAPTION } from "./CAPTION";
 
 /**

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../platform/blueprint/aKit";
-import { nodeShapeOf } from "../../platform/blueprint/nodeShapeOf";
+import { nodeShapeOf } from "../../platform/blueprint/layout/nodeShapeOf";
 import { blueprintKitOf } from "../../platform/plugin/blueprintKitOf";
 import { wordsOf } from "../../platform/plugin/wordsOf";
 import { mountWorkbench } from "../../platform/workbench/browser/mountWorkbench";

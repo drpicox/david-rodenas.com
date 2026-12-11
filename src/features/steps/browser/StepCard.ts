@@ -1,5 +1,5 @@
-import { sentenceText } from "../../../platform/blueprint/sentenceText";
-import type { SentencePart } from "../../../platform/blueprint/sentenceOf";
+import { sentenceText } from "../../../platform/blueprint/sentences/sentenceText";
+import type { SentencePart } from "../../../platform/blueprint/sentences/sentenceOf";
 import { el } from "../../../platform/browser/el";
 import { type InputShown, InputRow } from "../../../platform/workbench/browser/InputRow";
 

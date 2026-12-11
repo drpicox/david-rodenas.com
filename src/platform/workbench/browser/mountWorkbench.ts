@@ -1,5 +1,5 @@
 import { el } from "../../browser/el";
-import { type Example, examplesOf } from "../../blueprint/examplesOf";
+import { type Example, examplesOf } from "../../blueprint/text/examplesOf";
 import type { Kit } from "../../blueprint/kitOf";
 import { PROGRAM_ASKED } from "../../browser/PROGRAM_ASKED";
 import type { Bench, BenchMaker, BenchSetting, Yours } from "../../plugin/Bench";

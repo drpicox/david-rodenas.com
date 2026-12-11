@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../platform/blueprint/aKit";
 import type { Blueprint, PlacedNode } from "../../platform/blueprint/Blueprint";
-import { evaluateBlueprint } from "../../platform/blueprint/evaluateBlueprint";
+import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
 import { kitOf } from "../../platform/blueprint/kitOf";
 import type { NodeKind } from "../../platform/blueprint/NodeKind";
-import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
+import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
 import { answersAfter } from "./answersAfter";
 import { withStepHandedTo } from "./withStepHandedTo";
 

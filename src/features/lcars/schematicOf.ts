@@ -1,6 +1,6 @@
 import type { Blueprint, Wire } from "../../platform/blueprint/Blueprint";
-import { columnsOf } from "../../platform/blueprint/columnsOf";
-import type { Point } from "../../platform/blueprint/nodeShapeOf";
+import { columnsOf } from "../../platform/blueprint/layout/columnsOf";
+import type { Point } from "../../platform/blueprint/layout/nodeShapeOf";
 import { SCHEMATIC } from "./SCHEMATIC";
 
 /** What the layout has to know of a module's face: the inputs and the outputs that have a port, in the order they stand, and how many lines are written under it. */

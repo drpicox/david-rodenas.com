@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { examplesOf } from "../platform/blueprint/examplesOf";
-import { lineSaid } from "../platform/blueprint/lineSaid";
+import { examplesOf } from "../platform/blueprint/text/examplesOf";
+import { lineSaid } from "../platform/blueprint/statistics/lineSaid";
 import { numberSaid } from "../platform/blueprint/numberSaid";
 import type { StraightLine } from "../platform/blueprint/StraightLine";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";

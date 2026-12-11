@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { aKit } from "../aKit";
 import type { Evaluation } from "../Evaluation";
 import type { NodeKind } from "../NodeKind";
-import { resolvedEditor } from "../resolvedEditor";
+import { resolvedEditor } from "../run/resolvedEditor";
 import type { Table } from "../Table";
 import { creditLines } from "./creditLines";
 import { formulaNode } from "./formulaNode";
@@ -14,7 +14,7 @@ import { seasonNode } from "./seasonNode";
 import { sortNode } from "./sortNode";
 import { stackNode } from "./stackNode";
 import { topNode } from "./topNode";
-import { ROW_TESTS, type RowTest } from "../ROW_TESTS";
+import { ROW_TESTS, type RowTest } from "../tables/ROW_TESTS";
 
 const read = () => {
   throw new Error("no files here");

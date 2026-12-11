@@ -1,6 +1,6 @@
 import type { Blueprint, PinRef } from "../../platform/blueprint/Blueprint";
 import type { Kit } from "../../platform/blueprint/kitOf";
-import { workedOutBy } from "../../platform/blueprint/workedOutBy";
+import { workedOutBy } from "../../platform/blueprint/answers/workedOutBy";
 import { flowOrderOf } from "./flowOrderOf";
 
 /** A number on the board said with the step whose figure it shows. */

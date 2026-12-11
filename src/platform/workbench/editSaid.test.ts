@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../blueprint/aKit";
 import type { Blueprint, PlacedNode } from "../blueprint/Blueprint";
-import { parseBlueprint } from "../blueprint/parseBlueprint";
-import type { Resolved } from "../blueprint/resolvedEditor";
-import { sentenceOf } from "../blueprint/sentenceOf";
+import { parseBlueprint } from "../blueprint/text/parseBlueprint";
+import type { Resolved } from "../blueprint/run/resolvedEditor";
+import { sentenceOf } from "../blueprint/sentences/sentenceOf";
 import type { Vocabulary } from "../plugin/Vocabulary";
 import { editSaid, type Naming } from "./editSaid";
 import { workbenchSaid } from "./workbenchSaid";

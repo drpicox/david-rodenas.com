@@ -1,5 +1,5 @@
 import { defineNode } from "../defineNode";
-import { formulaOf } from "../formulaOf";
+import { formulaOf } from "../tables/formulaOf";
 
 /** A new column worked out of the others, row by row: the range of a day, tx - tn; a ratio; a logarithm. */
 export const formulaNode = defineNode({

@@ -1,6 +1,6 @@
 import type { Blueprint, PinRef, PlacedNode } from "../../platform/blueprint/Blueprint";
 import type { Kit } from "../../platform/blueprint/kitOf";
-import { withStepAfter } from "../../platform/blueprint/withStepAfter";
+import { withStepAfter } from "../../platform/blueprint/edits/withStepAfter";
 
 /**
  * A step put in after an output, as a step goes into the chain

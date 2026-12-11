@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { examplesOf } from "../platform/blueprint/examplesOf";
+import { examplesOf } from "../platform/blueprint/text/examplesOf";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { FilesInBrowser } from "../platform/workbench/browser/FilesInBrowser";
 import { Workbench } from "../platform/workbench/browser/Workbench";

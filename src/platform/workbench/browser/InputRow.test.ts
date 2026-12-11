@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { el } from "../../browser/el";
 import type { Literal } from "../../blueprint/NodeKind";
-import type { Resolved } from "../../blueprint/resolvedEditor";
+import type { Resolved } from "../../blueprint/run/resolvedEditor";
 import { InputRow } from "./InputRow";
 
 const told: [Literal | undefined, boolean][] = [];

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
-import type { Example } from "../../../platform/blueprint/examplesOf";
+import type { Example } from "../../../platform/blueprint/text/examplesOf";
 import { BoardView } from "../../../platform/workbench/browser/BoardView";
 import { NodeView } from "../../../platform/workbench/browser/NodeView";
 import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";

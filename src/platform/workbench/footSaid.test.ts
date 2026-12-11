@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NodeResult } from "../blueprint/Evaluation";
-import { footOf } from "../blueprint/footOf";
+import { footOf } from "../blueprint/run/footOf";
 import { footSaid } from "./footSaid";
 import { workbenchSaid } from "./workbenchSaid";
 

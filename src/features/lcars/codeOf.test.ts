@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../platform/blueprint/aKit";
-import { evaluateBlueprint } from "../../platform/blueprint/evaluateBlueprint";
-import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
+import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
+import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
 import { codeOf } from "./codeOf";
 
 const codes = (text: string) => {

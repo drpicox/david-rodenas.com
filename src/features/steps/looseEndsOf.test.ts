@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../platform/blueprint/aKit";
-import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
+import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
 import { looseEndsOf } from "./looseEndsOf";
 
 const of = (lines: readonly string[], answer: string) => [...looseEndsOf(parseBlueprint(lines.join("\n"), aKit).blueprint, aKit, answer)].sort();

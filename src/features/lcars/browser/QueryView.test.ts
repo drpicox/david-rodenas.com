@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
-import { evaluateBlueprint } from "../../../platform/blueprint/evaluateBlueprint";
-import { parseBlueprint } from "../../../platform/blueprint/parseBlueprint";
-import { resolvedEditor } from "../../../platform/blueprint/resolvedEditor";
+import { evaluateBlueprint } from "../../../platform/blueprint/run/evaluateBlueprint";
+import { parseBlueprint } from "../../../platform/blueprint/text/parseBlueprint";
+import { resolvedEditor } from "../../../platform/blueprint/run/resolvedEditor";
 import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
 import { type QueryShown, QueryView } from "./QueryView";
 

@@ -1,6 +1,6 @@
 import type { Blueprint } from "../../platform/blueprint/Blueprint";
 import type { Kit } from "../../platform/blueprint/kitOf";
-import { lineageOf } from "../../platform/blueprint/lineageOf";
+import { lineageOf } from "../../platform/blueprint/answers/lineageOf";
 import { type Step, stepsOf } from "./stepsOf";
 
 /** One link of an answer's chain: a step, or the steps folded in the middle of a long one, to be opened at a press. */

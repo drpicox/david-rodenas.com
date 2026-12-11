@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { changedOf } from "../platform/blueprint/changedOf";
-import { evaluateBlueprint } from "../platform/blueprint/evaluateBlueprint";
-import { examplesOf } from "../platform/blueprint/examplesOf";
-import { parseBlueprint } from "../platform/blueprint/parseBlueprint";
-import { withValue } from "../platform/blueprint/withValue";
+import { changedOf } from "../platform/blueprint/run/changedOf";
+import { evaluateBlueprint } from "../platform/blueprint/run/evaluateBlueprint";
+import { examplesOf } from "../platform/blueprint/text/examplesOf";
+import { parseBlueprint } from "../platform/blueprint/text/parseBlueprint";
+import { withValue } from "../platform/blueprint/edits/withValue";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { allFeatures } from "./allFeatures";
 

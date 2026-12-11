@@ -1,4 +1,4 @@
-import { blueprintStill } from "../blueprint/blueprintStill";
+import { blueprintStill } from "../blueprint/still/blueprintStill";
 import { blueprintKitOf } from "./blueprintKitOf";
 import { programStill } from "./programStill";
 import type { Feature, Still } from "./Feature";

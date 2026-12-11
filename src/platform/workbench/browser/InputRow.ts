@@ -1,5 +1,5 @@
 import type { Literal } from "../../blueprint/NodeKind";
-import type { Resolved } from "../../blueprint/resolvedEditor";
+import type { Resolved } from "../../blueprint/run/resolvedEditor";
 import { type Control, type ControlOptions, controlFor } from "./controlFor";
 
 /** An input as a row of a bench shows it: how it is written, what it holds, the control's own options, and what stands beside the control, built with it. */

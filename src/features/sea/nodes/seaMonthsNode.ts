@@ -1,5 +1,5 @@
 import { defineNode } from "../../../platform/blueprint/defineNode";
-import { summaryOf } from "../../../platform/blueprint/summaryOf";
+import { summaryOf } from "../../../platform/blueprint/statistics/summaryOf";
 import type { Column, Row, Table } from "../../../platform/blueprint/Table";
 import { SEASON_ORDER } from "../../../platform/data/SEASON_ORDER";
 import { seasonOf } from "../../../platform/data/seasonOf";

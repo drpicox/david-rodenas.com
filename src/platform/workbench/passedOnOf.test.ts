@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../blueprint/aKit";
-import { parseBlueprint } from "../blueprint/parseBlueprint";
+import { parseBlueprint } from "../blueprint/text/parseBlueprint";
 import { passedOnOf } from "./passedOnOf";
 
 const of = (text: string) => parseBlueprint(text, aKit).blueprint;

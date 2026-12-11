@@ -1,9 +1,9 @@
-import { changesAlong } from "../changesAlong";
+import { changesAlong } from "../statistics/changesAlong";
 import { defineNode } from "../defineNode";
-import { fitOf } from "../fitOf";
-import { lineSaid } from "../lineSaid";
+import { fitOf } from "../statistics/fitOf";
+import { lineSaid } from "../statistics/lineSaid";
 import { numberSaid } from "../numberSaid";
-import { pickColumn } from "../pickColumn";
+import { pickColumn } from "../tables/pickColumn";
 import type { StraightLine } from "../StraightLine";
 import { numericPairs } from "./numericPairs";
 

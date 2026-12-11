@@ -1,6 +1,6 @@
 import type { Blueprint } from "../blueprint/Blueprint";
 import type { Evaluation } from "../blueprint/Evaluation";
-import { sameTable } from "../blueprint/sameTable";
+import { sameTable } from "../blueprint/tables/sameTable";
 import type { Table } from "../blueprint/Table";
 
 /** A value handed on as it was handed in: the very same, or a table row for row. */

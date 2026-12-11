@@ -1,7 +1,7 @@
 import type { Blueprint } from "../../platform/blueprint/Blueprint";
 import type { Kit } from "../../platform/blueprint/kitOf";
-import { lineageOf } from "../../platform/blueprint/lineageOf";
-import { noAnswerOf } from "../../platform/blueprint/noAnswerOf";
+import { lineageOf } from "../../platform/blueprint/answers/lineageOf";
+import { noAnswerOf } from "../../platform/blueprint/answers/noAnswerOf";
 import { stepsOf } from "./stepsOf";
 
 /**

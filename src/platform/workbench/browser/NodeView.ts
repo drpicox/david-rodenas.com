@@ -4,8 +4,8 @@ import type { PlacedNode } from "../../blueprint/Blueprint";
 import type { NodeResult } from "../../blueprint/Evaluation";
 import type { Kit } from "../../blueprint/kitOf";
 import type { InputPin, Literal } from "../../blueprint/NodeKind";
-import { nodeShapeOf } from "../../blueprint/nodeShapeOf";
-import type { Resolved } from "../../blueprint/resolvedEditor";
+import { nodeShapeOf } from "../../blueprint/layout/nodeShapeOf";
+import type { Resolved } from "../../blueprint/run/resolvedEditor";
 import { footSaid } from "../footSaid";
 import { InputRow } from "./InputRow";
 

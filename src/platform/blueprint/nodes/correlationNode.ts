@@ -1,8 +1,8 @@
 import { defineNode } from "../defineNode";
-import { fitOf } from "../fitOf";
+import { fitOf } from "../statistics/fitOf";
 import { numberSaid } from "../numberSaid";
-import { pickColumn } from "../pickColumn";
-import { ranked } from "../ranked";
+import { pickColumn } from "../tables/pickColumn";
+import { ranked } from "../statistics/ranked";
 import { numericPairs } from "./numericPairs";
 
 /**

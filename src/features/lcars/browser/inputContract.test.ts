@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
 import type { Literal } from "../../../platform/blueprint/NodeKind";
-import type { Resolved } from "../../../platform/blueprint/resolvedEditor";
+import type { Resolved } from "../../../platform/blueprint/run/resolvedEditor";
 import { NodeView } from "../../../platform/workbench/browser/NodeView";
 import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
 import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";

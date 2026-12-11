@@ -1,6 +1,6 @@
 import { defineNode } from "../../../platform/blueprint/defineNode";
 import { numberSaid } from "../../../platform/blueprint/numberSaid";
-import { summaryOf } from "../../../platform/blueprint/summaryOf";
+import { summaryOf } from "../../../platform/blueprint/statistics/summaryOf";
 import type { Column, Row, Table } from "../../../platform/blueprint/Table";
 import { seaPointChoice } from "./seaPointChoice";
 import { seaPointsRead } from "./seaPointsRead";

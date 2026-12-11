@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../blueprint/aKit";
 import type { Blueprint } from "../blueprint/Blueprint";
-import { NODE } from "../blueprint/NODE";
-import { nodeShapeOf } from "../blueprint/nodeShapeOf";
+import { NODE } from "../blueprint/layout/NODE";
+import { nodeShapeOf } from "../blueprint/layout/nodeShapeOf";
 import { sceneOf } from "./sceneOf";
 import { spotFor } from "./spotFor";
 

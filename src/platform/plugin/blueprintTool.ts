@@ -1,10 +1,10 @@
 import type { Evaluation } from "../blueprint/Evaluation";
-import { evaluateBlueprint } from "../blueprint/evaluateBlueprint";
-import { footOf } from "../blueprint/footOf";
+import { evaluateBlueprint } from "../blueprint/run/evaluateBlueprint";
+import { footOf } from "../blueprint/run/footOf";
 import type { Kit } from "../blueprint/kitOf";
-import { parseBlueprint } from "../blueprint/parseBlueprint";
+import { parseBlueprint } from "../blueprint/text/parseBlueprint";
 import { Pending } from "../blueprint/Pending";
-import { unreadSaid } from "../blueprint/unreadSaid";
+import { unreadSaid } from "../blueprint/text/unreadSaid";
 import type { Table } from "../blueprint/Table";
 import { pageShowing } from "../content/pageShowing";
 import type { AgentTool } from "./AgentTool";

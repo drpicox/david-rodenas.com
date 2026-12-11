@@ -1,6 +1,6 @@
 import type { Blueprint, Wire } from "../../platform/blueprint/Blueprint";
 import type { Kit } from "../../platform/blueprint/kitOf";
-import { wireRefused } from "../../platform/blueprint/wireRefused";
+import { wireRefused } from "../../platform/blueprint/edits/wireRefused";
 import { refusedSaid } from "../../platform/workbench/refusedSaid";
 
 /** One end of a conduit to be run: the module, and its pin where the hand said which. */

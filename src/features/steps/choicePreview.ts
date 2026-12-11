@@ -1,5 +1,5 @@
 import type { Done } from "../../platform/blueprint/Evaluation";
-import { literalAs } from "../../platform/blueprint/literalAs";
+import { literalAs } from "../../platform/blueprint/run/literalAs";
 import type { Literal, NodeKind, RunContext } from "../../platform/blueprint/NodeKind";
 import { resultOf } from "./resultOf";
 

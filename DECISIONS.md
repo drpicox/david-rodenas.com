@@ -7,6 +7,55 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### The engine stands in folders named for what they are (11 December 2026)
+David said of the blueprints' code that it seemed to be all in one place, in
+the going-over that is to make the blueprints trivial for anyone. The engine
+(`platform/blueprint`) held 165 entries at its root, 91 files of code and 69
+tests beside `nodes/` and `paint/`, so that finding the text of a blueprint
+meant reading past its edits, its run, its statistics and its pictures. Its
+files now stand in folders named for what they are, and its root holds what
+a blueprint is made of: the nouns, `Blueprint`, `NodeKind`, `PinType`,
+`Table`, `Evaluation`, `Pending` and `StraightLine`; the kit, `kitOf`,
+`fits`, `defineNode`, `coreTypes`, `coreNodes`, and `aKit` for the tests;
+and the few small rules shared beyond any one folder, `numberSaid`,
+`flagOf`, `oneLine`, `uniqueName`, `tag` and `optionalRead`. Each folder is
+something done with them: `text/`, `edits/`, `run/`, `answers/`, `layout/`,
+`still/`, `tables/`, `statistics/` and `sentences/`, beside `nodes/` and
+`paint/` (`ARCHITECTURE.md` says what each holds). The decisions:
+
+- **The folders the reading of the engine proposed, and two more for what
+  came since.** Each step said as a sentence, and what each step of a
+  sentence holds, came after it, and stand together (`sentences/`); so do
+  the questions of what an answer of the board stands on — its lineage, the
+  step that works it out, what changes no answer, the rows the steps before
+  it left out and the step that left it none (`answers/`).
+- **A rule shared beyond one folder stands at the root**, as the reading of
+  the engine left `tag`, `numberSaid` and `optionalRead` there: yes or no
+  read by one rule, which the types every blueprint has read too (`flagOf`),
+  words said on one line, which a caption and every field of one line say
+  them on (`oneLine`), and a name nobody has yet, which the text, a node put
+  in, a join's columns and a blueprint begun are each given (`uniqueName`).
+  Put into one folder, each would have been that folder's in name only.
+- **`coreNodes` stays at the root**, beside `aKit`, though it is the list of
+  `nodes/`: it is almost all imports, every one of which would change, and
+  git would no longer see it as the file it was, so its past would start
+  again at the move.
+- **Moved in one commit that does nothing else.** Every line it changes is a
+  path that follows a file to where it stands now, imports, a stylesheet in
+  the list, and a test's way to the workbench's stylesheet, so git sees each
+  of the 131 files of code and tests moved, the least alike at 73 per cent,
+  and the history the architecture page and its checks read keeps each one's
+  number through the move: none is added, none taken away. It changes more
+  than thirty files of the source, so the history reads it as a sweep, and
+  leaves it out of what changes with what. Moved a folder at a time, as the
+  reading of the engine measured, most of the commits would have been too
+  small to be one, and six pairs of files of different boxes would have been
+  counted as changing together where nothing joins them, which the
+  architecture's test refuses.
+- **No rule of the architecture reads the folders.** A box is a folder of
+  `platform/` or a feature, whatever stands deeper, so no box, arrow or
+  measure changes: the ratchet holds where it held, 1, 5, 12 and 141.
+
 ### A test slow on a busy machine is made cheaper before it is given a time of its own (11 December 2026)
 The check before a commit runs every test with the five seconds vitest gives
 each, and when agents commit together three checks run at once on one

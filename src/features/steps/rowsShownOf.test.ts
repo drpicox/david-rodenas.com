@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../platform/blueprint/aKit";
-import { evaluateBlueprint } from "../../platform/blueprint/evaluateBlueprint";
-import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
+import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
+import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
 import { rowsShownOf } from "./rowsShownOf";
 
 const NIGHTS = parseBlueprint(['n = nights', 'fit = trend table: n y: nights', 'readout "Each decade" value: fit.per-ten'].join("\n"), aKit).blueprint;

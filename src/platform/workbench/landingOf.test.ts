@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../blueprint/aKit";
 import type { PinRef } from "../blueprint/Blueprint";
-import { parseBlueprint } from "../blueprint/parseBlueprint";
+import { parseBlueprint } from "../blueprint/text/parseBlueprint";
 import { plainKitOf } from "./plainKitOf";
 import { landingOf } from "./landingOf";
 import { workbenchSaid } from "./workbenchSaid";

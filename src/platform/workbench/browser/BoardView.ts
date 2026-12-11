@@ -1,6 +1,6 @@
 import { el } from "../../browser/el";
 import { keyboardBack } from "../../browser/keyboardBack";
-import type { Dial } from "../../blueprint/dialsOf";
+import type { Dial } from "../../blueprint/run/dialsOf";
 import type { Literal } from "../../blueprint/NodeKind";
 import { type Markup, tag } from "../../blueprint/tag";
 import type { Card } from "../cardsOf";

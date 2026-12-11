@@ -1,6 +1,6 @@
 import { defineNode } from "../defineNode";
 import { linePlot } from "../paint/linePlot";
-import { pickColumn } from "../pickColumn";
+import { pickColumn } from "../tables/pickColumn";
 import type { Table } from "../Table";
 import { CAPTION } from "./CAPTION";
 import { cellLabel } from "./cellLabel";

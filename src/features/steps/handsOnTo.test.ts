@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../platform/blueprint/aKit";
 import type { Blueprint } from "../../platform/blueprint/Blueprint";
-import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
+import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
 import { handsOnTo } from "./handsOnTo";
 import { withoutReader } from "./withoutReader";
 import { withStepHandedTo } from "./withStepHandedTo";

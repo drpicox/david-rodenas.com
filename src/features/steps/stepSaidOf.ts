@@ -1,9 +1,9 @@
 import type { Done } from "../../platform/blueprint/Evaluation";
-import { footOf } from "../../platform/blueprint/footOf";
-import { holdsOf } from "../../platform/blueprint/holdsOf";
-import { rowTestOf } from "../../platform/blueprint/rowTestOf";
-import { type SentencePart, sentenceOf } from "../../platform/blueprint/sentenceOf";
-import { sentenceTemplateOf } from "../../platform/blueprint/sentenceTemplateOf";
+import { footOf } from "../../platform/blueprint/run/footOf";
+import { holdsOf } from "../../platform/blueprint/sentences/holdsOf";
+import { rowTestOf } from "../../platform/blueprint/tables/rowTestOf";
+import { type SentencePart, sentenceOf } from "../../platform/blueprint/sentences/sentenceOf";
+import { sentenceTemplateOf } from "../../platform/blueprint/sentences/sentenceTemplateOf";
 import { knownAs } from "./knownAs";
 import { resultOf } from "./resultOf";
 import type { Step } from "./stepsOf";

@@ -5,8 +5,8 @@ import { joinNode } from "../../../platform/blueprint/nodes/joinNode";
 import { keepNode } from "../../../platform/blueprint/nodes/keepNode";
 import { scatterNode } from "../../../platform/blueprint/nodes/scatterNode";
 import { seasonNode } from "../../../platform/blueprint/nodes/seasonNode";
-import { pickColumn } from "../../../platform/blueprint/pickColumn";
-import type { RowTest } from "../../../platform/blueprint/ROW_TESTS";
+import { pickColumn } from "../../../platform/blueprint/tables/pickColumn";
+import type { RowTest } from "../../../platform/blueprint/tables/ROW_TESTS";
 import type { Table } from "../../../platform/blueprint/Table";
 
 const keyed = (table: Table, name: string) => table.columns.some((column) => column.name === name && column.key);

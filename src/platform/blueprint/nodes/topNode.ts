@@ -1,7 +1,7 @@
-import { cellOrder } from "../cellOrder";
+import { cellOrder } from "../tables/cellOrder";
 import { defineNode } from "../defineNode";
-import { groupedBy } from "../groupedBy";
-import { pickColumn } from "../pickColumn";
+import { groupedBy } from "../tables/groupedBy";
+import { pickColumn } from "../tables/pickColumn";
 
 /** The rows with the most of a column, or the least: the files most needed, the hottest months; or the hottest month of each year. */
 export const topNode = defineNode({

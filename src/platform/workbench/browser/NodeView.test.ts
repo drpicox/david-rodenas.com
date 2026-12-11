@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../blueprint/aKit";
 import type { Literal } from "../../blueprint/NodeKind";
-import type { Resolved } from "../../blueprint/resolvedEditor";
+import type { Resolved } from "../../blueprint/run/resolvedEditor";
 import { workbenchSaid } from "../workbenchSaid";
 import { NodeView } from "./NodeView";
 

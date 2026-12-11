@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../platform/blueprint/aKit";
-import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
+import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
 import { usesOf } from "./usesOf";
 
 const uses = (lines: readonly string[], id: string) => usesOf(parseBlueprint(lines.join("\n"), aKit).blueprint, aKit, id);

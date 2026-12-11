@@ -1,4 +1,4 @@
-import { evaluateBlueprint } from "../../platform/blueprint/evaluateBlueprint";
+import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
 import { Pending } from "../../platform/blueprint/Pending";
 import { resultOf } from "./resultOf";
 

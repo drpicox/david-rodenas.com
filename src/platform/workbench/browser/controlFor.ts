@@ -3,8 +3,8 @@ import { watchOnScreen } from "../../browser/watchOnScreen";
 import { flagOf } from "../../blueprint/flagOf";
 import type { Literal } from "../../blueprint/NodeKind";
 import { numberSaid } from "../../blueprint/numberSaid";
-import type { Resolved } from "../../blueprint/resolvedEditor";
-import { saidBy } from "../../blueprint/saidBy";
+import type { Resolved } from "../../blueprint/run/resolvedEditor";
+import { saidBy } from "../../blueprint/run/saidBy";
 
 /** A control for one value, and how to show it a value it did not set itself. */
 export interface Control {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LEGIBLE } from "../blueprint/LEGIBLE";
+import { LEGIBLE } from "../blueprint/layout/LEGIBLE";
 import { Camera } from "./Camera";
 
 /** The point of the blueprint a point of the view looks at, to a millionth of a pixel: a zoom like LEGIBLE has no exact binary fraction. */

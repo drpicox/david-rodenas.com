@@ -1,8 +1,8 @@
-import { cellOrder } from "../cellOrder";
+import { cellOrder } from "../tables/cellOrder";
 import { defineNode } from "../defineNode";
-import { groupedBy } from "../groupedBy";
-import { pickColumn } from "../pickColumn";
-import { summaryOf } from "../summaryOf";
+import { groupedBy } from "../tables/groupedBy";
+import { pickColumn } from "../tables/pickColumn";
+import { summaryOf } from "../statistics/summaryOf";
 import type { Column, Row } from "../Table";
 
 const HOW: Readonly<Record<string, (values: readonly number[]) => number>> = {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Literal } from "../../../platform/blueprint/NodeKind";
-import type { SentencePart } from "../../../platform/blueprint/sentenceOf";
+import type { SentencePart } from "../../../platform/blueprint/sentences/sentenceOf";
 import type { InputShown } from "../../../platform/workbench/browser/InputRow";
 import { StepCard, type StepShown } from "./StepCard";
 

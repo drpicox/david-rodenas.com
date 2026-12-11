@@ -1,7 +1,7 @@
 import type { Done } from "../../platform/blueprint/Evaluation";
 import type { NodeKind } from "../../platform/blueprint/NodeKind";
 import { numberSaid } from "../../platform/blueprint/numberSaid";
-import { rowsLeftOut } from "../../platform/blueprint/rowsLeftOut";
+import { rowsLeftOut } from "../../platform/blueprint/tables/rowsLeftOut";
 import type { Table } from "../../platform/blueprint/Table";
 import { type Called, rowsCalled } from "./rowsCalled";
 

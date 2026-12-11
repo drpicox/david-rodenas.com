@@ -1,4 +1,4 @@
-import { type Fit, fitOf } from "../../platform/blueprint/fitOf";
+import { type Fit, fitOf } from "../../platform/blueprint/statistics/fitOf";
 import { cellLabel } from "../../platform/blueprint/nodes/cellLabel";
 import { numericPairs } from "../../platform/blueprint/nodes/numericPairs";
 import { scatterPlot } from "../../platform/blueprint/paint/scatterPlot";

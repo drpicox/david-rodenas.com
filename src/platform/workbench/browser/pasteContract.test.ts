@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { aKit } from "../../blueprint/aKit";
 import type { Literal } from "../../blueprint/NodeKind";
 import { yourDataNode } from "../../blueprint/nodes/yourDataNode";
-import { resolvedEditor } from "../../blueprint/resolvedEditor";
+import { resolvedEditor } from "../../blueprint/run/resolvedEditor";
 import { controlFor } from "./controlFor";
 
 /**

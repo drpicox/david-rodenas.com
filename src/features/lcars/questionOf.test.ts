@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../platform/blueprint/aKit";
 import type { Wire } from "../../platform/blueprint/Blueprint";
-import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
+import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
 import { questionOf } from "./questionOf";
 
 const of = (text: string) => parseBlueprint(text, aKit).blueprint;

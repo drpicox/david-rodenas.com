@@ -124,15 +124,23 @@ The top level says what this is: a frame, and the features standing in it.
     `Program`
   - `testing/` — a test file run in the page the way Jest would run it, with
     its messages, for the examples that are about tests
-  - `blueprint/` — a program drawn as boxes and wires, as Unreal draws them:
-    `NodeKind` (typed inputs and outputs, a pure `run`), `PinType`, the
-    `Blueprint` itself, its run (`evaluateBlueprint`, which keeps what did not
-    change and waits for a file on its way), its text (`parseBlueprint`,
-    `printBlueprint`), its tidying, its still, and the nodes every blueprint
-    has: a dial, steps on tables, statistics, pictures (`paint/`). A feature
-    brings the nodes about its own data, as `nodes` and `pinTypes`. Needs
-    nothing but the escaping of markup and the slug a heading is linked by,
-    so everything can need it
+  - `blueprint/` — a program drawn as boxes and wires, as Unreal draws them.
+    At its root, what a blueprint is made of: `NodeKind` (typed inputs and
+    outputs, a pure `run`), `PinType`, `Table`, the `Blueprint` itself, what
+    a run gives (`Evaluation`), the kit every blueprint has (`kitOf`,
+    `coreNodes`, `coreTypes`), and the few small rules shared beyond any one
+    folder (`numberSaid`, `flagOf`, `tag`…); and a folder for each thing done
+    with it: its text (`text/`: `parseBlueprint`, `printBlueprint`), its
+    edits (`edits/`), its run and what is read off it (`run/`:
+    `evaluateBlueprint`, which keeps what did not change and waits for a file
+    on its way), what each answer of the board stands on (`answers/`), its
+    layout and tidying (`layout/`), its still (`still/`), what is done to a
+    table's rows (`tables/`), statistics (`statistics/`), each step said as a
+    sentence (`sentences/`), and the nodes every blueprint has: a dial, steps
+    on tables, statistics, pictures (`nodes/`, `paint/`). A feature brings
+    the nodes about its own data, as `nodes` and `pinTypes`. Needs nothing
+    but the escaping of markup and the slug a heading is linked by, so
+    everything can need it
   - `workbench/` — where a blueprint written in a page is worked on:
     `OpenBlueprint`, the one open, with its history, its runs and the
     reader's own version, which stands on no page; and in `browser/`, the

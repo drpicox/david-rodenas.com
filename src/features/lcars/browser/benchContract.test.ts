@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
-import { type Example, examplesOf } from "../../../platform/blueprint/examplesOf";
+import { type Example, examplesOf } from "../../../platform/blueprint/text/examplesOf";
 import { kitOf } from "../../../platform/blueprint/kitOf";
 import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import { Site } from "../../../platform/content/Site";

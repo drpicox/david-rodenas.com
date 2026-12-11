@@ -1,8 +1,8 @@
 import { defineNode } from "../defineNode";
-import { fitOf } from "../fitOf";
+import { fitOf } from "../statistics/fitOf";
 import { numberSaid } from "../numberSaid";
 import { scatterPlot } from "../paint/scatterPlot";
-import { pickColumn } from "../pickColumn";
+import { pickColumn } from "../tables/pickColumn";
 import { CAPTION } from "./CAPTION";
 import { cellLabel } from "./cellLabel";
 import { inOrderOf } from "./inOrderOf";

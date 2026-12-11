@@ -1,10 +1,10 @@
-import type { Example } from "../../../platform/blueprint/examplesOf";
-import { lineageOf } from "../../../platform/blueprint/lineageOf";
-import { noAnswerOf } from "../../../platform/blueprint/noAnswerOf";
-import { withoutWires } from "../../../platform/blueprint/withoutWires";
-import { withTitle } from "../../../platform/blueprint/withTitle";
-import { withWire } from "../../../platform/blueprint/withWire";
-import { workedOutBy } from "../../../platform/blueprint/workedOutBy";
+import type { Example } from "../../../platform/blueprint/text/examplesOf";
+import { lineageOf } from "../../../platform/blueprint/answers/lineageOf";
+import { noAnswerOf } from "../../../platform/blueprint/answers/noAnswerOf";
+import { withoutWires } from "../../../platform/blueprint/edits/withoutWires";
+import { withTitle } from "../../../platform/blueprint/edits/withTitle";
+import { withWire } from "../../../platform/blueprint/edits/withWire";
+import { workedOutBy } from "../../../platform/blueprint/answers/workedOutBy";
 import { el } from "../../../platform/browser/el";
 import { keyboardKept } from "../../../platform/browser/keyboardKept";
 import { titled } from "../../../platform/browser/titled";

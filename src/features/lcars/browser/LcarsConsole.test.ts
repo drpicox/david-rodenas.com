@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
-import type { Example } from "../../../platform/blueprint/examplesOf";
+import type { Example } from "../../../platform/blueprint/text/examplesOf";
 import { kitOf } from "../../../platform/blueprint/kitOf";
 import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import type { BenchSetting } from "../../../platform/plugin/Bench";

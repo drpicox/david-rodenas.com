@@ -1,8 +1,8 @@
 import { defineNode } from "../../../platform/blueprint/defineNode";
-import { filterRefit } from "../../../platform/blueprint/filterRefit";
-import { keptRows } from "../../../platform/blueprint/keptRows";
-import { pickColumn } from "../../../platform/blueprint/pickColumn";
-import { ROW_TESTS, type RowTest } from "../../../platform/blueprint/ROW_TESTS";
+import { filterRefit } from "../../../platform/blueprint/tables/filterRefit";
+import { keptRows } from "../../../platform/blueprint/tables/keptRows";
+import { pickColumn } from "../../../platform/blueprint/tables/pickColumn";
+import { ROW_TESTS, type RowTest } from "../../../platform/blueprint/tables/ROW_TESTS";
 import { graphTableOf } from "./graphTableOf";
 import { subgraphOf } from "./subgraphOf";
 
