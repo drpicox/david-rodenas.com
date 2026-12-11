@@ -88,7 +88,12 @@ something done with them: `text/`, `edits/`, `run/`, `answers/`, `layout/`,
   alike of the sweeps' files: moved the same to the byte, as the test first
   moved them, they kept the test green with the tool following only such
   files, which read 153 of the sweeps' 190 files as taken away and written
-  anew.
+  anew. It runs the tool as the hook after an edit runs it too, in the
+  repository whose files it reads, where the notes an agent is told between
+  commits come from: for that the tool loads the code that reads the source
+  from beside itself, as the mutation tool does, and not from the folder it
+  is run in, which is the same folder wherever the hooks and the deploy run
+  it.
 
 ### A test slow on a busy machine is made cheaper before it is given a time of its own (11 December 2026)
 The check before a commit runs every test with the five seconds vitest gives

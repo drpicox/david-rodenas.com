@@ -621,25 +621,32 @@ describe("the tools", () => {
   }, PROGRAMS);
 
   // The folder sweeps were proved by the history keeping each file's number through its move, which only git's following of renames gives it, and, where the move rewrote a file's imports, only its following of a file by how much of it stayed the same: read without the one, each file moved was one taken away and another written, 190 of each; read following only a file the same to the byte, 153 of each; and no check said so.
-  it("write the history so that a file git sees moved, its import rewritten by the move, in the commits and in the tree a commit is about to make, keeps its number and its past, and a move of more than thirty files at once, a sweep, adds nothing to how often it changed", async () => {
+  it("write the history so that a file git sees moved, its import rewritten by the move, in the commits, in the tree a commit is about to make and in the files as they are, keeps its number and its past, and a move of more than thirty files at once, a sweep, adds nothing to how often it changed", async () => {
     const dir = mkdtempSync(join(tmpdir(), "tools-history-"));
     try {
       const { repo, moved, tree } = repositorySwept(dir);
-      const [history, notes] = [join(dir, "history.json"), join(dir, "notes.json")];
-      // As the check before a commit runs it, in a folder holding the code that reads the source, the repository handed to it as GIT_DIR.
-      const run = running([join(TOOLS, "architecture-history.mjs"), "--out", history, "--notes", notes, "--with-tree", tree], { ...withoutGit(), GIT_DIR: join(repo, ".git") }, ROOT);
-      expect({ ended: await run.ended, complained: run.heard.complained }).toEqual({ ended: 0, complained: "" });
-      const read = readHistory(readFileSync(history, "utf8"));
-      expect(read.history.commits.map(({ subject }) => subject)).toEqual(["written", "edited", "moved", "not committed yet"]);
-      // Every file lives from the first commit to the last, where it stands now: none taken away, and none written since.
+      const ways = [
+        // As the check before a commit runs it, in a folder holding the code that reads the source, the repository handed to it as GIT_DIR.
+        { as: "as the check before a commit runs it", asked: ["--with-tree", tree], env: { ...withoutGit(), GIT_DIR: join(repo, ".git") }, cwd: ROOT },
+        // As the hook after an edit runs it, in the folder whose files it reads: the notes an agent is told between commits.
+        { as: "as the hook after an edit runs it", asked: ["--with-working-tree"], env: withoutGit(), cwd: repo },
+      ];
       const swept = (name: string) => `box/swept/again/${name}.ts`;
-      expect(read.lives.map(({ path }) => path).sort()).toEqual(["box/base.ts", "main.ts", ...SWEPT.map(swept)].sort());
-      expect(read.lives.filter(({ born, went }) => born !== 0 || went !== undefined)).toEqual([]);
-      expect(read.lives.find(({ path }) => path === swept("f0"))?.changed, "edited, then moved twice").toEqual([1, 2, 3]);
-      const told = JSON.parse(readFileSync(notes, "utf8")) as Record<string, string>;
       const upTo = `in the history to ${moved} and what is not committed yet.`;
-      expect(told[swept("f0")]).toContain(`${swept("f0")} changed 1 time since it was written, not counting 2 sweeps of more than ${SWEEP} files at once, ${upTo}`);
-      expect(told[swept("f1")]).toContain(`${swept("f1")} changed 0 times since it was written, not counting 2 sweeps of more than ${SWEEP} files at once, ${upTo}`);
+      for (const [at, { as, asked, env, cwd }] of ways.entries()) {
+        const [history, notes] = [join(dir, `history-${at}.json`), join(dir, `notes-${at}.json`)];
+        const ran = running([join(TOOLS, "architecture-history.mjs"), "--out", history, "--notes", notes, ...asked], env, cwd);
+        expect({ as, ended: await ran.ended, complained: ran.heard.complained }).toEqual({ as, ended: 0, complained: "" });
+        const read = readHistory(readFileSync(history, "utf8"));
+        expect(read.history.commits.map(({ subject }) => subject), as).toEqual(["written", "edited", "moved", "not committed yet"]);
+        // Every file lives from the first commit to the last, where it stands now: none taken away, and none written since.
+        expect(read.lives.map(({ path }) => path).sort(), as).toEqual(["box/base.ts", "main.ts", ...SWEPT.map(swept)].sort());
+        expect(read.lives.filter(({ born, went }) => born !== 0 || went !== undefined), as).toEqual([]);
+        expect(read.lives.find(({ path }) => path === swept("f0"))?.changed, `${as}: edited, then moved twice`).toEqual([1, 2, 3]);
+        const told = JSON.parse(readFileSync(notes, "utf8")) as Record<string, string>;
+        expect(told[swept("f0")], as).toContain(`${swept("f0")} changed 1 time since it was written, not counting 2 sweeps of more than ${SWEEP} files at once, ${upTo}`);
+        expect(told[swept("f1")], as).toContain(`${swept("f1")} changed 0 times since it was written, not counting 2 sweeps of more than ${SWEEP} files at once, ${upTo}`);
+      }
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

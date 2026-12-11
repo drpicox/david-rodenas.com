@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
 /**
@@ -35,7 +36,10 @@ import { createServer } from "vite";
  * is for seeing the page as it will be. The graph is read with the same code the
  * architecture test uses, loaded through vite so this tool needs nothing else —
  * and without the site's own config, which loads every feature: slower, and
- * broken whenever any of them is.
+ * broken whenever any of them is. That code is the one beside the tool, not
+ * the folder's it is run in: the two are one wherever the hooks and the deploy
+ * run it, and a test can run it in a repository of its own, as the hook after
+ * an edit runs it in the checkout.
  *
  * The history is the main line's, each commit against the one before it on
  * that line: a branch's commits arrive with the merge that brought them. Taken
@@ -179,7 +183,7 @@ function writeWhole(file, text) {
 }
 
 // Nothing to serve and nothing to bundle: only modules to load, so nothing is written into the dev server's cache either.
-const vite = await createServer({ configFile: false, root: process.cwd(), optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom", logLevel: "warn" });
+const vite = await createServer({ configFile: false, root: fileURLToPath(new URL("..", import.meta.url)), optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom", logLevel: "warn" });
 try {
   const { readGraph } = await vite.ssrLoadModule("/src/features/architecture/readGraph.ts");
   const { encodeHistory } = await vite.ssrLoadModule("/src/features/architecture/encodeHistory.ts");
