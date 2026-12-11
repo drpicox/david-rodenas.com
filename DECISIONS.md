@@ -138,26 +138,37 @@ table pasted into one of the reader's own, as their own. A step is told
 added however a bench adds it, from the menu, after a node, into a chain,
 by a ＋, duplicated or named anew in the text, since the measure is whether
 a reader got a step onto the blueprint; a dial or a note is no step, which
-works nothing out. Each step added is watched until a run of it, having
-run, reaches a picture of the board, and told then, once: that is a reader
+works nothing out. Each step added is watched until an edit of the
+reader's own moves an answer by it, and told then, once: that is a reader
 getting the answer to change by a step of their own, the fourth task of the
-study, live. An answer moved and trouble are told once of an edit, at the
-run that shows them, the edits of one hand one edit, however many runs come
-between them, and only of the reader's own: what Undo, Redo or Reset bring
-back is counted as a step back, and an agent's blueprint is not theirs. An
-answer moved where a picture that stood shows another figure or picture
-after an edit that turned no dial, since a dial moves an answer as it is
-meant to; trouble where a picture that did not fail, nor was held back,
-does now, a picture added that is not yet fed among them, since that is
-what a reader sees. Undo is told only where it took a step back, and Reset
-only where it took the blueprint back: one that changes nothing is a fright
-of its own, and is not regret. Another blueprint opened is told, from the
-bench or by a link of the page, and not the first opened for one thrown
-away, or one of the reader's own begun. How an answer is worked out,
-asked, and the step that holds it back, found from the board, are traced;
-the whole window is told by its way in, and not as the browser's Forward
-brings it back; a search that finds nothing, once, as the words come to
-find nothing; the text, as it opens.
+study, live. An edit moves an answer by a step where it was of the step, of
+the picture or of a node between them, and the step, run, gives on
+something it was not handed (`movedBy`). Reaching a picture is not enough:
+the canvas puts every step it can into the chain, where a filter keeps
+every row until a value is chosen on it, so that every step would be
+counted, whatever the reader got the answer to do; a dial turned or a
+source written before the step moves the answer through it, and a picture
+set otherwise after one that changes nothing moves it past it, and neither
+is the step's doing; and a picture is no step on the way to an answer. An
+answer moved and trouble are told once of an edit, at the run that shows
+them, the edits of one hand one edit, however many runs come between them,
+and only of the reader's own: what Undo, Redo or Reset bring back is
+counted as a step back, and an agent's blueprint is not theirs. An answer
+moved where a picture that stood, painted or greyed with the last it
+painted, shows another figure or picture after an edit that turned no
+dial, since a dial moves an answer as it is meant to, and not where it is
+painted again as it stood once what held it back is mended; trouble where
+a picture that stood, and did not fail, nor was held back, does now: one
+added that asks for its table is the next thing to do and no fright, and
+counted, every picture added would be one. Undo is told only where it
+took a step back, and Reset only where it took the blueprint back: one that
+changes nothing is a fright of its own, and is not regret. Another
+blueprint opened is told, from the bench or by a link of the page, and not
+the first opened for one thrown away, or one of the reader's own begun.
+How an answer is worked out, asked, and the step that holds it back, found
+from the board, are traced; the whole window is told by its way in, and
+not as the browser's Forward brings it back; a search that finds nothing,
+once, as the words come to find nothing; the text, as it opens.
 
 A bench a flag asked for can give its place back to the canvas, as the list
 benches are to offer under their steps: the place switches the flag off as

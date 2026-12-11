@@ -780,14 +780,15 @@ breaks it; what these two do alike besides, `benchContract.test.ts` holds
 of both. So is what a reader does at any of them told, to be counted, by
 what it is alone, from one closed list (`BENCH_EVENTS`, `BenchSetting.told`):
 what every bench does alike — a dial turned, as it is let go, an input
-written, a step added or taken out, a step added reaching a picture once it
-has run, an answer moved or a picture in trouble after the reader's own
-edit, Undo, Reset, another blueprint opened — by the blueprint open
-(`OpenBlueprint`, the board read by `runToldOf`); what only a bench knows —
-the text opened, the whole window taken (`FocusMode`'s way in), a search of
-what to add that found nothing (`openKindMenu`), how an answer is worked out
-asked — by the bench; and which bench woke near the screen, the canvas or
-the flag that asked for another (`benchOf`), by the place. The composition
+written, a step added or taken out, an answer moved or a picture in
+trouble after the reader's own edit, and a step added by which one moved an
+answer, Undo, Reset, another blueprint opened — by the blueprint open
+(`OpenBlueprint`, the board read by `runToldOf`, the step by `movedBy`);
+what only a bench knows — the text opened, the whole window taken
+(`FocusMode`'s way in), a search of what to add that found nothing
+(`openKindMenu`), how an answer is worked out asked — by the bench; and
+which bench woke near the screen, the canvas or the flag that asked for
+another (`benchOf`), by the place. The composition
 counts each under the blueprints' name and again under the side of each
 trial of a bench the reader is in (`benchEventNamesOf`), and nothing outside
 the list, which its test holds, so that no name carries a title, a word

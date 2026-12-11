@@ -8,7 +8,6 @@ import { freshId } from "../blueprint/freshId";
 import type { Literal, NodeKind } from "../blueprint/NodeKind";
 import { parseBlueprint } from "../blueprint/parseBlueprint";
 import { printBlueprint } from "../blueprint/printBlueprint";
-import { reachesAnswer } from "../blueprint/reachesAnswer";
 import { type Resolved, resolvedEditor } from "../blueprint/resolvedEditor";
 import { sameBlueprint } from "../blueprint/sameBlueprint";
 import { sameTable } from "../blueprint/sameTable";
@@ -28,6 +27,7 @@ import type { BenchEvent } from "../plugin/BENCH_EVENTS";
 import { type Card, cardsOf } from "./cardsOf";
 import { EditHistory } from "./EditHistory";
 import { editSaid, type Naming } from "./editSaid";
+import { movedBy } from "./movedBy";
 import { type LastEdit, type RunReport, runReportOf } from "./runReportOf";
 import { runToldOf } from "./runToldOf";
 import { type WorkbenchSaid, workbenchSaid } from "./workbenchSaid";
@@ -122,10 +122,11 @@ interface Begun {
   readonly picture?: string;
 }
 
-/** What the runs of the reader's own edit did to the board, as far as it has been told: whether an answer it moved has been, or is not to be, being a dial's; and whether trouble it brought has been. */
+/** What the runs of the reader's own edit did to the board, as far as it has been told: whether an answer it moved has been, or is not to be, being a dial's; whether trouble it brought has been; and the blueprint before it, to know what it was of. */
 interface Judged {
   moved: boolean;
   troubled: boolean;
+  readonly from: Blueprint;
 }
 
 /** What the address of each blueprint of the reader's own begins with, the next free number after it. */
@@ -196,7 +197,7 @@ export class OpenBlueprint {
   private readonly yours: Yours[];
   /** The one open, while it waits for its first picture: until its source answers and the picture has run, or the reader turns to something else. */
   private begun: Begun | null = null;
-  /** The steps the reader added to the one open that no run has yet seen reach a picture of the board: told once one does. */
+  /** The steps the reader added to the one open that no edit of theirs has yet moved an answer by: told once one does. */
   private readonly feeding = new Set<string>();
   private scheduled = false;
   private stopped = false;
@@ -636,7 +637,7 @@ export class OpenBlueprint {
     const cameBack = joining && !this.history.joins(key);
     const under = joining ? this.last : null;
     // What its runs do to the board is told once of the whole edit, however many runs it takes: an edit joined to the one under way is part of it. A dial turned moves an answer as it is meant to.
-    this.last = cameBack ? null : { said: this.history.undoing, how: "done", before: under?.before ?? this.evaluation, judged: under?.judged ?? { moved: dial, troubled: false } };
+    this.last = cameBack ? null : { said: this.history.undoing, how: "done", before: under?.before ?? this.evaluation, judged: under?.judged ?? { moved: dial, troubled: false, from: before } };
     this.say("");
     this.changed();
     this.stepsTold(before, this.history.now);
@@ -1141,27 +1142,21 @@ export class OpenBlueprint {
   }
 
   /**
-   * What the run that just ended did of what the reader did, told once
-   * each: a step they added that, run, reaches a picture of the board now;
-   * and, of their own last edit, an answer it moved, where it turned no
-   * dial, and a picture it left failing or held back (`runToldOf`).
+   * What the run that just ended did of the reader's own last edit, told
+   * once each: an answer it moved, where it turned no dial, and a picture it
+   * left failing or held back (`runToldOf`); and a step they added by which
+   * it moved an answer (`movedBy`).
    */
   private heard(): void {
     // Where nothing is counted, a run is not read for it.
     if (!this.setting.told) return;
+    const { last } = this;
+    if (!last?.judged) return;
+    const { judged } = last;
     const { kit } = this.setting;
     const now = this.history.now;
-    for (const id of this.feeding)
-      if (this.evaluation.get(id)?.state === "done" && reachesAnswer(now, kit, id)) {
-        this.feeding.delete(id);
-        this.told("step-feeds-answer");
-      }
-    const { last } = this;
-    // Both told, there is nothing left to tell of the edit, however many runs it still takes: the board is not read again for it.
-    if (!last?.judged || (last.judged.moved && last.judged.troubled)) return;
-    const { judged } = last;
-    const { moved, trouble } = runToldOf(cardsOf(now, kit, last.before), cardsOf(now, kit, this.evaluation), changedOf(last.before, this.evaluation));
-    if (moved && !judged.moved) {
+    const { moved, trouble } = runToldOf(cardsOf(now, kit, last.before), cardsOf(now, kit, this.evaluation));
+    if (moved.size > 0 && !judged.moved) {
       judged.moved = true;
       this.told("answer-moved");
     }
@@ -1169,6 +1164,11 @@ export class OpenBlueprint {
       judged.troubled = true;
       this.told("trouble");
     }
+    for (const id of this.feeding)
+      if ([...moved].some((answer) => movedBy(id, answer, judged.from, now, this.evaluation))) {
+        this.feeding.delete(id);
+        this.told("step-feeds-answer");
+      }
   }
 
   /** Run the blueprint soon — once, however many edits come before — so a slider dragged runs it once a frame, not once an event. */

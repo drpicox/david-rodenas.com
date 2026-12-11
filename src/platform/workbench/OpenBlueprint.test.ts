@@ -1421,7 +1421,7 @@ describe("what the reader does at it, told to be counted once each time, as it i
     expect([reset.open.cards()[0]?.problem !== undefined, reset.events], "reset").toEqual([true, ["reset"]]);
   });
 
-  it("tells a step added as it is added, and that it feeds an answer only after the run in which it first reaches a picture, once", async () => {
+  it("tells a step added as it is added, and that it feeds an answer only at the run in which the reader's own edit of it moves a picture it reaches, once", async () => {
     const { open, events } = heard('n = nights\nbars "Nights a year" table: n');
     open.wake();
     await settle();
@@ -1430,24 +1430,93 @@ describe("what the reader does at it, told to be counted once each time, as it i
     await settle();
     expect(events, "run, it reaches no picture").toEqual(["step-added"]);
     open.edit(withWire(withWire(open.now, { from: { node: "n", pin: "table" }, to: { node: alone, pin: "table" } }), { from: { node: alone, pin: "table" }, to: { node: "bars", pin: "table" } }));
-    expect(events, "wired, and not yet run").toEqual(["step-added"]);
     await settle();
-    expect(events).toEqual(["step-added", "step-feeds-answer"]);
-    open.write(alone, "is", "at-least", true);
+    expect(events, "wired in, it gives on every row it was handed: the picture is as it was").toEqual(["step-added"]);
+    open.write(alone, "value", "2002", true);
+    expect(events, "not yet run").toEqual(["step-added", "choice"]);
+    await settle();
+    expect(events).toEqual(["step-added", "choice", "answer-moved", "step-feeds-answer"]);
+    open.write(alone, "value", "2003", true);
     await settle();
     expect(events.filter((what) => what === "step-feeds-answer"), "once").toHaveLength(1);
   });
 
-  it("tells a step put in after another, which reaches the picture after it at once, as added and then as feeding the answer once it has run; and a note added, or an input put on the board as a dial, as nothing: neither works anything out", async () => {
+  it("tells a step put in after another as added, and as feeding the answer once a value chosen on it moves the picture after it; a note added, or an input put on the board as a dial, as nothing: neither works anything out", async () => {
     const { open, events } = heard('n = nights\nbars "Nights a year" table: n');
     open.wake();
     await settle();
-    open.putAfter("n", "keep");
+    const some = open.putAfter("n", "keep")?.added ?? "";
     open.add("note", { x: 0, y: 0 });
     open.promote("n", "from", { x: 0, y: 0 });
     expect(events).toEqual(["step-added"]);
     await settle();
-    expect(events).toEqual(["step-added", "step-feeds-answer"]);
+    expect(events, "in the chain, it changes nothing yet").toEqual(["step-added"]);
+    open.write(some, "value", "2002", true);
+    await settle();
+    expect(events).toEqual(["step-added", "choice", "answer-moved", "step-feeds-answer"]);
+  });
+
+  it("watches a step taken out and brought back by Undo, which is still the reader's own: a value chosen on it that moves the picture, it feeds the answer", async () => {
+    const { open, events } = heard('n = nights\nbars "Nights a year" table: n');
+    open.wake();
+    await settle();
+    const some = open.putAfter("n", "keep")?.added ?? "";
+    await settle();
+    open.takeOut([some]);
+    await settle();
+    open.undo();
+    await settle();
+    open.write(some, "value", "2002", true);
+    await settle();
+    expect(events).toEqual(["step-added", "step-removed", "undo", "choice", "answer-moved", "step-feeds-answer"]);
+  });
+
+  it("tells no step feeding an answer that moved through it while it gave on every row it was handed: a dial turned or a source written before it, a picture set otherwise after it", async () => {
+    const { open, events } = heard('from = dial "From" value: 2000\nn = nights from: from\nm = nights\nbars "Nights a year" table: n\nlines "Again" table: m');
+    open.wake();
+    await settle();
+    const some = open.putAfter("n", "keep")?.added ?? "";
+    open.putAfter("m", "keep");
+    await settle();
+    open.write("from", "value", 2001, true);
+    await settle();
+    open.write("m", "from", 2001, true);
+    await settle();
+    open.write("bars", "y", "year", true);
+    await settle();
+    expect(events).toEqual(["step-added", "step-added", "dial", "choice", "answer-moved", "choice", "answer-moved"]);
+    open.write(some, "value", "2003", true);
+    await settle();
+    expect(events.slice(7), "its own value chosen").toEqual(["choice", "answer-moved", "step-feeds-answer"]);
+  });
+
+  it("tells trouble of a picture the reader's own edit left failing, and no answer moved as they mend it, painted again as it stood; then a step put beside it, set on, as feeding the answer once the picture is set on what it works out", async () => {
+    const { open, events } = heard('n = nights\nbars "Nights a year" table: n');
+    open.wake();
+    await settle();
+    open.write("bars", "y", "rain", true);
+    await settle();
+    expect(events, "a column there is none of").toEqual(["choice", "trouble"]);
+    open.write("bars", "y", "nights", true);
+    await settle();
+    expect(events, "mended, the picture as it stood").toEqual(["choice", "trouble", "choice"]);
+    const twice = open.putAfter("n", "formula")?.added ?? "";
+    open.write(twice, "formula", "nights * 2", true);
+    open.edit(withWire(open.now, { from: { node: twice, pin: "table" }, to: { node: "bars", pin: "table" } }));
+    await settle();
+    expect(events.slice(3), "wired in, the picture as it was").toEqual(["step-added", "choice"]);
+    open.write("bars", "y", "result", true);
+    await settle();
+    expect(events.slice(5), "the picture set on what it works out").toEqual(["choice", "answer-moved", "step-feeds-answer"]);
+  });
+
+  it("tells no trouble of a picture added that asks for its table, which is the next thing to do, and no fright", async () => {
+    const { open, events } = heard('n = nights\nbars "Nights a year" table: n');
+    open.wake();
+    await settle();
+    open.add("lines", { x: 0, y: 0 });
+    await settle();
+    expect(events).toEqual(["step-added"]);
   });
 
   it("forgets the steps added to a blueprint left for another: one called as one of them was there feeds an answer of its own", async () => {

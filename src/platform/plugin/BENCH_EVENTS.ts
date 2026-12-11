@@ -9,10 +9,10 @@
  * - `traced`: how an answer of the board is worked out asked for under it, or the step that holds it back found
  * - `choice`: an input that is no dial written
  * - `step-added`: a step added, however a bench adds it
- * - `step-feeds-answer`: a step added that, run, reaches an answer of the board
- * - `answer-moved`: an answer of the board shows another figure or picture after an edit that turned no dial
+ * - `step-feeds-answer`: a step added by which an edit of the reader's own moved an answer of the board: an edit of it, or of what it feeds, while it gives on something it was not handed
+ * - `answer-moved`: an answer of the board that stood shows another figure or picture after an edit that turned no dial
  * - `step-removed`: a step taken out
- * - `trouble`: an answer of the board fails or is held back after the reader's own edit
+ * - `trouble`: an answer of the board that stood fails or is held back after the reader's own edit
  * - `search-none`: the words typed into the search of what to add find nothing
  * - `undo`: an Undo that took a step back
  * - `reset`: Reset, taking the blueprint back to the page's
