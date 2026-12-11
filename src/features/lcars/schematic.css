@@ -315,6 +315,15 @@
   text-overflow: ellipsis;
 }
 
+/* A note's words, a line a row under no name, read from where each line starts. */
+.app .lc-module.lc-role-note .lc-row {
+  justify-content: flex-start;
+}
+
+.app .lc-module.lc-role-note .lc-row i:empty {
+  display: none;
+}
+
 /* What the module chose for itself is said lower than what a hand wrote. */
 .app .lc-row.settled b {
   color: color-mix(in srgb, var(--role) 85%, #000);

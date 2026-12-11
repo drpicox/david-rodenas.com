@@ -56,6 +56,10 @@ describe("a schematic, as markup", () => {
     expect(moduleOf(aside, "kept")).toMatch(/<span class="lc-said">changes no answer · \d+ of \d+ rows/);
   });
 
+  it("draws a note as its words, a line a row, under no name of an input", () => {
+    expect(moduleOf(drawn('note text: "Read me first."'), "note")).toContain('<span class="lc-told"><span class="lc-row written" data-pin="text"><i></i><b>Read me first.</b></span></span>');
+  });
+
   it("says what is written on an input as its list of choices says it: a station by its name", () => {
     expect(moduleOf(drawn("n = nights place: X4"), "n")).toContain('<span class="lc-row written" data-pin="place"><i>place</i><b>el Raval</b></span>');
   });

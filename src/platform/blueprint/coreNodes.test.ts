@@ -42,7 +42,11 @@ describe("a dial, and a note", () => {
     expect(dialNode.run({ value: 25 }, { read: () => "" }).outputs).toEqual({ value: 25 });
   });
 
-  it("a note gives nothing, and says nothing", () => {
-    expect(noteNode.run({ text: "try another station" }, { read: () => "" })).toEqual({ said: "" });
+  /** What David asked of the blueprints: words that can be put on the blueprint being made, for whoever reads it next. */
+  it("a note gives nothing to wire, says nothing at its foot, and paints its words, as they were written, for the board: no picture, and nothing where it holds no words", () => {
+    const read = () => "";
+    expect(noteNode.run({ text: "  Try another station.\nThe line: the whole years.\n" }, { read })).toEqual({ said: "", painting: { html: "", words: "Try another station.\nThe line: the whole years." } });
+    expect([noteNode.run({ text: " \n" }, { read }), noteNode.run({}, { read })]).toEqual([{ said: "" }, { said: "" }]);
+    expect(noteNode.outputs).toEqual([]);
   });
 });

@@ -187,6 +187,13 @@ describe("the kinds of node a blueprint on the site can name", () => {
     expect(["filter", "chart", "average", "pollution", "temperature"].map(first)).toEqual(["keep", "bars", "group", "no2-months", "weather-months"]);
   });
 
+  /** What David asked of the blueprints: words on the blueprint being made, which a reader looks for by whatever they call words put beside a drawing. */
+  it("find a note first, on the site, by whatever a reader calls words put on a blueprint: a note, text, a comment, a label, to explain", () => {
+    const { kit } = site();
+    const first = (query: string) => kindsFor(kit, query)[0]?.kind.name;
+    expect(["note", "text", "comment", "label", "explain"].map(first)).toEqual(["note", "note", "note", "note", "note"]);
+  });
+
   /** What a reader who began to type a kind's own title was offered first, and added with Enter: the season taken out for sea, Your numbers for number. */
   it("are found first, on the site, by the start of their own titles, before a kind whose name only begins with the word: the sea, the Number, Barcelona's rain; and the bars are not Barcelona's", () => {
     const { kit } = site();

@@ -98,23 +98,26 @@ export class BoardView {
    * wire short of the trend that works it out. Its parts stand in one order
    * whatever it says, why first and empty where there is no why, so that a
    * picture drawn again is changed where it stands, never made anew: bars
-   * greyed grow back into colour.
+   * greyed grow back into colour. A note is its words, under the title a
+   * reader gave it, if any, with no way to how it is worked out: nothing
+   * works out a note.
    */
   private cardOf(card: Card, traced: boolean): Markup {
     const shown = card.painting ?? card.was;
     const stands = card.painting ? "" : card.waiting ? " waiting" : " unpainted";
+    const what = card.note ? " note" : "";
     return tag(
       "figure",
-      { class: `bp-card${stands}${card.painting === undefined && card.was ? " stale" : ""}${traced ? " traced" : ""}`, "data-key": `card:${card.node}` },
-      tag("figcaption", {}, card.title),
+      { class: `bp-card${what}${stands}${card.painting === undefined && card.was ? " stale" : ""}${traced ? " traced" : ""}`, "data-key": `card:${card.node}` },
+      card.note && !card.title ? null : tag("figcaption", {}, card.title),
       tag("p", { class: "bp-problem" }, this.whyOf(card)),
-      shown ? tag("div", { class: "bp-painting" }, { html: shown.html }) : null,
+      shown && !card.note ? tag("div", { class: "bp-painting" }, { html: shown.html }) : null,
       shown?.words ? tag("p", { class: "bp-words" }, shown.words) : null,
       shown?.caption ? tag("p", { class: "bp-caption" }, shown.caption) : null,
       card.leftOut ? tag("p", { class: "bp-left-out" }, card.leftOut) : null,
       (shown?.credits ?? []).length > 0 ? tag("p", { class: "bp-credits" }, `Source: ${(shown?.credits ?? []).join(" ")}`) : null,
       // Keyed, so that a picture that comes or goes before it never takes the button a hand, or the keyboard, is on.
-      tag("button", { type: "button", class: "wb-how", "data-key": "how", "data-trace": card.node, "aria-label": this.phrases.board.howOf(card.title) }, this.phrases.board.how),
+      card.note ? null : tag("button", { type: "button", class: "wb-how", "data-key": "how", "data-trace": card.node, "aria-label": this.phrases.board.howOf(card.title) }, this.phrases.board.how),
     );
   }
 

@@ -120,6 +120,12 @@
 .app .lcars .bp-card:nth-child(4n + 2) { --card: var(--lc-peach); }
 .app .lcars .bp-card:nth-child(4n + 3) { --card: var(--lc-violet); }
 
+/* A note stands in a bracket of the colour its module has on the schematic, on no paper of its own: its words in the display's white. */
+.app .lcars .bp-card.note {
+  --card: var(--bp-role-note);
+  background: none;
+}
+
 .app .lcars .bp-card::after {
   content: "";
   position: absolute;

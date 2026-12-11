@@ -23,6 +23,17 @@
   white-space: pre-line;
 }
 
+/* A note among the pictures: its words on the note's own paper, as the note stands on the canvas, and read from the start of each line, as they were written, where a picture's words stand centred under it. */
+.app .bp-card.note {
+  border-color: color-mix(in srgb, var(--bp-role-note) 45%, var(--rule));
+  background: color-mix(in srgb, var(--bp-role-note) 12%, var(--paper));
+  text-align: start;
+}
+
+.app .bp-card.note .bp-words {
+  margin: 0;
+}
+
 .app .bp-caption {
   margin: 0.35em 0 0;
   font-size: 0.75rem;

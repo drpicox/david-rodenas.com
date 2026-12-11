@@ -36,6 +36,14 @@ describe("a blueprint's board, before any script", () => {
     expect(html, "where it holds none").not.toContain("bp-words");
   });
 
+  /** What David asked of the blueprints: words that can be put on the blueprint being made, for whoever reads it next, said where its answers are. */
+  it("puts a note among the pictures, where the blueprint has it: its words, as they were written, under the title a reader gave it, if any; and nothing of a note of no words", () => {
+    const noted = board(['n = nights', 'note text: "Turn the station.\\nSee the line move."', 'bars "Nights a year" table: n', "quiet = note", 'titled = note "Read me" text: "Two words."'].join("\n"));
+    expect(noted).toContain('<div class="bp-board"><figure class="bp-card note" data-node="note"><p class="bp-words">Turn the station.\nSee the line move.</p></figure><figure class="bp-card" data-node="bars">');
+    expect(noted).toContain('<figure class="bp-card note" data-node="titled"><figcaption>Read me</figcaption><p class="bp-words">Two words.</p></figure></div>');
+    expect(noted).not.toContain('data-node="quiet"');
+  });
+
   it("says why a picture could not be made, where it would have been", () => {
     expect(html).toContain('<figure class="bp-card unpainted" data-node="readout"><figcaption>Too few</figcaption><p class="bp-problem">choose where it reads its value from</p></figure>');
   });

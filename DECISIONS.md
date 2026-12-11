@@ -7,7 +7,7 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
-### Words of a reader's own, under a picture (11 December 2026)
+### Words of a reader's own, under a picture and in a note (11 December 2026)
 David asked that words could be put to be shown on the pictures, or on
 the blueprint being made, in the going-over that is to make the blueprints
 trivial for anyone. Every picture of the site — the frame's bars, lines,
@@ -29,6 +29,20 @@ a caption is a sentence or two. A number wired into it is said as words.
 The pages' examples write none: the words about each stand above its
 board already, in David's own, and said twice they would be said once
 too many.
+
+A note was already a kind every blueprint has, words standing on the
+canvas, but nothing of it reached the board, and at the LCARS display its
+module showed one row of its words, cut, under the name of its input. Its
+words are now what it paints, with no picture (`Painting.words`), so the
+board of either bench and the still put it among the pictures, where the
+blueprint has it, as they put a picture: its words as they were written,
+line by line, on the note's own colour, under the title a reader gave it,
+if any, and with no How is this worked out?, since nothing works a note
+out. It needs no wire, and a note of no words is not on the board. Its
+module at the display shows the first four lines of its words, wrapped as
+the still's canvas wraps them, under no name: the words are all a note is.
+The menu finds it first by note, text, comment, label and explain, which
+are what a reader calls words put on a drawing.
 
 ### Every kind of step says what it does, in a sentence (10 December 2026)
 Of the ways weighed, after the study of the blueprints, of making them

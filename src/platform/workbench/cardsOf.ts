@@ -21,6 +21,8 @@ export interface Card {
   readonly waiting?: boolean;
   /** The few rows a step before it left out of what it shows, and which step: 2005 and 2026 left out by Only the whole years. */
   readonly leftOut?: string;
+  /** A note's words, which no picture stands over and nothing works out: titled only where a reader gave it a title. */
+  readonly note?: true;
 }
 
 /**
@@ -32,16 +34,19 @@ export interface Card {
  * one; or a file is on its way; and, where a run cannot paint it anew, with
  * the last picture there was. Under a picture, the few rows a step before it
  * left out of what it shows, which a reader would otherwise take it to hold.
- * Before the blueprint has run, nothing is said of it.
+ * Before the blueprint has run, nothing is said of it. A note stands among
+ * them where the blueprint has it, with its words, under the title a reader
+ * gave it, if any: a note of no words, or none yet, is not on the board.
  */
 export function cardsOf(blueprint: Blueprint, kit: Kit, evaluation: Evaluation): Card[] {
   const byId = new Map(blueprint.nodes.map((node) => [node.id, node]));
   const titleOf = (node: PlacedNode) => node.title ?? kit.kinds.get(node.kind)?.title ?? node.kind;
+  const roleOf = (node: PlacedNode) => kit.kinds.get(node.kind)?.role;
   return blueprint.nodes
-    .filter((node) => kit.kinds.get(node.kind)?.role === "paint")
+    .filter((node) => roleOf(node) === "paint" || roleOf(node) === "note")
     .map((node): Card => {
       const result = evaluation.get(node.id);
-      const card: Card = { node: node.id, title: titleOf(node) };
+      const card: Card = roleOf(node) === "note" ? { node: node.id, title: node.title ?? "", note: true } : { node: node.id, title: titleOf(node) };
       if (result === undefined || result.state === "unknown") return card;
       if (result.state === "done") {
         if (!result.painting) return card;
@@ -53,5 +58,6 @@ export function cardsOf(blueprint: Blueprint, kit: Kit, evaluation: Evaluation):
       if (result.state === "waiting" || result.fetching !== undefined) return { ...kept, waiting: true };
       const holder = byId.get(result.by);
       return { ...kept, held: { node: result.by, title: holder ? titleOf(holder) : result.by, kind: holder?.kind ?? "", result: evaluation.get(result.by) } };
-    });
+    })
+    .filter((card) => !card.note || card.painting !== undefined || card.was !== undefined);
 }

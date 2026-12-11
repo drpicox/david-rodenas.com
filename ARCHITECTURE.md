@@ -493,7 +493,12 @@ given nothing to read where it has to be says to choose where it reads it
 from, naming each input by the label a reader sees on the node, and the
 board and the still say the same of a picture that lacks one.
 What the board shows, at either bench, is read off a run in node too
-(`cardsOf`): for each node that paints, its picture, or why there is none —
+(`cardsOf`): for each note, its words, where it has some, among the
+pictures where the blueprint has it, under the title a reader gave it and
+with no way to how it is worked out (a note paints no picture, only
+`Painting.words`; its module at the LCARS display shows the first lines of
+them, wrapped as the still's canvas wraps them, `wrapped`); and for each
+node that paints, its picture, or why there is none —
 and where a node before it cannot run, however far back, that node by its
 title and why, with a way to it, where it said it was fetching a file no one
 was bringing; fetching only while a file is on its way, and nothing before

@@ -149,6 +149,38 @@ describe("what the page counts on of a bench, whichever it is", () => {
       bench.stop();
     });
 
+  /** What David asked of the blueprints: words on the blueprint being made, which the board shows where its answers are. */
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} lets a reader add a note by its name and write words in it, which the board shows among the pictures as they were written, kept as theirs; one Undo takes the words back, and the note off the board`, async () => {
+      const kept: (string | null)[] = [];
+      const { bench } = onAPage(make, [NIGHTS], { own: { get: () => null, set: (_, text) => void kept.push(text) } });
+      bench.wake();
+      await settle();
+      const add = bench.element.querySelector<HTMLButtonElement>('button[title^="Add a"]')!;
+      add.focus();
+      add.click();
+      const search = document.activeElement as HTMLInputElement;
+      search.value = "note";
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+      search.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      await settle();
+      // On the canvas the box of words stands on the note; at the display, in the module asked.
+      const box = () => bench.element.querySelector<HTMLTextAreaElement>('.wb-node[data-node="note"] textarea, .lc-take[data-pin="text"] textarea');
+      if (!box()) bench.element.querySelector<HTMLElement>('.lc-module[data-node="note"]')?.click();
+      box()!.focus();
+      box()!.value = "Turn the station: the bars move.";
+      box()!.dispatchEvent(new Event("input", { bubbles: true }));
+      box()!.dispatchEvent(new Event("change", { bubbles: true }));
+      await settle();
+      const words = () => bench.element.querySelector('.bp-card.note[data-key="card:note"] .bp-words')?.textContent ?? null;
+      expect([words(), kept.at(-1)], "on the board, and kept").toEqual(["Turn the station: the bars move.", expect.stringContaining('note text: "Turn the station: the bars move."')]);
+      const undo = bench.element.querySelector<HTMLButtonElement>('button[title^="Undo"]')!;
+      undo.click();
+      await settle();
+      expect([words(), box()?.value, bench.element.querySelectorAll(".bp-card.note").length], "taken back whole").toEqual([null, "", 0]);
+      bench.stop();
+    });
+
   for (const [name, make] of Object.entries(BENCHES))
     it(`${name} keeps the keys pressed on it, answered or not, from the prompt that takes a letter typed anywhere`, () => {
       const { bench, prompt } = onAPage(make);

@@ -3,7 +3,17 @@ import type { Evaluation } from "../../platform/blueprint/Evaluation";
 import type { Kit } from "../../platform/blueprint/kitOf";
 import { resolvedEditor } from "../../platform/blueprint/resolvedEditor";
 import { saidBy } from "../../platform/blueprint/saidBy";
+import { wrapped } from "../../platform/blueprint/wrapped";
 import { codeOf } from "./codeOf";
+
+/** About how many letters of a note's words the narrowest module has room for on a line, and how many lines of them it shows: the rest is on the board. */
+const NOTE = { room: 16, lines: 4 } as const;
+
+/** A note's words as a module says them: a line a row, as many as it shows, the last saying where there are more. */
+const noteLines = (words: string) => {
+  const lines = wrapped(words.trim(), NOTE.room).filter((line) => line !== "");
+  return lines.length > NOTE.lines ? [...lines.slice(0, NOTE.lines - 1), `${lines[NOTE.lines - 1]}…`] : lines;
+};
 
 /** Where a conduit meets a module: the pin it is, what the port says, and the custom property it is coloured in. */
 export interface Port {
@@ -39,7 +49,8 @@ export interface Face {
  * carries its figure; one that gives several says which output each conduit
  * leaves from. And what no wire brings is said under the module: what a hand
  * wrote on an input, what the module chose where it was left to it, what it
- * still lacks — but not what merely starts as its kind says.
+ * still lacks — but not what merely starts as its kind says. A note's words
+ * are all a note is, and are said as they are, line by line, under no name.
  */
 export function faceOf(node: PlacedNode, blueprint: Blueprint, kit: Kit, evaluation: Evaluation, read: (path: string) => string): Face {
   const kind = kit.kinds.get(node.kind);
@@ -64,6 +75,7 @@ export function faceOf(node: PlacedNode, blueprint: Blueprint, kit: Kit, evaluat
   const rows = (kind.role === "dial" ? [] : kind.inputs).flatMap((pin): Told[] => {
     if (into.has(pin.name)) return [];
     const [told, written, chosen] = [{ pin: pin.name, label: pin.label || pin.name }, node.values[pin.name], settled[pin.name]];
+    if (kind.role === "note") return noteLines(String(written ?? "")).map((line) => ({ pin: pin.name, label: "", value: line, how: "written" }));
     if (written !== undefined) return [{ ...told, value: saidBy(resolvedEditor(node, pin, kit, read, evaluation), written), how: "written" }];
     if (chosen !== undefined) return [{ ...told, value: String(chosen), how: "settled" }];
     return pin.initial === undefined && !pin.optional ? [{ ...told, value: "—", how: "missing" }] : [];

@@ -93,7 +93,10 @@ picture.
 - **Caption**, the last input of every picture, takes words of your own:
   they are said under the picture on the board, as you wrote them, before
   what the picture says of itself, and kept with everything else you write
-  on the blueprint.
+  on the blueprint. A **note**, added as any node is — type note, text or
+  comment — holds words of several lines, with no wire: they stand on the
+  canvas where you put it, and on the board among the pictures, where the
+  blueprint has it.
 - **The line along the top of the canvas** says what was just done, or why
   it could not be — a node added, a wire refused, a filter set to keep
   every row when it is given another column, or a test its value keeps no

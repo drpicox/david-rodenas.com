@@ -29,6 +29,18 @@ describe("the pictures of a blueprint's board, one for every node that paints", 
     expect(cardsOf(blueprint, aKit, evaluateBlueprint(blueprint, aKit, { read: () => "" }))[0], "where none were").not.toHaveProperty("leftOut");
   });
 
+  /** What David asked of the blueprints: words that can be put on the blueprint being made, shown where its answers are. */
+  it("put a note among the pictures, where the blueprint has it, with its words, under the title a reader gave it, if any; a note of no words, or not run yet, says nothing", () => {
+    const { blueprint: noted } = parseBlueprint(['n = nights', 'note text: "Turn the station."', 'bars "Nights a year" table: n', "quiet = note", 'titled = note "Read me" text: "Two lines.\\nOf words."'].join("\n"), aKit);
+    const cards = cardsOf(noted, aKit, evaluateBlueprint(noted, aKit, { read: () => "" }));
+    expect(cards.map((card) => [card.node, card.title, card.note ?? false, card.painting?.words])).toEqual([
+      ["note", "", true, "Turn the station."],
+      ["bars", "Nights a year", false, undefined],
+      ["titled", "Read me", true, "Two lines.\nOf words."],
+    ]);
+    expect(cardsOf(noted, aKit, new Map()).map((card) => card.node), "before it has run").toEqual(["bars"]);
+  });
+
   /** Before the blueprint had run, every picture said it was fetching its data, whether it needed a file or not. */
   it("say nothing while the blueprint has not run: not that a file is on its way, which no one has asked for yet", () => {
     expect(cardsOf(blueprint, aKit, new Map())).toEqual([
