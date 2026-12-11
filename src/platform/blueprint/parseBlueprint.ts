@@ -6,6 +6,7 @@ import type { Kit } from "./kitOf";
 import { namesReadOf } from "./namesReadOf";
 import type { InputPin, Literal, NodeKind } from "./NodeKind";
 import { type Problem, statementsOf, type Written } from "./statementsOf";
+import type { Unread } from "./unreadSaid";
 
 /** A blueprint read from its text, what could not be read and on which line, on which line each node is written, and where its line says it stands. */
 export interface BlueprintRead {
@@ -37,11 +38,11 @@ function wireOf({ names }: Written, into: PinRef, pin: InputPin | undefined, kin
 }
 
 /** A value written by hand, as its input takes it; or why it cannot be. */
-function literalFor(pin: InputPin, text: string, typeLabel: string): Literal | { problem: string } {
-  if (pin.type === "number") return Number.isFinite(Number(text)) && text.trim() !== "" ? Number(text) : { problem: `${pin.name} takes a number, not ${text}` };
-  if (pin.type === "flag") return flagOf(text) ?? { problem: `${pin.name} takes yes or no, not ${text}` };
+function literalFor(pin: InputPin, text: string, typeLabel: string): Literal | { readonly unread: Unread } {
+  if (pin.type === "number") return Number.isFinite(Number(text)) && text.trim() !== "" ? Number(text) : { unread: { what: "number", input: pin.name, text } };
+  if (pin.type === "flag") return flagOf(text) ?? { unread: { what: "flag", input: pin.name, text } };
   if (pin.type === "text") return text;
-  return { problem: `${pin.name} takes ${typeLabel}, wired from a node: ${text} names none` };
+  return { unread: { what: "wire", input: pin.name, takes: typeLabel, text } };
 }
 
 /** A dial's value, as the input it is wired into takes it: a station's code stays words, a threshold is a number, and yes or no is no unless it says yes, as a run hands it. */
@@ -79,7 +80,7 @@ export function parseBlueprint(text: string, kit: Kit): BlueprintRead {
     for (const { name, value } of statement.args) {
       const pin = kind?.inputs.find((input) => input.name === name);
       if (kind && !pin) {
-        problems.push({ line: statement.line, message: `${statement.kind} takes no ${name}` });
+        problems.push({ line: statement.line, unread: { what: "notTaken", kind: statement.kind, input: name } });
         continue;
       }
       const wire = wireOf(value, { node: id, pin: name }, pin, kinds, kit);
@@ -90,7 +91,7 @@ export function parseBlueprint(text: string, kit: Kit): BlueprintRead {
       else if (pin.type === "value") later.push({ node: id, values, pin: name, text: value.text });
       else {
         const literal = literalFor(pin, value.text, kit.types.get(pin.type)?.label ?? pin.type);
-        if (typeof literal === "object") problems.push({ line: statement.line, message: literal.problem });
+        if (typeof literal === "object") problems.push({ line: statement.line, unread: literal.unread });
         else values[name] = literal;
       }
     }

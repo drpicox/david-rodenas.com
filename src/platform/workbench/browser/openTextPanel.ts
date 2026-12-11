@@ -2,6 +2,7 @@ import { el } from "../../browser/el";
 import { keyboardBack } from "../../browser/keyboardBack";
 import type { Kit } from "../../blueprint/kitOf";
 import { type BlueprintRead, parseBlueprint } from "../../blueprint/parseBlueprint";
+import { unreadSaid } from "../../blueprint/unreadSaid";
 import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
 import { dismissible } from "./dismissible";
 
@@ -69,7 +70,8 @@ export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHa
   /** What cannot be read, by line, under the text, where Apply is: first, where Apply was just refused, that it was, and for which line. */
   const check = (refused?: number) => {
     const read = parseBlueprint(area.value, shown.kit);
-    const said = read.problems.map((problem) => el("li", {}, `line ${problem.line}: ${problem.message}`));
+    // In the words the bench calls the parts of a blueprint by, as everything else it says.
+    const said = read.problems.map((problem) => el("li", {}, `line ${problem.line}: ${unreadSaid(problem.unread, phrases.words)}`));
     problems.replaceChildren(...(refused === undefined ? [] : [el("li", {}, phrases.notApplied(refused))]), ...said);
     away.disabled = !typed();
     return read;

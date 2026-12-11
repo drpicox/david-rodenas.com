@@ -1,10 +1,11 @@
 import { namesReadOf } from "./namesReadOf";
 import { uniqueName } from "./uniqueName";
+import type { Unread } from "./unreadSaid";
 
-/** What could not be read, and on which line, counting from 1, comments and blank lines among them. */
+/** What could not be read, as a fact for whoever shows it to say in its own words (`unreadSaid`), and on which line, counting from 1, comments and blank lines among them. */
 export interface Problem {
   readonly line: number;
-  readonly message: string;
+  readonly unread: Unread;
 }
 
 /** A value written on an input: its words, and, where they are written as a name is, the node they would name, and the output of it after a dot. */
@@ -33,10 +34,9 @@ const KIND = /^[a-z][a-z0-9-]*$/;
 const ARGUMENT = /^([a-z][a-z0-9-]*):(.*)$/;
 const REFERENCE = /^([A-Za-z_][\w-]*?)(?:\.([a-z][a-z0-9-]*))?$/;
 const ESCAPES: Readonly<Record<string, string>> = { n: "\n", '"': '"', "\\": "\\" };
-const EXAMPLE = "a line names a kind of node, as in: heat = weather-months station: D5";
 
 /** A line's words, a quoted value as one word with its escapes undone, and nothing after a # that is not inside quotes. */
-function tokensOf(line: string): Token[] | string {
+function tokensOf(line: string): Token[] | Unread {
   const tokens: Token[] = [];
   let at = 0;
   while (at < line.length) {
@@ -46,7 +46,7 @@ function tokensOf(line: string): Token[] | string {
     else if (here === '"') {
       let text = "";
       for (at += 1; line[at] !== '"'; at += 1) {
-        if (at >= line.length) return "a quote is not closed";
+        if (at >= line.length) return { what: "quote" };
         if (line[at] === "\\") {
           at += 1;
           text += ESCAPES[line[at] ?? ""] ?? line[at] ?? "";
@@ -72,12 +72,12 @@ function writtenOf({ text, quoted }: Token): Written {
 }
 
 /** One line as a node: its name, its kind, its title, what is written on it, and where it stands; or what is wrong with it. */
-function statementOf(tokens: readonly Token[], line: number): Statement | string {
+function statementOf(tokens: readonly Token[], line: number): Statement | Unread {
   const named = tokens[1]?.text === "=" && !tokens[1].quoted;
   const id = named ? tokens[0] : undefined;
-  if (id && (id.quoted || !NAME.test(id.text))) return `${id.text} cannot name a node: a name is letters, digits and dashes`;
+  if (id && (id.quoted || !NAME.test(id.text))) return { what: "name", text: id.text };
   const kind = tokens[named ? 2 : 0];
-  if (!kind || kind.quoted || !KIND.test(kind.text)) return EXAMPLE;
+  if (!kind || kind.quoted || !KIND.test(kind.text)) return { what: "kind" };
   let at = named ? 3 : 1;
   const title = tokens[at]?.quoted ? tokens[at]?.text : undefined;
   if (title !== undefined) at += 1;
@@ -87,15 +87,15 @@ function statementOf(tokens: readonly Token[], line: number): Statement | string
     const token = tokens[at] as Token;
     if (!token.quoted && token.text === "@") {
       const [x, y] = [Number(tokens[at + 1]?.text), Number(tokens[at + 2]?.text)];
-      if (!Number.isFinite(x) || !Number.isFinite(y) || at + 3 !== tokens.length) return "@ ends a line with where the node stands: @ 40 120";
+      if (!Number.isFinite(x) || !Number.isFinite(y) || at + 3 !== tokens.length) return { what: "at" };
       where = { x, y };
       break;
     }
     const argument = token.quoted ? null : ARGUMENT.exec(token.text);
-    if (!argument) return `${token.text} is not an input and its value, as in: station: D5`;
+    if (!argument) return { what: "input", text: token.text };
     const attached = argument[2] ?? "";
     const value = attached !== "" ? { text: attached, quoted: false } : tokens[at + 1];
-    if (!value) return `${argument[1]}: has no value`;
+    if (!value) return { what: "empty", input: argument[1] ?? "" };
     args.push({ name: argument[1] ?? "", value: writtenOf(value) });
     at += attached !== "" ? 1 : 2;
   }
@@ -123,8 +123,8 @@ export function statementsOf(text: string): { readonly statements: readonly Stat
     const line = index + 1;
     const tokens = tokensOf(source);
     if (Array.isArray(tokens) && tokens.length === 0) return;
-    const statement = typeof tokens === "string" ? tokens : statementOf(tokens, line);
-    if (typeof statement === "string") problems.push({ line, message: statement });
+    const statement = Array.isArray(tokens) ? statementOf(tokens, line) : tokens;
+    if ("what" in statement) problems.push({ line, unread: statement });
     else if (statement.id !== undefined && given.has(statement.id)) twice.push({ line, id: statement.id, kind: statement.kind });
     else {
       if (statement.id !== undefined) given.set(statement.id, line);
@@ -133,6 +133,6 @@ export function statementsOf(text: string): { readonly statements: readonly Stat
   });
   // A name offered in place of one given twice is none the text reads, which is known only once every line is read.
   const read = new Set(namesReadOf(statements));
-  for (const { line, id, kind } of twice) problems.push({ line, message: `${id} is the name of line ${given.get(id)} already: give this one another name, as in: ${uniqueName(id, read)} = ${kind}` });
+  for (const { line, id, kind } of twice) problems.push({ line, unread: { what: "taken", name: id, line: given.get(id) ?? 0, instead: uniqueName(id, read), kind } });
   return { statements, problems };
 }

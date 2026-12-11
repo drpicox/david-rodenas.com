@@ -380,7 +380,11 @@ page writes must read without a problem and answer at every node. It is read
 in two steps: its lines first, each as the node it writes, with its line,
 knowing no kind there is (`statementsOf`); then, knowing the kinds, each
 value written on a node as a wire, where it names a node whose output could
-go into that input, or else as what the input takes (`parseBlueprint`). What
+go into that input, or else as what the input takes (`parseBlueprint`). A
+line that cannot be read is told as a fact, by its line, not in words
+(`Unread`): whoever shows it says it (`unreadSaid`), the text's panel in the
+words its bench calls the parts of a blueprint by, an agent's tool in the
+canvas's own, which the text is written in. What
 reading the text and writing it (`printBlueprint`) agree on is said once:
 where an input holds words of its own, a column's name, a caption, a bare
 name written there is those words (`holdsWords`); and a node the text does
@@ -768,9 +772,10 @@ own files give them (`NodeKind.plain`, put in their place by `plainKitOf`):
 Bar chart for Bars, which its stylesheet cuts first where a box has a title
 of its own beside it. Where a sentence comes from the blueprint itself, the
 bench says the parts of it that name a part of a blueprint in its own
-words (`footSaid`, `refusedSaid`); a test of the feature walks every
-sentence of the phrasebook, every kind of the site's kit and every hand on
-the workbench, and finds none of the canvas's words. A bench a feature
+words (`footSaid`, `refusedSaid`, `unreadSaid`); a test of the feature
+walks every sentence of the phrasebook, every kind of the site's kit and
+every hand on the workbench, a line of the text that cannot be read among
+them, and finds none of the canvas's words. A bench a feature
 brings is handed them (`BenchSetting.words`), to say them or keep its own:
 the LCARS display keeps its own, the words its help says, modules, the
 ports at their ends, and conduits that feed what they run into

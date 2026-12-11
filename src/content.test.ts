@@ -8,6 +8,7 @@ import { examplesOf } from "./platform/blueprint/examplesOf";
 import { parseBlueprint } from "./platform/blueprint/parseBlueprint";
 import { printBlueprint } from "./platform/blueprint/printBlueprint";
 import { tidyBlueprint } from "./platform/blueprint/tidyBlueprint";
+import { unreadSaid } from "./platform/blueprint/unreadSaid";
 import { Site } from "./platform/content/Site";
 import { unescapeHtml } from "./platform/markdown/unescapeHtml";
 import { renderMain } from "./platform/page/renderMain";
@@ -131,7 +132,7 @@ describe("the content, in the HTML", () => {
       const { blueprint, problems } = parseBlueprint(text, kit);
       const results = evaluateBlueprint(blueprint, kit, { read });
       return [
-        ...problems.map((problem) => `${where} line ${problem.line}: ${problem.message}`),
+        ...problems.map((problem) => `${where} line ${problem.line}: ${unreadSaid(problem.unread)}`),
         ...[...results].filter(([, result]) => result.state !== "done").map(([id, result]) => `${where} ${id}: ${result.state === "failed" ? result.message : result.state}`),
       ];
     });

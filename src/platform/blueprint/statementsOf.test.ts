@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { statementsOf } from "./statementsOf";
+import { type Problem, statementsOf } from "./statementsOf";
+import { unreadSaid } from "./unreadSaid";
+
+/** What could not be read, by line, as the canvas says it. */
+const said = (problems: readonly Problem[]) => problems.map(({ line, unread }) => ({ line, message: unreadSaid(unread) }));
 
 describe("the lines of a blueprint's text, read as the nodes they write", () => {
   it("reads a line as a node: its name, its kind, its title, what is written on it and where it stands, with its line", () => {
@@ -60,7 +64,7 @@ describe("the lines of a blueprint's text, read as the nodes they write", () => 
         "heat = weather-months station: D5",
       ].join("\n"),
     );
-    expect(problems).toEqual([
+    expect(said(problems)).toEqual([
       { line: 1, message: "a quote is not closed" },
       { line: 2, message: "heat.max cannot name a node: a name is letters, digits and dashes" },
       { line: 3, message: "@ ends a line with where the node stands: @ 40 120" },
@@ -78,7 +82,7 @@ describe("the lines of a blueprint's text, read as the nodes they write", () => 
 
   it("gives a name to one node only: a line that gives it again is said, with the line that gave it and a name to give it instead, and makes no node, while the first keeps it", () => {
     const { statements, problems } = statementsOf("a = weather-months\nb = readout\na = join");
-    expect(problems).toEqual([{ line: 3, message: "a is the name of line 1 already: give this one another name, as in: a-2 = join" }]);
+    expect(said(problems)).toEqual([{ line: 3, message: "a is the name of line 1 already: give this one another name, as in: a-2 = join" }]);
     expect(statements.map(({ id, kind }) => [id, kind])).toEqual([
       ["a", "weather-months"],
       ["b", "readout"],
@@ -88,7 +92,7 @@ describe("the lines of a blueprint's text, read as the nodes they write", () => 
   /** As a reader makes another picture of a text a bench names every node in: a line copied, its title changed, and the name copied with it. */
   it("offers, for a name given twice, one no node of the text is read under, given by a line or called so for a line that gives none, and says which line gave it first", () => {
     const { problems } = statementsOf('readout = readout "Each decade"\nreadout "Each year"\nreadout = readout "Each decade, again"\nreadout-3 = bars\nreadout-3 = readout');
-    expect(problems).toEqual([
+    expect(said(problems)).toEqual([
       { line: 3, message: "readout is the name of line 1 already: give this one another name, as in: readout-4 = readout" },
       { line: 5, message: "readout-3 is the name of line 4 already: give this one another name, as in: readout-3-2 = readout" },
     ]);

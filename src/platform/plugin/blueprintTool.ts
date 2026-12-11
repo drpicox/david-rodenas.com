@@ -4,6 +4,7 @@ import { footOf } from "../blueprint/footOf";
 import type { Kit } from "../blueprint/kitOf";
 import { parseBlueprint } from "../blueprint/parseBlueprint";
 import { Pending } from "../blueprint/Pending";
+import { unreadSaid } from "../blueprint/unreadSaid";
 import type { Table } from "../blueprint/Table";
 import { pageShowing } from "../content/pageShowing";
 import type { AgentTool } from "./AgentTool";
@@ -71,7 +72,7 @@ export function blueprintTool(kit: Kit): AgentTool {
     async answer(input, { site, read }) {
       const text = String(input["text"] ?? "");
       const { problems } = parseBlueprint(text, kit);
-      if (problems.length > 0) return { refused: problems.map((problem) => `line ${problem.line}: ${problem.message}`).join("; ") };
+      if (problems.length > 0) return { refused: problems.map((problem) => `line ${problem.line}: ${unreadSaid(problem.unread)}`).join("; ") };
       const { blueprint, evaluation } = await evaluatedFetching(text, kit, read);
       if (blueprint.nodes.length === 0) return { refused: "the blueprint has no nodes: write one a line, as `heat = weather-months station: WU`" };
       // A node held back names the node that holds it back as the reader shown the blueprint knows it: by its title.

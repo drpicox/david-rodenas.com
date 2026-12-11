@@ -268,6 +268,14 @@ async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [stri
     listen(panel);
     click(panel);
   }
+  click("The blueprint as text");
+  const area = bench.querySelector<HTMLTextAreaElement>(".wb-text-area")!;
+  area.value = UNREADABLE;
+  area.dispatchEvent(new Event("input"));
+  listen("a text that cannot be read typed");
+  // Thrown away, so that what was typed is not kept to be shown again.
+  [...bench.querySelectorAll<HTMLButtonElement>(".wb-text button")].find((button) => button.textContent === "Throw away")!.click();
+  click("The blueprint as text");
   node("n").querySelector<HTMLElement>(".wb-promote")!.click();
   await settle();
   listen("a value promoted");
@@ -426,7 +434,19 @@ async function heardUnderFingers(isOn: (flag: string) => boolean): Promise<(read
  * the walk is known to reach each, so that one said there in the canvas's
  * words under the flag is heard.
  */
+/**
+ * The time a walk of every hand on the workbench is given: two seconds
+ * alone, and more than the five a test is given by default when every file
+ * runs at once on a machine busy with other work, which refused commits for
+ * being slow rather than wrong.
+ */
+const WALK = 30_000;
+
+/** A text with a line of every sort that cannot be read where what is wrong names the parts of a blueprint: a wire from nothing, no kind, a name that cannot be one, an @ out of place, and a word that is no input. */
+const UNREADABLE = "n = nights\nb = bars table: nowhere\n42\nx.y = nights\nm = nights @ 1\no = nights D5";
+
 const REACHED: readonly { readonly at: string; readonly plain: string; readonly canvas: string }[] = [
+  { at: "a text that cannot be read typed", plain: "line 2: table takes a table, connected to a box: nowhere names none", canvas: "line 2: table takes a table, wired from a node: nowhere names none" },
   { at: "opened", plain: "Drag a dot to connect it; drop a connection in empty space to add what comes next. ＋ Box, or the space bar, adds a box.", canvas: "Drag a pin to wire it; drop a wire in empty space to add what comes next. ＋ Node, or the space bar, adds a node." },
   { at: "opened", plain: "There is no kind of box called weather.", canvas: "There is no kind of node called weather." },
   { at: "run", plain: "there is no kind of box called weather", canvas: "there is no kind of node called weather" },
@@ -535,13 +555,13 @@ describe("the blueprints in plain words", () => {
     expect(document.querySelector(`.wb-node[data-node="k"] .wb-kind`)?.textContent, "a box's kind beside a title of its own").toBe("Keep some rows");
   });
 
-  it("are what the workbench says under the flag, wherever a hand goes on it; the blueprint's own text, and its examples, are the page's", async () => {
+  it("are what the workbench says under the flag, wherever a hand goes on it; the blueprint's own text, and its examples, are the page's", { timeout: WALK }, async () => {
     const heard = [...(await heardAt(isOn)), ...(await heardUnderFingers(isOn))];
     expect([...new Set(heard.filter(([, words]) => jargonIn(words)).map(([what, words]) => `${what}: ${words}`))]).toEqual([]);
     for (const { at, plain } of REACHED) expect(heard, at).toContainEqual([at, plain]);
   });
 
-  it("are heard only under the flag: the same hands, without it, hear the canvas's own words where they are said", async () => {
+  it("are heard only under the flag: the same hands, without it, hear the canvas's own words where they are said", { timeout: WALK }, async () => {
     const heard = [...(await heardAt(() => false)), ...(await heardUnderFingers(() => false))];
     for (const word of ["node", "pin", "wire", "canvas", "dial", "board", "input", "output"]) expect(heard.some(([, words]) => new RegExp(`\\b${word}s?\\b`, "i").test(words)), word).toBe(true);
     for (const { at, canvas } of REACHED) expect(heard, at).toContainEqual([at, canvas]);

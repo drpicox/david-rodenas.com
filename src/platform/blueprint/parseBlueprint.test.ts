@@ -4,6 +4,11 @@ import { kitOf } from "./kitOf";
 import { literalAs } from "./literalAs";
 import type { NodeKind } from "./NodeKind";
 import { parseBlueprint } from "./parseBlueprint";
+import type { Problem } from "./statementsOf";
+import { unreadSaid } from "./unreadSaid";
+
+/** What could not be read, by line, as the canvas says it. */
+const said = (problems: readonly Problem[]) => problems.map(({ line, unread }) => ({ line, message: unreadSaid(unread) }));
 
 const kind = (name: string, inputs: NodeKind["inputs"], outputs: NodeKind["outputs"]): NodeKind => ({ name, title: name, role: "step", shelf: "Test", summary: "", inputs, outputs, run: () => ({}) });
 
@@ -125,7 +130,7 @@ describe("a blueprint read from its text", () => {
 
   it("says what it could not read, by line, and reads the rest", () => {
     const { blueprint, problems } = parseBlueprint(["weather-months stattion: D5", "readout value: lots", "= join", "a = weather-months", "a = weather-months"].join("\n"), kit);
-    expect(problems).toEqual([
+    expect(said(problems)).toEqual([
       { line: 1, message: "weather-months takes no stattion" },
       { line: 2, message: "value takes a number, not lots" },
       { line: 3, message: "a line names a kind of node, as in: heat = weather-months station: D5" },
@@ -149,7 +154,7 @@ describe("a blueprint read from its text", () => {
       ].join("\n"),
       kit,
     );
-    expect(problems).toEqual([
+    expect(said(problems)).toEqual([
       { line: 2, message: "a quote is not closed" },
       { line: 4, message: "heat.max cannot name a node: a name is letters, digits and dashes" },
       { line: 5, message: "@ ends a line with where the node stands: @ 40 120" },
@@ -176,13 +181,13 @@ describe("a blueprint read from its text", () => {
 
   it("says so when an input that takes yes or no is written anything else, and reads the rest of its line", () => {
     const { blueprint, problems } = parseBlueprint("no2-months station: 08019058 weekends: maybe", kit);
-    expect(problems).toEqual([{ line: 1, message: "weekends takes yes or no, not maybe" }]);
+    expect(said(problems)).toEqual([{ line: 1, message: "weekends takes yes or no, not maybe" }]);
     expect(blueprint.nodes[0]?.values).toEqual({ station: "08019058" });
   });
 
   it("says so when what an input takes can only come along a wire, and the value names no node", () => {
     const { blueprint, problems } = parseBlueprint("join left: heat", kit);
-    expect(problems).toEqual([{ line: 1, message: "left takes a table, wired from a node: heat names none" }]);
+    expect(said(problems)).toEqual([{ line: 1, message: "left takes a table, wired from a node: heat names none" }]);
     expect(blueprint.nodes[0]?.values).toEqual({});
   });
 

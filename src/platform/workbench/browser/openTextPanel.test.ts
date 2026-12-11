@@ -1,17 +1,18 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../blueprint/aKit";
+import type { Vocabulary } from "../../plugin/Vocabulary";
 import type { Draft } from "../OpenBlueprint";
-import { workbenchSaid } from "../workbenchSaid";
+import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
 import { openTextPanel } from "./openTextPanel";
 
-/** The text over a host, with what it was asked to apply and told to keep of what was typed, each time it was told. */
-function opened(text: string, draft: Draft | null = null, closed: () => void = () => {}, chosen: readonly string[] = []) {
+/** The text over a host, with what it was asked to apply and told to keep of what was typed, each time it was told; in the canvas's words, or those it is told. */
+function opened(text: string, draft: Draft | null = null, closed: () => void = () => {}, chosen: readonly string[] = [], phrases: WorkbenchSaid = workbenchSaid) {
   const host = document.createElement("div");
   document.body.append(host);
   const applied: string[] = [];
   const kept: (Draft | null)[] = [];
-  const close = openTextPanel(host, { text, draft, kit: aKit, chosen }, { applied: (written) => applied.push(written), kept: (what) => kept.push(what) }, closed);
+  const close = openTextPanel(host, { text, draft, kit: aKit, chosen }, { applied: (written) => applied.push(written), kept: (what) => kept.push(what) }, closed, phrases);
   const area = host.querySelector("textarea") as HTMLTextAreaElement;
   const typed = (words: string) => {
     area.value = words;
@@ -21,6 +22,18 @@ function opened(text: string, draft: Draft | null = null, closed: () => void = (
   const note = () => host.querySelector<HTMLElement>(".wb-text-draft");
   return { host, applied, kept, close, area, typed, button, note };
 }
+
+/** Other words for the parts of a blueprint, as a feature may bring them. */
+const BOXES: Vocabulary = {
+  node: { a: "a box", one: "box", many: "boxes" },
+  input: { a: "a setting", one: "setting", many: "settings" },
+  output: { a: "an answer", one: "answer", many: "answers" },
+  pin: { a: "a dot", one: "dot", many: "dots" },
+  wire: { a: "a connection", one: "connection", many: "connections", verb: "connect", done: "connected", from: "to", into: "to", outOf: "from" },
+  dial: { a: "a setting", one: "setting", many: "settings", verb: "set", does: "sets", done: "set", asNode: "a Setting box" },
+  canvas: { one: "drawing", the: "the drawing", on: "in the drawing" },
+  board: { one: "answers", the: "the answers", on: "among the answers" },
+};
 
 /** Three nodes, the second on a line wider than any box it is shown in. */
 const TEXT = 'n = nights\nbars = bars "A picture of the nights of every year, from the first to the last" table: n\nfit = trend table: n';
@@ -107,6 +120,20 @@ describe("the blueprint as text, in a panel", () => {
     button("Apply").click();
     expect(applied).toEqual(['n = nights\nreadout "Oops"\nbars table: n']);
     host.remove();
+  });
+
+  /** What the review of the blueprints' words found: under plain words, the text said a line took a table wired from a node. */
+  it("says what cannot be read in the words the bench is told for the parts of a blueprint, as the canvas says it in its own", () => {
+    const text = "n = nights\nb = bars table: nowhere\n42\nm = nights D5";
+    const said = (phrases: WorkbenchSaid) => {
+      const { host, typed } = opened("n = nights", null, () => {}, [], phrases);
+      typed(text);
+      const lines = [...host.querySelectorAll(".wb-problems li")].map((each) => each.textContent);
+      host.remove();
+      return lines;
+    };
+    expect(said(workbenchSaid)).toEqual(["line 2: table takes a table, wired from a node: nowhere names none", "line 3: a line names a kind of node, as in: heat = weather-months station: D5", "line 4: D5 is not an input and its value, as in: station: D5"]);
+    expect(said(workbenchSaid.in(BOXES))).toEqual(["line 2: table takes a table, connected to a box: nowhere names none", "line 3: a line names a kind of box, as in: heat = weather-months station: D5", "line 4: D5 is not a setting and its value, as in: station: D5"]);
   });
 
   it("names, where several lines cannot be read, the first of them, whatever is wrong with each", () => {
