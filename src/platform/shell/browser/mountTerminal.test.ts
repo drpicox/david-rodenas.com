@@ -25,6 +25,15 @@ function page() {
 
 const press = (target: EventTarget, key: string) => target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
 
+/** The page's first script run, as a browser runs it before the page's own arrives: it keeps what is typed for the prompt. */
+function beforeTheScript() {
+  const home = site.at("/");
+  if (!home) throw new Error("no page at /");
+  const head = new DOMParser().parseFromString(renderDocument(site, home, { origin: "https://example.com" }), "text/html").querySelector("head script")?.textContent ?? "";
+  expect(head, "the page's first script keeps what is typed").toContain("window.__typed");
+  new Function(head)();
+}
+
 describe("the prompt, which takes what is typed anywhere on the page", () => {
   beforeEach(() => {
     // jsdom lays nothing out, so it has nowhere to scroll to.
@@ -106,11 +115,7 @@ describe("the prompt, which takes what is typed anywhere on the page", () => {
   });
 
   it("leaves the space bar to the page before this script arrives too, where the page keeps what is typed for the prompt", () => {
-    const home = site.at("/");
-    if (!home) throw new Error("no page at /");
-    const head = new DOMParser().parseFromString(renderDocument(site, home, { origin: "https://example.com" }), "text/html").querySelector("head script")?.textContent ?? "";
-    expect(head, "the page's first script keeps what is typed").toContain("window.__typed");
-    new Function(head)();
+    beforeTheScript();
     try {
       expect([press(document.body, " "), press(document.body, "l"), window.__typed]).toEqual([true, false, ["l"]]);
     } finally {
@@ -118,7 +123,37 @@ describe("the prompt, which takes what is typed anywhere on the page", () => {
     }
   });
 
-  it("gives the prompt what was typed on the page before this script arrived, without moving the page", () => {
+  /**
+   * What the review of the space bar given back to the page found: a command
+   * typed before the script arrived lost its spaces, cd projects replayed as
+   * cdprojects, which Enter would have run. Once a letter has taken the
+   * keyboard to the prompt, a space is the line's there.
+   */
+  it("gives the prompt whole a line typed on the page before this script arrived, a space within it the line's, as at the prompt", () => {
+    beforeTheScript();
+    const kept = [..."cd projects"].filter((key) => !press(document.body, key));
+    const { prompt } = page();
+    expect([kept, prompt.value], "every key of it kept for the prompt, and given it").toEqual([[..."cd projects"], "cd projects"]);
+  });
+
+  it("leaves to the page, before this script arrives, a space, Enter or Backspace pressed with no line begun, which would give the prompt nothing: the space bar scrolls it on, and Enter is the link's the keyboard is on", () => {
+    beforeTheScript();
+    try {
+      const link = document.createElement("a");
+      link.href = "#elsewhere";
+      document.body.append(link);
+      expect(["Enter", " ", "Backspace"].map((key) => press(link, key)), "with nothing typed").toEqual([true, true, true]);
+      expect(["l", " ", "Backspace", "Backspace"].map((key) => press(document.body, key)), "a line begun, and taken back").toEqual([false, false, false, false]);
+      expect(["Backspace", " ", "Enter"].map((key) => press(link, key)), "with the line taken back").toEqual([true, true, true]);
+      expect(["l", "s", "Enter"].map((key) => press(document.body, key)), "a line begun and run").toEqual([false, false, false]);
+      expect([" ", "Enter"].map((key) => press(link, key)), "once it is run").toEqual([true, true]);
+      expect(window.__typed).toEqual(["l", " ", "Backspace", "Backspace", "l", "s", "Enter"]);
+    } finally {
+      window.__stopTyped?.();
+    }
+  });
+
+  it("gives the prompt what was typed on the page before this script arrived, without moving the page, nor as the line goes on there", () => {
     const focus = HTMLElement.prototype.focus;
     const asked: (FocusOptions | undefined)[] = [];
     vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
@@ -129,6 +164,11 @@ describe("the prompt, which takes what is typed anywhere on the page", () => {
     const { prompt } = page();
     expect([prompt.value, document.activeElement === prompt, asked]).toEqual(["ls", true, [{ preventScroll: true }]]);
     expect(window.scrollTo).not.toHaveBeenCalled();
+    // The reader goes on typing the line, now at the prompt, where the keyboard was put.
+    prompt.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }));
+    prompt.value = "ls ";
+    prompt.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(window.scrollTo, "the page where it was read").not.toHaveBeenCalled();
   });
 
   it("takes a letter typed on the page without moving the page: the prompt at the foot of the window shows the line, and the paper follows once it runs", () => {

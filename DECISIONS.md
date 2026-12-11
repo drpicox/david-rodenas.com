@@ -63,11 +63,18 @@ line brought the paper to its end, as it has since David saw it on 12
 September, so that the line is seen where it lands. Now the space bar is
 left to the page, which it scrolls a screen on, as on any page of the web,
 and as PageDown did there all along: before the script arrives too, where
-the head keeps what is typed for the prompt. A letter typed on the page
-still goes to the prompt, since the site is a terminal, but the prompt takes
-it where it stands, at the foot of the window, where it is seen as it is
-typed, and the page stays where it was being read; the paper follows once
-the line runs, as it did. The first key of a line typed at the prompt
+the head keeps what is typed for the prompt, while no line is begun. Once a
+letter has begun one, a space is the line's, as it is at the prompt, where
+that letter puts the keyboard: the review of this step found cd projects,
+typed before the script arrived, replayed as cdprojects. Enter and
+Backspace pressed with no line begun, which would give the prompt nothing,
+are left to the page too, so that Enter is the link's that has the
+keyboard before the script arrives, as it is after. A letter typed on the
+page still goes to the prompt, since the site is a terminal, but the prompt
+takes it where it stands, at the foot of the window, where it is seen as it
+is typed, and the page stays where it was being read, as the line goes on
+there, one typed before the script arrived among them; the paper follows
+once the line runs, as it did. The first key of a line typed at the prompt
 itself, or pasted there, still brings the paper to its end.
 
 ### A step goes through its rows once (11 December 2026)

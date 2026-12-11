@@ -257,7 +257,8 @@ export function mountTerminal(site: Site, route: string, options: TerminalOption
       }
     }
     setLine(typed.unfinished);
-    // Typed on the page, as a letter the prompt takes from it is: it shows where the prompt stands, and the page stays.
+    // Typed on the page, as a letter the prompt takes from it is: it shows where the prompt stands, and the page stays, as the line goes on there.
+    wasEmpty = input.value === "";
     input.focus({ preventScroll: true });
   }
 

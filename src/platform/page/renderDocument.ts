@@ -73,8 +73,12 @@ function paperEnd(page: Page): string {
  * that it is there from the first paint and not a moment later; and it is
  * shown only on a page the head has marked as scripted, because a prompt that
  * does nothing is a lie. Whatever is typed before the script arrives is kept
- * by the head and replayed, so the cursor is not lying either; but the space
- * bar, which scrolls the page on, as it will once the script is here.
+ * by the head and replayed, so the cursor is not lying either: a letter, and
+ * what goes on with the line it begins — a space, Enter, Backspace — as the
+ * prompt takes them once a letter has put the keyboard in it. With no line
+ * begun, those would give the prompt nothing, and are left to the page, as
+ * they are once the script is here: the space bar scrolls it on, and Enter is
+ * the link's that has the keyboard.
  *
  * The cursor is drawn here rather than by the input: a terminal's cursor is a
  * block, and it is there before you click. The suggestion after it is what to
@@ -121,7 +125,7 @@ export function renderDocument(site: Site, page: Page, assets: DocumentAssets): 
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" href="/favicon.png">
 <script>document.documentElement.classList.add("js");try{var h=document.documentElement,t=localStorage.getItem("theme");if(!h.dataset.pageTheme&&(t==="light"||t==="dark"||t==="pink"))h.dataset.theme=t;var f=localStorage.getItem("flags");if(f)h.dataset.flags=f}catch(e){}
-(function(){var k=[];window.__typed=k;function h(e){var f=e.target&&e.target.matches&&e.target.matches("input,textarea,select,[contenteditable]");if(f||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key.length===1&&e.key!==" "||e.key==="Enter"||e.key==="Backspace"){k.push(e.key);e.preventDefault()}}window.addEventListener("keydown",h);window.__stopTyped=function(){window.removeEventListener("keydown",h)}})()</script>
+(function(){var k=[],n=0;window.__typed=k;function h(e){var f=e.target&&e.target.matches&&e.target.matches("input,textarea,select,[contenteditable]"),c=e.key.length===1;if(f||e.metaKey||e.ctrlKey||e.altKey||!(c&&e.key!==" "||n&&(c||e.key==="Enter"||e.key==="Backspace")))return;k.push(e.key);e.preventDefault();n=e.key==="Enter"?0:e.key==="Backspace"?n-1:n+1}window.addEventListener("keydown",h);window.__stopTyped=function(){window.removeEventListener("keydown",h)}})()</script>
 ${bookSchema(page, assets.origin)}
 ${stylesheet}
 </head>
