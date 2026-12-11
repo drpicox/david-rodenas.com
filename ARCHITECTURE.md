@@ -345,6 +345,17 @@ feature brings the ones about its own data, and the composition gathers them,
 so a blueprint can wire the weather to the air without either feature
 knowing the other.
 
+A kind is written with `defineNode`, which holds its run to what it
+declares: the run makes every input its type before a node is handed it, a
+number a number, words words, a table a table, nothing where an input may
+be left so, and the kind converts nothing, reads no input it does not
+declare and gives every output it does, each as its type says, or does not
+build. What flows along each type of wire is said once (`PinValues`), and a
+feature that brings a type says what flows along it in its own folder, by
+declaring that again, as the source's graph does (`graphType`). The lists
+of a feature's nodes and the kit hold them as `NodeKind`, which each of
+them is, and so is a program's node, whose pins are its program's.
+
 ```mermaid
 graph LR
   text["a fenced ```::blueprint<br/>in a page's markdown"]

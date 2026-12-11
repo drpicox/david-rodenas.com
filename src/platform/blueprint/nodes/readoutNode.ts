@@ -1,4 +1,4 @@
-import type { NodeKind } from "../NodeKind";
+import { defineNode } from "../defineNode";
 import { numberSaid } from "../numberSaid";
 import { readoutMarkup } from "../paint/readoutMarkup";
 import { wayOf } from "../wayOf";
@@ -10,7 +10,7 @@ import { CAPTION } from "./CAPTION";
  * and which way it goes — +5.65 days a decade, more each decade — so that
  * more such nights are never left to be told from fewer by a sign alone.
  */
-export const readoutNode: NodeKind = {
+export const readoutNode = defineNode({
   name: "readout",
   title: "Number",
   role: "paint",
@@ -29,13 +29,13 @@ export const readoutNode: NodeKind = {
   ],
   outputs: [],
   run: (inputs, { changeOf }) => {
-    const value = Number(inputs["value"]);
+    const { value } = inputs;
     const change = changeOf?.("value");
     const figure = numberSaid(value, { signed: change !== undefined });
-    const unit = [inputs["unit"] ? String(inputs["unit"]) : "", change?.per ?? ""].filter(Boolean).join(" ") || undefined;
+    const unit = [inputs.unit ?? "", change?.per ?? ""].filter(Boolean).join(" ") || undefined;
     const way = change && wayOf(value, change);
-    const about = inputs["about"] ? String(inputs["about"]) : undefined;
+    const about = inputs.about || undefined;
     // The number is the picture: said again under it, it would say it twice.
-    return { painting: CAPTION.under({ html: readoutMarkup({ figure, unit, way, about }).html, figure: { said: figure, ...(unit && { unit }) } }, inputs["caption"]), said: [unit ? `${figure} ${unit}` : figure, way].filter(Boolean).join(", ") };
+    return { painting: CAPTION.under({ html: readoutMarkup({ figure, unit, way, about }).html, figure: { said: figure, ...(unit && { unit }) } }, inputs.caption), said: [unit ? `${figure} ${unit}` : figure, way].filter(Boolean).join(", ") };
   },
-};
+});

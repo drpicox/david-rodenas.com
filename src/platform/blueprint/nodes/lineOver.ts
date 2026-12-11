@@ -13,9 +13,8 @@ import type { Column } from "../Table";
  * it would be drawn where it does not belong, and is refused in words that
  * say which.
  */
-export function lineOver(handed: unknown, x: Column, y: Column, what: string): { readonly line: StraightLine; readonly said: string; readonly fitted: string; readonly caption: string } | undefined {
-  if (handed === undefined) return undefined;
-  const line = handed as StraightLine;
+export function lineOver(line: StraightLine | undefined, x: Column, y: Column, what: string): { readonly line: StraightLine; readonly said: string; readonly fitted: string; readonly caption: string } | undefined {
+  if (line === undefined) return undefined;
   if (line.x !== x.name) throw new Error(`fitted line: it runs along ${line.x}, and the ${what} along ${x.name}`);
   if (line.y !== y.name) throw new Error(`fitted line: it is of ${line.y}, and the ${what} of ${y.name}`);
   const said = lineSaid(line, y.unit ?? y.name);

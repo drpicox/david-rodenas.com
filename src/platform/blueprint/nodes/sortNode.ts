@@ -1,6 +1,6 @@
-import type { NodeKind } from "../NodeKind";
+import { defineNode } from "../defineNode";
 import { pickColumn } from "../pickColumn";
-import type { Cell, Table } from "../Table";
+import type { Cell } from "../Table";
 
 /** Two cells in order: numbers as numbers, words as a dictionary has them, and nothing after everything. */
 function inOrder(a: Cell | undefined, b: Cell | undefined): number {
@@ -10,7 +10,7 @@ function inOrder(a: Cell | undefined, b: Cell | undefined): number {
 }
 
 /** The rows in the order of a column, rising or falling; what holds nothing goes last either way. */
-export const sortNode: NodeKind = {
+export const sortNode = defineNode({
   name: "sort",
   title: "Sort",
   role: "step",
@@ -25,13 +25,13 @@ export const sortNode: NodeKind = {
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs) => {
-    const table = inputs["table"] as Table;
-    const by = pickColumn(table, inputs["by"] as string | undefined, "by");
-    const sign = inputs["order"] === "falling" ? -1 : 1;
+    const { table } = inputs;
+    const by = pickColumn(table, inputs.by, "by");
+    const sign = inputs.order === "falling" ? -1 : 1;
     const rows = [...table.rows].sort((a, b) => {
       const [x, y] = [a[by.name], b[by.name]];
       return x === null || x === undefined || y === null || y === undefined ? inOrder(x, y) : sign * inOrder(x, y);
     });
     return { outputs: { table: { ...table, rows } }, settled: { by: by.name } };
   },
-};
+});

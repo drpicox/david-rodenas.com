@@ -1,4 +1,4 @@
-import type { NodeKind } from "../NodeKind";
+import { defineNode } from "../defineNode";
 import { numberSaid } from "../numberSaid";
 import { pickColumn } from "../pickColumn";
 import { summaryOf } from "../summaryOf";
@@ -14,7 +14,7 @@ const FIGURES = [
 ] as const;
 
 /** A column in a few figures: its mean, its middle, both ends, how spread it is, how many; each a number to wire on, and all of them as a table. */
-export const summaryNode: NodeKind = {
+export const summaryNode = defineNode({
   name: "summary",
   title: "Sum up",
   role: "statistic",
@@ -26,10 +26,10 @@ export const summaryNode: NodeKind = {
     { name: "table", label: "table", type: "table" },
     { name: "column", label: "column", type: "text", optional: true, editor: { kind: "column", of: "table", numeric: true } },
   ],
-  outputs: [...FIGURES.map(([name, label]) => ({ name, label, type: "number" })), { name: "table", label: "as a table", type: "table" }],
+  outputs: [...FIGURES.map(([name, label]) => ({ name, label, type: "number" as const })), { name: "table", label: "as a table", type: "table" }],
   run: (inputs) => {
-    const table = inputs["table"] as Table;
-    const column = pickColumn(table, inputs["column"] as string | undefined, "column", { numeric: true, measured: true });
+    const { table } = inputs;
+    const column = pickColumn(table, inputs.column, "column", { numeric: true, measured: true });
     const summary = summaryOf(table.rows.map((row) => row[column.name]).filter((cell): cell is number => typeof cell === "number"));
     const figures: Table = {
       columns: [{ name: "figure", kind: "text", key: true }, { name: column.name, kind: "number", ...(column.unit && { unit: column.unit }) }],
@@ -38,4 +38,4 @@ export const summaryNode: NodeKind = {
     };
     return { outputs: { ...summary, table: figures }, said: `mean ${numberSaid(summary.mean)}${column.unit ? ` ${column.unit}` : ""} of ${summary.count}`, settled: { column: column.name } };
   },
-};
+});

@@ -1,9 +1,9 @@
-import type { NodeKind } from "../NodeKind";
+import { defineNode } from "../defineNode";
 import type { Column, Table } from "../Table";
 import { mergedCredits } from "./mergedCredits";
 
 /** The rows of one table under the other's, with a column that says which each came from: two stations in one picture. */
-export const stackNode: NodeKind = {
+export const stackNode = defineNode({
   name: "stack",
   title: "Stack",
   role: "step",
@@ -19,10 +19,10 @@ export const stackNode: NodeKind = {
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs) => {
-    const [a, b] = [inputs["a"] as Table, inputs["b"] as Table];
+    const { a, b } = inputs;
     const columns: Column[] = [{ name: "from", kind: "text", key: true }];
     for (const column of [...a.columns, ...b.columns]) if (!columns.some((each) => each.name === column.name)) columns.push(column);
     const fill = (table: Table, from: string) => table.rows.map((row) => Object.fromEntries(columns.map((column) => [column.name, column.name === "from" ? from : (row[column.name] ?? null)])));
-    return { outputs: { table: { columns, rows: [...fill(a, String(inputs["a-name"])), ...fill(b, String(inputs["b-name"]))], credits: mergedCredits(a, b) } } };
+    return { outputs: { table: { columns, rows: [...fill(a, inputs["a-name"]), ...fill(b, inputs["b-name"])], credits: mergedCredits(a, b) } } };
   },
-};
+});

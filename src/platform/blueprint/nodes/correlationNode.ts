@@ -1,9 +1,8 @@
+import { defineNode } from "../defineNode";
 import { fitOf } from "../fitOf";
-import type { NodeKind } from "../NodeKind";
 import { numberSaid } from "../numberSaid";
 import { pickColumn } from "../pickColumn";
 import { ranked } from "../ranked";
-import type { Table } from "../Table";
 import { numericPairs } from "./numericPairs";
 
 /**
@@ -12,7 +11,7 @@ import { numericPairs } from "./numericPairs";
  * of one goes with more of the other. Two things that go together need not
  * be cause and effect: both may follow a third — the season, say.
  */
-export const correlationNode: NodeKind = {
+export const correlationNode = defineNode({
   name: "correlation",
   title: "Correlation",
   role: "statistic",
@@ -33,15 +32,15 @@ export const correlationNode: NodeKind = {
     { name: "intercept", label: "intercept", type: "number" },
   ],
   run: (inputs) => {
-    const table = inputs["table"] as Table;
-    const x = pickColumn(table, inputs["x"] as string | undefined, "x", { numeric: true, measured: true });
-    const y = pickColumn(table, inputs["y"] as string | undefined, "y", { numeric: true, measured: true, besides: [x.name] });
+    const { table } = inputs;
+    const x = pickColumn(table, inputs.x, "x", { numeric: true, measured: true });
+    const y = pickColumn(table, inputs.y, "y", { numeric: true, measured: true, besides: [x.name] });
     const { xs, ys } = numericPairs(table, x.name, y.name);
     // Two points always lie on a line: a correlation of them says nothing.
     if (xs.length < 3) throw new Error(`only ${xs.length} rows have both ${x.name} and ${y.name}`);
     const fit = fitOf(xs, ys);
-    const r = inputs["of"] === "ranks" ? fitOf(ranked(xs), ranked(ys)).r : fit.r;
+    const r = inputs.of === "ranks" ? fitOf(ranked(xs), ranked(ys)).r : fit.r;
     if (!Number.isFinite(r)) throw new Error(`${Number.isFinite(fit.slope) ? y.name : x.name} never changes, so nothing can go with it`);
     return { outputs: { r, n: fit.n, slope: fit.slope, intercept: fit.intercept }, said: `r = ${numberSaid(r)} over ${fit.n} rows`, settled: { x: x.name, y: y.name } };
   },
-};
+});

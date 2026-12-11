@@ -1,11 +1,10 @@
 import { changesAlong } from "../changesAlong";
+import { defineNode } from "../defineNode";
 import { fitOf } from "../fitOf";
 import { lineSaid } from "../lineSaid";
-import type { NodeKind } from "../NodeKind";
 import { numberSaid } from "../numberSaid";
 import { pickColumn } from "../pickColumn";
 import type { StraightLine } from "../StraightLine";
-import type { Table } from "../Table";
 import { numericPairs } from "./numericPairs";
 
 /**
@@ -17,7 +16,7 @@ import { numericPairs } from "./numericPairs";
  * them. A slope is a summary of a cloud of points, not a promise about the
  * next one.
  */
-export const trendNode: NodeKind = {
+export const trendNode = defineNode({
   name: "trend",
   title: "Trend",
   role: "statistic",
@@ -38,9 +37,9 @@ export const trendNode: NodeKind = {
     { name: "line", label: "fitted line", type: "line", hint: "the line itself, to be drawn over bars or lines of the same columns" },
   ],
   run: (inputs) => {
-    const table = inputs["table"] as Table;
-    const x = pickColumn(table, (inputs["x"] as string | undefined) ?? (table.columns.some((column) => column.name === "year") ? "year" : undefined), "along", { numeric: true });
-    const y = pickColumn(table, inputs["y"] as string | undefined, "of", { numeric: true, measured: true, besides: [x.name] });
+    const { table } = inputs;
+    const x = pickColumn(table, inputs.x ?? (table.columns.some((column) => column.name === "year") ? "year" : undefined), "along", { numeric: true });
+    const y = pickColumn(table, inputs.y, "of", { numeric: true, measured: true, besides: [x.name] });
     const { xs, ys } = numericPairs(table, x.name, y.name);
     const fit = fitOf(xs, ys);
     if (!Number.isFinite(fit.slope)) {
@@ -52,4 +51,4 @@ export const trendNode: NodeKind = {
     const line: StraightLine = { x: x.name, y: y.name, ...(y.unit && { unit: y.unit }), slope: fit.slope, intercept: fit.intercept, from, to };
     return { outputs: { "per-ten": fit.slope * 10, slope: fit.slope, change: fit.slope * (to - from), line }, said: lineSaid(line), changes: changesAlong(x.name, from, to), settled: { x: x.name, y: y.name } };
   },
-};
+});

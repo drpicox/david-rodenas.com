@@ -52,7 +52,7 @@ describe("a dial, and a note", () => {
   it("a note gives nothing to wire, says nothing at its foot, and paints its words, as they were written, for the board: no picture, and nothing where it holds no words", () => {
     const read = () => "";
     expect(noteNode.run({ text: "  Try another station.\nThe line: the whole years.\n" }, { read })).toEqual({ said: "", painting: { html: "", words: "Try another station.\nThe line: the whole years." } });
-    expect([noteNode.run({ text: " \n" }, { read }), noteNode.run({}, { read })]).toEqual([{ said: "" }, { said: "" }]);
+    expect([noteNode.run({ text: " \n" }, { read }), noteNode.run({ text: "" }, { read })]).toEqual([{ said: "" }, { said: "" }]);
     expect(noteNode.outputs).toEqual([]);
   });
 });

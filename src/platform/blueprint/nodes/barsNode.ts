@@ -1,7 +1,6 @@
-import type { NodeKind } from "../NodeKind";
+import { defineNode } from "../defineNode";
 import { barPlot } from "../paint/barPlot";
 import { pickColumn } from "../pickColumn";
-import type { Table } from "../Table";
 import { CAPTION } from "./CAPTION";
 import { cellLabel } from "./cellLabel";
 import { comesAgain } from "./comesAgain";
@@ -31,7 +30,7 @@ function inStep(through: readonly (number | null)[]): boolean {
 }
 
 /** A bar a row, standing on zero, as tall as a column: nights a year, files a box; and over them, where a trend's is handed it and they stand in order of what it runs along, the straight line fitted through them. */
-export const barsNode: NodeKind = {
+export const barsNode = defineNode({
   name: "bars",
   title: "Bars",
   role: "paint",
@@ -51,14 +50,14 @@ export const barsNode: NodeKind = {
   ],
   outputs: [],
   run: (inputs) => {
-    const table = inputs["table"] as Table;
-    const x = pickColumn(table, inputs["x"] as string | undefined, "x");
-    const y = pickColumn(table, inputs["y"] as string | undefined, "height", { numeric: true, measured: true, besides: [x.name] });
+    const { table } = inputs;
+    const x = pickColumn(table, inputs.x, "x");
+    const y = pickColumn(table, inputs.y, "height", { numeric: true, measured: true, besides: [x.name] });
     const again = comesAgain(table, x, table.rows);
     if (again) throw new Error(`each ${x.name} comes more than once: ${again.apart ? `choose one ${again.apart.name}` : `group the rows by ${x.name} first`}`);
     if (table.rows.length > MOST) throw new Error(`${table.rows.length} rows would be ${table.rows.length} bars: group them, or keep the top ones, first`);
-    const faded = inputs["faded"] ? pickColumn(table, inputs["faded"] as string, "faint unless") : undefined;
-    const over = lineOver(inputs["line"], x, y, "bars");
+    const faded = inputs.faded ? pickColumn(table, inputs.faded, "faint unless") : undefined;
+    const over = lineOver(inputs.line, x, y, "bars");
     // What each bar stands at, where the line was fitted through it, and nothing for the rest, of which it says nothing.
     const through = table.rows.map((row) => {
       const cell = row[x.name];
@@ -77,6 +76,6 @@ export const barsNode: NodeKind = {
     }).html;
     // A line left out is said to be, and why, so that a reader who put the bars in another order is not left to wonder where it went.
     const lined = drawn ? drawn.caption : !over ? "" : few ? `; ${over.fitted} stands over too few of them to be drawn` : `; ${over.fitted} is drawn only over bars in order of ${x.name}, none missing between them`;
-    return { painting: CAPTION.under({ html, caption: `${y.name} by ${x.name}, ${table.rows.length} bars${lined}`, credits: creditLines(table) }, inputs["caption"]), settled: { x: x.name, y: y.name } };
+    return { painting: CAPTION.under({ html, caption: `${y.name} by ${x.name}, ${table.rows.length} bars${lined}`, credits: creditLines(table) }, inputs.caption), settled: { x: x.name, y: y.name } };
   },
-};
+});

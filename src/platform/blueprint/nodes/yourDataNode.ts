@@ -1,4 +1,4 @@
-import type { NodeKind } from "../NodeKind";
+import { defineNode } from "../defineNode";
 import type { Cell, Column, Row, Table } from "../Table";
 
 /** The separator a pasted table uses: a tab, as a spreadsheet copies; a semicolon, as one set to a decimal comma saves; or a comma. */
@@ -116,7 +116,7 @@ function yearsAt(names: readonly string[], rows: readonly Row[]): number {
  * rest. It is pasted over the table it holds, which is there to be replaced;
  * a line that cannot be a row of the table is named.
  */
-export const yourDataNode: NodeKind = {
+export const yourDataNode = defineNode({
   name: "your-data",
   title: "Your numbers",
   role: "source",
@@ -127,7 +127,7 @@ export const yourDataNode: NodeKind = {
   inputs: [{ name: "text", label: "", type: "text", initial: "year, value\n2024, 1\n2025, 2", editor: { kind: "text", lines: 5, pasted: true } }],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs) => {
-    const [head, ...body] = String(inputs["text"] ?? "")
+    const [head, ...body] = inputs.text
       .split(/\r?\n/)
       .map((line, at) => ({ line, number: at + 1 }))
       .filter(({ line }) => line.trim() !== "");
@@ -146,4 +146,4 @@ export const yourDataNode: NodeKind = {
     const columns: Column[] = names.map((name, at) => ({ name, kind: numeric[at] ? "number" : "text", ...(at === years && { key: true }) }));
     return { outputs: { table: { columns, rows, credits: [{ said: "Your own numbers." }] } satisfies Table } };
   },
-};
+});

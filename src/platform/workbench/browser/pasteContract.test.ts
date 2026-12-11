@@ -40,7 +40,7 @@ function boxed(value: string) {
 }
 
 /** What the node says of a table it cannot read. */
-function whyNot(text: Literal | undefined): string {
+function whyNot(text: string): string {
   try {
     yourDataNode.run({ text }, { read });
     return "";
@@ -73,6 +73,6 @@ describe("what Your numbers and the box its table is pasted into agree on", () =
     const { clear } = boxed(String(pin.initial));
     clear.click();
     expect(told).toEqual([["", true]]);
-    expect(whyNot(told[0]?.[0])).toBe("paste a table: a first line of names, then a line a row");
+    expect(whyNot(String(told[0]?.[0]))).toBe("paste a table: a first line of names, then a line a row");
   });
 });

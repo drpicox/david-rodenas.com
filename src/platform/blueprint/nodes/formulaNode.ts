@@ -1,9 +1,8 @@
+import { defineNode } from "../defineNode";
 import { formulaOf } from "../formulaOf";
-import type { NodeKind } from "../NodeKind";
-import type { Table } from "../Table";
 
 /** A new column worked out of the others, row by row: the range of a day, tx - tn; a ratio; a logarithm. */
-export const formulaNode: NodeKind = {
+export const formulaNode = defineNode({
   name: "formula",
   title: "Formula",
   role: "step",
@@ -19,15 +18,15 @@ export const formulaNode: NodeKind = {
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs) => {
-    const table = inputs["table"] as Table;
-    const text = String(inputs["formula"] ?? "").trim();
+    const { table } = inputs;
+    const text = inputs.formula.trim();
     if (text === "") throw new Error("is: write a formula, as: tx - tn");
     const formula = formulaOf(text);
     const missing = formula.names.find((name) => !table.columns.some((column) => column.name === name));
     if (missing) throw new Error(`formula: the table has no column ${missing} — it has ${table.columns.map((column) => column.name).join(", ")}`);
-    const name = String(inputs["name"] ?? "result").trim() || "result";
-    const unit = inputs["unit"] ? String(inputs["unit"]) : undefined;
+    const name = inputs.name.trim() || "result";
+    const unit = inputs.unit || undefined;
     const columns = [...table.columns.filter((column) => column.name !== name), { name, kind: "number" as const, ...(unit && { unit }), about: text }];
     return { outputs: { table: { ...table, columns, rows: table.rows.map((row) => ({ ...row, [name]: formula.at(row) })) } } };
   },
-};
+});

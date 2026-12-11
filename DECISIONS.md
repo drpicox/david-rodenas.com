@@ -7,6 +7,45 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A kind of node is handed what its inputs say, and the compiler holds it (11 December 2026)
+In the going-over of the code David asked to be put in order, to make the
+blueprints trivial for anyone, every kind of node read its inputs as
+`inputs["table"] as Table`, `Number(inputs["bins"])`,
+`String(inputs["name"] ?? "")`: 115 casts and conversions of an input, each
+saying again what the input's type said already, none checked, and any of
+them free to read an input its kind does not have. The recipes' Cross two
+sources cast what the kinds it runs gave as well. Each kind is written with
+`defineNode` now, which only says what the kind is, and the compiler holds
+its run to it. The decisions in it:
+
+- **The run converts, the kind does not.** A value written by hand, or a
+  dial's, is made the input's type before a node is handed it (`literalAs`,
+  a type's `becomes`), so a `Number()` or a `String()` in a kind was the
+  second of two, and gone; an input it may do without, and that starts with
+  nothing, is the one that can be missing, and the compiler says so.
+- **What flows along a type is said once** (`PinValues`, beside
+  `defineNode`). A feature that brings a type says what flows along it in
+  its own folder, by declaring the same interface again, which TypeScript
+  merges, as `graphType` does for the source's graph; a type no one has
+  declared comes as `unknown`, to be looked at before it is used.
+- **One thing comes as nothing whatever its type**: a figure a program's
+  answer does not hold this time, a break-even never reached, which its
+  node gives as no value rather than a zero. A kind reads it at a number as
+  it read the NaN `Number()` made of it; the sea's day by day, the one that
+  says years of its normal in words, says such a year so, and a test holds
+  it. Making it NaN on its way would have told an agent's numbers a null,
+  and a program's own parameter a number it refuses.
+- **What is not held.** An output a kind gives beside those it declares, in
+  the object it returns, is not refused, since TypeScript checks no more of
+  an object whose type it worked out itself; no wire can take it, since a
+  wire is checked against the outputs declared. The NO2 kinds' days are
+  still told to be one of the three choices: the run hands words, and only
+  the editor offers the three.
+- **`defineNode` takes the place of `NodeKind` in each kind's file**, so
+  that the deepest core of the source stays five deep; beside it, it went to
+  six. The lists of a feature's kinds, and a program's node, whose pins are
+  its program's, stay `NodeKind`, which each kind written this way is.
+
 ### A step is put in where it reads the steps, in place, saying what it would do (11 December 2026)
 The list of steps, behind its flag, added nothing: a reader who wanted
 another step went to the canvas. In the going-over that is to make the

@@ -1,11 +1,10 @@
-import type { NodeKind } from "../NodeKind";
+import { defineNode } from "../defineNode";
 import { tableMarkup } from "../paint/tableMarkup";
-import type { Table } from "../Table";
 import { CAPTION } from "./CAPTION";
 import { creditLines } from "./creditLines";
 
 /** A table on the board, as a table: its first rows, every column. */
-export const showTableNode: NodeKind = {
+export const showTableNode = defineNode({
   name: "show-table",
   title: "Table",
   role: "paint",
@@ -22,8 +21,8 @@ export const showTableNode: NodeKind = {
   ],
   outputs: [],
   run: (inputs) => {
-    const table = inputs["table"] as Table;
-    const most = Math.max(1, Math.round(Number(inputs["rows"])));
-    return { painting: CAPTION.under({ html: tableMarkup(table, most).html, caption: `${table.rows.length} rows of ${table.columns.map((column) => column.name).join(", ")}`, credits: creditLines(table) }, inputs["caption"]) };
+    const { table } = inputs;
+    const most = Math.max(1, Math.round(inputs.rows));
+    return { painting: CAPTION.under({ html: tableMarkup(table, most).html, caption: `${table.rows.length} rows of ${table.columns.map((column) => column.name).join(", ")}`, credits: creditLines(table) }, inputs.caption) };
   },
-};
+});

@@ -1,7 +1,7 @@
+import { defineNode } from "../defineNode";
 import { meansBy } from "../meansBy";
-import type { NodeKind } from "../NodeKind";
 import { pickColumn } from "../pickColumn";
-import type { Row, Table } from "../Table";
+import type { Row } from "../Table";
 
 /**
  * Each value less the mean of the values that share its month — or whatever
@@ -11,7 +11,7 @@ import type { Row, Table } from "../Table";
  * other; with the season taken out, what still goes together is what the
  * season does not explain.
  */
-export const seasonNode: NodeKind = {
+export const seasonNode = defineNode({
   name: "season",
   title: "Take the season out",
   role: "step",
@@ -26,9 +26,9 @@ export const seasonNode: NodeKind = {
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs) => {
-    const table = inputs["table"] as Table;
-    const by = pickColumn(table, inputs["by"] as string | undefined, "by");
-    const named = inputs["column"] ? [pickColumn(table, inputs["column"] as string, "column", { numeric: true })] : table.columns.filter((column) => column.kind === "number" && !column.key && column.name !== by.name);
+    const { table } = inputs;
+    const by = pickColumn(table, inputs.by, "by");
+    const named = inputs.column ? [pickColumn(table, inputs.column, "column", { numeric: true })] : table.columns.filter((column) => column.kind === "number" && !column.key && column.name !== by.name);
     const names = new Set(named.map((column) => column.name));
     const means = new Map(named.map((column) => [column.name, meansBy(table.rows, (row) => row[by.name], (row) => row[column.name])]));
     const rows = table.rows.map((row): Row => ({
@@ -44,4 +44,4 @@ export const seasonNode: NodeKind = {
     const columns = table.columns.map((column) => (names.has(column.name) ? { ...column, about: `${column.name} less its ${by.name}'s mean` } : column));
     return { outputs: { table: { ...table, columns, rows } }, settled: { by: by.name } };
   },
-};
+});

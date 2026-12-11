@@ -1,4 +1,4 @@
-import type { NodeKind } from "../NodeKind";
+import { defineNode } from "../defineNode";
 
 /**
  * Words standing on the canvas, for whoever reads the blueprint next: what
@@ -8,7 +8,7 @@ import type { NodeKind } from "../NodeKind";
  * line, as its box of several lines holds them, without the room around
  * them, which says nothing; a note of no words paints nothing.
  */
-export const noteNode: NodeKind = {
+export const noteNode = defineNode({
   name: "note",
   title: "Note",
   role: "note",
@@ -20,7 +20,7 @@ export const noteNode: NodeKind = {
   inputs: [{ name: "text", label: "", type: "text", initial: "", editor: { kind: "text", lines: 4 }, dial: false }],
   outputs: [],
   run: (inputs) => {
-    const words = String(inputs["text"] ?? "").trim();
+    const words = inputs.text.trim();
     return words === "" ? { said: "" } : { said: "", painting: { html: "", words } };
   },
-};
+});

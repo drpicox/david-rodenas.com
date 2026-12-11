@@ -1,4 +1,4 @@
-import type { NodeKind } from "../NodeKind";
+import { defineNode } from "../defineNode";
 
 /**
  * A value turned by hand, standing on the board above the pictures. Wired
@@ -6,7 +6,7 @@ import type { NodeKind } from "../NodeKind";
  * for a choice, a box for yes or no — so one dial can drive every node that
  * should move together.
  */
-export const dialNode: NodeKind = {
+export const dialNode = defineNode({
   name: "dial",
   title: "Dial",
   role: "dial",
@@ -17,4 +17,4 @@ export const dialNode: NodeKind = {
   inputs: [{ name: "value", label: "value", type: "value", initial: 0 }],
   outputs: [{ name: "value", label: "value", type: "value" }],
   run: ({ value }) => ({ outputs: { value } }),
-};
+});

@@ -1,12 +1,11 @@
+import { defineNode } from "../defineNode";
 import { filterRefit } from "../filterRefit";
 import { keptRows } from "../keptRows";
-import type { NodeKind } from "../NodeKind";
 import { pickColumn } from "../pickColumn";
 import { ROW_TESTS, type RowTest } from "../ROW_TESTS";
-import type { Table } from "../Table";
 
 /** Only the rows whose column is as asked: a month of summer, the years between two, a file in one box, the rows that have a value. */
-export const keepNode: NodeKind = {
+export const keepNode = defineNode({
   name: "keep",
   title: "Keep rows",
   role: "step",
@@ -23,13 +22,13 @@ export const keepNode: NodeKind = {
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs) => {
-    const table = inputs["table"] as Table;
-    const column = pickColumn(table, inputs["column"] as string | undefined, "column");
-    const { rows, asked } = keptRows(table.rows, column.name, inputs["is"], inputs["value"]);
+    const { table } = inputs;
+    const column = pickColumn(table, inputs.column, "column");
+    const { rows, asked } = keptRows(table.rows, column.name, inputs.is, inputs.value);
     return { outputs: { table: { ...table, rows } }, said: `${rows.length} of ${table.rows.length} rows${asked ? "" : " · choose a value"}`, settled: { column: column.name } };
   },
   refit: (pin, values, handed) => {
-    const table = handed["table"] as Table | undefined;
+    const { table } = handed;
     return table ? filterRefit(table, pin, values, handed, (name) => pickColumn(table, name, "column")) : undefined;
   },
-};
+});

@@ -1,5 +1,5 @@
+import { defineNode } from "../defineNode";
 import { meansBy } from "../meansBy";
-import type { NodeKind } from "../NodeKind";
 import { heatPlot } from "../paint/heatPlot";
 import { pickColumn } from "../pickColumn";
 import type { Cell, Table } from "../Table";
@@ -14,7 +14,7 @@ function distinct(table: Table, name: string): Cell[] {
 }
 
 /** A grid of cells, one column of it for each value of x and a row for each of y, each as deep as a third: the hour against the month. */
-export const heatmapNode: NodeKind = {
+export const heatmapNode = defineNode({
   name: "heatmap",
   title: "Heat map",
   role: "paint",
@@ -31,14 +31,14 @@ export const heatmapNode: NodeKind = {
   ],
   outputs: [],
   run: (inputs) => {
-    const table = inputs["table"] as Table;
-    const x = pickColumn(table, inputs["x"] as string | undefined, "across");
-    const y = pickColumn(table, inputs["y"] as string | undefined, "down", { besides: [x.name] });
-    const value = pickColumn(table, inputs["value"] as string | undefined, "as deep as", { numeric: true, measured: true, besides: [x.name, y.name] });
+    const { table } = inputs;
+    const x = pickColumn(table, inputs.x, "across");
+    const y = pickColumn(table, inputs.y, "down", { besides: [x.name] });
+    const value = pickColumn(table, inputs.value, "as deep as", { numeric: true, measured: true, besides: [x.name, y.name] });
     const [xs, ys] = [distinct(table, x.name), distinct(table, y.name)];
     if (xs.length * ys.length > 6000) throw new Error(`${xs.length} by ${ys.length} cells are too many to see: group the rows first`);
     const values = meansBy(table.rows, (row) => `${xs.indexOf(row[x.name] ?? null)}:${ys.indexOf(row[y.name] ?? null)}`, (row) => row[value.name]);
     const html = heatPlot({ xs: xs.map(cellLabel), ys: ys.map(cellLabel), values, x: x.name, y: y.name, ...(value.unit && { unit: value.unit }) }).html;
-    return { painting: CAPTION.under({ html, caption: `${value.name} by ${x.name} and ${y.name}`, credits: creditLines(table) }, inputs["caption"]), settled: { x: x.name, y: y.name, value: value.name } };
+    return { painting: CAPTION.under({ html, caption: `${value.name} by ${x.name} and ${y.name}`, credits: creditLines(table) }, inputs.caption), settled: { x: x.name, y: y.name, value: value.name } };
   },
-};
+});

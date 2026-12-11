@@ -1,5 +1,5 @@
+import { defineNode } from "../defineNode";
 import { groupedBy } from "../groupedBy";
-import type { NodeKind } from "../NodeKind";
 import type { Column, Row, Table } from "../Table";
 import { uniqueName } from "../uniqueName";
 import { mergedCredits } from "./mergedCredits";
@@ -19,7 +19,7 @@ function sharedKeys(left: Table, right: Table): string[] {
  * A column both have, besides those joined on, is kept twice, the second
  * renamed with a 2.
  */
-export const joinNode: NodeKind = {
+export const joinNode = defineNode({
   name: "join",
   title: "Join",
   role: "step",
@@ -35,8 +35,8 @@ export const joinNode: NodeKind = {
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs) => {
-    const [left, right] = [inputs["left"] as Table, inputs["right"] as Table];
-    const named = String(inputs["on"] ?? "").split(/[\s,]+/).filter(Boolean);
+    const { left, right } = inputs;
+    const named = (inputs.on ?? "").split(/[\s,]+/).filter(Boolean);
     const on = named.length > 0 ? named : sharedKeys(left, right);
     if (on.length === 0) throw new Error("on: the two tables have no column in common to join on");
     for (const [table, side] of [[left, "left"], [right, "right"]] as const) {
@@ -61,4 +61,4 @@ export const joinNode: NodeKind = {
       settled: { on: on.join(" ") },
     };
   },
-};
+});
