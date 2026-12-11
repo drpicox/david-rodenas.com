@@ -64,11 +64,16 @@ of whatever fed it (`landingOf`). Where more than one does, a join's two
 sides or a filter's words, they are offered by name at the node, each with
 what it would read in place of (`openWhich`), rather than chosen for the
 reader, as the display chooses the only one nothing feeds yet: which side of
-a join is which is the reader's to say. A press elsewhere, Escape, another
-key, or a press off the canvas lets it go; +, − and Fit do not, nor F, nor a
-drag across the canvas, which moves about, so that a phone finds the node a
-screen away. A press anywhere on a node is a press on the node, on a field
-of it too, which it does not open. A drag is told from a press by how far
+a join is which is the reader's to say. A press elsewhere, Escape, a key
+that does something else on the canvas (the space bar or A, Delete, Ctrl or
+⌘ with Z, Y, D or A), or a press off the canvas lets it go; +, − and Fit do
+not, nor F, nor a drag across the canvas, which moves about, so that a phone
+finds the node a screen away, nor any other key. A press anywhere on a node
+is a press on the node, on a field of it too, which it does not open; and so
+is one beside a dot of it, with a mouse as with a finger, since a dot stands
+half outside its node and, lit, is what a hand aims at: the review of this
+step found half the clicks aimed at a lit dot let the one held go, without a
+word. A drag is told from a press by how far
 the hand wandered before it let go: 4 pixels for a mouse, 10 for a finger,
 which shakes.
 
@@ -84,13 +89,22 @@ input does, and the line says which input reads what now. Said in full, that
 and what to press next were cut off on a phone, so the line says then only
 that the step reads it now, and the name of the step to be read.
 
-Under fingers a dot is taken by a tap within a fingertip of it, 22 pixels,
-however near the canvas is looked at: the stylesheet gives every dot a reach
-drawn nowhere, 44 pixels across, over the name of its output beside it
-though not over a field, and the bench takes the nearest dot within it, so
-that rows a few pixels apart on a phone are not taken for one another. A tap
-further off on the name looks at what the output gives, as before; a wire a
-finger drags finds a dot as far off as a tap does.
+Under fingers an output's dot is taken by a tap within a fingertip of it,
+22 pixels, however near the canvas is looked at: the stylesheet gives every
+output's dot a reach drawn nowhere, 44 pixels across, over the name of its
+output beside it though not over a field, and the bench takes the nearest
+output's dot within it, so that rows a few pixels apart on a phone are not
+taken for one another. A tap further off on the name looks at what the
+output gives, as before; a wire a finger drags finds a dot as far off as a
+tap does. An input's dot reaches only outside its node, the half of that
+reach beyond the node's edge: a tap holds no input's dot, and the review of
+this step found that a finger beside one took it before the node it came
+down on, so that a node dragged by its input rows, a row apart on its edge,
+pulled a wire off instead, a tap on them chose nothing, and a dial, which
+draws no dot for its input, was dragged by the one it does not draw into a
+menu that wired a dial into it. Each node is a layer of its own under
+fingers, so that its fields, which stand over the reach of its own dots,
+stand under any node drawn over it.
 
 ### A node is the one it was, through the text (11 December 2026)
 In the going-over David asked for of the blueprints, to make them trivial

@@ -957,10 +957,14 @@
 /*
  * Under fingers, a dot is pressed as far around it as a fingertip covers,
  * 44 pixels across however near the canvas is looked at, where drawn it is
- * a few: over the name of its output beside it, and the rows around it,
- * though not over a field, which stays the field's. A reach drawn nowhere,
+ * a few: an output's over its name beside it, and the rows around it, though
+ * not over a field, which stays the field's. An input's only outside its
+ * box: its dots stand a row apart on the box's edge, and the rows beside
+ * them are the box's, to drag it and to choose it by. A reach drawn nowhere,
  * sized by the zoom the bench writes on the canvas; where two dots reach
- * the same place, the bench takes the nearer.
+ * the same place, the bench takes the nearer. Each node is a layer of its
+ * own, so that its fields, lifted over its own dots, stay under any node
+ * drawn over it.
  */
 @media (pointer: coarse) {
   .app .wb-pin::after {
@@ -968,6 +972,14 @@
     position: absolute;
     inset: calc((7px - 44px / var(--wb-zoom, 1)) / 2);
     border-radius: 50%;
+  }
+
+  .app .wb-in .wb-pin::after {
+    clip-path: inset(0 50% 0 0);
+  }
+
+  .app .wb-node {
+    isolation: isolate;
   }
 
   .app .wb-edit {

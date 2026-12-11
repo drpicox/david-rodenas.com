@@ -647,7 +647,8 @@ display's query agree on of it, which no import between them says,
 it, with a canvas and wires to drag, and what it decides about the canvas it
 decides in node as well: where everything of the blueprint shown stands
 (`sceneOf`, once for each blueprint), which draws the wires, finds the pin a
-wire is let go on (`pinAt`), or a finger's tap takes, a fingertip from it,
+wire is let go on (`pinAt`), the output a finger's tap takes a fingertip
+from it, or the node whose pin a press comes down beside while one is held,
 and says what a rectangle takes in, and what each node and pin is called
 there, for whatever names them; which input of the node pressed next reads
 an output whose pin was pressed and is held, where only one takes it, which

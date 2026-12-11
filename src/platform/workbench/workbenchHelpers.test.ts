@@ -21,6 +21,15 @@ describe("the pin under a point", () => {
   it("is none, out of reach", () => {
     expect(pinAt(scene, { x: 100 + NODE.width / 2, y: 100 + 60 })).toBeNull();
   });
+
+  it("is the nearest of the pins asked about, where a nearer one is not among them", () => {
+    const out = shape.outputs.get("table")!;
+    const input = shape.inputs.get("from")!;
+    const between = { x: 100 + input.x + 4, y: 100 + input.y };
+    expect(pinAt(scene, between, 300), "any").toEqual({ node: "n", pin: "from", side: "input" });
+    expect(pinAt(scene, between, 300, (pin) => pin.side === "output"), "an output").toEqual({ node: "n", pin: "table", side: "output" });
+    expect(pinAt(scene, { x: 100 + out.x, y: 100 + out.y }, 14, (pin) => pin.side === "input"), "an input, none within reach").toBeNull();
+  });
 });
 
 describe("a blueprint in a link", () => {

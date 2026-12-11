@@ -2232,6 +2232,116 @@ describe("an output wired by two presses: its dot, then a box", () => {
     key(element.querySelector(".wb-canvas")!, "Escape");
     expect([holding(element), chosen(), element.classList.contains("full")], "Escape lets go of the dot held, and of nothing else").toEqual([false, ["n"], true]);
   });
+
+  /**
+   * What the review of the two presses found on a phone: a finger took any
+   * dot within a fingertip before the box it came down on, so a box dragged
+   * or tapped by its input rows, whose dots stand a row apart on its left
+   * edge, pulled a wire off one of them, or chose nothing; and a dial, whose
+   * input shows no dot, was dragged by the dot it does not draw into a menu
+   * that wired a dial into it. Only an output's dot is held by a tap, and
+   * only an output's is taken by a finger beside it.
+   */
+  it("under fingers, takes a box pressed on its input rows, a fingertip from their dots, for the box: dragged, it moves, keeping its wires, and tapped, it is chosen; so does a dial pressed by its value, which draws no dot there", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
+    const { element } = bench('d = dial "Station" value: X4 @ 0 0\nn = nights place: d @ 300 0\nb = bars table: n @ 700 0');
+    const canvas = element.querySelector(".wb-canvas")!;
+    const finger = { pointerType: "touch", pointerId: 4 } as PointerEventInit;
+    element.querySelector<HTMLButtonElement>(".wb-work-on")!.click();
+    /** The name of an input of a box, on its row, and a point on it 16 pixels in from the input's dot. */
+    const onRow = (node: string, kind: string, pin: string) => {
+      const row = dot(element, node, pin, "input").closest(".wb-row")!;
+      const at = dotAt(element, node, kind, pin, "inputs");
+      return { name: row.querySelector(".wb-label") ?? row, at: { clientX: at.clientX + 16, clientY: at.clientY } };
+    };
+    const stands = (node: string) => ["left", "top"].map((side) => element.querySelector<HTMLElement>(`.wb-node[data-node="${node}"]`)!.style.getPropertyValue(side));
+    const chosen = () => [...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"));
+    const dragged = ({ name, at }: ReturnType<typeof onRow>) => {
+      const to = { clientX: at.clientX + 80, clientY: at.clientY + 150 };
+      name.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0, ...at, ...finger } as PointerEventInit));
+      canvas.dispatchEvent(new Pointer("pointermove", { bubbles: true, ...to, ...finger } as PointerEventInit));
+      canvas.dispatchEvent(new Pointer("pointerup", { bubbles: true, ...to, ...finger } as PointerEventInit));
+    };
+    dragged(onRow("n", "nights", "place"));
+    expect([stands("n"), wires(element).sort(), element.querySelector(".wb-menu")], "Nights dragged by its place").toEqual([["380px", "150px"], ["b.table", "n.place"], null]);
+    const from = onRow("n", "nights", "from");
+    tap(element, from.name, from.at, finger);
+    expect([chosen(), holding(element)], "Nights tapped on its from").toEqual([["n"], false]);
+    dragged(onRow("d", "dial", "value"));
+    expect([stands("d"), wires(element).sort(), element.querySelector(".wb-menu")], "the dial dragged by its value").toEqual([["80px", "150px"], ["b.table", "n.place"], null]);
+  });
+
+  /**
+   * What the review of the two presses found at a desk: a dot stands half
+   * outside its box, and with a dot held, a click on the outer half of a lit
+   * one, the brightest marks on the canvas then, fell on the canvas or on a
+   * wire, and let the dot held go without a word.
+   */
+  it("takes a press beside a dot of a box, with one held, on the canvas or on a wire, as a press on that box, as it takes one on the half of the dot inside it; and one beside where a dial draws no dot, as a press on empty space", () => {
+    const { element, kept } = bench("n = nights @ 0 0\nm = nights @ 0 300\nb = bars table: m @ 400 0\nc = bars @ 400 300");
+    const beside = (node: string) => {
+      const at = dotAt(element, node, "bars", "table", "inputs");
+      return { clientX: at.clientX - 3, clientY: at.clientY };
+    };
+    const hold = () => tap(element, dot(element, "n", "table"), dotAt(element, "n", "nights", "table"));
+    hold();
+    tap(element, element.querySelector(".wb-canvas")!, beside("c"));
+    expect([holding(element), wires(element).sort(), status(element)], "on the canvas").toEqual([false, ["b.table", "c.table"], "Bars' table now reads Nights."]);
+    expect(kept.at(-1)).toMatch(/^c = bars table: n\b/m);
+    hold();
+    tap(element, [...element.querySelectorAll<SVGElement>(".wb-wire-hit")].find((hit) => hit.dataset["to"] === "b\u0000table")!, beside("b"));
+    expect([holding(element), status(element)], "on the wire into it").toEqual([false, "Bars' table now reads Nights."]);
+    expect(kept.at(-1)).toMatch(/^b = bars table: n\b/m);
+
+    const other = bench('n = nights @ 0 0\nd = dial "From" value: 2000 @ 400 0').element;
+    tap(other, dot(other, "n", "table"), dotAt(other, "n", "nights", "table"));
+    const none = dotAt(other, "d", "dial", "value", "inputs");
+    tap(other, other.querySelector(".wb-canvas")!, { clientX: none.clientX - 3, clientY: none.clientY });
+    expect([holding(other), status(other)], "beside where a dial draws no dot").toEqual([false, workbenchSaid.begin.hand]);
+  });
+
+  /** The stylesheet's rules under a coarse pointer, each with what it says. */
+  const coarseRules = () => {
+    // Not from import.meta.url: in a page made by jsdom, Vite makes new URL(…, import.meta.url) an address on the page, which node's files refuse.
+    const sheet = readFileSync(join(__dirname, "workbench.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const coarse = [...sheet.matchAll(/@media \(pointer: coarse\) \{([\s\S]*?)\n\}/g)].map(([, rules = ""]) => rules).join("\n");
+    return [...coarse.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector = "", body = ""]) => ({ selectors: selector.trim().split(/,\s*/), body }));
+  };
+  /** A bench standing on the site's page, as every bench does, whose stylesheet names it so. */
+  const onThePage = (text: string) => {
+    const { element } = bench(text);
+    const page = document.createElement("div");
+    page.className = "app";
+    element.replaceWith(page);
+    page.append(element);
+    return element;
+  };
+
+  it("gives an input's dot, under fingers, only the half of its reach that stands outside its box, whose rows are the box's to drag and to choose by; an output's dot the whole of it", () => {
+    const element = onThePage("n = nights @ 0 0");
+    const rules = coarseRules();
+    /** How the reach of a dot is clipped, by every rule that draws it. */
+    const clipOf = (pin: Element) =>
+      rules.filter((rule) => rule.selectors.some((selector) => selector.endsWith("::after") && pin.matches(selector.slice(0, -"::after".length)))).flatMap((rule) => [...rule.body.matchAll(/clip-path:\s*([^;]+);/g)].map(([, value = ""]) => value.trim()));
+    // Its dot's middle is on the box's left edge: what stands right of it is the box's.
+    expect(clipOf(dot(element, "n", "place", "input")), "an input's").toEqual(["inset(0 50% 0 0)"]);
+    expect(clipOf(dot(element, "n", "table")), "an output's").toEqual([]);
+  });
+
+  /**
+   * Under fingers a node's fields are lifted over the reach of its own dots,
+   * so that a field is pressed where it is drawn. The review found them
+   * lifted over every other node too: a node drawn over another showed that
+   * one's fields through it, and a tap on them opened the other's.
+   */
+  it("lifts a node's fields over the reach of its own dots under fingers, and over nothing of any node drawn over it: each node a layer of its own", () => {
+    const element = onThePage("n = nights @ 0 0\nm = nights @ 40 30");
+    const rules = coarseRules();
+    const lifted = rules.filter((rule) => /z-index:/.test(rule.body)).flatMap((rule) => rule.selectors.filter((selector) => [...element.querySelectorAll(selector)].some((found) => found.closest(".wb-node") !== null)));
+    expect(lifted.length, "something in a node lifted").toBeGreaterThan(0);
+    const node = element.querySelector('.wb-node[data-node="n"]')!;
+    expect(rules.filter((rule) => /isolation:\s*isolate;/.test(rule.body) && rule.selectors.some((selector) => node.matches(selector))).length, "a node, a layer of its own").toBe(1);
+  });
 });
 
 describe("a wire chosen", () => {

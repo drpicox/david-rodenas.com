@@ -1347,14 +1347,17 @@ export class Workbench implements Bench {
     // What was said of the last thing done is said until the next: a press begins it, unless it was said putting the menu away.
     if (this.work.notice && event !== this.saidBy) this.work.tell("");
     const at = this.pointOf(event);
-    // Under fingers a dot is taken by a tap a fingertip from it, the nearest: it is drawn a few pixels across, and a box that reads a dot held by one it stands beside.
-    const reached = event.pointerType === "touch" ? pinAt(this.scene, at, FINGERTIP / this.camera.zoom) : null;
     if (this.held) {
-      this.gesture = { kind: "aim", x: event.clientX, y: event.clientY, from: { x: this.camera.x, y: this.camera.y }, moved: false, on: box?.dataset["node"] ?? reached?.node ?? null };
+      // A dot stands half outside its box, and lit, it is what a hand aims at: a press beside one is a press on its box.
+      const beside = box ? null : pinAt(this.scene, at, this.reachOf(event), (pin) => this.dotDrawn(pin));
+      this.gesture = { kind: "aim", x: event.clientX, y: event.clientY, from: { x: this.camera.x, y: this.camera.y }, moved: false, on: box?.dataset["node"] ?? beside?.node ?? null };
       this.canvas.setPointerCapture?.(event.pointerId);
       this.canvas.focus({ preventScroll: true });
       return;
     }
+    // Under fingers an output's dot is taken by a tap a fingertip from it, the nearest: it is drawn a few pixels across. Only an
+    // output's, which a tap holds: a box's inputs stand a row apart along its edge, and its rows are the box's to drag and to choose by.
+    const reached = event.pointerType === "touch" ? pinAt(this.scene, at, FINGERTIP / this.camera.zoom, (pin) => pin.side === "output") : null;
     const pin = target.closest<HTMLElement>(".wb-pin");
     const nodeElement = target.closest<HTMLElement>(".wb-node");
     const hit = target.closest<SVGElement>(".wb-wire-hit");
@@ -1521,6 +1524,12 @@ export class Workbench implements Bench {
         this.render();
       } else this.openMenu(at, { type: gesture.type, side: gesture.end.side }, gesture.end, gesture.detached);
     } else this.render();
+  }
+
+  /** Whether a pin is drawn as a dot: a dial's input is not, which nothing is wired into, though it has a row, as its stylesheet says. */
+  private dotDrawn(pin: PinFound): boolean {
+    const node = this.blueprint.nodes.find((each) => each.id === pin.node);
+    return pin.side === "output" || this.setting.kit.kinds.get(node?.kind ?? "")?.role !== "dial";
   }
 
   /** How far a press may wander and still be let go where it came down: a finger's, or a hand's. */

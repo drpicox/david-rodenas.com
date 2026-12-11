@@ -62,8 +62,9 @@ picture.
   more than one does, the ones that do are offered there by name. A step
   handed what it gives on, with nothing reading it yet, is held next, so a
   Keep rows standing on its own goes between two steps with three presses.
-  A press elsewhere, or Escape, lets go. Under fingers a pin is taken by a
-  tap a fingertip from it.
+  A press elsewhere, or Escape, lets go, and one beside a pin of a node is
+  a press on that node. Under fingers an output's pin is taken by a tap a
+  fingertip from it.
 - **＋ Node**, or the space bar, adds any node. Type what it is called, or
   what it does in your own words: filter finds Keep rows, chart the
   pictures, average Group. With a node chosen, either puts what you choose

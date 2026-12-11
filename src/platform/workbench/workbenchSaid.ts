@@ -38,7 +38,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     [`Drag from ${pin.a}`, `to ${wire.verb} it: let go on another ${pin.one}, or in empty space to choose what comes next.`],
     [
       `Press ${output.a}'s ${pin.one}`,
-      `and then ${node.a}, or tap them, to ${wire.verb} them without dragging: the ${wire.one} goes ${wire.into} the ${input.one} of it that takes what the ${pin.one} gives, and where more than one does, you choose which. A step handed what it gives on, which nothing reads yet, is held next, so that a third press puts it in the chain. A press elsewhere, or Escape, lets go; under fingers, a ${pin.one} is taken by a tap a fingertip from it.`,
+      `and then ${node.a}, or tap them, to ${wire.verb} them without dragging: the ${wire.one} goes ${wire.into} the ${input.one} of it that takes what the ${pin.one} gives, and where more than one does, you choose which. A step handed what it gives on, which nothing reads yet, is held next, so that a third press puts it in the chain. A press elsewhere, or Escape, lets go, and one beside a ${pin.one} of ${node.a} is a press on that ${node.one}; under fingers, ${output.a}'s ${pin.one} is taken by a tap a fingertip from it.`,
     ],
     [
       "How is this worked out?",
