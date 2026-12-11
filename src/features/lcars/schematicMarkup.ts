@@ -37,6 +37,8 @@ export interface SchematicShown {
   readonly lineage?: ReadonlySet<string> | null;
   /** How many times each module has run here: one that runs again is seen to. */
   readonly runs?: ReadonlyMap<string, number>;
+  /** The modules whose answer the last edit changed: marked, still, until the next edit, where what ran pulses whatever it gave. */
+  readonly changed?: ReadonlySet<string>;
   /** What each dial is set to, as a reader would say it: a station by its name, not its code. */
   readonly set?: ReadonlyMap<string, string>;
   /** The files the site serves: what is written on an input is said as its list of choices says it, and some lists are read from a file. */
@@ -66,7 +68,7 @@ export interface SchematicShown {
  * else. Markup, so that it is made the same wherever it is made, and drawn
  * again in place.
  */
-export function schematicMarkup({ blueprint, kit, evaluation, chosen = null, pointed = null, lineage = null, runs = new Map(), set = new Map(), read = () => "", joining, put, moving }: SchematicShown): string {
+export function schematicMarkup({ blueprint, kit, evaluation, chosen = null, pointed = null, lineage = null, runs = new Map(), changed = new Set(), set = new Map(), read = () => "", joining, put, moving }: SchematicShown): string {
   const faces = new Map(blueprint.nodes.map((node) => [node.id, faceOf(node, blueprint, kit, evaluation, read)]));
   const schematic = schematicOf(blueprint, new Map([...faces].map(([id, face]) => [id, { ins: face.ins.map((port) => port.pin), outs: face.outs.map((port) => port.pin), rows: face.rows.length }])), put);
   const placed = new Map(schematic.modules.map((module) => [module.id, module]));
@@ -134,6 +136,7 @@ export function schematicMarkup({ blueprint, kit, evaluation, chosen = null, poi
       result?.state === "waiting" ? "waiting" : "",
       result?.state === "done" || foot.trouble ? "" : "idle",
       ran(node.id) ? `ran-${ran(node.id)}` : "",
+      changed.has(node.id) ? "changed" : "",
       joining?.from.node === node.id ? "feeds" : "",
       joining?.into.has(node.id) ? "takes" : "",
       joining?.over?.node === node.id ? "over" : "",

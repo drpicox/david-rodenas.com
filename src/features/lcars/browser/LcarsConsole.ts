@@ -68,7 +68,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["A module ringed in dashes", "changes no answer: what it gives goes to no picture on the board, so nothing done to it changes one until a conduit takes it on the way to one."],
   ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives, unless that is a picture or a dial; Remove, or Delete, takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it; Undo, or Ctrl+Z, brings it back."],
   ["Undo, or Ctrl+Z,", "takes back the last thing done, which it names, pointed at, and the line says once it has; Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Redo, or Ctrl+Shift+Z, does it again."],
-  ["Under the dials", "is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. ↶ Undo there takes it back, and Redo, there in its place, does it again."],
+  ["Under the dials", "is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. A light marks each module and each picture whose answer it changed, and a figure it changed says under it what it was. ↶ Undo there takes it back, and Redo, there in its place, does it again."],
   ["Reset", "goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples."],
   ["New", "on the whole window, begins a blueprint of your own: choose where its data comes from, and it opens with a picture of it on the board. This browser keeps it, and Examples lists it among yours, to rename or throw away."],
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
@@ -466,7 +466,7 @@ export class LcarsConsole implements Bench {
     const { moving } = this;
     morphInto(
       this.schematic,
-      schematicMarkup({ blueprint, kit: this.setting.kit, evaluation, chosen: this.chosen, pointed: this.pointed, lineage: this.tracing(), runs, set, read: this.setting.files.read, put: moving?.rows ?? this.put(), ...(joining && { joining }), ...(moving && { moving }) }),
+      schematicMarkup({ blueprint, kit: this.setting.kit, evaluation, chosen: this.chosen, pointed: this.pointed, lineage: this.tracing(), runs, changed: this.work.report?.changed, set, read: this.setting.files.read, put: moving?.rows ?? this.put(), ...(joining && { joining }), ...(moving && { moving }) }),
     );
     this.schematic.classList.toggle("blank", blueprint.nodes.length === 0);
     this.counted.textContent = `${blueprint.nodes.length} ${blueprint.nodes.length === 1 ? "module" : "modules"} · ${blueprint.wires.length} ${blueprint.wires.length === 1 ? "conduit" : "conduits"}`;

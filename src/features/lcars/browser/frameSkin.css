@@ -152,6 +152,30 @@
   margin: 0.7rem 0 0;
 }
 
+/* A picture the last edit changed: a light at the end of its title, as its module has one at its corner; a number it changed with what it was under it, in the display's quiet colour. */
+.app .lcars .bp-card.changed figcaption {
+  padding-right: 1.6rem;
+}
+
+.app .lcars .bp-card.changed figcaption::after {
+  content: "";
+  position: absolute;
+  top: 0.36rem;
+  right: 0.45rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--lc-white);
+  box-shadow: 0 0 0 2px #000;
+}
+
+.app .lcars .bp-was {
+  color: var(--lc-peach);
+  font: bold 1rem/1.2 var(--lc-font);
+  font-stretch: condensed;
+  letter-spacing: 0.02em;
+}
+
 /* The picture whose way is lit on the schematic: its bracket white, while it is, and no ring of the canvas's round it. */
 .app .lcars .wb-board .bp-card.traced {
   --card: var(--lc-white);

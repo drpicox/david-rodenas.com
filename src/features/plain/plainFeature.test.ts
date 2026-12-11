@@ -108,6 +108,7 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   "report.figure": [["Each decade", "+16.53 days a decade", "+5.65"], ["Each decade", "+16.53 days a decade"]],
   "report.redrawn": [[["Days a year"]], [["Days a year", "Bar chart", "Line chart", "Scatter chart"]]],
   "report.stopped": [[["Each decade"]], [["Days a year", "Bar chart", "Line chart", "Scatter chart"]]],
+  "report.was": [["+5.65"]],
 };
 
 /** Every sentence a phrasebook can say, by where it is in it, and the ways of saying something there is no sample for. */

@@ -655,7 +655,11 @@ the first of a hand's edits of one thing, a slider dragged, a year typed
 could tell apart, not by what ran again (`changedOf`), and said in the
 bench's words (`runReportOf`) under the dials of either bench's board
 (`BoardView`), with a figure as the number says it shows it
-(`Painting.figure`), never read back out of its markup. A value
+(`Painting.figure`), never read back out of its markup. The same report
+says which nodes it changed, and what each figure showed before, so that
+the board marks those pictures and says under each figure what it was, the
+canvas marks those nodes (`NodeShown.changed`), and the display those
+modules (`SchematicShown.changed`), each in its own stylesheet. A value
 written by hand is written through it too (`OpenBlueprint.write`), with
 whatever the node's kind writes again because of it (`NodeKind.refit`): a
 filter given another column keeps every row that holds a value of it — at

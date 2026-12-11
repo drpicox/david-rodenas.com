@@ -192,6 +192,17 @@ describe("one node on the canvas", () => {
     expect(drawn(), "a dial that turns nothing still says what it is set to, as the board does").toEqual(["wb-node wb-role-dial no-answer", "on the board: 3"]);
   });
 
+  /** What the last edit changed, marked where it stands as on the board: still, and the same for a reader who asked for less motion. */
+  it("is marked while the last edit is one that changed its answer, and not once the next is not", () => {
+    const shown = view();
+    const keep = { id: "b", kind: "keep", x: 0, y: 0, values: {} };
+    const told = { node: keep, result: { state: "done" as const, inputs: {}, outputs: {}, settled: {}, said: "11 of 19 rows", key: [] }, wiredIn: new Set(["table"]), wiredOut: new Set<string>(), editors: new Map(), selected: true };
+    shown.show({ ...told, changed: true });
+    expect(shown.element.className).toBe("wb-node wb-role-step selected changed");
+    shown.show(told);
+    expect(shown.element.className).toBe("wb-node wb-role-step selected");
+  });
+
   it("says a kind there is none of", () => {
     const shown = view();
     shown.show({ node: { id: "b", kind: "teleport", x: 0, y: 0, values: {} }, result: { state: "unknown" }, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false });

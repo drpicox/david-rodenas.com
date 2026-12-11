@@ -119,6 +119,8 @@ const EVERYTHING: Example = {
     'lines "Both" table: f x: "year" y: "nights" and: "twice"',
     'scatter "Against twice" table: f',
     'readout "One" value: 1 unit: "night" about: "the first"',
+    "s = summary table: n column: year",
+    'readout "The middle year" value: s.mean',
     "t = trend table: k",
     'readout "Each decade" value: t.per-ten unit: "nights"',
     "w = fetched",
@@ -176,6 +178,15 @@ async function shown(): Promise<{ met: Set<string>; properties: Set<string> }> {
   press('button[title^="The blueprint as text"]');
   key("Escape");
   press('button[title^="Help"]');
+  key("Escape");
+  // A dial turned: what it changed marked, and the number it changed with what it was under it.
+  const from = document.querySelector<HTMLInputElement>('.wb-dial[data-node="from"] input');
+  if (!from) throw new Error("no dial From on the board");
+  from.value = "2001";
+  from.dispatchEvent(new Event("input", { bubbles: true }));
+  from.dispatchEvent(new Event("change", { bubbles: true }));
+  await settle();
+  look();
   // The number painted, its file asked for anew, which never comes: kept, greyed, while it is on its way.
   bench.ask(EVERYTHING.text.replace(NOW, "/data/never-again.txt"));
   await settle();
@@ -208,7 +219,7 @@ describe("the display's look, and the frame it restyles", () => {
   it("restyles only what the frame shows: each of its rules that names the frame's markup meets something on its board, in the menu of kinds, the page's blueprints and the reader's own, where a new one's data comes from, the text, the help, or a look at what a module gives", async () => {
     const { met } = await shown();
     expect(FRAME_RULES.filter((rule) => !met.has(rule)), "a rule of the display's restyles what the frame no longer writes: follow the frame's new name, or show here what writes it").toEqual([]);
-    expect(FRAME_RULES).toEqual(expect.arrayContaining([".wb-examples li > button.current", ".wb-new .wb-shelf", ".wb-yours li.asking .wb-yours-tools", ".bp-plot .legend text", ".bp-card.waiting .bp-problem"]));
+    expect(FRAME_RULES).toEqual(expect.arrayContaining([".wb-examples li > button.current", ".wb-new .wb-shelf", ".wb-yours li.asking .wb-yours-tools", ".bp-plot .legend text", ".bp-card.waiting .bp-problem", ".bp-card.changed figcaption", ".bp-was"]));
   });
 
   it("lets a panel opened over the decks scroll inside itself, never taller than the decks nor than the window: the glass cuts off whatever stands out of it, as it cut a phone's list of the page's blueprints after the eighth", () => {

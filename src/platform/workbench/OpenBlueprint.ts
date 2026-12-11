@@ -593,7 +593,7 @@ export class OpenBlueprint {
    */
   private step(next: Blueprint, key?: string, said?: string): void {
     const before = this.history.now;
-    const joining = this.history.joins(key) && this.last !== null;
+    const joining = this.history.joins(key);
     this.history.push(next, key, said);
     if (this.history.now === before) return this.drawn();
     const cameBack = joining && !this.history.joins(key);

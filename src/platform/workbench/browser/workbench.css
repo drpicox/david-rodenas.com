@@ -455,6 +455,39 @@
   box-shadow: 0 0 0 1px var(--accent);
 }
 
+/*
+ * What the last edit changed, marked where it stands until the next: a dot
+ * at the corner of each node and each picture whose answer it changed, in
+ * the colour of the line under the dials that says what it changed. Still,
+ * so that it is the same for a reader who asked for less motion; what only
+ * ran again, and gave what it gave, has none. The display marks its own.
+ */
+.app .workbench .wb-node.changed::after,
+.app .workbench .wb-cards .bp-card.changed::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--paper);
+  pointer-events: none;
+}
+
+.app .workbench .wb-cards .bp-card.changed {
+  position: relative;
+}
+
+/* Under a number the edit changed, what it showed before, small, as the line under the dials says it. */
+.app .wb-cards .bp-was {
+  margin: 0 0 0.2em;
+  color: var(--dim);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .app .wb-board .wb-empty {
   margin: 0 0 1em;
 }

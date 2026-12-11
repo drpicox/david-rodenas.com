@@ -105,7 +105,7 @@ export class BoardView {
   show(dials: readonly Dial[], cards: readonly Card[], traced: string | null = null, report: RunReport | null = null): void {
     this.showDials(dials);
     this.showReport(report);
-    morphInto(this.cards, cards.map((card) => this.cardOf(card, card.node === traced).html).join(""));
+    morphInto(this.cards, cards.map((card) => this.cardOf(card, card.node === traced, report).html).join(""));
     this.empty.hidden = cards.length > 0 || dials.length > 0;
   }
 
@@ -143,18 +143,21 @@ export class BoardView {
    * picture drawn again is changed where it stands, never made anew: bars
    * greyed grow back into colour. A note is its words, under the title a
    * reader gave it, if any, with no way to how it is worked out: nothing
-   * works out a note.
+   * works out a note. One the last edit changed is marked, until the next
+   * edit, and a figure it changed says under it what it was.
    */
-  private cardOf(card: Card, traced: boolean): Markup {
+  private cardOf(card: Card, traced: boolean, report: RunReport | null): Markup {
     const shown = card.painting ?? card.was;
     const stands = card.painting ? "" : card.waiting ? " waiting" : " unpainted";
     const what = card.note ? " note" : "";
+    const was = report?.was.get(card.node);
     return tag(
       "figure",
-      { class: `bp-card${what}${stands}${card.painting === undefined && card.was ? " stale" : ""}${traced ? " traced" : ""}`, "data-key": `card:${card.node}` },
+      { class: `bp-card${what}${stands}${card.painting === undefined && card.was ? " stale" : ""}${traced ? " traced" : ""}${report?.changed.has(card.node) ? " changed" : ""}`, "data-key": `card:${card.node}` },
       card.note && !card.title ? null : tag("figcaption", {}, card.title),
       tag("p", { class: "bp-problem" }, this.whyOf(card)),
       shown && !card.note ? tag("div", { class: "bp-painting" }, { html: shown.html }) : null,
+      was === undefined ? null : tag("p", { class: "bp-was" }, this.phrases.report.was(was)),
       shown?.words ? tag("p", { class: "bp-words" }, shown.words) : null,
       shown?.caption ? tag("p", { class: "bp-caption" }, shown.caption) : null,
       card.leftOut ? tag("p", { class: "bp-left-out" }, card.leftOut) : null,

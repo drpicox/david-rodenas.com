@@ -43,6 +43,18 @@ keyboard would be noise; a picture new to the board is not named, since
 what was done names it. The wave of what ran that the study proposed is
 not drawn: the display's pulse along what ran again stays as it was.
 
+Where it changed things, it is seen too, until the next edit: a dot at the
+corner of each node and each picture whose answer it changed — on the
+canvas in the colour of the line under the dials, at the display a light,
+white in a ring of the glass's black, since a bar of white along a module's
+name was lost on the pale ones — and under a figure it changed, what it
+was, small. The marks are still, so they are the same for a reader who
+asked for less motion, and they mark what changed, not what ran: the heat
+map of the NO2 in Patterns of heat and NO2 runs again when the weather
+station is turned, and gets none. A picture an edit left with nothing to
+show is marked, as it is named, and one waiting for a file is not, until
+the file has come.
+
 ### Yes and no are read by one rule, and 1 is yes (11 December 2026)
 A blueprint's text read yes and no by words of its own, yes, true and on,
 and no, false and off, refusing anything else; a run read them by another,

@@ -463,6 +463,7 @@ export class Workbench implements Bench {
     const { kit } = this.setting;
     const dials = new Map(this.work.dials().map((dial) => [dial.node, dial]));
     const quiet = noAnswerOf(blueprint, kit);
+    const { report } = this.work;
     const traced = this.tracing();
     const seen = new Set<string>();
     for (const node of blueprint.nodes) {
@@ -496,6 +497,7 @@ export class Workbench implements Bench {
         ...(dial && { foot: this.phrases.bench.dialFoot(dial.said) }),
         ...(result?.state === "blocked" && { holder: this.scene.title(result.by) }),
         changesNoAnswer: quiet.has(node.id),
+        changed: report?.changed.has(node.id) === true,
       });
       view.element.classList.toggle("lineage", traced?.lit.has(node.id) === true);
     }
@@ -506,7 +508,7 @@ export class Workbench implements Bench {
       }
     this.drawWires(traced?.lit);
     if (!this.gesture) this.offerNext();
-    if (this.work.ran || !this.work.still) this.board.show(this.work.dials(), this.work.cards(), traced?.picture, this.work.report);
+    if (this.work.ran || !this.work.still) this.board.show(this.work.dials(), this.work.cards(), traced?.picture, report);
     this.canvas.classList.toggle("blank", blueprint.nodes.length === 0);
     this.canvas.classList.toggle("tracing", traced !== null);
     this.buttons.undo.disabled = !this.work.canUndo;

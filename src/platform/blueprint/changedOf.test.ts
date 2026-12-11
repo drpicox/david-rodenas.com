@@ -17,6 +17,8 @@ describe("what changed from one run of a blueprint to the next", () => {
     const after = run({ n: kept, bars: done({ painting: { html: "<svg>2</svg>", caption: "2 bars" } }), fit: done({ outputs: { line: { x: "year", y: "nights", slope: 2, intercept: 0, from: 2000, to: 2001 } } }) });
     expect([...changedOf(before, after)]).toEqual([]);
     expect([...changedOf(before, run({ ...Object.fromEntries(after), n: done({ outputs: { table: nights(10, 12) }, said: "2 rows" }) }))], "another table of the same rows").toEqual([]);
+    const reordered = { ...nights(10, 12), rows: nights(10, 12).rows.map(({ year, nights }) => ({ nights, year })) };
+    expect([...changedOf(before, run({ ...Object.fromEntries(after), n: done({ outputs: { table: reordered }, said: "2 rows" }) }))], "the same rows, each written in another order").toEqual([]);
   });
 
   it("is every node whose answer a reader could tell apart: other rows under the same words, other words, another picture, another figure, other words under it", () => {
@@ -25,6 +27,15 @@ describe("what changed from one run of a blueprint to the next", () => {
     expect([...changedOf(before, run({ ...Object.fromEntries(before), r: done({ said: "+16.53", painting: { html: "<b>+16.53</b>" } }) }))]).toEqual(["r"]);
     expect([...changedOf(before, run({ ...Object.fromEntries(before), b: done({ painting: { html: "<svg/>", caption: "bars", words: "mine" } }) }))], "words of a reader's own under it").toEqual(["b"]);
     expect([...changedOf(before, run({ ...Object.fromEntries(before), r: done({ said: "+5.65", painting: { html: "<b>+5.65</b>" }, outputs: { value: 5.65 } }) }))], "something given that was not").toEqual(["r"]);
+    expect([...changedOf(before, run({ ...Object.fromEntries(before), b: done({ painting: { html: "<svg/>", caption: "bars" }, settled: { y: "nights" } }) }))], "a column it chose itself").toEqual(["b"]);
+  });
+
+  it("is a node that gives what cannot be written out, unless it gives the very same thing", () => {
+    const looped: Record<string, unknown> = {};
+    looped["self"] = looped;
+    const giving = done({ outputs: { value: looped } });
+    expect([...changedOf(run({ x: giving }), run({ x: done({ outputs: { value: looped } }) }))], "the same thing").toEqual([]);
+    expect([...changedOf(run({ x: giving }), run({ x: done({ outputs: { value: { self: looped } } }) }))]).toEqual(["x"]);
   });
 
   it("is a node that can no longer answer, or that answers again, or fails otherwise; and not one that fails as it did", () => {
@@ -35,6 +46,8 @@ describe("what changed from one run of a blueprint to the next", () => {
     expect([...changedOf(run({ fit: failing("only one year") }), run({ fit: answered }))]).toEqual(["fit"]);
     expect([...changedOf(run({ fit: failing("only one year") }), run({ fit: failing("no year") }))]).toEqual(["fit"]);
     expect([...changedOf(run({ fit: failing("only one year") }), run({ fit: failing("only one year") }))]).toEqual([]);
+    const keptOther: NodeResult = { state: "failed", inputs: {}, message: "only one year", key: [], was: done({ said: "+20" }) };
+    expect([...changedOf(run({ fit: failing("only one year") }), run({ fit: keptOther }))], "failing as it did, whatever it kept from before").toEqual([]);
     expect([...changedOf(run({ r: { state: "blocked", by: "fit" } }), run({ r: { state: "blocked", by: "fit" } }))]).toEqual([]);
     expect([...changedOf(run({ m: { state: "missing", pins: ["table"] } }), run({ m: { state: "missing", pins: ["table"] } }))]).toEqual([]);
     expect([...changedOf(run({ m: { state: "missing", pins: ["table"] } }), run({ m: { state: "missing", pins: ["table", "x"] } }))]).toEqual(["m"]);

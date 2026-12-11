@@ -147,6 +147,13 @@ describe("a schematic, as markup", () => {
     expect(classOf(moduleOf(drawn(TEXT, { runs: new Map([["n", 2]]) }), "n"))).toContain("ran-0");
   });
 
+  /** What the last edit changed, marked where it stands, as the canvas marks it: still, unlike the pulse of what ran, which runs again whatever it gave. */
+  it("marks a module whose answer the last edit changed, and no other", () => {
+    const marked = drawn(TEXT, { changed: new Set(["n", "bars"]) });
+    expect(["place", "n", "whole", "bars"].filter((id) => classOf(moduleOf(marked, id)).includes("changed"))).toEqual(["n", "bars"]);
+    expect(classOf(moduleOf(drawn(), "n"))).not.toContain("changed");
+  });
+
   it("says nothing of a conduit run by hand while none is", () => {
     expect(html).not.toContain("joining");
     expect(html).not.toContain("lc-rubber");

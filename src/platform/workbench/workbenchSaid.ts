@@ -42,7 +42,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; Ctrl and the wheel zoom, as + and − do at the foot of ${canvas.the}, and a double-click, or two taps, comes nearer where it lands; F, or Fit under them, fits as much of it as can be read, from where its data comes in, or around what is chosen, in the page as on the whole window, so that a browser zoomed in draws it bigger.`],
     ["Shift and drag", `chooses several. Delete takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it, and ${dial.a} that ${dial.done} nothing else goes with it. Ctrl+D copies them, Ctrl+Z undoes.`],
     ["Undo, or Ctrl+Z,", "takes back the last thing done, which it names, pointed at, and the line says once it has; Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Redo, or Ctrl+Shift+Z, does it again."],
-    [`Under the ${dial.many}`, "is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. ↶ Undo there takes it back, and Redo, there in its place, does it again."],
+    [`Under the ${dial.many}`, `is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. A dot marks each ${node.one} ${canvas.on} and each picture whose answer it changed, and a figure it changed says under it what it was. ↶ Undo there takes it back, and Redo, there in its place, does it again.`],
     ["Reset", "goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples."],
     ["New", `on the whole window, begins a blueprint of your own: choose where its data comes from, and it opens with a picture of it ${board.on}. This browser keeps it, and Examples lists it among yours, to rename or throw away.`],
     [`Alt and a click on ${pin.a}`, `lets go of its ${wire.many}; so does dragging ${wire.a} off its ${input.one} into empty space.`],
@@ -337,6 +337,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       stopped: (titles: readonly string[]) => (titles.length > 3 ? `${titles.length} pictures cannot be worked out now.` : `${and(titles)} cannot be worked out now.`),
       /** The edit ran something, and no picture changed: a dial turned that nothing on the way to a picture reads. */
       nothing: `No picture ${board.on} changed.`,
+      /** Under a figure the edit changed, what it showed before. */
+      was: (figure: string) => `was ${figure}`,
       undo: "↶ Undo",
       redo: "↷ Redo",
     },

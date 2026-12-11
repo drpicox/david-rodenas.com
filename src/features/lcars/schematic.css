@@ -389,6 +389,25 @@
   animation: lc-ran-b 0.6s ease-out calc(var(--lc-step) * 0.16s) 1;
 }
 
+/*
+ * A module whose answer the last edit changed: a light at its corner, white
+ * in a ring of the glass's black, whatever the colour it stands on; still,
+ * until the next edit, where the pulse of what ran runs whatever it gave. A
+ * bar of white along its name was lost on the pale ones.
+ */
+.app .lc-module.changed::after {
+  content: "";
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--lc-white);
+  box-shadow: 0 0 0 2px #000;
+  pointer-events: none;
+}
+
 /* ---- a module moved by hand ---- */
 
 /* Where a module stands changes at a glide, so that it is seen which went where when one is put on another's row. */

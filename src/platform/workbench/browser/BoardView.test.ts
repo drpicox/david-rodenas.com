@@ -9,6 +9,7 @@ import { showTableNode } from "../../blueprint/nodes/showTableNode";
 import { parseBlueprint } from "../../blueprint/parseBlueprint";
 import { renderBoard } from "../../blueprint/renderBoard";
 import { cardsOf } from "../cardsOf";
+import type { RunReport } from "../runReportOf";
 import { workbenchSaid } from "../workbenchSaid";
 import { BoardView } from "./BoardView";
 
@@ -278,7 +279,7 @@ describe("the board beside the canvas", () => {
  * the dials now, with the button that takes it back.
  */
 describe("what the last edit did, under the dials", () => {
-  const RAVAL = { edit: "Station set to el Raval", done: "Station set to el Raval.", answers: "Each decade: +16.53 days a decade, was +5.65.", back: "undo" } as const;
+  const RAVAL: RunReport = { edit: "Station set to el Raval", done: "Station set to el Raval.", answers: "Each decade: +16.53 days a decade, was +5.65.", back: "undo", changed: new Set(), was: new Map() };
   const report = (view: BoardView) => view.element.querySelector<HTMLElement>(".wb-report");
   const back = (view: BoardView) => view.element.querySelector<HTMLButtonElement>(".wb-report button");
 
@@ -315,6 +316,48 @@ describe("what the last edit did, under the dials", () => {
     button?.click();
     expect(stepped.splice(0)).toEqual(["redo"]);
     view.element.remove();
+  });
+
+  /** What was done and what it changed, seen where it changed it too: the number that changed with what it was under it, as the line under the dials says it. */
+  it("marks each picture the last edit changed, and says under a figure it changed what it was; and none once there is no edit to say", () => {
+    const view = board();
+    const cards = [
+      { node: "r", title: "Each decade", painting: NUMBER(16.53) },
+      { node: "b", title: "Days a year", painting: { html: "<svg></svg>" } },
+      { node: "o", title: "Other", painting: { html: "<svg></svg>" } },
+    ];
+    view.show([station], cards, null, { ...RAVAL, changed: new Set(["where", "r", "b"]), was: new Map([["r", "+5.65"]]) });
+    const card = (node: string) => view.element.querySelector(`.bp-card[data-key="card:${node}"]`);
+    const number = card("r")?.querySelector(".bp-readout");
+    expect(["r", "b", "o"].map((node) => card(node)?.className)).toEqual(["bp-card changed", "bp-card changed", "bp-card"]);
+    expect([...(card("r")?.children ?? [])].map((part) => part.className)).toEqual(["", "bp-problem", "bp-painting", "bp-was", "bp-caption", "wb-how"]);
+    expect(card("r")?.querySelector(".bp-was")?.textContent).toBe("was +5.65");
+    expect(card("b")?.querySelector(".bp-was"), "a picture says no was").toBeNull();
+    view.show([station], cards, null);
+    expect(["r", "b", "o"].map((node) => card(node)?.className)).toEqual(["bp-card", "bp-card", "bp-card"]);
+    expect(card("r")?.querySelector(".bp-was")).toBeNull();
+    expect(card("r")?.querySelector(".bp-readout"), "the number, where it stood").toBe(number);
+  });
+
+  it("offers no Undo before it is drawn from a run, while it shows the board the build wrote", () => {
+    const view = board();
+    view.showStill('<figure class="bp-card"></figure>');
+    expect([back(view)?.hidden, report(view)?.classList.contains("told")]).toEqual([true, false]);
+  });
+
+  /** Words written again into a place that is heard are heard again: a run that changed nothing more, drawn again, would say it all over. */
+  it("says what was done alone where it changed nothing seen, and writes again where it is heard only what changed", async () => {
+    const view = board();
+    view.show([station], [], null, { ...RAVAL, edit: "Days a year moved", done: "Days a year moved.", answers: "" });
+    expect([report(view)?.querySelector("p")?.textContent, report(view)?.classList.contains("told")]).toEqual(["Days a year moved.", true]);
+    view.show([station], [], null, RAVAL);
+    const written: MutationRecord[] = [];
+    const watching = new MutationObserver((records) => written.push(...records));
+    watching.observe(view.element.querySelector(".wb-report [aria-live='polite']")!, { childList: true, characterData: true, subtree: true });
+    view.show([station], [], null, { ...RAVAL });
+    await Promise.resolve();
+    watching.disconnect();
+    expect(written, "drawn again, nothing to hear").toEqual([]);
   });
 
   it("says nothing and offers nothing before the first edit, or once another blueprint is opened", () => {

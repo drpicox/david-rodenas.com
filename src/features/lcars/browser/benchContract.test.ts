@@ -102,14 +102,14 @@ describe("what the page counts on of a bench, whichever it is", () => {
       expect([number?.querySelector(".value")?.textContent, number?.querySelector(".way")?.textContent], "a trend's change, with its sign and which way it goes").toEqual(["+20", "more each decade"]);
       turn(bench, "2004");
       await settle();
-      expect([card()?.className, card()?.querySelector(".bp-readout")], "the number kept, greyed").toEqual(["bp-card unpainted stale", number]);
+      expect([card()?.className, card()?.querySelector(".bp-readout")], "the number kept, greyed, and marked as what the turn changed").toEqual(["bp-card unpainted stale changed", number]);
       expect(card()?.querySelector(".bp-problem")?.textContent).toBe("Held back: Trend cannot run — a trend needs nights for at least two different years, and has only 2004 Find Trend");
       expect(bench.element.querySelector(".wb-board")?.textContent).not.toMatch(/fetching/i);
       card()?.querySelector<HTMLButtonElement>(".bp-problem button")?.click();
       expect(bench.element.querySelector('.wb-node.selected, .lc-module[aria-pressed="true"]')?.getAttribute("data-node"), "the step, chosen").toBe("fit");
       turn(bench, "2003");
       await settle();
-      expect([card()?.className, card()?.querySelector(".bp-problem")?.textContent, card()?.querySelector(".bp-readout")], "worked out again, where it stood").toEqual(["bp-card", "", number]);
+      expect([card()?.className, card()?.querySelector(".bp-problem")?.textContent, card()?.querySelector(".bp-readout")], "worked out again, where it stood").toEqual(["bp-card changed", "", number]);
       bench.stop();
     });
 
@@ -131,7 +131,7 @@ describe("what the page counts on of a bench, whichever it is", () => {
       expect([card()?.className, card()?.querySelector(".bp-problem")?.textContent, card()?.querySelector(".bp-readout")], "the last number kept while the next comes").toEqual(["bp-card waiting stale", "Fetching its data…", number]);
       asked.get("/data/eight.txt")?.("8");
       await settle();
-      expect([card()?.className, card()?.querySelector(".bp-problem")?.textContent, card()?.querySelector(".bp-readout"), number?.textContent]).toEqual(["bp-card", "", number, "8"]);
+      expect([card()?.className, card()?.querySelector(".bp-problem")?.textContent, card()?.querySelector(".bp-readout"), number?.textContent], "marked once the file has come, and not while it was on its way").toEqual(["bp-card changed", "", number, "8"]);
       bench.stop();
     });
 
@@ -804,9 +804,14 @@ describe("what the last edit did, said under the dials of either bench", () => {
       expect([...(board?.children ?? [])].slice(0, 2).map((part) => part.classList[0])).toEqual(["wb-dials", "wb-report"]);
       expect(said()).toBe("From set to 2002. The mean: 16, was 14. Nights a year redrawn.");
       expect(board?.querySelector(".wb-report [aria-live='polite']")?.textContent, "heard").toBe("The mean: 16, was 14. Nights a year redrawn.");
+      const marked = () => [...bench.element.querySelectorAll(".wb-node.changed, .lc-module.changed")].map((node) => node.getAttribute("data-node")).sort();
+      expect(marked(), "every node whose answer it changed, the dial with them, and not the nights before it").toEqual(["bars", "from", "readout", "s", "some"]);
+      expect([...(board?.querySelectorAll(".bp-card.changed") ?? [])].map((card) => card.getAttribute("data-key"))).toEqual(["card:readout", "card:bars"]);
+      expect(board?.querySelector('.bp-card[data-key="card:readout"] .bp-was')?.textContent, "under the number").toBe("was 14");
       back()?.click();
       await settle();
       expect(said()).toBe("Undone: From set to 2002. The mean: 14, was 16. Nights a year redrawn.");
+      expect([marked(), board?.querySelector('.bp-card[data-key="card:readout"] .bp-was')?.textContent], "what Undo changed back").toEqual([["bars", "from", "readout", "s", "some"], "was 16"]);
       expect(bench.element.querySelector<HTMLInputElement>(".wb-dial input, .wb-dial select")?.value, "the dial as it was").toBe("2000");
       expect(back()?.textContent).toBe("↷ Redo");
       back()?.click();
@@ -814,7 +819,9 @@ describe("what the last edit did, said under the dials of either bench", () => {
       expect(said()).toBe("Done again: From set to 2002. The mean: 16, was 14. Nights a year redrawn.");
       bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]')!.click();
       const help = new Map([...bench.element.querySelectorAll("[role=dialog] li")].map((line) => [line.querySelector("strong")?.textContent, line.textContent?.slice((line.querySelector("strong")?.textContent?.length ?? 0) + 1)]));
-      expect(help.get("Under the dials"), "its help").toBe("is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. ↶ Undo there takes it back, and Redo, there in its place, does it again.");
+      expect(help.get("Under the dials"), "its help, with the bench's own words for its marks").toMatch(
+        /^is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again\. A (dot marks each node on the canvas|light marks each module) and each picture whose answer it changed, and a figure it changed says under it what it was\. ↶ Undo there takes it back, and Redo, there in its place, does it again\.$/,
+      );
       bench.stop();
     });
 });

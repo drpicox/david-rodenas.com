@@ -23,6 +23,8 @@ export interface NodeShown {
   readonly holder?: string;
   /** Whether it is on the way to no answer of the board, so that nothing done to it changes one: drawn dashed, and said first at its foot. */
   readonly changesNoAnswer?: boolean;
+  /** Whether the last edit changed its answer: marked, until the next edit, as the board marks the pictures it changed. */
+  readonly changed?: boolean;
 }
 
 /** What a node's view asks of whoever holds the blueprint. */
@@ -80,12 +82,12 @@ export class NodeView {
     this.title.addEventListener("dblclick", () => this.rename());
   }
 
-  show({ node, result, wiredIn, wiredOut, editors, selected, foot: said, holder, changesNoAnswer = false }: NodeShown): void {
+  show({ node, result, wiredIn, wiredOut, editors, selected, foot: said, holder, changesNoAnswer = false, changed = false }: NodeShown): void {
     const kind = this.kit.kinds.get(node.kind);
     if (this.kind !== node.kind) this.build(node);
     const shape = nodeShapeOf(kind);
     const foot = said !== undefined && (result === undefined || result.state === "done") ? { said, trouble: false } : footSaid(result, node.kind, this.phrases, holder, changesNoAnswer);
-    this.element.className = ["wb-node", `wb-role-${kind?.role ?? "unknown"}`, selected ? "selected" : "", foot.trouble ? "trouble" : "", result?.state === "waiting" ? "waiting" : "", changesNoAnswer ? "no-answer" : ""].filter(Boolean).join(" ");
+    this.element.className = ["wb-node", `wb-role-${kind?.role ?? "unknown"}`, selected ? "selected" : "", foot.trouble ? "trouble" : "", result?.state === "waiting" ? "waiting" : "", changesNoAnswer ? "no-answer" : "", changed ? "changed" : ""].filter(Boolean).join(" ");
     this.element.style.left = `${node.x}px`;
     this.element.style.top = `${node.y}px`;
     this.element.style.width = `${shape.width}px`;

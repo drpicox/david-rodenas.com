@@ -1165,11 +1165,12 @@ describe("what the last edit did, said under the dials", () => {
     await settle();
     expect(open.report).toBeNull();
     open.write("from", "value", 2002, true);
-    expect(open.report, "before it has run, what was done alone").toEqual({ edit: "From set to 2002", done: "From set to 2002.", answers: "", back: "undo" });
+    expect(open.report, "before it has run, what was done alone").toEqual({ edit: "From set to 2002", done: "From set to 2002.", answers: "", back: "undo", changed: new Set(), was: new Map() });
     await settle();
-    expect(open.report).toEqual({ edit: "From set to 2002", done: "From set to 2002.", answers: "The mean: 16, was 14. Nights a year redrawn.", back: "undo" });
+    expect(open.report).toEqual({ edit: "From set to 2002", done: "From set to 2002.", answers: "The mean: 16, was 14. Nights a year redrawn.", back: "undo", changed: new Set(["from", "some", "s", "readout", "bars"]), was: new Map([["readout", "14"]]) });
     open.edit(open.now);
     expect(open.report?.answers, "a blueprint as it is is no edit").toBe("The mean: 16, was 14. Nights a year redrawn.");
+    expect(open.report, "worked out once a run, however often a bench asks").toBe(open.report);
   });
 
   it("sets a figure against where the hand that changed it began, however many runs its edits made on the way, and says nothing once they come back there", async () => {
@@ -1199,10 +1200,10 @@ describe("what the last edit did, said under the dials", () => {
     await settle();
     open.undo();
     await settle();
-    expect(open.report).toEqual({ edit: "From set to 2002", done: "Undone: From set to 2002.", answers: "The mean: 14, was 16. Nights a year redrawn.", back: "redo" });
+    expect([open.report?.edit, open.report?.done, open.report?.answers, open.report?.back]).toEqual(["From set to 2002", "Undone: From set to 2002.", "The mean: 14, was 16. Nights a year redrawn.", "redo"]);
     open.redo();
     await settle();
-    expect(open.report).toEqual({ edit: "From set to 2002", done: "Done again: From set to 2002.", answers: "The mean: 16, was 14. Nights a year redrawn.", back: "undo" });
+    expect([open.report?.edit, open.report?.done, open.report?.answers, open.report?.back]).toEqual(["From set to 2002", "Done again: From set to 2002.", "The mean: 16, was 14. Nights a year redrawn.", "undo"]);
   });
 
   it("says Reset, and what an agent wrote, as what was done; nothing of a Reset or an agent's blueprint that changed nothing; and is forgotten once another blueprint is opened", async () => {

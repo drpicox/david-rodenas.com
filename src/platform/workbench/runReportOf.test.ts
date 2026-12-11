@@ -26,7 +26,19 @@ describe("what the last edit did, said under the dials", () => {
       done: "Station set to el Raval.",
       answers: "Each decade: +16.53 days a decade, was +5.65. Days a year redrawn.",
       back: "undo",
+      changed: new Set(["station", "days", "bars", "readout"]),
+      was: new Map([["readout", "+5.65"]]),
     });
+  });
+
+  /** Marked where they stand, and a figure with what it was under it: what was done and what it changed, seen where it changed it too. */
+  it("keeps which nodes it changed, and what each figure it changed showed before, where it showed another number", () => {
+    const worded: readonly Card[] = [BEFORE[0]!, { node: "readout", title: "Each decade", painting: { ...number("+5.65")!, words: "Mine." } }];
+    expect(report(BEFORE, worded, ["readout"]).was, "the same number").toEqual(new Map());
+    const fetched: readonly Card[] = [BEFORE[0]!, { node: "readout", title: "Each decade", waiting: true }];
+    expect(report(fetched, AFTER, ["readout"]).was, "none before").toEqual(new Map());
+    const greyed: readonly Card[] = [BEFORE[0]!, { node: "readout", title: "Each decade", was: number("+5.65"), problem: "only one year" }];
+    expect(report(greyed, AFTER, ["readout"]).was, "the one kept greyed").toEqual(new Map([["readout", "+5.65"]]));
   });
 
   it("says Undo took it back, and that Redo does it again; or that Redo did it again, and Undo takes it back", () => {
@@ -69,7 +81,12 @@ describe("what the last edit did, said under the dials", () => {
   it("says no picture changed where the edit ran something and none did, in the words of the board; and nothing where it ran nothing", () => {
     expect(report(BEFORE, BEFORE, ["station"]).answers).toBe("No picture on the board changed.");
     expect(runReportOf(TURNED, BEFORE, BEFORE, new Set(["station"]), true, workbenchSaid.in(PLAIN)).answers).toBe("No picture among the answers changed.");
-    expect(report(BEFORE, BEFORE, [], { said: "Days a year moved", how: "done" }, false)).toEqual({ edit: "Days a year moved", done: "Days a year moved.", answers: "", back: "undo" });
+    expect(report(BEFORE, BEFORE, [], { said: "Days a year moved", how: "done" }, false)).toEqual({ edit: "Days a year moved", done: "Days a year moved.", answers: "", back: "undo", changed: new Set(), was: new Map() });
+  });
+
+  it("names no note whose words the edit changed: what was done says them", () => {
+    const noted = (words: string): readonly Card[] => [...BEFORE, { node: "note", title: "Read me", note: true, painting: { html: "", words } }];
+    expect(report(noted("Before."), noted("After."), ["note"], { said: "Read me: After.", how: "done" }).answers).toBe("");
   });
 
   it("names no picture new to the board, which what was done names, and does not say then that none changed", () => {
