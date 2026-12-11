@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { inACopyOfTheWorkingTree } from "./inACopyOfTheWorkingTree.mjs";
 
@@ -16,7 +17,10 @@ import { inACopyOfTheWorkingTree } from "./inACopyOfTheWorkingTree.mjs";
  *   node tools/mutate.mjs [sha before] [--only <files>] [--most <n>]
  *
  * From the commit given; without one, what is not committed yet, new files
- * whole, or else the last commit. `--help` says what the flags do: a step
+ * whole, or else the last commit. A word that names no commit is said, and
+ * nothing run, unless the deploy handed it: there, a push that made a branch
+ * or wrote over the history starts from a commit this clone does not hold,
+ * and the last commit's lines will do. `--help` says what the flags do: a step
  * that changed thirty files for the sake of two can break those two alone,
  * and as many times as it likes. The changes are made, and the tests run, in
  * a copy of the working tree, never in the folder: there the dev server
@@ -46,7 +50,8 @@ of the working tree, runs the tests that import each file, and says in markdown
 which changes no test caught. It takes minutes: run it in the background.
 
   sha             the commit the changes are counted from; without one, what is
-                  not committed yet, new files whole, or else the last commit
+                  not committed yet, new files whole, or else the last commit;
+                  a word that names no commit is said, and nothing run
   --only <files>  break these files alone, comma-separated, each by its path, or
                   the end of it, or a folder's, whole names between slashes:
                   --only parseBlueprint.ts,platform/workbench
@@ -75,17 +80,18 @@ function changedLines(range) {
   return changed;
 }
 
-function rangeFrom(before) {
-  // A push to a new branch starts from nothing: the commit before the last will do.
-  if (before && !/^0+$/.test(before)) {
+/** What git says of the checkout: whether a word names a commit it holds, asked quietly, and whether the source has changes not committed yet. */
+const checkout = {
+  isCommit(word) {
     try {
-      git("cat-file", "-e", `${before}^{commit}`);
-      return `${before}..HEAD`;
-    } catch {}
-    return "HEAD~1..HEAD";
-  }
-  return git("status", "--porcelain", "--", "src").trim() ? "HEAD" : "HEAD~1..HEAD";
-}
+      execFileSync("git", ["rev-parse", "--verify", "--quiet", `${word}^{commit}`], { stdio: "ignore" });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  uncommitted: () => git("status", "--porcelain", "--", "src").trim() !== "",
+};
 
 /** Files not committed yet, which git diff does not see: every line of them is new. */
 function untracked() {
@@ -134,7 +140,7 @@ function relatedRun(copy, file) {
 
 /** Breaks what was asked for, in a copy of the working tree, and says in markdown which changes no test caught. */
 async function broken(asked, { mutationPlanOf, mutantsOf }) {
-  const range = rangeFrom(asked.before);
+  const { range } = asked;
   const { plan, tried } = await inACopyOfTheWorkingTree(process.cwd(), async (copy) => {
     const files = [...changedLines(range), ...(range === "HEAD" ? untracked() : [])].filter(([file]) => file.endsWith(".ts") && !/\.(test|d)\.ts$/.test(file) && existsSync(join(copy, file)));
     const plan = mutationPlanOf(
@@ -163,6 +169,7 @@ async function broken(asked, { mutationPlanOf, mutantsOf }) {
   const listed = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
   const named = asked.only.length > 0 ? ` in ${listed(asked.only.map(code))}` : "";
   const lines = [`### Broken on purpose: the lines ${range === "HEAD" ? "not committed yet" : range} changed${named}`, ""];
+  if (asked.notInClone) lines.push(`The commit the lines were to be counted from, ${code(asked.notInClone.slice(0, 7))}, is not in this clone, as one a push wrote over is not: these are the last commit's lines.`, "");
   // A name that named nothing would otherwise read as a file with nothing on its lines to break.
   if (plan.unnamed.length > 0) lines.push(`${listed(plan.unnamed.map(code))} named no file of the source whose lines changed, tests aside.`, "");
   if (tried.length === 0) lines.push("Nothing on those lines to break.");
@@ -183,14 +190,15 @@ async function broken(asked, { mutationPlanOf, mutantsOf }) {
 }
 
 // Through vite, which reads the source as it is, but without the site's own config, which loads every feature: slower, broken whenever any of them is, and, ended before the dependencies it scans meanwhile are read, a page of errors on the way out.
-const vite = await createServer({ configFile: false, root: process.cwd(), optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom", logLevel: "warn" });
+// The tool's own source, wherever it is run: the lines it breaks are those of the checkout it is run in.
+const vite = await createServer({ configFile: false, root: fileURLToPath(new URL("..", import.meta.url)), optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom", logLevel: "warn" });
 try {
   const [{ mutationAskedOf }, { mutationPlanOf }, { mutantsOf }] = await Promise.all([
     vite.ssrLoadModule("/src/features/architecture/mutationAskedOf.ts"),
     vite.ssrLoadModule("/src/features/architecture/mutationPlanOf.ts"),
     vite.ssrLoadModule("/src/features/architecture/mutantsOf.ts"),
   ]);
-  const asked = mutationAskedOf(process.argv.slice(2), MOST);
+  const asked = mutationAskedOf(process.argv.slice(2), MOST, checkout);
   if (asked.help) process.stdout.write(`${USAGE}\n`);
   else if (asked.problem) {
     process.stderr.write(`${asked.problem}\n\n${USAGE}\n`);

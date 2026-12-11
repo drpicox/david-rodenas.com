@@ -3,16 +3,30 @@ export type MutationAsked =
   | { readonly help: true }
   | { readonly problem: string }
   | {
-      /** The commit the changed lines are counted from, or nothing: what is not committed yet, or else the last commit. */
-      readonly before: string;
+      /** The lines to break, as git diff is asked for them: those changed since a commit (`6e84775..HEAD`), those not committed yet (`HEAD`), or the last commit's (`HEAD~1..HEAD`). */
+      readonly range: string;
+      /** The commit the lines were to be counted from, where this clone does not hold it, and the last commit's are broken instead. */
+      readonly notInClone?: string;
       /** The files to break alone, each by its path, or the end of it, or a folder's; none, for every file whose lines changed. */
       readonly only: readonly string[];
       /** How many small changes to make, at most, in all. */
       readonly most: number;
     };
 
+/** What git says of the checkout the tool is run in. */
+export interface MutationGit {
+  /** Whether a word names a commit this clone holds. */
+  isCommit(word: string): boolean;
+  /** Whether the source has changes not committed yet. */
+  uncommitted(): boolean;
+}
+
 const MOST_NEEDS = "--most needs a whole number of changes, one or more";
 const ONLY_NEEDS = "--only needs the files to break, as --only parseBlueprint.ts,platform/workbench.";
+/** A commit's whole name, as a push hands it to the deploy: forty hexadecimal digits, or sixty-four where git names them longer. */
+const WHOLE_NAME = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+/** What a push that made a branch started from: nothing, written as a whole name of zeros. */
+const NOTHING = /^(?:0{40}|0{64})$/;
 
 /** The names in a list of them, as a path is written from the root or from where one stands, or with the slash a folder may end with. */
 const namesIn = (list: string) =>
@@ -22,14 +36,33 @@ const namesIn = (list: string) =>
     .filter(Boolean);
 
 /**
- * What a command line of tools/mutate.mjs asks for, before anything is
- * started: the commit the changed lines are counted from, the files to break
- * alone, and how many small changes to make at most, `most` unless it says
- * otherwise; or its help, wherever it is asked; or what is wrong with the
- * line, which is said rather than a run of minutes made of what was not
- * asked. A flag's value comes after it, or after an equals sign.
+ * The lines changed since the commit a line asks for, or without one, those
+ * not committed yet, or else the last commit's; or nothing, where the word
+ * names no commit. Only what the deploy hands the tool falls back on the
+ * last commit's lines: nothing, from a push that made a branch, or a whole
+ * name this clone does not hold, from a push that wrote over the history.
+ * A word written by hand that names no commit is more likely a file meant
+ * for `--only`, and breaking the last commit's lines in its place would
+ * answer, at length, what was not asked.
  */
-export function mutationAskedOf(args: readonly string[], most: number): MutationAsked {
+function linesOf(before: string, git: MutationGit): { readonly range: string; readonly notInClone?: string } | undefined {
+  if (!before) return { range: git.uncommitted() ? "HEAD" : "HEAD~1..HEAD" };
+  if (NOTHING.test(before)) return { range: "HEAD~1..HEAD" };
+  if (git.isCommit(before)) return { range: `${before}..HEAD` };
+  if (WHOLE_NAME.test(before)) return { range: "HEAD~1..HEAD", notInClone: before };
+  return undefined;
+}
+
+/**
+ * What a command line of tools/mutate.mjs asks for, before anything is
+ * started: the lines to break, the files to break alone, and how many small
+ * changes to make at most, `most` unless it says otherwise; or its help,
+ * wherever it is asked; or what is wrong with the line, which is said rather
+ * than a run of minutes made of what was not asked. A flag's value comes
+ * after it, or after an equals sign; the commit is the one word that is no
+ * flag's, and git is asked of it only once the rest of the line reads.
+ */
+export function mutationAskedOf(args: readonly string[], most: number, git: MutationGit): MutationAsked {
   if (args.includes("--help") || args.includes("-h")) return { help: true };
   let before = "";
   let atMost = most;
@@ -59,5 +92,10 @@ export function mutationAskedOf(args: readonly string[], most: number): Mutation
     else if (before) return { problem: `The changes are counted from one commit, not from both ${before} and ${arg}.` };
     else before = arg;
   }
-  return { before, only, most: atMost };
+  const lines = linesOf(before, git);
+  if (lines) return { ...lines, only, most: atMost };
+  // A file is written with a dot or a slash, and one meant for --only may be written as a second word after it.
+  const meantForOnly = only.length > 0 || /[./]/.test(before);
+  const named = meantForOnly ? `: to break files alone, name them after --only, comma-separated, as --only ${[...only, before].join(",")}` : "";
+  return { problem: `There is no commit ${before} to count the changes from${named}.` };
 }

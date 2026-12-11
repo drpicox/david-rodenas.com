@@ -465,6 +465,35 @@ describe("the tools", () => {
     expect({ said: wrong.heard.said, complained: wrong.heard.complained.split("\n")[0] }).toEqual({ said: "", complained: "--most needs a whole number of changes, one or more, not lots." });
   }, 30_000);
 
+  // A word that is no commit was taken for one all the same, and the last commit's lines broken in place of those asked for: --only a.ts b.ts broke neither, and said nothing of it.
+  it("refuse a word that names no commit, at once, rather than break the last commit's lines, and say how files to break are named", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tools-mutate-"));
+    try {
+      const { repo, git } = repositoryWithWork(dir);
+      git("commit", "-q", "-am", "second");
+      for (const [args, problem] of [
+        [["--only", "a.ts", "b.ts"], "There is no commit b.ts to count the changes from: to break files alone, name them after --only, comma-separated, as --only a.ts,b.ts."],
+        [["main~5"], "There is no commit main~5 to count the changes from."],
+      ] as const) {
+        const run = running([join(TOOLS, "mutate.mjs"), ...args], withoutGit(), repo);
+        expect({ args, ended: await run.ended, said: run.heard.said, complained: run.heard.complained.split("\n")[0] }).toEqual({ args, ended: 2, said: "", complained: problem });
+      }
+      // A word that names a commit is taken; and, as the deploy may hand it, so is a whole name the clone does not hold, the last commit's lines broken in its place, as the report says. A file whose lines did not change is broken nowhere, so no test is started.
+      for (const [word, said] of [
+        ["main~1", ["### Broken on purpose: the lines main~1..HEAD changed in `nothing.ts`", ""]],
+        [
+          "3f3f2b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6",
+          ["### Broken on purpose: the lines HEAD~1..HEAD changed in `nothing.ts`", "", "The commit the lines were to be counted from, `3f3f2b8`, is not in this clone, as one a push wrote over is not: these are the last commit's lines.", ""],
+        ],
+      ] as const) {
+        const run = running([join(TOOLS, "mutate.mjs"), word, "--only", "nothing.ts"], withoutGit(), repo);
+        expect({ word, ended: await run.ended, said: run.heard.said.split("\n").slice(0, said.length), complained: run.heard.complained }).toEqual({ word, ended: 0, said, complained: "" });
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
   // A run of the mutation tool stopped halfway could leave, in the source, a change made on purpose that no test catches: node, stopped by a signal, runs nothing on its way out.
   it("take the copy of the working tree away when they end, by exiting or stopped by SIGINT, SIGTERM or SIGHUP", async () => {
     const dir = mkdtempSync(join(tmpdir(), "tools-copy-"));

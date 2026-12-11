@@ -103,6 +103,16 @@ that changed many files for the sake of a few breaks those alone, as often
 as it likes, with `--only` and `--most`: the steps of the going-over David
 asked for had kept a copy of the tool of their own to do so.
 
+A word that names no commit is said, and nothing is run. The commit is the
+one word that is no flag's, so `--only a.ts b.ts` took `b.ts` for it, found
+no such commit, and broke the last commit's lines in place of those asked
+for, with nothing said of it but a line of git's: a report as sure of
+itself as any, of lines no one had asked about. Only what the deploy hands
+the tool still falls back on the last commit's lines, since a push may
+start from a commit the clone cannot hold: nothing, for a push that made a
+branch, and a whole name the clone does not hold, for one that wrote over
+the history, which the report says.
+
 ### A picture with no rows to draw says which step left it none (11 December 2026)
 The going-over that is to make the blueprints trivial for anyone, as David
 asked, found a picture that ran with no rows drawing empty axes and saying
