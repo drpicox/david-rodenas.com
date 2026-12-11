@@ -81,7 +81,7 @@
 /* Brought into view clear of what stands over the window's edges, as a reader is taken to it: the strip of the board's figures at the top, once the board is out of view, and the site's prompt at the foot, under which the line they were sent to read would stand. */
 .app .st-step {
   display: grid;
-  grid-template-columns: 1.6em minmax(0, 1fr);
+  grid-template-columns: 1.6em minmax(0, 1fr) auto;
   gap: 0 0.5em;
   padding: 0.6em 0.75em;
   border: 1px solid var(--rule);
@@ -221,6 +221,34 @@
   overflow-x: auto;
 }
 
+/* The name a step is called by, the page's or one a reader gave it, over its sentence, as a label over a field. */
+.app .st-name {
+  margin: 0;
+  color: var(--dim);
+  font-size: 0.8rem;
+}
+
+/* What else can be done with a step stands at its top right, out of the way of its sentence. */
+.app .st-more {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: start;
+  padding: 0 0.45em;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  line-height: 1.9;
+  cursor: pointer;
+}
+
+.app .st-more:hover,
+.app .st-more[aria-expanded="true"] {
+  border-color: var(--rule);
+  color: var(--ink);
+}
+
 /* What can come after a step stands at its foot, as wide as the step: between it and the next, where what is put in goes. */
 .app .st-after {
   grid-column: 1 / -1;
@@ -274,6 +302,36 @@
 
 .app .st-chip-off:hover {
   color: var(--warn);
+}
+
+/* What a step's menu offers, under what it gave, and the name written in its place. */
+.app .st-menu {
+  margin: 0.45em 0 0;
+}
+
+.app .st-menu-actions,
+.app .st-menu-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.app .st-menu button {
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.app .st-menu-name input {
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+/* The rows a step gave, under it, as the canvas peeks at them: scrolled within its room where they are wider. */
+.app .st-rows {
+  margin: 0.5em 0 0;
+  overflow-x: auto;
+  font-size: 0.8rem;
 }
 
 /*
@@ -468,17 +526,21 @@
     vertical-align: middle;
   }
 
-  /* What is pressed with a finger, as tall as one: what can come after a step, a chip's ✕, a choice. */
+  /* What is pressed with a finger, as tall as one: what can come after a step, what else can be done with it, a chip's ✕, a choice. */
   .app .st-add,
+  .app .st-more,
   .app .st-chip-off,
   .app .st-chooser-close,
   .app .st-chooser-back,
   .app .st-chooser .st-offer,
   .app .st-chooser .st-value,
-  .app .st-chooser.wb-menu input[type="search"] {
+  .app .st-menu button,
+  .app .st-chooser.wb-menu input[type="search"],
+  .app .st-menu-name input {
     min-height: 2.75rem;
   }
 
+  .app .st-more,
   .app .st-chip-off,
   .app .st-chooser-close {
     min-width: 2.75rem;
@@ -491,7 +553,8 @@
   }
 
   /* A field written in with a finger at less than 16 pixels is zoomed into by a phone, which moves the page under it. */
-  .app .st-chooser.wb-menu input[type="search"] {
+  .app .st-chooser.wb-menu input[type="search"],
+  .app .st-menu-name input {
     font-size: 16px;
   }
 }

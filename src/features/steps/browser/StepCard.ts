@@ -20,10 +20,14 @@ export interface StepShown {
   readonly stale?: boolean;
   /** Why a reader was taken to it, said over its sentence while they are: an answer asked how it is worked out, or a picture it holds back. */
   readonly told?: string;
+  /** Its own title, said over its sentence: the name the steps after it, the board and what a step applies to call it by. */
+  readonly name?: string;
   /** What a step a reader put in hands what it gives on to: the line's words, and each step that reads it, by name. */
   readonly applies?: { readonly said: string; readonly to: readonly Applied[] };
   /** The button under it that opens what can be put in after it: its words and its title. None, where nothing can come after it. */
   readonly add?: { readonly label: string; readonly about: string };
+  /** The title of the button beside it that opens what else can be done with it. */
+  readonly more?: string;
 }
 
 /** A step that reads what a step hands on, by its name, and how it is taken off that step, where it can be: what its ✕ says it does, and does. */
@@ -32,9 +36,10 @@ export interface Applied {
   readonly off?: { readonly about: string; readonly act: () => void };
 }
 
-/** What the button at a step's foot opens, which the list opens in the step's place: what can be put in after it. */
+/** What the buttons of a step open, which the list opens in the step's place: what can be put in after it, and what else can be done with it. */
 export interface CardHands {
   add(card: StepCard): void;
+  more(card: StepCard): void;
 }
 
 /** Words as they read, or a blank a hand writes: a yes or no, written as a box to tick, with its words beside it. */
@@ -116,9 +121,13 @@ export class StepCard {
   private readonly told = el("p", { class: "st-told" });
   private readonly gave = el("p", { class: "st-gave" });
   private readonly picture = el("div", { class: "st-picture" });
+  private readonly name = el("p", { class: "st-name" });
   private readonly applies = el("p", { class: "st-applies", hidden: true });
+  /** Under what it gave, where what else can be done with it opens, and the rows it gave are shown. */
+  readonly under = el("div", { class: "st-under" });
   /** Opens what can be put in after it, under it, where it opens. */
   readonly add = el("button", { type: "button", class: "st-add", "aria-expanded": "false" });
+  readonly more = el("button", { type: "button", class: "st-more", "aria-expanded": "false" }, "⋯");
   /** At its foot, between it and the next step: the button that opens what can be put in after it, and that, once open. */
   readonly after = el("div", { class: "st-after" }, this.add);
   /** The cell each blank's control stands in, kept from one drawing to the next, by the blank's name. */
@@ -136,8 +145,9 @@ export class StepCard {
     hands?: CardHands,
   ) {
     // Reachable by the list, not by Tab: a reader taken to a step is put on it, and moves on from there.
-    this.element = el("li", { class: "st-step", "data-node": node, tabindex: -1 }, this.number, el("div", { class: "st-body" }, this.told, this.sentence, this.gave, this.picture, this.applies), this.after);
+    this.element = el("li", { class: "st-step", "data-node": node, tabindex: -1 }, this.number, el("div", { class: "st-body" }, this.name, this.told, this.sentence, this.gave, this.picture, this.applies, this.under), this.more, this.after);
     this.add.addEventListener("click", () => hands?.add(this));
+    this.more.addEventListener("click", () => hands?.more(this));
   }
 
   show(shown: StepShown): void {
@@ -162,10 +172,15 @@ export class StepCard {
     }
     this.picture.hidden = shown.picture === undefined;
     this.picture.classList.toggle("st-stale", shown.stale === true);
+    this.name.textContent = shown.name ?? "";
+    this.name.hidden = !shown.name;
     this.showApplied(shown.applies);
     this.add.textContent = shown.add?.label ?? "";
     this.add.title = shown.add?.about ?? "";
     this.add.hidden = shown.add === undefined;
+    this.more.title = shown.more ?? "";
+    this.more.setAttribute("aria-label", shown.more ?? "");
+    this.more.hidden = shown.more === undefined;
   }
 
   /** The line of what it applies to: each step that reads what it gives, by name, with a ✕ that takes it off where it can be. */

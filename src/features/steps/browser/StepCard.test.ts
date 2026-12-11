@@ -145,6 +145,15 @@ describe("a step of a blueprint, read as a sentence", () => {
     expect(told?.hidden).toBe(true);
   });
 
+  it("says over its sentence the name it is called by, where it has one of its own: what the steps after it, the board and what a step applies to call it", () => {
+    const card = new StepCard("years");
+    const name = card.element.querySelector<HTMLElement>(".st-name");
+    card.show(shown(FILTER(""), new Map(), { name: "A year a row" }));
+    expect([name?.hidden, name?.textContent, name?.compareDocumentPosition(card.element.querySelector(".st-sentence") as Node)]).toEqual([false, "A year a row", Node.DOCUMENT_POSITION_FOLLOWING]);
+    card.show(shown(FILTER(""), new Map()));
+    expect(name?.hidden).toBe(true);
+  });
+
   it("says, of a step a reader put in, what it applies to: each step that reads it, by name, with a ✕ that takes it off where it can be; the ✕ a hand is on kept as it is drawn again saying the same, doing what it was last told", () => {
     const card = new StepCard("keep");
     document.body.append(card.element);
@@ -169,15 +178,16 @@ describe("a step of a blueprint, read as a sentence", () => {
     expect(line?.hidden).toBe(true);
   });
 
-  it("offers at its foot a button that opens what can be put in after it, handing the step to what opens it; none where none is offered", () => {
+  it("offers at its foot a button that opens what can be put in after it, and beside it one for what else can be done with it, each handing the step to what opens them; neither where none is offered", () => {
     const opened: string[] = [];
-    const card = new StepCard("years", { add: (step) => opened.push(`add after ${step.node}`) });
-    card.show(shown(FILTER(""), new Map(), { add: { label: "+ Add a step here", about: "Add a step here, after step 2" } }));
-    expect([card.add.hidden, card.add.textContent, card.add.title]).toEqual([false, "+ Add a step here", "Add a step here, after step 2"]);
+    const card = new StepCard("years", { add: (step) => opened.push(`add after ${step.node}`), more: (step) => opened.push(`more of ${step.node}`) });
+    card.show(shown(FILTER(""), new Map(), { add: { label: "+ Add a step here", about: "Add a step here, after step 2" }, more: "More about step 2" }));
+    expect([card.add.hidden, card.add.textContent, card.add.title, card.more.hidden, card.more.getAttribute("aria-label")]).toEqual([false, "+ Add a step here", "Add a step here, after step 2", false, "More about step 2"]);
     expect(card.element.lastElementChild).toBe(card.after);
     card.add.click();
-    expect(opened).toEqual(["add after years"]);
+    card.more.click();
+    expect(opened).toEqual(["add after years", "more of years"]);
     card.show(shown(FILTER(""), new Map()));
-    expect(card.add.hidden).toBe(true);
+    expect([card.add.hidden, card.more.hidden]).toEqual([true, true]);
   });
 });

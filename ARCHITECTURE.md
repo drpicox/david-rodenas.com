@@ -941,4 +941,7 @@ reaches runs again, and nothing is fetched (`answersAfter`). Putting one in
 is one edit, the reader taken to it. A step a reader put in says what it
 applies to, each step that reads it taken off it by its ✕, that one reading
 again what the step reads (`handsOnTo`, `withoutReader`, mended as
-`withoutStep` mends a chain).
+`withoutStep` mends a chain); a step's menu (`StepMenu`) renames it, its own
+title said over its sentence, takes it out as the canvas takes a node out,
+or shows the rows it gave under it (`rowsShownOf`, as `peekOf` peeks at
+them).
