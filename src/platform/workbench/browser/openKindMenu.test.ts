@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../blueprint/aKit";
 import type { Offer } from "../kindsFor";
 import { openKindMenu } from "./openKindMenu";
@@ -27,6 +27,8 @@ const opened = (dragged?: Parameters<typeof openKindMenu>[3]) => {
   const key = (name: string) => search.dispatchEvent(new KeyboardEvent("keydown", { key: name }));
   return { host, search, options, key, taken, closed: () => closedBy.length, closedBy };
 };
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("the menu a node is added from", () => {
   it("shows every kind, shelf by shelf, the features' shelves first, at the place it was asked for", () => {
@@ -158,6 +160,25 @@ describe("the menu a node is added from", () => {
     expect(inSearch.defaultPrevented, "a press in the search, which places its caret").toBe(false);
     pressAsABrowserDoes(host.querySelector('[data-kind="bars"]')!);
     expect(taken.map((offer) => offer.kind.name)).toEqual(["bars"]);
+  });
+
+  /** Marta's phone raised its keyboard over the canvas as the menu opened, its search handed the keyboard. */
+  it("under fingers, leaves its search without the keyboard, which a phone raises over what it is opened on: the menu holds the keyboard, answering its keys, until the search is tapped, or a letter typed asks for it, and a key that types nothing does not", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
+    const { host, search } = opened();
+    const menu = host.querySelector<HTMLElement>(".wb-menu")!;
+    expect(document.activeElement, "opened").toBe(menu);
+    menu.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+    expect(host.querySelector('[aria-selected="true"]')?.getAttribute("data-at"), "an arrow").toBe("1");
+    const inSearch = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    search.dispatchEvent(inSearch);
+    expect(inSearch.defaultPrevented, "a tap on the search, which takes the keyboard").toBe(false);
+    for (const [key, ctrlKey] of [["Shift", false], ["z", true]] as const) {
+      menu.dispatchEvent(new KeyboardEvent("keydown", { key, ctrlKey, bubbles: true, cancelable: true }));
+      expect(document.activeElement, `${ctrlKey ? "Ctrl+" : ""}${key}, which types nothing`).toBe(menu);
+    }
+    menu.dispatchEvent(new KeyboardEvent("keydown", { key: "b", bubbles: true, cancelable: true }));
+    expect(document.activeElement, "a letter typed").toBe(search);
   });
 
   it("gives the keyboard back to what had it when it opened, once it closes with the keyboard in it: on Escape, on Enter, on Tab", () => {

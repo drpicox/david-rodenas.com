@@ -30,6 +30,7 @@ import { Camera, type Fitting } from "../Camera";
 import { footSaid } from "../footSaid";
 import { type KeyCommand, keyCommandOf, type KeyedOn } from "../keyCommandOf";
 import type { Dragged, Offer } from "../kindsFor";
+import { menuPlacement } from "../menuPlacement";
 import { OpenBlueprint, type Put, type StepPlaced } from "../OpenBlueprint";
 import { PanelSlot } from "../PanelSlot";
 import { pinAt, type PinFound } from "../pinAt";
@@ -49,6 +50,7 @@ import { openNew } from "./openNew";
 import { openKindMenu } from "./openKindMenu";
 import { openPeek } from "./openPeek";
 import { openTextPanel } from "./openTextPanel";
+import { seenRoomOf } from "./seenRoomOf";
 import { SignLineView } from "./SignLineView";
 
 /** Where a workbench stands, and what it is handed: what any bench is. */
@@ -61,8 +63,6 @@ type Gesture =
   | { readonly kind: "marquee"; readonly from: { x: number; y: number }; at: { x: number; y: number }; readonly base: ReadonlySet<string> };
 
 const SVG = "http://www.w3.org/2000/svg";
-/** How wide the menu is with its words beside its list, and how wide a canvas has to be to have room for it. */
-const MENU = { narrow: 280, side: 580 };
 /** What Fit does: no further than its titles can be read, so the whole of a big blueprint is not seen. */
 const FIT = "Fit as much of the blueprint into view as can be read (F)";
 /** What on the canvas takes a press of its own, a field, a button, the menu, a name being written: the canvas hears nothing of it. */
@@ -937,13 +937,19 @@ export class Workbench implements Bench {
   private openMenu(at: { x: number; y: number } | null, dragged: Dragged | undefined, end?: PinFound, detached?: Wire | null, on?: PinRef): void {
     this.closeMenu?.();
     const box = this.canvas.getBoundingClientRect();
-    const world = at ?? this.camera.toWorld(box.width / 2 - NODE.width / 2, box.height / 4);
-    const screen = { left: world.x * this.camera.zoom + this.camera.x, top: world.y * this.camera.zoom + this.camera.y };
-    // Never taller than the canvas has room for under where it opens, and opened high enough to have room for most of it.
-    const top = Math.max(6, Math.min(screen.top, box.height - 280));
-    const height = Math.max(200, Math.min(420, box.height - top - 8));
-    // Beside the list, what a kind does has room to be said whole; on a narrow canvas, it is said under it.
-    const side = box.width >= MENU.side + 16;
+    /** Where it stands, inside the part of the canvas a reader sees, and where what is taken from it stands: where it was asked for, or, from ＋ Node, in the middle of that part, a quarter of the way down. */
+    const placed = () => {
+      const seen = seenRoomOf(this.canvas);
+      const world = at ?? this.camera.toWorld(box.width / 2 - NODE.width / 2, seen.top + (seen.bottom - seen.top) / 4);
+      return { world, where: menuPlacement({ left: world.x * this.camera.zoom + this.camera.x, top: world.y * this.camera.zoom + this.camera.y }, box.width, seen) };
+    };
+    let { world, where } = placed();
+    // Asked for where too little of the canvas is seen to open it in, under the window's foot or past its top, as on a page
+    // zoomed in: the canvas is brought into view first, as little as it must be, at once, since the menu is placed on it.
+    if (where.cramped && box.height > 0) {
+      this.canvas.scrollIntoView?.({ block: "nearest", behavior: "instant" });
+      ({ world, where } = placed());
+    }
     let taken = false;
     // Asked for by ＋ Node, or the space bar, with one node chosen, or by a ＋ on a wire: what is taken is put in after it, as what comes next is, where something can come after it; a note, about it, beside it.
     const [chosen] = on ? [on.node] : !dragged && this.selection.size === 1 ? [...this.selection] : [];
@@ -953,7 +959,7 @@ export class Workbench implements Bench {
     this.closeMenu = openKindMenu(
       this.canvas,
       this.offeredKit(),
-      { left: Math.max(4, Math.min(screen.left, box.width - (side ? MENU.side : MENU.narrow))), top, ...(box.height > 0 && { height }), side },
+      { left: where.left, top: where.top, ...(box.height > 0 && { height: where.height }), side: where.side },
       dragged,
       (offer) => {
         taken = true;

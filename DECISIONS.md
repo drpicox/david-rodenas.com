@@ -7,6 +7,25 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### The menu of kinds opens where it is seen, and under fingers leaves the keyboard alone (11 December 2026)
+Pere, at 150 %, pressed ＋ Node with most of the canvas under the window's
+foot, and the menu opened a quarter of the way down the canvas, most of it
+past the window and under the site's prompt, which the site holds at the
+foot of the window over whatever is there. It now stands inside the part
+of the canvas a reader sees: the window, the prompt over its foot and the
+line held at its top leave it, which only the browser can measure
+(`seenRoomOf`, looked for along the canvas's left edge, where nothing of
+the bench stands over it), and the rest is decided in node
+(`menuPlacement`). Where too little of the canvas is seen to open it in,
+the canvas is brought into view first, as little as it must be, at once;
+and ＋ Node puts what it adds a quarter of the way down the part seen. On
+Marta's phone, the menu's search took the keyboard as it opened, and the
+phone's rose over the canvas: under a pointer as coarse as a finger, the
+menu holds the keyboard instead, answering its arrows, Enter and Escape,
+until a finger taps the search, or a letter typed, on a tablet's keyboard,
+asks for it. At the LCARS display, which opens the same menu, so does its
+search.
+
 ### A double-click comes nearer; the menu opens from ＋ Node (11 December 2026)
 On her phone, on the whole window, Marta tapped twice on the canvas to see
 it bigger, as on a map, and the menu of what to add opened, its search took

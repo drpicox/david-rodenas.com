@@ -721,6 +721,47 @@ describe("a blueprint worked on in the page", () => {
     }
   });
 
+  /**
+   * Pere, at 150 %, pressed ＋ Node with most of the canvas under the
+   * window's foot, and the menu opened where most of it ran past the window,
+   * under the site's prompt, which the site holds at the foot of the window.
+   */
+  it("opens the menu of kinds inside the part of the canvas a reader sees, clear of the site's prompt; where too little of it is seen, it brings the canvas into view first, as little as it must", () => {
+    vi.stubGlobal("innerHeight", 1000);
+    const { element } = bench("n = nights @ 0 0");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    let top = 600;
+    vi.spyOn(canvas, "getBoundingClientRect").mockImplementation(() => new DOMRect(0, top, 900, 493));
+    const prompt = document.createElement("section");
+    prompt.append(document.createElement("span"));
+    document.body.append(prompt);
+    vi.spyOn(prompt, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 920, 1400, 80));
+    document.elementFromPoint = (_, y) => (y >= 920 ? prompt.firstElementChild : canvas);
+    const brought: ScrollIntoViewOptions[] = [];
+    canvas.scrollIntoView = (options) => {
+      brought.push(options as ScrollIntoViewOptions);
+      top = 1000 - 493;
+    };
+    /** Where the menu stands on the window, from its top to its foot. */
+    const menuOnWindow = () => {
+      const menu = element.querySelector<HTMLElement>(".wb-menu")!;
+      const from = top + Number.parseFloat(menu.style.top);
+      return { from, to: from + Number.parseFloat(menu.style.maxHeight) };
+    };
+    try {
+      (element.querySelector(".wb-add") as HTMLButtonElement).click();
+      const { from, to } = menuOnWindow();
+      expect([from >= 600, to <= 920, brought], "a third of the canvas under the prompt").toEqual([true, true, []]);
+      key(element.querySelector(".wb-menu input")!, "Escape");
+      top = 900;
+      (element.querySelector(".wb-add") as HTMLButtonElement).click();
+      const near = menuOnWindow();
+      expect([near.from >= 1000 - 493, near.to <= 920, brought], "the canvas all but under the prompt").toEqual([true, true, [{ block: "nearest", behavior: "instant" }]]);
+    } finally {
+      Reflect.deleteProperty(document, "elementFromPoint");
+    }
+  });
+
   it("says, in a menu with room beside its list, which of the page's examples a kind is found in", () => {
     const { element } = bench([anExample("n = nights @ 0 0", "Nights"), anExample("m = nights @ 0 0\nbars table: m @ 400 0", "Bars of nights")]);
     const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;

@@ -42,7 +42,10 @@ function inputsSaid(offer: Offer, kit: Kit): HTMLElement {
  * the list; where there is room, beside it, with what each of its inputs is
  * for and the examples it is found in, which are where to see it at work.
  * The keyboard stays in its search while it is open, wherever it is pressed,
- * and goes back to where it was once it closes.
+ * and goes back to where it was once it closes. Under fingers, the menu
+ * holds it instead, answering its keys, until the search is tapped or a
+ * letter typed asks for it: a phone raises its keyboard over whatever the
+ * search is opened on, and Marta's covered the canvas she was reading.
  *
  * @param closed told once it has closed, taking something or not, and by which press, if a press elsewhere closed it: heard
  *   on its way in, that press reaches whatever it was on after the menu has closed, which can then tell it was the menu's
@@ -61,7 +64,7 @@ export function openKindMenu(
   const list = el("ul", { role: "listbox", "aria-label": phrases.menu.listLabel });
   const about = el("div", { class: "wb-menu-about" });
   const height = where.height === undefined ? "" : ` max-height: ${Math.round(where.height)}px;`;
-  const menu = el("div", { class: where.side ? "wb-menu side" : "wb-menu", role: "dialog", "aria-label": phrases.menu.label, style: `left: ${Math.round(where.left)}px; top: ${Math.round(where.top)}px;${height}` }, search, list, about);
+  const menu = el("div", { class: where.side ? "wb-menu side" : "wb-menu", role: "dialog", "aria-label": phrases.menu.label, tabindex: -1, style: `left: ${Math.round(where.left)}px; top: ${Math.round(where.top)}px;${height}` }, search, list, about);
   let offers: Offer[] = [];
   let lit = 0;
   const back = keyboardBack(host.ownerDocument);
@@ -120,6 +123,8 @@ export function openKindMenu(
       else if (event.key === "Escape") close();
       // Tab moves on from the menu, as anywhere, and the menu closes behind it, taking nothing.
       else if (event.key === "Tab") return close();
+      // A letter typed while the menu holds the keyboard, as it does under fingers, is a search begun: it goes there.
+      else if (event.target !== search && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) return search.focus();
       else return;
       event.preventDefault();
     },
@@ -147,7 +152,8 @@ export function openKindMenu(
   const over = Math.round(where.left) + menu.offsetWidth - host.clientWidth;
   if (host.clientWidth > 0 && over > 0) menu.style.left = `${Math.max(0, Math.round(where.left) - over)}px`;
   fill();
-  search.focus();
+  if (host.ownerDocument.defaultView?.matchMedia?.("(pointer: coarse)").matches) menu.focus();
+  else search.focus();
   host.ownerDocument.addEventListener("pointerdown", outside, true);
   return () => close();
 }
