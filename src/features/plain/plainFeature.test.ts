@@ -96,6 +96,9 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   "edit.moved": [[["Bar chart"]], [["Nights", "Bar chart", "Sort rows", "Group rows"]]],
   "edit.reordered": [[["Bar chart", "Line chart"]], [["Nights", "Bar chart", "Sort rows", "Group rows"]]],
   "bench.undo": [["Station set to el Raval"], [""]],
+  "yours.about": [["Nights"]],
+  "yours.begun": [["Nights"]],
+  "yours.thrownAway": [["Nights"]],
   "bench.redo": [["Station set to el Raval"], [""]],
 };
 
@@ -172,7 +175,9 @@ function mounted(isOn: (flag: string) => boolean) {
  * work on gives, a picture with nothing to paint, a wire drawn, chosen and
  * taken away, a wire let go in empty space and what comes next taken, a
  * filter put in after the node chosen from the menu, another example, which
- * paints nothing, and the whole window.
+ * paints nothing, and the whole window; there, New asked where the data
+ * comes from, a blueprint of the reader's own begun, found among the
+ * blueprints, renamed where it stands, and thrown away once asked again.
  */
 async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [string, string])[]> {
   const { bench, heard, listen } = mounted(isOn);
@@ -312,6 +317,25 @@ async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [stri
   listen("another opened, which paints nothing");
   click("Full screen");
   listen("the whole window");
+  click("New:");
+  listen("where the data comes from, asked");
+  [...bench.querySelectorAll<HTMLElement>(".wb-new li button")].find((button) => button.querySelector("strong")?.textContent === "Nights")!.click();
+  await settle();
+  await settle();
+  listen("a blueprint of the reader's own begun, with its picture");
+  click("Open another");
+  listen("the reader's own among the blueprints");
+  bench.querySelector<HTMLElement>(".wb-yours .wb-yours-rename")!.click();
+  listen("one of the reader's own renamed where it stands");
+  bench.querySelector(".wb-yours input")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  bench.querySelector<HTMLElement>(".wb-yours .wb-throw")!.click();
+  listen("asked again before one of the reader's own is thrown away");
+  bench.querySelector<HTMLElement>(".wb-yours .wb-throw-yes")!.click();
+  await settle();
+  listen("one of the reader's own thrown away");
+  // Left where it was, the one that paints nothing open, as the address says for the hands that come next.
+  click("Open another");
+  [...bench.querySelectorAll<HTMLElement>(".wb-examples button")].find((button) => button.querySelector("strong")?.textContent === "Alone")!.click();
 
   return heard;
 }

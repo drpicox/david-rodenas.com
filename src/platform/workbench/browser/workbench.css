@@ -70,11 +70,15 @@
   color: var(--accent);
 }
 
-/* On a phone, under Reset, as the display writes it: beside it, the bar took a row more, the canvas's room. */
+/* On a phone, under Reset, as the display writes it: beside it, the bar took a row more, the canvas's room. So did New on the whole window, beside ← Back to the page, which says ← Back there. */
 @media (max-width: 40rem) {
   .app .wb-bar .wb-reset {
     flex-direction: column;
     gap: 0.1em;
+  }
+
+  .app .wb-bar .wb-back-more {
+    display: none;
   }
 
   .app .wb-bar .wb-whose {
@@ -1474,7 +1478,7 @@ body.focus-mode {
   list-style: none;
 }
 
-.app .wb-examples li button {
+.app .wb-examples li > button {
   display: block;
   width: 100%;
   margin: 0 0 0.25em;
@@ -1482,7 +1486,7 @@ body.focus-mode {
   border-color: transparent;
 }
 
-.app .wb-examples li button.current {
+.app .wb-examples li > button.current {
   border-color: var(--rule);
 }
 
@@ -1512,6 +1516,79 @@ body.focus-mode {
   margin: -0.2em -0.3em 0 0.5em;
   border: none;
   padding: 0 0.3em;
+}
+
+/* Where the data of a new blueprint comes from: the sources under the shelf each is kept on, as the menu of kinds keeps them. */
+.app .wb-new .wb-shelf {
+  margin: 0.9em 0 0.3em;
+  color: var(--dim);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The blueprints the reader began, before the page's: each by its name, which opens it, and beside it the pen that renames it and the way to throw it away, which asks again under it. */
+.app .wb-examples .wb-yours {
+  margin-bottom: 0.9em;
+}
+
+.app .wb-yours li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 0.3em;
+}
+
+.app .wb-yours li > button,
+.app .wb-yours .wb-name {
+  flex: 1 1 12rem;
+  min-width: 0;
+  width: auto;
+}
+
+.app .wb-yours .wb-name {
+  margin: 0 0 0.25em;
+  padding: 0.35em 0.7em;
+  font: inherit;
+}
+
+.app .wb-yours-tools {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em;
+  padding-top: 0.2em;
+}
+
+/* The pen, as a dial's: a glyph with no frame, the colour of what is pressed once a pointer is over it. */
+.app .wb-yours .wb-yours-rename {
+  padding: 0.25em 0.45em;
+  border: none;
+  background: none;
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+
+.app .wb-yours .wb-yours-rename:hover {
+  background: none;
+  color: var(--accent);
+}
+
+.app .wb-yours-tools button {
+  font-size: 0.74rem;
+}
+
+/* Asked again, the question and its two answers take the line under the name, where they have room on a phone. */
+.app .wb-yours li.asking .wb-yours-tools {
+  flex-basis: 100%;
+  padding: 0 0 0.5em 0.7em;
+}
+
+.app .wb-yours .wb-ask {
+  flex-basis: 100%;
+  margin: 0 0 0.2em;
+  color: var(--ink);
 }
 
 /* The node a dial or a picture of the board comes from, while it is pointed at. */

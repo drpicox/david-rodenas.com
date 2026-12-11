@@ -308,7 +308,7 @@
   counter-increment: blueprint;
 }
 
-.app .lcars .wb-examples li button {
+.app .lcars .wb-examples li > button {
   display: grid;
   grid-template-columns: 2.4rem minmax(0, 1fr);
   gap: 0 0.2rem;
@@ -321,7 +321,7 @@
   text-align: left;
 }
 
-.app .lcars .wb-examples li button::before {
+.app .lcars .wb-examples li > button::before {
   content: counter(blueprint, decimal-leading-zero);
   grid-column: 1;
   grid-row: 1 / span 2;
@@ -332,7 +332,7 @@
   text-align: right;
 }
 
-.app .lcars .wb-examples li button strong {
+.app .lcars .wb-examples li > button strong {
   grid-column: 2;
   grid-row: 1;
   padding: 0.3rem 0.6rem 0.1rem;
@@ -342,7 +342,7 @@
 }
 
 /* ● at the end of the bar of each blueprint the reader changed, over it, where its title leaves room. */
-.app .lcars .wb-examples li button .wb-mine {
+.app .lcars .wb-examples li > button .wb-mine {
   grid-column: 2;
   grid-row: 1;
   align-self: center;
@@ -352,31 +352,91 @@
   color: #000;
 }
 
-.app .lcars .wb-examples li button:has(.wb-mine) strong {
+.app .lcars .wb-examples li > button:has(.wb-mine) strong {
   padding-right: 1.8rem;
 }
 
-.app .lcars .wb-examples li:nth-child(3n + 1) button { --lc-key: var(--lc-lilac); }
-.app .lcars .wb-examples li:nth-child(3n + 2) button { --lc-key: var(--lc-peach); }
-.app .lcars .wb-examples li:nth-child(3n) button { --lc-key: var(--lc-violet); }
+.app .lcars .wb-examples li:nth-child(3n + 1) > button { --lc-key: var(--lc-lilac); }
+.app .lcars .wb-examples li:nth-child(3n + 2) > button { --lc-key: var(--lc-peach); }
+.app .lcars .wb-examples li:nth-child(3n) > button { --lc-key: var(--lc-violet); }
 
-.app .lcars .wb-examples li button::before,
-.app .lcars .wb-examples li button strong {
+.app .lcars .wb-examples li > button::before,
+.app .lcars .wb-examples li > button strong {
   background: var(--lc-key);
 }
 
-.app .lcars .wb-examples li button.current::before,
-.app .lcars .wb-examples li button.current strong {
+.app .lcars .wb-examples li > button.current::before,
+.app .lcars .wb-examples li > button.current strong {
   background: var(--lc-white);
 }
 
-.app .lcars .wb-examples li button span {
+/* A blueprint is numbered as ◀ ▶ leaf through them and the key counts them, the page's first: the reader's own, listed before them, after them. */
+.app .lcars .wb-examples li > button[data-n]::before {
+  content: attr(data-n);
+}
+
+.app .lcars .wb-examples li > button span {
   grid-column: 2;
   grid-row: 2;
   margin: 0.3rem 0.6rem 0.4rem;
   color: var(--lc-bell);
   font-size: 0.74rem;
   line-height: 1.3;
+}
+
+/* Where a new blueprint's data comes from: the sources numbered on through their shelves, each shelf's name over its own. */
+.app .lcars .wb-new {
+  counter-reset: blueprint;
+}
+
+.app .lcars .wb-new ul {
+  counter-reset: none;
+}
+
+.app .lcars .wb-new .wb-shelf {
+  margin: 0.9rem 0 0.4rem;
+  color: var(--lc-orange);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+}
+
+/* The reader's own: beside each pad, the pen that renames it and the red key that throws it away, which asks again on the line under it. */
+.app .lcars .wb-yours {
+  margin-bottom: 1.1rem;
+}
+
+.app .lcars .wb-yours li {
+  gap: var(--lc-gap);
+}
+
+/* As tall as its own words: as tall as the row, it would leave the question asked under it no room. */
+.app .lcars .wb-yours li > button {
+  height: auto;
+}
+
+.app .lcars .wb-yours-tools {
+  gap: var(--lc-gap);
+  padding: 0;
+}
+
+.app .lcars .wb-yours li .wb-yours-tools button {
+  padding: 0.22em 0.9em 0.1em;
+  background: var(--lc-peach);
+  color: #000;
+  font-size: 0.8rem;
+}
+
+.app .lcars .wb-yours li .wb-yours-tools .wb-throw,
+.app .lcars .wb-yours li .wb-yours-tools .wb-throw-yes {
+  background: var(--lc-red);
+}
+
+.app .lcars .wb-yours li.asking .wb-yours-tools {
+  padding: 0.2rem 0 0.4rem 2.6rem;
+}
+
+.app .lcars .wb-yours .wb-ask {
+  color: var(--lc-bell);
 }
 
 .app .lcars .wb-help-close {

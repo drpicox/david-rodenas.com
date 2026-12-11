@@ -20,7 +20,7 @@ import { withoutStep } from "../blueprint/withoutStep";
 import { withStepAfter } from "../blueprint/withStepAfter";
 import { withValue } from "../blueprint/withValue";
 import { withWire } from "../blueprint/withWire";
-import type { BenchSetting } from "../plugin/Bench";
+import type { BenchSetting, Yours } from "../plugin/Bench";
 import { type Card, cardsOf } from "./cardsOf";
 import { EditHistory } from "./EditHistory";
 import { editSaid, type Naming } from "./editSaid";
@@ -93,6 +93,21 @@ interface Feed {
   readonly into: string;
 }
 
+/**
+ * A blueprint of the reader's own just begun, and its source, waiting for
+ * the source to answer before it is given a picture of what it gave: where
+ * the bench stands the picture, and who is told once it does.
+ */
+interface Begun {
+  readonly example: Example;
+  readonly source: string;
+  readonly placed: StepPlaced;
+  readonly pictured: () => void;
+}
+
+/** What the address of each blueprint of the reader's own begins with, the next free number after it. */
+const YOURS = "yours-";
+
 /** The node a step put in is run after, on its own, handing it what it would be handed: named as no node of a blueprint can be. */
 const HANDED = "\u0000handed";
 
@@ -144,6 +159,10 @@ export class OpenBlueprint {
   private readonly visits = new Map<Example, Visit>();
   /** What was typed into the text of each of them and not applied — put away, the text keeps it, as every field keeps what is typed into it — where the page keeps it, or else here. */
   private readonly drafts: NonNullable<BenchSetting["drafts"]>;
+  /** The blueprints the reader began here, which no page wrote, in the order begun. */
+  private readonly yours: Yours[];
+  /** The one just begun, until its source answers and it is given its picture, or the reader turns to something else. */
+  private begun: Begun | null = null;
   private scheduled = false;
   private stopped = false;
   /** Run only once it is near the screen: a page of blueprints does not run all of them for a reader who reads the first. */
@@ -161,11 +180,12 @@ export class OpenBlueprint {
     private readonly kept: Keeping = { positions: true },
     private readonly phrases: WorkbenchSaid = workbenchSaid,
   ) {
+    this.yours = [...(setting.yours?.get() ?? [])];
     this.example = setting.start?.example ?? setting.examples[0] ?? NONE;
     this.drafts = setting.drafts ?? heldHere();
     this.visiting = this.visit(this.example, setting.start?.text ?? setting.own.get(this.example), Boolean(setting.start?.text));
     // What the browser kept that is the page's own, as this bench writes it, is no version of the reader's to be said to be kept.
-    this.said = setting.start?.said ?? (setting.start?.text ? phrases.fromALink : this.draft ? phrases.draftKept : this.own ? phrases.kept : "");
+    this.said = setting.start?.said ?? (setting.start?.text ? phrases.fromALink : this.draft ? phrases.draftKept : this.canReset ? phrases.kept : "");
     this.still = this.example === setting.examples[0] && !this.own ? setting.stillBoard : undefined;
     this.stopListening = setting.files.listen(() => this.schedule());
   }
@@ -193,7 +213,27 @@ export class OpenBlueprint {
    * the reader's: kept, it would be opened again as the page's own.
    */
   get own(): boolean {
-    return this.whoseIn(this.visiting) !== "page";
+    return this.isYours(this.example) || this.whoseIn(this.visiting) !== "page";
+  }
+
+  /** Whether Reset has a blueprint the page wrote to go back to: the one open is the reader's version of one, not one of their own. */
+  get canReset(): boolean {
+    return this.own && !this.isYours(this.example);
+  }
+
+  /** The page's blueprints, and after them the reader's own, in the order begun: every blueprint that can be opened here. */
+  get examples(): readonly Example[] {
+    return [...this.setting.examples, ...this.yours];
+  }
+
+  /** Whether a blueprint is one the reader began here, which no page wrote. */
+  isYours(example: Example): boolean {
+    return this.yours.includes(example as Yours);
+  }
+
+  /** What a blueprint of the reader's own can begin from: every kind that brings data in, one on trial only while its flag is on. */
+  sources(): NodeKind[] {
+    return [...this.setting.kit.kinds.values()].filter((kind) => kind.role === "source" && this.offers(kind));
   }
 
   /** What there is to say of the last thing done, as it was told: the bench says it until the next thing is done. */
@@ -226,6 +266,7 @@ export class OpenBlueprint {
 
   /** Whose the blueprint open is, and that said beside Reset, and what it means, over it: the page's own, the reader's, or a link's. */
   get whose(): { readonly is: Whose; readonly said: string; readonly about: string } {
+    if (this.isYours(this.example)) return { is: "yours", ...this.phrases.whose.begun };
     const is = this.whoseIn(this.visiting);
     return { is, ...this.phrases.whose[is] };
   }
@@ -238,6 +279,7 @@ export class OpenBlueprint {
    * where it drew its modules, once did.
    */
   mine(example: Example): boolean {
+    if (this.isYours(example)) return true;
     const visit = this.visits.get(example);
     if (visit) return this.whoseIn(visit) === "yours";
     const kept = this.setting.own.get(example);
@@ -262,7 +304,7 @@ export class OpenBlueprint {
     this.evaluation = new Map();
     this.runs.clear();
     // What was typed into its text and not applied is said first: it is what the reader would not otherwise know is there.
-    this.say(this.draft ? this.phrases.draftKept : known && this.canUndo ? this.phrases.resumed(this.own) : this.own ? this.phrases.kept : this.phrases.opened(example.title));
+    this.say(this.draft ? this.phrases.draftKept : known && this.canUndo ? this.phrases.resumed(this.canReset) : this.canReset ? this.phrases.kept : this.phrases.opened(example.title));
     // Drawn, and not written: opening changes nothing, and what is kept of it may be newer, written since by another tab of the page.
     this.drawn();
     this.setting.opened?.(example);
@@ -345,6 +387,92 @@ export class OpenBlueprint {
     this.stopListening();
   }
 
+  /**
+   * A blueprint of the reader's own, begun from where its data comes from:
+   * a source of a kind, alone, called what the kind is — numbered, where a
+   * blueprint is called so already — kept among their own, and opened. Once
+   * the source has answered, it is given the picture what comes next offers
+   * it first, standing where the bench puts it, as part of what was begun,
+   * and whoever began it is told (`picture`).
+   *
+   * @param placed where the bench stands the picture, as it stands a step put in after a node
+   * @param pictured told once the picture is in
+   */
+  begin(kind: string, placed: StepPlaced = UNPLACED, pictured: () => void = () => {}): Yours {
+    const { kit } = this.setting;
+    const called = kit.kinds.get(kind)?.title ?? kind;
+    let title = called;
+    for (let count = 2; this.examples.some((example) => example.title === title); count += 1) title = `${called} ${count}`;
+    let number = 1;
+    while (this.yours.some((one) => one.slug === `${YOURS}${number}`)) number += 1;
+    const source: PlacedNode = { id: kind, kind, x: 0, y: 0, values: {} };
+    const begun: Yours = { title, slug: `${YOURS}${number}`, about: this.phrases.yours.about(called), text: printBlueprint({ nodes: [source], wires: [] }, kit, { positions: false }) };
+    this.yours.push(begun);
+    this.keepYours();
+    this.open(begun);
+    this.begun = { example: begun, source: source.id, placed, pictured };
+    this.tell(this.phrases.yours.begun(title));
+    return begun;
+  }
+
+  /** A blueprint of the reader's own called something else, kept so: what was typed, without the spaces round it. A name of nothing, or a blueprint of the page's, is left as it is. */
+  rename(example: Example, title: string): void {
+    const named = title.trim();
+    const yours = this.yours.find((one) => one === example);
+    if (!yours || !named || named === yours.title) return;
+    yours.title = named;
+    this.keepYours();
+    this.drawn();
+  }
+
+  /**
+   * A blueprint of the reader's own let go of for good: no longer among the
+   * blueprints, and nothing of it kept, its text nor what was typed into it
+   * and not applied. The one open is left for the page's first. A blueprint
+   * of the page's is never thrown away.
+   */
+  throwAway(example: Example): void {
+    if (!this.isYours(example)) return;
+    if (example === this.example) this.open(this.setting.examples[0] ?? NONE);
+    this.yours.splice(this.yours.indexOf(example as Yours), 1);
+    this.visits.delete(example);
+    this.setting.own.set(example, null);
+    this.drafts.set(example, null);
+    this.keepYours();
+    this.tell(this.phrases.yours.thrownAway(example.title));
+    // One fewer to leaf through, which the bench counts, and none perhaps to list.
+    this.drawn();
+  }
+
+  /** The reader's own blueprints, told again whole, where the page keeps them. */
+  private keepYours(): void {
+    this.setting.yours?.set([...this.yours]);
+  }
+
+  /**
+   * The blueprint just begun given a picture of what its source gave, once
+   * it has answered: the first picture what comes next offers it, put in as
+   * a step after it is, but as part of what was begun, which Undo does not
+   * take apart, as it does not take the source away. None where the source
+   * could not answer, nor in a blueprint the reader changed first, or left
+   * for another: they have turned to something else.
+   */
+  private picture(): void {
+    const begun = this.begun;
+    if (!begun || this.evaluation.get(begun.source)?.state === "waiting") return;
+    this.begun = null;
+    if (begun.example !== this.example || this.history.canUndo || this.evaluation.get(begun.source)?.state !== "done") return;
+    const { kit } = this.setting;
+    const offer = this.nextFor(begun.source).find((each) => kit.kinds.get(each.kind)?.role === "paint");
+    const node: PlacedNode | undefined = offer && { id: freshId(this.history.now, offer.kind), kind: offer.kind, x: 0, y: 0, values: offer.values };
+    const made = offer && node && this.putting(node, { node: begun.source, pin: offer.from }, offer.into, begun.placed, offer.also);
+    if (!made) return;
+    this.visiting = { original: made.blueprint, history: this.historyOf(made.blueprint) };
+    this.visits.set(this.example, this.visiting);
+    this.changed();
+    begun.pictured();
+  }
+
   /** A blueprint from its text, tidied when the text does not say where its nodes stand. */
   laidOut(text: string): Blueprint {
     const { blueprint, placed } = parseBlueprint(text, this.setting.kit);
@@ -390,7 +518,9 @@ export class OpenBlueprint {
     this.changed();
   }
 
+  /** The blueprint as the page wrote it, again; where the reader began it, there is none to go back to, and nothing happens. */
   reset(): void {
+    if (this.isYours(this.example)) return;
     this.history.push(this.original, undefined, this.phrases.edit.reset);
     this.say(this.phrases.backToThePage);
     this.changed();
@@ -558,6 +688,13 @@ export class OpenBlueprint {
    * Nothing put, where it takes nothing the output gives.
    */
   private put(node: PlacedNode, after: PinRef, into: string | undefined, placed: StepPlaced, also?: Suggestion["also"]): Put | null {
+    const made = this.putting(node, after, into, placed, also);
+    if (made) this.edit(made.blueprint);
+    return made?.put ?? null;
+  }
+
+  /** The blueprint a step put in after an output makes (`put`), and what it put, not yet made. */
+  private putting(node: PlacedNode, after: PinRef, into: string | undefined, placed: StepPlaced, also?: Suggestion["also"]): { readonly blueprint: Blueprint; readonly put: Put } | null {
     const now = this.history.now;
     const spliced = withStepAfter(now, this.setting.kit, after, node, into);
     const input = spliced?.blueprint.wires.find((wire) => wire.to.node === node.id)?.to.pin;
@@ -568,8 +705,7 @@ export class OpenBlueprint {
     const readers = chained ? spliced.readers : [];
     const blueprint = chained ? spliced.blueprint : withWire(withNode(now, node), { from: after, to: { node: node.id, pin: input } });
     const joined = also ? withWire(blueprint, { from: also.from, to: { node: node.id, pin: also.into } }) : blueprint;
-    this.edit(placed(joined, { id: node.id, feeds: feeds.map((feed) => feed.from), into: input, readers }));
-    return { added: node.id, readers, asBefore: chained ? [] : spliced.readers };
+    return { blueprint: placed(joined, { id: node.id, feeds: feeds.map((feed) => feed.from), into: input, readers }), put: { added: node.id, readers, asBefore: chained ? [] : spliced.readers } };
   }
 
   /**
@@ -675,14 +811,18 @@ export class OpenBlueprint {
   private visit(example: Example, own: string | null | undefined, linked = false): Visit {
     const original = this.laidOut(example.text);
     const start = own ? this.laidOut(own) : original;
-    const history = new EditHistory(
+    const visit = { original, history: this.historyOf(start), ...(linked && own && { linked: start }) };
+    this.visits.set(example, visit);
+    return visit;
+  }
+
+  /** Every state a blueprint will be in, from one: two the same to this bench are one, and each step is said as what changed. */
+  private historyOf(start: Blueprint): EditHistory<Blueprint> {
+    return new EditHistory(
       start,
       (one, other) => this.same(one, other),
       (from, to) => editSaid(from, to, this.naming, this.phrases.edit),
     );
-    const visit = { original, history, ...(linked && own && { linked: start }) };
-    this.visits.set(example, visit);
-    return visit;
   }
 
   /**
@@ -751,6 +891,7 @@ export class OpenBlueprint {
       for (const [id, result] of this.evaluation) if (result.state === "done" && result !== before.get(id)) this.runs.set(id, (this.runs.get(id) ?? 0) + 1);
       // The board the build wrote stays until every picture can be drawn here: it would only blink out into "fetching".
       this.ran ||= [...this.evaluation.values()].every((result) => result.state !== "waiting");
+      this.picture();
       this.drawn();
     }, 0);
   }

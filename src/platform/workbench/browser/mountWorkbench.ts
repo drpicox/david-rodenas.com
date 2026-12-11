@@ -2,7 +2,7 @@ import { el } from "../../browser/el";
 import { type Example, examplesOf } from "../../blueprint/examplesOf";
 import type { Kit } from "../../blueprint/kitOf";
 import { PROGRAM_ASKED } from "../../browser/PROGRAM_ASKED";
-import type { BenchMaker } from "../../plugin/Bench";
+import type { BenchMaker, Yours } from "../../plugin/Bench";
 import type { Vocabulary } from "../../plugin/Vocabulary";
 import { hashOf } from "../hashOf";
 import { linkCodeOf } from "../linkCodeOf";
@@ -49,6 +49,17 @@ function draftOf(kept: string | null): { readonly typed: string; readonly over: 
   }
 }
 
+/** The blueprints a reader began at a place, read back: only those written as this site writes them, where what is there was written by another version of it, or by hand. */
+function yoursOf(kept: string | null): Yours[] {
+  try {
+    const read: unknown = JSON.parse(kept ?? "[]");
+    const whole = (one: unknown): one is Yours => ["title", "slug", "about", "text"].every((key) => typeof (one as Record<string, unknown> | null)?.[key] === "string");
+    return Array.isArray(read) ? read.filter(whole) : [];
+  } catch {
+    return [];
+  }
+}
+
 const fetched = (path: string) => fetch(path).then((response) => (response.ok ? response.text() : Promise.reject(new Error(`${path}: ${response.status}`))));
 
 /**
@@ -81,12 +92,19 @@ export function mountWorkbench(
     host.id ||= `blueprint-${places.indexOf(host) + 1}`;
     const held = places.map((place, at) => examplesOf(place.dataset["source"] ?? "").map((example) => (example.title ? example : { ...example, title: headingOver(place) ?? `Blueprint ${at + 1}` })));
     const mine = held[places.indexOf(host)] ?? [];
-    const named = () => mine.find((example) => example.slug && `#${example.slug}` === decodeURIComponent(window.location.hash));
+    const kept = new KeptBlueprints(() => window.localStorage);
+    // The blueprints the reader began here are the place's: a page that held two places would not open one at both.
+    const yoursKey = `yours:${window.location.pathname}#${host.id}`;
+    let yours = yoursOf(kept.get(yoursKey));
+    /** Where the address names one: one the page wrote by its slug, one the reader began by its slug at the place; nowhere, one of another place, or with no title. */
+    const addressOf = (example: Example) => (mine.includes(example) ? example.slug : yours.includes(example) ? `${host.id}-${example.slug}` : "");
+    const named = () => [...mine, ...yours].find((example) => addressOf(example) !== "" && `#${addressOf(example)}` === decodeURIComponent(window.location.hash));
     const asked = named();
     const code = window.location.hash === `#${host.id}` || asked ? new URLSearchParams(window.location.search).get("blueprint") : null;
     const linked = code ? textOfLinkCode(code) : null;
-    const kept = new KeptBlueprints(() => window.localStorage);
-    const keyOf = (example: Example) => `${window.location.pathname}#${hashOf(example.text)}`;
+    const page = new Set(held.flat());
+    // One the page wrote is kept by its text, so that what was kept of a blueprint the page has since changed is not taken for it; one the reader began, by its address, since two begun alike are written alike.
+    const keyOf = (example: Example) => `${window.location.pathname}#${page.has(example) ? hashOf(example.text) : `${host.id}:${example.slug}`}`;
     const still = host.querySelector(".bp-board")?.innerHTML;
     const workbench = make({
       kit,
@@ -95,11 +113,20 @@ export function mountWorkbench(
       start: { ...(asked && { example: asked }), ...(linked && { text: linked }) },
       ...(still && { stillBoard: still }),
       own: { get: (example) => kept.get(keyOf(example)), set: (example, text) => (text === null ? kept.forget(keyOf(example)) : kept.set(keyOf(example), text)) },
+      yours: {
+        get: () => yours,
+        set: (list) => {
+          yours = [...list];
+          if (yours.length > 0) kept.set(yoursKey, JSON.stringify(yours));
+          else kept.forget(yoursKey);
+        },
+      },
       // Kept as the reader's own version is, so that following a link of the page and coming back loses nothing typed.
       drafts: { get: (example) => draftOf(kept.get(`draft:${keyOf(example)}`)), set: (example, draft) => (draft === null ? kept.forget(`draft:${keyOf(example)}`) : kept.set(`draft:${keyOf(example)}`, JSON.stringify(draft))) },
       // The address says which is open, so that it is the one a reload, or a copied address, opens.
       opened: (example) => {
-        if (mine.includes(example) && example.slug) window.history.replaceState(window.history.state, "", `${window.location.pathname}#${example.slug}`);
+        const address = addressOf(example);
+        if (address) window.history.replaceState(window.history.state, "", `${window.location.pathname}#${address}`);
       },
       linkTo: (example, text) => `${window.location.origin}${window.location.pathname}?blueprint=${linkCodeOf(text)}#${(mine.includes(example) && example.slug) || host.id}`,
       copy: (text) => navigator.clipboard.writeText(text),
@@ -109,8 +136,8 @@ export function mountWorkbench(
     const anchors = mine.filter((example) => example.slug).map((example) => el("span", { id: example.slug, class: "wb-anchor" }));
     host.replaceChildren(...anchors, workbench.element);
     workbench.placed();
-    // The browser went where the address points before the place was drawn; drawn, the place stands elsewhere.
-    if (asked) document.getElementById(asked.slug)?.scrollIntoView?.();
+    // The browser went where the address points before the place was drawn; drawn, the place stands elsewhere. One the reader began has no anchor of its own: it is the place's.
+    if (asked) (mine.includes(asked) ? document.getElementById(asked.slug) : host)?.scrollIntoView?.();
     const stopWatching = wakeWhenNear(host, () => workbench.wake());
     const followed = () => {
       const example = named();

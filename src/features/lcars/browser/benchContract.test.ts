@@ -1,16 +1,21 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
-import type { Example } from "../../../platform/blueprint/examplesOf";
+import { type Example, examplesOf } from "../../../platform/blueprint/examplesOf";
 import { kitOf } from "../../../platform/blueprint/kitOf";
 import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import { Site } from "../../../platform/content/Site";
 import { renderDocument } from "../../../platform/page/renderDocument";
-import type { Bench, BenchMaker, BenchSetting } from "../../../platform/plugin/Bench";
+import type { Bench, BenchMaker, BenchSetting, Yours } from "../../../platform/plugin/Bench";
 import { mountTerminal } from "../../../platform/shell/browser/mountTerminal";
+import { blueprintKitOf } from "../../../platform/plugin/blueprintKitOf";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
+import { mountWorkbench } from "../../../platform/workbench/browser/mountWorkbench";
 import { Workbench } from "../../../platform/workbench/browser/Workbench";
 import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";
+import { allFeatures } from "../../allFeatures";
 import { LcarsConsole } from "./LcarsConsole";
 
 /**
@@ -482,7 +487,8 @@ describe("what the page counts on of a bench, whichever it is", () => {
       const { bench } = onAPage(make, [NIGHTS, { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" }]);
       const panels = () => [...bench.element.querySelectorAll("[role=dialog]")].map((panel) => panel.getAttribute("aria-label"));
       const pressed = (title: string) => bench.element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)!.click();
-      for (const title of ["Open another", "The blueprint as text", "Help"]) {
+      // New, which is offered on the whole window, opens its panel wherever it is pressed.
+      for (const title of ["Open another", "The blueprint as text", "Help", "New:"]) {
         pressed(title);
         expect(panels(), `${title}, open`).toHaveLength(1);
         pressed(title);
@@ -516,4 +522,165 @@ describe("what the page counts on of a bench, whichever it is", () => {
       expect(text(), "once an agent wrote one").toBeNull();
       expect(bench.element.contains(document.activeElement), "the keyboard, still on the bench").toBe(true);
     });
+
+  /** What David asked: a button in the full editor that begins a blueprint of the reader's own. */
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} offers New only on the whole window: asked where the data comes from, it begins a blueprint of the reader's own from the source chosen, with a picture of it on the board, the source chosen so that what comes next is offered; Examples lists it among the reader's own, and Reset has nothing to go back to`, async () => {
+      const kept: (readonly Yours[])[] = [];
+      const { bench } = onAPage(make, [NIGHTS], { yours: { get: () => [], set: (list) => void kept.push(list) } });
+      bench.wake();
+      await settle();
+      const button = (title: string) => bench.element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`);
+      expect([button("New:")?.hidden, button("Open another")?.hidden ?? true], "in the page, with one blueprint to open").toEqual([true, true]);
+      // The page's changed first, which is the reader's too, but not one they began.
+      bench.ask("n = nights");
+      expect(bench.element.querySelector<HTMLElement>(".wb-whose, .lc-whose")?.title).toBe(workbenchSaid.whose.yours.about);
+      button("Full")?.click();
+      expect([button("New:")?.hidden, button("New:")?.textContent?.trim()]).toEqual([false, "New"]);
+      button("New:")?.click();
+      const panel = bench.element.querySelector<HTMLElement>('[role=dialog][aria-label="Where does the data come from?"]');
+      expect([...(panel?.querySelectorAll("li button strong") ?? [])].map((title) => title.textContent)).toEqual(["Your numbers", "Nights"]);
+      [...panel!.querySelectorAll<HTMLButtonElement>("li button")].find((one) => one.querySelector("strong")?.textContent === "Nights")!.click();
+      await settle();
+      await settle();
+      const whose = bench.element.querySelector<HTMLElement>(".wb-whose, .lc-whose");
+      expect([...bench.element.querySelectorAll(".wb-board .bp-card figcaption")].map((caption) => caption.textContent), "a picture of it on the board").toEqual(["Bars"]);
+      expect(bench.element.querySelectorAll('[aria-label="What could come next"] button').length, "what could come after the source").toBeGreaterThan(0);
+      expect([bench.element.querySelector(".wb-about strong, .lc-title")?.textContent, whose?.textContent, whose?.title, button("Reset")?.disabled, document.title]).toEqual(["Nights 2", "yours", workbenchSaid.whose.begun.about, true, "Editing: Nights 2"]);
+      expect([bench.element.querySelector("[role=dialog]"), kept.at(-1)?.map((one) => one.title)], "called as the source is, numbered after the page's of that name").toEqual([null, ["Nights 2"]]);
+      expect(button("Open another")?.hidden, "two blueprints to open").toBe(false);
+      button("Open another")?.click();
+      expect([...bench.element.querySelectorAll(".wb-yours li strong")].map((title) => title.textContent)).toEqual(["Nights 2"]);
+      bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} renames a blueprint of the reader's own among the Examples, the new name said over it and in the window's title at once, and throws it away once asked again, opening the page's first in its place, where it was the one open, and leaving open the one that was, where it was not`, async () => {
+      const bars = { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" };
+      const { bench } = onAPage(make, [NIGHTS, bars]);
+      bench.wake();
+      const button = (title: string) => bench.element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`);
+      button("Full")?.click();
+      button("New:")?.click();
+      [...bench.element.querySelectorAll<HTMLButtonElement>(".wb-new li button")].find((one) => one.querySelector("strong")?.textContent === "Nights")!.click();
+      await settle();
+      button("Open another")?.click();
+      bench.element.querySelector<HTMLButtonElement>(".wb-yours .wb-yours-rename")?.click();
+      const field = bench.element.querySelector<HTMLInputElement>(".wb-yours input")!;
+      field.value = "Torrid nights";
+      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      const title = () => bench.element.querySelector(".wb-about strong, .lc-title")?.textContent;
+      expect([title(), document.title, bench.element.querySelector(".wb-yours strong")?.textContent]).toEqual(["Torrid nights", "Editing: Torrid nights", "Torrid nights"]);
+      bench.element.querySelector<HTMLButtonElement>(".wb-yours .wb-throw")?.click();
+      bench.element.querySelector<HTMLButtonElement>(".wb-yours .wb-throw-yes")?.click();
+      await settle();
+      expect([title(), document.title, bench.element.querySelector(".wb-status, .lc-status")?.textContent]).toEqual(["Nights", "Editing: Nights", workbenchSaid.yours.thrownAway("Torrid nights")]);
+      button("Open another")?.click();
+      expect([...bench.element.querySelectorAll(".wb-examples strong")].map((one) => one.textContent), "none of the reader's own").toEqual(["Nights", "Bars"]);
+      button("New:")?.click();
+      [...bench.element.querySelectorAll<HTMLButtonElement>(".wb-new li button")].find((one) => one.querySelector("strong")?.textContent === "Nights")!.click();
+      await settle();
+      bench.open(bars);
+      button("Open another")?.click();
+      bench.element.querySelector<HTMLButtonElement>(".wb-yours .wb-throw")?.click();
+      bench.element.querySelector<HTMLButtonElement>(".wb-yours .wb-throw-yes")?.click();
+      expect([title(), document.title], "one not open, thrown away").toEqual(["Bars", "Editing: Bars"]);
+      bench.stop();
+    });
 });
+
+/**
+ * What David asked, proved as a reader would do it, on the site's own data
+ * and in its own storage: on the whole window, New, a weather station's days
+ * of a kind, a picture of them at once; the page loaded again, the blueprint
+ * as it was left; renamed among the Examples, and still so after another
+ * load; and thrown away, once asked again, leaving nothing in the browser.
+ */
+describe("a blueprint of the reader's own, begun at either bench on the site's data", () => {
+  const ROOT = join(__dirname, "../../../..");
+  const page = readFileSync(join(ROOT, "content/projects/blueprints.md"), "utf8");
+  const SOURCE = /^```::blueprint\n([\s\S]*?)^```/m.exec(page)?.[1] ?? "";
+  const kit = blueprintKitOf(allFeatures);
+  const WHERE: Readonly<Record<string, () => BenchMaker | undefined>> = { "the workbench": () => undefined, "the display": () => (setting) => new LcarsConsole(setting) };
+  let stops: (() => void)[] = [];
+
+  beforeEach(() => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    Element.prototype.scrollIntoView ??= () => {};
+    vi.stubGlobal("fetch", async (path: string) => {
+      try {
+        const text = readFileSync(join(ROOT, "public", path), "utf8");
+        return { ok: true, status: 200, text: async () => text };
+      } catch {
+        return { ok: false, status: 404, text: async () => "" };
+      }
+    });
+  });
+  afterEach(() => {
+    for (const stop of stops.splice(0)) stop();
+    document.body.replaceChildren();
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/");
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  /** The page of blueprints loaded, its place filled by the bench asked for, as the script fills it. */
+  function loaded(another: () => BenchMaker | undefined): HTMLElement {
+    for (const stop of stops.splice(0)) stop();
+    document.body.replaceChildren();
+    const host = document.createElement("div");
+    host.className = "app";
+    host.dataset["app"] = "blueprint";
+    host.dataset["source"] = SOURCE;
+    document.body.append(host);
+    stops.push(mountWorkbench(kit, () => false, another)(host));
+    return host;
+  }
+  async function until(holds: () => boolean): Promise<void> {
+    for (let tries = 0; tries < 200 && !holds(); tries += 1) await settle();
+    if (!holds()) throw new Error("it never came to hold");
+  }
+  const press = (host: HTMLElement, title: string) => host.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)!.click();
+  const titleOf = (host: HTMLElement) => host.querySelector(".wb-about strong, .lc-title")?.textContent;
+  /** The pictures of the board that are painted, each by its title. */
+  const painted = (host: HTMLElement) => [...host.querySelectorAll(".wb-board .bp-card:not(.waiting) .bp-painting svg")].map((svg) => svg.closest(".bp-card")?.querySelector("figcaption")?.textContent);
+
+  for (const [name, another] of Object.entries(WHERE))
+    it(`at ${name}: begun from a weather station on the whole window, it shows a picture of it at once, is kept through a reload, renamed, and thrown away`, async () => {
+      const first = loaded(another);
+      press(first, "Full");
+      press(first, "New:");
+      [...first.querySelectorAll<HTMLButtonElement>(".wb-new li button")].find((button) => button.querySelector("strong")?.textContent === "Days of a kind")!.click();
+      await until(() => painted(first).length > 0);
+      expect([titleOf(first), painted(first), window.location.hash]).toEqual(["Days of a kind", ["Bars"], "#blueprint-1-yours-1"]);
+
+      const again = loaded(another);
+      await until(() => painted(again).length > 0);
+      expect([titleOf(again), painted(again)], "after a reload").toEqual(["Days of a kind", ["Bars"]]);
+
+      press(again, "Full");
+      press(again, "Open another");
+      again.querySelector<HTMLButtonElement>(".wb-yours .wb-yours-rename")!.click();
+      const field = again.querySelector<HTMLInputElement>(".wb-yours input")!;
+      field.value = "Torrid nights at home";
+      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      expect(titleOf(again)).toBe("Torrid nights at home");
+
+      const third = loaded(another);
+      await until(() => painted(third).length > 0);
+      expect(titleOf(third), "renamed, after a reload").toBe("Torrid nights at home");
+      press(third, "Full");
+      press(third, "Open another");
+      third.querySelector<HTMLButtonElement>(".wb-yours .wb-throw")!.click();
+      third.querySelector<HTMLButtonElement>(".wb-yours .wb-throw-yes")!.click();
+      const [theFirst] = examplesOf(SOURCE);
+      expect([titleOf(third), window.location.hash], "the page's first in its place").toEqual([theFirst?.title, `#${theFirst?.slug}`]);
+      expect(Object.keys(window.localStorage).filter((key) => key.includes("yours")), "nothing of it kept").toEqual([]);
+      const fourth = loaded(another);
+      press(fourth, "Full");
+      press(fourth, "Open another");
+      expect(fourth.querySelector(".wb-yours"), "nor listed after another load").toBeNull();
+    });
+});
+

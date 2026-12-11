@@ -4,7 +4,7 @@ import { aKit } from "../../blueprint/aKit";
 import { kitOf } from "../../blueprint/kitOf";
 import type { NodeKind } from "../../blueprint/NodeKind";
 import { askProgram } from "../../browser/askProgram";
-import type { Bench, BenchSetting } from "../../plugin/Bench";
+import type { Bench, BenchSetting, Yours } from "../../plugin/Bench";
 import type { Vocabulary } from "../../plugin/Vocabulary";
 import { hashOf } from "../hashOf";
 import { linkCodeOf } from "../linkCodeOf";
@@ -175,6 +175,57 @@ describe("a blueprint written in a page, once the script is there", () => {
     element.className = "another-bench";
     return { element, placed: () => asked.push("placed"), wake: () => asked.push("wake"), open: (example) => asked.push(`open ${example.title}`), ask: (text) => asked.push(`ask ${text}`), stop: () => asked.push("stop") };
   };
+
+  it("keeps in the reader's browser the blueprints they began, by name and in order, each with its text apart from any other begun the same way and from the page's own; and a reload opens the one the address names, on the place", () => {
+    const landed: Element[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      landed.push(this);
+    };
+    const handed: BenchSetting[] = [];
+    const mount = () => {
+      const host = place(MANY);
+      return { host, stop: mountWorkbench(aKit, undefined, () => another([], handed))(host), setting: handed.at(-1)! };
+    };
+    const first = mount();
+    expect(first.setting.yours?.get()).toEqual([]);
+    const [mine, also]: Yours[] = [
+      { title: "Nights", slug: "yours-1", about: "Yours, begun from Nights.", text: "nights" },
+      { title: "Torrid nights", slug: "yours-2", about: "Yours, begun from Nights.", text: "nights" },
+    ];
+    first.setting.yours?.set([mine!, also!]);
+    first.setting.own.set(mine!, "nights\nbars table: nights");
+    first.setting.own.set(also!, "nights from: 2001");
+    first.setting.drafts?.set(also!, { typed: "nights from: 2002", over: "nights from: 2001" });
+    first.setting.opened?.(also!);
+    expect(window.location.hash).toBe("#blueprint-1-yours-2");
+    first.stop();
+    first.host.remove();
+    const again = mount();
+    const kept = again.setting.yours?.get() ?? [];
+    expect(kept).toEqual([mine, also]);
+    expect([again.setting.start?.example, landed.at(-1)], "the one the address names, the place brought into view").toEqual([kept[1], again.host]);
+    expect([again.setting.own.get(kept[0]!), again.setting.own.get(kept[1]!), again.setting.drafts?.get(kept[1]!)?.typed, again.setting.own.get(again.setting.examples[0]!)]).toEqual(["nights\nbars table: nights", "nights from: 2001", "nights from: 2002", null]);
+    expect(again.setting.linkTo(kept[1]!, "nights"), "a link to it lands on the place").toBe(`${window.location.origin}/?blueprint=${linkCodeOf("nights")}#blueprint-1`);
+    window.history.pushState(null, "", "/#blueprint-1-yours-1");
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    again.setting.yours?.set([kept[1]!]);
+    again.setting.own.set(kept[0]!, null);
+    expect([window.localStorage.getItem("blueprint:yours:/#blueprint-1")?.includes("Torrid nights"), window.localStorage.getItem("blueprint:yours:/#blueprint-1")?.includes('"Nights"')]).toEqual([true, false]);
+    again.setting.yours?.set([]);
+    expect(Object.keys(window.localStorage).filter((key) => key.includes("yours")), "nothing kept but the text of the one not thrown away").toEqual(["blueprint:/#blueprint-1:yours-2", "blueprint:draft:/#blueprint-1:yours-2"]);
+    again.stop();
+  });
+
+  it("finds none the reader began where what its browser holds is not what it keeps — written by another version of the site, or by hand", () => {
+    const handed: BenchSetting[] = [];
+    for (const held of ["not a list", '[{"title": 1}]', '{"title": "Nights"}', '[{"title": "Nights", "slug": "yours-1", "about": "", "text": "nights"}, null]']) {
+      window.localStorage.setItem("blueprint:yours:/#blueprint-1", held);
+      const host = place(MANY);
+      mountWorkbench(aKit, undefined, () => another([], handed))(host)();
+      host.remove();
+    }
+    expect(handed.map((setting) => setting.yours?.get().map((one) => one.title))).toEqual([[], [], [], ["Nights"]]);
+  });
 
   it("opens the blueprint at another bench where one is asked for, handed what the workbench is and told what it is told", () => {
     window.history.replaceState(null, "", "/#bars");

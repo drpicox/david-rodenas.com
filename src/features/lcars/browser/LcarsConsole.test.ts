@@ -587,11 +587,23 @@ describe("a blueprint on the display of a starship", () => {
     }
   });
 
-  it("offers no list and no leafing where the page writes one blueprint", () => {
-    const { element } = display("n = nights");
-    expect(element.querySelector(".lc-key-examples")).toBeNull();
-    expect(element.querySelector(".lc-flip")).toBeNull();
-    expect(element.querySelector(".lc-count")?.textContent).toBe("Blueprint");
+  it("offers no list and no leafing where the page writes one blueprint, until the reader begins one of their own: then both, which are leafed through, the page's first, until it is thrown away", async () => {
+    const { element, key } = display([anExample("n = nights", "Nights")]);
+    const offered = () => [key("examples").hidden, ...[...element.querySelectorAll<HTMLElement>(".lc-flip")].map((flip) => flip.hidden), element.querySelector(".lc-count")?.textContent];
+    expect(offered()).toEqual([true, true, true, "Blueprint"]);
+    key("full").click();
+    key("new").click();
+    [...element.querySelectorAll<HTMLButtonElement>(".wb-new li button")].find((button) => button.querySelector("strong")?.textContent === "Nights")!.click();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect([...offered(), key("examples").querySelector(".lc-key-code")?.textContent]).toEqual([false, false, false, "Blueprint 2 of 2", "02-02"]);
+    element.querySelector<HTMLButtonElement>(".lc-flip-on")?.click();
+    expect([element.querySelector(".lc-title")?.textContent, element.querySelector(".lc-count")?.textContent], "round to the page's first").toEqual(["Nights", "Blueprint 1 of 2"]);
+    element.querySelector<HTMLButtonElement>(".lc-flip-back")?.click();
+    expect([element.querySelector(".lc-title")?.textContent, element.querySelector(".lc-about")?.textContent]).toEqual(["Nights 2", "Yours, begun from Nights."]);
+    key("examples").click();
+    element.querySelector<HTMLButtonElement>(".wb-yours .wb-throw")?.click();
+    element.querySelector<HTMLButtonElement>(".wb-yours .wb-throw-yes")?.click();
+    expect([element.querySelector(".lc-title")?.textContent, ...offered()], "thrown away").toEqual(["Nights", true, true, true, "Blueprint"]);
   });
 
   it("starts where a link or the address says, and as the reader left it, and goes back to the page's own with Reset", async () => {

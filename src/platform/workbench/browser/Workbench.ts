@@ -45,6 +45,7 @@ import { NextRowView } from "./NextRowView";
 import { NodeView } from "./NodeView";
 import { openExamples } from "./openExamples";
 import { openHelp } from "./openHelp";
+import { openNew } from "./openNew";
 import { openKindMenu } from "./openKindMenu";
 import { openPeek } from "./openPeek";
 import { openTextPanel } from "./openTextPanel";
@@ -123,7 +124,7 @@ export class Workbench implements Bench {
   private readonly about: HTMLElement;
   private readonly board: BoardView;
   private readonly views = new Map<string, NodeView>();
-  private readonly buttons: Record<"undo" | "redo" | "reset" | "fit" | "full" | "back" | "browserFull", HTMLButtonElement>;
+  private readonly buttons: Record<"examples" | "new" | "undo" | "redo" | "reset" | "fit" | "full" | "back" | "browserFull", HTMLButtonElement>;
   /** Beside Reset, whose the blueprint open is: the page's own, or yours, which Reset takes back to the page's. */
   private readonly whose = el("span", { class: "wb-whose" });
   /** The bench given the whole window, and given back. */
@@ -195,22 +196,28 @@ export class Workbench implements Bench {
       return made;
     };
     this.buttons = {
+      // Offered while there is another blueprint to open: the page's, or one the reader began.
+      examples: button("Examples", "Open another of the page's examples here", () => this.toggleExamples(), "wb-examples-button"),
+      // Offered on the whole window, which is where a blueprint is made: in the page, it stands among the page's words.
+      new: button("New", "New: begin a blueprint of your own, from where its data comes from", () => this.toggleNew(), "wb-new-button"),
       undo: button("Undo", "Undo (Ctrl+Z)", () => this.step("undo")),
       redo: button("Redo", "Redo (Ctrl+Shift+Z)", () => this.step("redo")),
       reset: button("Reset", "Reset the blueprint to what the page wrote", () => this.reset()),
       fit: button("Fit", FIT.page, () => this.fit()),
       full: button("Full screen", "Full screen: work on it on the whole window (Esc gives the page back)", () => this.focus.enter(this.buttons.full), "wb-full-button"),
-      back: button("← Back to the page", "Back to the page (Esc)", () => this.focus.leave(), "wb-back"),
+      // On a phone it says only ← Back, where the words after it would take the bar a row more, the canvas's room, on the window it gives back.
+      back: button("← Back", "Back to the page (Esc)", () => this.focus.leave(), "wb-back"),
       browserFull: button("⤢", "Hide the browser's own frame too", () => this.focus.toggleBrowserFull(), "wb-browser-full"),
     };
-    const examples = setting.examples.length > 1 ? [button("Examples", "Open another of the page's examples here", () => this.toggleExamples(), "wb-examples-button")] : [];
+    this.buttons.back.append(el("span", { class: "wb-back-more" }, " to the page"));
     // Under fingers, which scroll the page over a canvas in it, the canvas is worked on on the whole window: the way there is over it.
     const workOn = button("Work on it", "Work on it on the whole window, with your fingers", () => this.focus.enter(workOn), "wb-work-on");
     const bar = el(
       "div",
       { class: "wb-bar", role: "toolbar", "aria-label": "Blueprint" },
       this.buttons.back,
-      ...examples,
+      this.buttons.examples,
+      this.buttons.new,
       button(phrases.bench.add, phrases.bench.addTitle, () => this.openMenu(null, undefined), "wb-add"),
       this.buttons.undo,
       this.buttons.redo,
@@ -491,11 +498,13 @@ export class Workbench implements Bench {
     this.canvas.classList.toggle("tracing", traced !== null);
     this.buttons.undo.disabled = !this.work.canUndo;
     this.buttons.redo.disabled = !this.work.canRedo;
-    this.buttons.reset.disabled = !this.work.own;
+    this.buttons.reset.disabled = !this.work.canReset;
+    this.buttons.examples.hidden = this.work.examples.length < 2;
     titled(this.buttons.undo, this.phrases.bench.undo(this.work.undoing));
     titled(this.buttons.redo, this.phrases.bench.redo(this.work.redoing));
     const whose = this.work.whose;
-    if (this.whose.dataset["whose"] !== whose.is) {
+    // Told apart by what each means, which no two share: the reader's version of one the page wrote and one they began are both theirs.
+    if (this.whose.title !== whose.about) {
       this.whose.dataset["whose"] = whose.is;
       this.whose.textContent = whose.said;
       this.whose.title = whose.about;
@@ -709,6 +718,7 @@ export class Workbench implements Bench {
     this.buttons.fit.title = fit;
     this.buttons.fit.setAttribute("aria-label", fit);
     this.buttons.back.hidden = !open;
+    this.buttons.new.hidden = !open;
     this.buttons.full.hidden = open;
     this.buttons.browserFull.hidden = !open || !this.focus.browserFullOffered;
     this.buttons.browserFull.setAttribute("aria-pressed", String(this.focus.browserFull));
@@ -1033,9 +1043,54 @@ export class Workbench implements Bench {
     }
   }
 
-  /** The page's blueprints, to open any of them here; pressed again, put away. */
+  /** The page's blueprints, and those the reader began, to open any of them here, and to rename or throw away one of the reader's; pressed again, put away. */
   private toggleExamples(): void {
-    this.panels.toggle("examples", (closed) => openExamples(this.element, this.setting.examples, this.work.example, (example) => this.open(example), closed, (example) => this.work.mine(example)));
+    const { work } = this;
+    this.panels.toggle("examples", (closed) =>
+      openExamples(this.element, work.examples, work.example, (example) => this.open(example), closed, (example) => work.mine(example), {
+        isYours: (example) => work.isYours(example),
+        rename: (example, title) => this.rename(example, title),
+        throwAway: (example) => this.throwAway(example),
+      }),
+    );
+  }
+
+  /** Where the data of a new blueprint of the reader's own comes from, asked; pressed again, put away. */
+  private toggleNew(): void {
+    const sources = this.work.sources().map((kind) => ({ kind: kind.name, title: kind.title, summary: kind.summary, shelf: kind.shelf }));
+    this.panels.toggle("new", (closed) => openNew(this.element, sources, (kind) => this.begin(kind), closed));
+  }
+
+  /**
+   * A blueprint of the reader's own, begun from the source chosen, and open
+   * here: the source chosen, so that what could come after it is offered
+   * under the canvas, and the whole of it in view once its picture is in,
+   * standing a column to the right of the source.
+   */
+  private begin(kind: string): void {
+    this.forgetHand();
+    this.work.begin(kind, this.stood, () => this.fit());
+    this.tellAbout();
+    this.focus.relabel();
+    this.choose(this.work.now.nodes.map((node) => node.id));
+    this.fit();
+    this.render();
+  }
+
+  /** A blueprint of the reader's own called something else: said over the canvas, and in the window's title, at once. */
+  private rename(example: Example, title: string): void {
+    this.work.rename(example, title);
+    this.tellAbout();
+    this.focus.relabel();
+  }
+
+  /** A blueprint of the reader's own thrown away: the one open, left for the page's first, as Examples opens it. */
+  private throwAway(example: Example): void {
+    const [first] = this.setting.examples;
+    if (example === this.work.example && first) this.open(first);
+    this.work.throwAway(example);
+    // Said again with one fewer to leaf through.
+    this.tellAbout();
   }
 
   /** What the hands do, said where the hands are; pressed again, put away. */

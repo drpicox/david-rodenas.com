@@ -179,6 +179,16 @@ async function shown(): Promise<{ met: Set<string>; properties: Set<string> }> {
   bench.ask(EVERYTHING.text.replace(NOW, "/data/never-again.txt"));
   await settle();
   look();
+  // On the whole window, a blueprint of the reader's own begun from where its data comes from; then, among the page's blueprints, its name being written over, and the question whether to throw it away.
+  press('button[title^="Full"]');
+  press('button[title^="New:"]');
+  press(".wb-new li button");
+  await settle();
+  press('button[title^="Open another"]');
+  press(".wb-yours .wb-yours-rename");
+  key("Escape");
+  press(".wb-yours .wb-throw");
+  key("Escape");
   return { met, properties };
 }
 
@@ -194,10 +204,10 @@ describe("the display's look, and the frame it restyles", () => {
     vi.restoreAllMocks();
   });
 
-  it("restyles only what the frame shows: each of its rules that names the frame's markup meets something on its board, in the menu of kinds, the page's blueprints, the text, the help, or a look at what a module gives", async () => {
+  it("restyles only what the frame shows: each of its rules that names the frame's markup meets something on its board, in the menu of kinds, the page's blueprints and the reader's own, where a new one's data comes from, the text, the help, or a look at what a module gives", async () => {
     const { met } = await shown();
     expect(FRAME_RULES.filter((rule) => !met.has(rule)), "a rule of the display's restyles what the frame no longer writes: follow the frame's new name, or show here what writes it").toEqual([]);
-    expect(FRAME_RULES).toEqual(expect.arrayContaining([".wb-examples li button.current", ".bp-plot .legend text", ".bp-card.waiting .bp-problem"]));
+    expect(FRAME_RULES).toEqual(expect.arrayContaining([".wb-examples li > button.current", ".wb-new .wb-shelf", ".wb-yours li.asking .wb-yours-tools", ".bp-plot .legend text", ".bp-card.waiting .bp-problem"]));
   });
 
   it("lets a panel opened over the decks scroll inside itself, never taller than the decks nor than the window: the glass cuts off whatever stands out of it, as it cut a phone's list of the page's blueprints after the eighth", () => {

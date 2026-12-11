@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import type { Example } from "../../blueprint/examplesOf";
-import { openExamples } from "./openExamples";
+import { openExamples, type OwnBlueprints } from "./openExamples";
 
 const example = (title: string, about = ""): Example => ({ title, slug: title.toLowerCase(), about, text: "" });
 
@@ -50,5 +50,95 @@ describe("the page's blueprints, to open one", () => {
     openExamples(host, [example("Nights"), example("Bars")], example("Nights"), (chosen) => taken.push(chosen), () => (closed += 1));
     document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     expect([host.querySelector(".wb-examples"), taken, closed, heard]).toEqual([null, [], 1, []]);
+  });
+
+  describe("and the reader's own, which they began", () => {
+    /** What a bench does with the reader's own: which they are, renamed as the bench renames them, and thrown away, as it was asked. */
+    function owning(theirs: Example[]) {
+      const done: string[] = [];
+      const yours: OwnBlueprints = {
+        isYours: (example) => theirs.includes(example),
+        rename: (example, title) => {
+          done.push(`${example.title} renamed ${title}`);
+          if (title.trim()) (example as { title: string }).title = title.trim();
+        },
+        throwAway: (example) => void done.push(`${example.title} thrown away`),
+      };
+      return { yours, done };
+    }
+    const keyed = (target: Element | null, key: string) => target?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    const rowOf = (host: HTMLElement, title: string) => [...host.querySelectorAll<HTMLElement>(".wb-yours li")].find((row) => row.querySelector("strong")?.textContent === title);
+
+    it("lists them apart, before the page's, each by its name and what it is about, the one open marked, and numbered where the bench leafs through them, after the page's; chosen, one is handed over, as the page's are", () => {
+      const host = document.createElement("div");
+      document.body.append(host);
+      const [nights, mine, other] = [example("Nights"), example("My nights", "Yours, begun from Nights."), example("Days")];
+      const { yours } = owning([mine, other]);
+      const taken: Example[] = [];
+      openExamples(host, [nights, mine, other], mine, (chosen) => taken.push(chosen), () => {}, () => true, yours);
+      const page = [...host.querySelectorAll<HTMLButtonElement>(".wb-examples > ul:not(.wb-yours) li button")].map((button) => button.querySelector("strong")?.textContent);
+      const theirs = [...host.querySelectorAll<HTMLElement>(".wb-yours li")].map((row) => [row.querySelector("strong")?.textContent, row.querySelector("button span")?.textContent ?? "", row.querySelector("button")?.className, row.querySelector(".wb-mine")]);
+      expect([...host.querySelectorAll(".wb-examples > :not(button)")].map((part) => part.className || part.tagName), "theirs first").toEqual(["wb-yours-head", "wb-yours", "P", "UL"]);
+      expect([...host.querySelectorAll<HTMLButtonElement>(".wb-examples li > button")].map((button) => `${button.dataset["n"]} ${button.querySelector("strong")?.textContent}`), "numbered as leafed through").toEqual(["02 My nights", "03 Days", "01 Nights"]);
+      expect([page, host.querySelector(".wb-yours-head")?.textContent, theirs]).toEqual([
+        ["Nights"],
+        "Yours, begun with New and kept in this browser:",
+        [
+          ["My nights", "Yours, begun from Nights.", "current", null],
+          ["Days", "", "", null],
+        ],
+      ]);
+      expect([...(rowOf(host, "Days")?.querySelectorAll(".wb-yours-tools button") ?? [])].map((button) => [button.textContent, button.getAttribute("aria-label")])).toEqual([
+        ["✎", "Rename Days"],
+        ["Throw away", "Throw away Days"],
+      ]);
+      rowOf(host, "Days")?.querySelector("button")?.click();
+      expect([taken, host.querySelector(".wb-examples")]).toEqual([[other], null]);
+      openExamples(host, [nights, mine], nights, () => {}, () => {}, () => false, owning([]).yours);
+      expect(host.querySelector(".wb-yours"), "none of their own").toBeNull();
+    });
+
+    it("renames one in place, its name chosen whole to type over: Enter, or leaving it, keeps what was typed; Escape leaves it as it was, and the list open", () => {
+      const host = document.createElement("div");
+      document.body.append(host);
+      const mine = example("My nights");
+      const { yours, done } = owning([mine]);
+      openExamples(host, [example("Nights"), mine], mine, () => {}, () => {}, () => false, yours);
+      rowOf(host, "My nights")?.querySelector<HTMLButtonElement>(".wb-yours-rename")?.click();
+      const field = () => host.querySelector<HTMLInputElement>(".wb-yours input");
+      expect([field()?.value, field()?.getAttribute("aria-label"), document.activeElement === field(), field()?.selectionStart, field()?.selectionEnd]).toEqual(["My nights", "A new name for My nights", true, 0, 9]);
+      field()!.value = "Torrid nights";
+      keyed(field(), "Escape");
+      expect([done, field(), rowOf(host, "My nights")?.querySelector("button")?.className, host.querySelector(".wb-examples") !== null], "left as it was").toEqual([[], null, "current", true]);
+      rowOf(host, "My nights")?.querySelector<HTMLButtonElement>(".wb-yours-rename")?.click();
+      field()!.value = "Torrid nights";
+      keyed(field(), "Enter");
+      expect([done, field(), rowOf(host, "Torrid nights")?.querySelector("button")?.getAttribute("class"), document.activeElement === rowOf(host, "Torrid nights")?.querySelector("button")]).toEqual([["My nights renamed Torrid nights"], null, "current", true]);
+      expect([...(rowOf(host, "Torrid nights")?.querySelectorAll(".wb-yours-tools button") ?? [])].map((button) => button.getAttribute("aria-label")), "the tools named for its new name").toEqual(["Rename Torrid nights", "Throw away Torrid nights"]);
+      rowOf(host, "Torrid nights")?.querySelector<HTMLButtonElement>(".wb-yours-rename")?.click();
+      field()!.value = "Hot nights";
+      field()!.dispatchEvent(new FocusEvent("blur"));
+      expect(done.at(-1), "left").toBe("Torrid nights renamed Hot nights");
+    });
+
+    it("throws one away only once asked again, for good: Keep it leaves it; Throw it away hands it over and takes it off the list, and the list too once none is left", () => {
+      const host = document.createElement("div");
+      document.body.append(host);
+      const [mine, other] = [example("My nights"), example("Days")];
+      const { yours, done } = owning([mine, other]);
+      openExamples(host, [example("Nights"), mine, other], mine, () => {}, () => {}, () => false, yours);
+      const ask = (title: string) => rowOf(host, title)?.querySelector<HTMLButtonElement>(".wb-throw")?.click();
+      const asked = () => [host.querySelector(".wb-ask")?.textContent, [...(host.querySelector(".wb-ask")?.parentElement?.querySelectorAll("button") ?? [])].map((button) => button.textContent)];
+      ask("Days");
+      expect([asked(), done, document.activeElement?.textContent, rowOf(host, "Days")?.className]).toEqual([["Throw Days away for good?", ["Throw it away", "Keep it"]], [], "Keep it", "asking"]);
+      host.querySelector<HTMLButtonElement>(".wb-keep")?.click();
+      expect([host.querySelector(".wb-ask"), done, document.activeElement?.getAttribute("aria-label"), rowOf(host, "Days")?.className], "kept").toEqual([null, [], "Throw away Days", ""]);
+      ask("Days");
+      host.querySelector<HTMLButtonElement>(".wb-throw-yes")?.click();
+      expect([done, rowOf(host, "Days"), rowOf(host, "My nights") !== undefined]).toEqual([["Days thrown away"], undefined, true]);
+      ask("My nights");
+      host.querySelector<HTMLButtonElement>(".wb-throw-yes")?.click();
+      expect([done.at(-1), host.querySelector(".wb-yours"), host.querySelector(".wb-yours-head"), host.querySelector(".wb-examples") !== null]).toEqual(["My nights thrown away", null, null, true]);
+    });
   });
 });

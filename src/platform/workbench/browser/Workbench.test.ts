@@ -1364,9 +1364,19 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-status")?.textContent).toContain("As you left it");
   });
 
-  it("offers no examples when the page has only the one", () => {
+  it("offers no examples when the page has only the one, nor New but on the whole window, where a blueprint of the reader's own makes two to open, until it is thrown away", async () => {
     const { element } = bench([anExample("n = nights @ 0 0", "Nights")]);
-    expect(element.querySelector(".wb-examples-button")).toBeNull();
+    const hidden = () => [".wb-examples-button", ".wb-new-button"].map((selector) => element.querySelector<HTMLElement>(selector)?.hidden);
+    expect(hidden()).toEqual([true, true]);
+    element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
+    expect(hidden(), "on the whole window").toEqual([true, false]);
+    element.querySelector<HTMLButtonElement>(".wb-new-button")?.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".wb-new li button")].find((button) => button.querySelector("strong")?.textContent === "Nights")!.click();
+    expect(hidden(), "one of the reader's own begun").toEqual([false, false]);
+    element.querySelector<HTMLButtonElement>(".wb-examples-button")?.click();
+    element.querySelector<HTMLButtonElement>(".wb-yours .wb-throw")?.click();
+    element.querySelector<HTMLButtonElement>(".wb-yours .wb-throw-yes")?.click();
+    expect([element.querySelector(".wb-about strong")?.textContent, ...hidden()], "thrown away").toEqual(["Nights", true, false]);
   });
 
   it("says how to use it, where the hands are, and closes", () => {

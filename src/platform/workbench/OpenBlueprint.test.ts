@@ -8,7 +8,7 @@ import type { NodeKind } from "../blueprint/NodeKind";
 import { Pending } from "../blueprint/Pending";
 import type { Suggestion } from "../blueprint/suggestionsFor";
 import { withWire } from "../blueprint/withWire";
-import type { BenchSetting } from "../plugin/Bench";
+import type { BenchSetting, Yours } from "../plugin/Bench";
 import { type Keeping, OpenBlueprint } from "./OpenBlueprint";
 import { workbenchSaid } from "./workbenchSaid";
 
@@ -878,5 +878,127 @@ describe("a blueprint open at a bench", () => {
     open.stop();
     await settle();
     expect([open.evaluation.size, listening]).toEqual([0, false]);
+  });
+});
+
+/** Where the reader's own blueprints are kept, as a page keeps them: the list as it was last written, each time. */
+function keptList(held: Yours[] = []) {
+  const written: (readonly string[])[] = [];
+  const yours = { get: () => held, set: (list: readonly Yours[]) => void written.push(list.map((one) => one.title)) };
+  return { yours, written };
+}
+
+describe("a blueprint of the reader's own, begun at a bench", () => {
+  it("begins from a source, called what the source is, numbered where one of the blueprints is called so already, and is opened, kept in the reader's browser among their own, and theirs: there is no page's own for Reset to go back to", () => {
+    const { yours, written } = keptList();
+    const { open, shown } = opened(MANY, { yours });
+    const begun = open.begin("nights");
+    expect([begun.title, begun.slug, begun.about]).toEqual(["Nights", "yours-1", "Yours, begun from Nights."]);
+    expect([open.example, shown.at(-1), open.examples, written.at(-1)]).toEqual([begun, begun, [...MANY, begun], ["Nights"]]);
+    expect([open.isYours(begun), open.isYours(MANY[0]!), open.mine(begun)]).toEqual([true, false, true]);
+    expect([ids(open), open.whose, open.own, open.canReset, open.canUndo, open.notice]).toEqual([["nights"], { is: "yours", ...workbenchSaid.whose.begun }, true, false, false, workbenchSaid.yours.begun("Nights")]);
+    open.reset();
+    expect([ids(open), open.canUndo, open.notice], "Reset, which has nothing to go back to").toEqual([["nights"], false, workbenchSaid.yours.begun("Nights")]);
+    const again = open.begin("nights");
+    expect([again.title, again.slug, open.examples, written.at(-1)]).toEqual(["Nights 2", "yours-2", [...MANY, begun, again], ["Nights", "Nights 2"]]);
+    expect([open.open(MANY[0]!), open.canReset, open.whose.is], "the page's own, as before").toEqual([true, false, "page"]);
+  });
+
+  it("begins only from a kind that brings data in, one on trial only while its flag is on", () => {
+    const trial: NodeKind = { ...aKit.kinds.get("nights")!, name: "far", title: "Far", flag: "recipes" };
+    const kit = { kinds: new Map([...aKit.kinds, ["far", trial]]), types: aKit.types };
+    expect(opened(MANY, { kit }).open.sources().map((kind) => kind.name)).toEqual(["your-data", "nights"]);
+    expect(opened(MANY, { kit, isOn: (flag) => flag === "recipes" }).open.sources().map((kind) => kind.name)).toEqual(["your-data", "nights", "far"]);
+  });
+
+  it("puts in after its source, once the source has answered, the picture what comes next offers it first, as part of what was begun, which Undo does not take apart; and tells whoever began it", async () => {
+    const pictured: string[][] = [];
+    const { open, told } = opened(MANY);
+    open.wake();
+    open.begin("nights", undefined, () => pictured.push(ids(open)));
+    expect([ids(open), pictured]).toEqual([["nights"], []]);
+    await settle();
+    expect([ids(open), pictured, open.canUndo, open.whose.is]).toEqual([["nights", "bars"], [["nights", "bars"]], false, "yours"]);
+    expect(open.now.wires).toEqual([{ from: { node: "nights", pin: "table" }, to: { node: "bars", pin: "table" } }]);
+    expect(told.at(-1), "kept with it").toBe('nights = nights\nbars table: nights x: year y: "nights"');
+    expect(open.notice, "what was said of it as it began").toBe(workbenchSaid.yours.begun("Nights"));
+    await settle();
+    expect(open.cards().map((card) => card.title)).toEqual(["Bars"]);
+  });
+
+  it("waits for a file its source is fetching before it puts the picture in; and puts none in a blueprint the reader changed first, or left for another", async () => {
+    let here = false;
+    let arrived = () => {};
+    const waiting: NodeKind = { ...aKit.kinds.get("nights")!, name: "far", title: "Far", run: (values, context) => (context.read("/data/far.json"), aKit.kinds.get("nights")!.run(values, context)) };
+    const kit = { kinds: new Map([...aKit.kinds, ["far", waiting]]), types: aKit.types };
+    const files = {
+      read: (path: string) => {
+        if (!here) throw new Pending(path);
+        return "";
+      },
+      listen: (listener: () => void) => {
+        arrived = listener;
+        return () => {};
+      },
+    };
+    const { open } = opened(MANY, { kit, files });
+    open.wake();
+    open.begin("far");
+    await settle();
+    expect(ids(open), "waiting").toEqual(["far"]);
+    here = true;
+    arrived();
+    await settle();
+    expect(ids(open), "come").toEqual(["far", "bars"]);
+    here = false;
+    const changed = open.begin("far");
+    open.write("far", "from", 2010, true);
+    here = true;
+    arrived();
+    await settle();
+    expect([open.example, ids(open)], "changed first").toEqual([changed, ["far"]]);
+    here = false;
+    open.begin("far");
+    open.open(MANY[1]!);
+    here = true;
+    arrived();
+    await settle();
+    expect(ids(open), "left for another").toEqual(["m", "bars"]);
+  });
+
+  it("is renamed, kept so, what was typed without the spaces round it; a name of nothing, or a blueprint of the page's, is left as it is", () => {
+    const { yours, written } = keptList();
+    const { open } = opened(MANY, { yours });
+    const begun = open.begin("nights");
+    open.rename(begun, "  My nights ");
+    expect([open.example.title, open.examples.at(-1)?.title, written.at(-1)]).toEqual(["My nights", "My nights", ["My nights"]]);
+    open.rename(begun, "   ");
+    open.rename(MANY[0]!, "Mine");
+    expect([begun.title, MANY[0]!.title, written.length]).toEqual(["My nights", "Hot nights", 2]);
+  });
+
+  it("is thrown away: no longer among the blueprints, nothing of it kept in the reader's browser, its text nor what was typed into it and not applied, and the page's first opened where it was the one open; a blueprint of the page's is never thrown away", () => {
+    const { yours, written } = keptList();
+    const dropped: string[] = [];
+    const drafts = { get: () => null, set: (example: Example, draft: unknown) => void (draft === null && dropped.push(example.slug)) };
+    const { open, told, shown } = opened(MANY, { yours, drafts });
+    const one = open.begin("nights");
+    const two = open.begin("nights");
+    open.throwAway(one);
+    expect([open.examples, open.example, written.at(-1), told.at(-1), dropped]).toEqual([[...MANY, two], two, ["Nights 2"], null, ["yours-1"]]);
+    open.throwAway(two);
+    expect([open.examples, open.example, shown.at(-1), written.at(-1), open.notice]).toEqual([MANY, MANY[0], MANY[0], [], workbenchSaid.yours.thrownAway("Nights 2")]);
+    open.throwAway(MANY[1]!);
+    expect([open.examples, written.length]).toEqual([MANY, 4]);
+  });
+
+  it("is opened with the page's blueprints as the reader's browser keeps it, its text as they left it, and said to be theirs, and the next begun is called what none of them is", () => {
+    const mine: Yours = { title: "Nights", slug: "yours-1", about: "Yours, begun from Nights.", text: "nights" };
+    const { yours } = keptList([mine]);
+    const { open } = opened(MANY, { yours, start: { example: mine } }, { Nights: "nights\nbars table: nights" });
+    expect([open.examples, open.example, ids(open), open.whose.is, open.canReset, open.notice]).toEqual([[...MANY, mine], mine, ["nights", "bars"], "yours", false, ""]);
+    expect(opened(MANY, { yours }).open.open(mine), "opened from the list").toBe(true);
+    const next = open.begin("nights");
+    expect([next.title, next.slug]).toEqual(["Nights 2", "yours-2"]);
   });
 });

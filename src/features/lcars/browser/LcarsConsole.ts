@@ -14,6 +14,7 @@ import { FocusMode } from "../../../platform/workbench/browser/FocusMode";
 import { morphInto } from "../../../platform/workbench/browser/morphInto";
 import { openExamples } from "../../../platform/workbench/browser/openExamples";
 import { openHelp } from "../../../platform/workbench/browser/openHelp";
+import { openNew } from "../../../platform/workbench/browser/openNew";
 import { openKindMenu } from "../../../platform/workbench/browser/openKindMenu";
 import { openTextPanel } from "../../../platform/workbench/browser/openTextPanel";
 import { keyCommandOf } from "../../../platform/workbench/keyCommandOf";
@@ -68,6 +69,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives, unless that is a picture or a dial; Remove, or Delete, takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it; Undo, or Ctrl+Z, brings it back."],
   ["Undo, or Ctrl+Z,", "takes back the last thing done, which it names, pointed at, and the line says once it has; Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Redo, or Ctrl+Shift+Z, does it again."],
   ["Reset", "goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples."],
+  ["New", "on the whole window, begins a blueprint of your own: choose where its data comes from, and it opens with a picture of it on the board. This browser keeps it, and Examples lists it among yours, to rename or throw away."],
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
   ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
   ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field of the module asked, then the module chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first."],
@@ -157,7 +159,9 @@ export class LcarsConsole implements Bench {
   private readonly status = el("p", { class: "lc-status", "aria-live": "polite" });
   private readonly query: QueryView;
   private readonly board: BoardView;
-  private readonly keys: Record<"examples" | "undo" | "redo" | "reset" | "tidy" | "flow" | "full" | "back" | "browserFull", HTMLButtonElement>;
+  private readonly keys: Record<"examples" | "new" | "undo" | "redo" | "reset" | "tidy" | "flow" | "full" | "back" | "browserFull", HTMLButtonElement>;
+  /** ◀ and ▶, which leaf through the blueprints while there is more than one. */
+  private readonly flips: readonly HTMLButtonElement[];
   /** Under Reset, whose the blueprint open is: the page's own, or yours, which Reset takes back to the page's. */
   private readonly whose = el("span", { class: "lc-whose" });
   /** The display given the whole window, and given back. */
@@ -199,6 +203,7 @@ export class LcarsConsole implements Bench {
     };
     this.keys = {
       examples: key("examples", "Examples", "Open another of the page's examples here", () => this.toggleExamples()),
+      new: key("new", "New", "New: begin a blueprint of your own, from where its data comes from", () => this.toggleNew()),
       undo: key("undo", "Undo", "Undo (Ctrl+Z)", () => this.work.undo()),
       redo: key("redo", "Redo", "Redo (Ctrl+Shift+Z)", () => this.work.redo()),
       reset: key("reset", "Reset", "Reset the blueprint to what the page wrote", () => this.work.reset()),
@@ -208,18 +213,19 @@ export class LcarsConsole implements Bench {
       back: key("back", "← Back to the page", "Back to the page (Esc)", () => this.focus.leave()),
       browserFull: key("browser-full", "⤢ Whole screen", "Whole screen: hide the browser's own frame too", () => this.focus.toggleBrowserFull()),
     };
-    const several = setting.examples.length > 1;
     const flip = (name: string, label: string, title: string, by: number) => {
       const made = el("button", { type: "button", class: `lc-flip lc-flip-${name}`, title, "aria-label": title }, label);
       made.addEventListener("click", () => this.flip(by));
       return made;
     };
+    this.flips = [flip("back", "◀", "The blueprint before this one", -1), flip("on", "▶", "The next blueprint", 1)];
     const rail = (...parts: string[]) => el("span", { class: "lc-rail", "aria-hidden": "true" }, ...parts.map((part) => el("i", { class: part })));
     const side = el(
       "div",
       { class: "lc-side", role: "toolbar", "aria-label": "Blueprint" },
       this.keys.back,
-      ...(several ? [this.keys.examples] : []),
+      this.keys.examples,
+      this.keys.new,
       key("add", "Add", "Add a module: a source, a step, a picture, a note", () => this.add()),
       this.keys.undo,
       this.keys.redo,
@@ -255,7 +261,7 @@ export class LcarsConsole implements Bench {
         "div",
         { class: "lc-top" },
         el("div", { class: "lc-top-side", "aria-hidden": "true" }, el("span", {}, "LCARS")),
-        el("div", { class: "lc-top-body" }, el("div", { class: "lc-headline" }, this.title, el("p", { class: "lc-sub" }, ...(several ? [flip("back", "◀", "The blueprint before this one", -1)] : []), this.count, ...(several ? [flip("on", "▶", "The next blueprint", 1)] : []))), this.about),
+        el("div", { class: "lc-top-body" }, el("div", { class: "lc-headline" }, this.title, el("p", { class: "lc-sub" }, this.flips[0]!, this.count, this.flips[1]!)), this.about),
         el("span", { class: "lc-elbow", "aria-hidden": "true" }),
         el("div", { class: "lc-bar" }, rail("a wide", "b", "c thin"), this.lights, rail("d", "a")),
       ),
@@ -402,10 +408,10 @@ export class LcarsConsole implements Bench {
 
   // ---- drawing
 
-  /** What the example open is called, what it is about, and which of the page's it is. */
+  /** What the example open is called, what it is about, and which of the blueprints it is: the page's, then the reader's own. */
   private tellAbout(): void {
     const { title, about } = this.work.example;
-    const { examples } = this.setting;
+    const { examples } = this.work;
     const at = examples.indexOf(this.work.example);
     this.title.textContent = title || "Blueprint";
     this.about.textContent = about;
@@ -428,11 +434,16 @@ export class LcarsConsole implements Bench {
     if (work.ran || !work.still) this.board.show(work.dials(), work.cards(), this.traced?.picture);
     this.keys.undo.disabled = !work.canUndo;
     this.keys.redo.disabled = !work.canRedo;
-    this.keys.reset.disabled = !work.own;
+    this.keys.reset.disabled = !work.canReset;
+    // Offered while there is another blueprint to open: the page's, or one the reader began.
+    const several = work.examples.length > 1;
+    this.keys.examples.hidden = !several;
+    for (const flip of this.flips) flip.hidden = !several;
     titled(this.keys.undo, work.undoing ? `Undo: ${work.undoing} (Ctrl+Z)` : "Undo (Ctrl+Z)");
     titled(this.keys.redo, work.redoing ? `Redo: ${work.redoing} (Ctrl+Shift+Z)` : "Redo (Ctrl+Shift+Z)");
     const whose = work.whose;
-    if (this.whose.dataset["whose"] !== whose.is) {
+    // Told apart by what each means, which no two share: the reader's version of one the page wrote and one they began are both theirs.
+    if (this.whose.title !== whose.about) {
       this.whose.dataset["whose"] = whose.is;
       this.whose.textContent = whose.said;
       this.whose.title = whose.about;
@@ -1010,14 +1021,53 @@ export class LcarsConsole implements Bench {
     }
   }
 
-  /** The page's blueprints, to open any of them here; pressed again, put away. */
+  /** The page's blueprints, and those the reader began, to open any of them here, and to rename or throw away one of the reader's; pressed again, put away. */
   private toggleExamples(): void {
-    this.toggle("examples", (closed) => openExamples(this.body, this.setting.examples, this.work.example, (example) => this.open(example), closed, (example) => this.work.mine(example)));
+    const { work } = this;
+    this.toggle("examples", (closed) =>
+      openExamples(this.body, work.examples, work.example, (example) => this.open(example), closed, (example) => work.mine(example), {
+        isYours: (example) => work.isYours(example),
+        rename: (example, title) => this.rename(example, title),
+        throwAway: (example) => this.throwAway(example),
+      }),
+    );
   }
 
-  /** The example after the one open, or before it, round and round: the page's blueprints leafed through. */
+  /** Where the data of a new blueprint of the reader's own comes from, asked; pressed again, put away. */
+  private toggleNew(): void {
+    const sources = this.work.sources().map((kind) => ({ kind: kind.name, title: kind.title, summary: kind.summary, shelf: kind.shelf }));
+    this.toggle("new", (closed) => openNew(this.body, sources, (kind) => this.begin(kind), closed));
+  }
+
+  /** A blueprint of the reader's own, begun from the source chosen, and open here: its source the module asked, so that Next offers what could come after it. */
+  private begin(kind: string): void {
+    this.forgetHand();
+    this.last = NOWHERE;
+    this.work.begin(kind);
+    this.tellAbout();
+    this.focus.relabel();
+    this.choose(this.work.now.nodes[0]?.id ?? null);
+  }
+
+  /** A blueprint of the reader's own called something else: said at the top of the display, and in the window's title, at once. */
+  private rename(example: Example, title: string): void {
+    this.work.rename(example, title);
+    this.tellAbout();
+    this.focus.relabel();
+  }
+
+  /** A blueprint of the reader's own thrown away: the one open, left for the page's first, as Examples opens it. */
+  private throwAway(example: Example): void {
+    const [first] = this.setting.examples;
+    if (example === this.work.example && first) this.open(first);
+    this.work.throwAway(example);
+    // Said again with one fewer to leaf through.
+    this.tellAbout();
+  }
+
+  /** The blueprint after the one open, or before it, round and round: the page's, and then the reader's own, leafed through. */
   private flip(by: number): void {
-    const { examples } = this.setting;
+    const { examples } = this.work;
     const at = examples.indexOf(this.work.example);
     const next = examples[(at + by + examples.length) % examples.length];
     if (next) this.open(next);
@@ -1044,6 +1094,7 @@ export class LcarsConsole implements Bench {
     const { open } = this.focus;
     if (!open) this.putAway();
     this.keys.back.hidden = !open;
+    this.keys.new.hidden = !open;
     this.keys.full.hidden = open;
     this.keys.browserFull.hidden = !open || !this.focus.browserFullOffered;
     this.keys.browserFull.setAttribute("aria-pressed", String(this.focus.browserFull));

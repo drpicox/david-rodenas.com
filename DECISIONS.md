@@ -7,6 +7,41 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### New, a blueprint of the reader's own (11 December 2026)
+David asked for a New button in the full editor, in the going-over that is
+to make the blueprints trivial for anyone. It stands among the buttons of
+either bench only while it has the whole window — Full screen, Work on it
+under fingers, Full display — where a reader has come to make something,
+and not in the page, whose blueprints are what the page is about. It asks
+first, in words, where the data comes from: every source the kit offers,
+each by its name and the line that says what it is, under the shelf it is
+kept on, in the kit's order (`openNew`). The blueprint begins as that
+source alone, and once it has answered, the first picture the row of what
+comes next offers after it is put in (`OpenBlueprint.begin`): a reader
+sees an answer at once, and the row goes on offering the first steps. The
+picture is chosen as the row chooses it, from what the source gave, so
+that no source needs a picture of its own written for it, and a new one
+brings its picture with it. It is part of what was begun, not a step Undo
+takes back, since a blueprint with no picture is not what New promised;
+and it is not put in where the reader has already changed the blueprint,
+or left it for another, before the source answered.
+
+A blueprint of the reader's own is named after its source, numbered where
+that name is taken (Days of a kind 2), and is no example of the page's:
+it is theirs from the first, so Reset has nothing to go back to and is
+greyed, and beside it the bench says *yours*. The page keeps it in the
+reader's browser for the place it was begun in, by its name and its text
+(`BenchSetting.yours`), as it keeps a changed example, and the address
+names it after that place (`#blueprint-1-yours-1`), so that the page
+opened again opens it, there. Examples lists the reader's own apart,
+before the page's, since they are the ones looked for and the page's run
+to twenty, and numbered at the display where ◀ ▶ leaf through them,
+after the page's, whose numbers do not move. Each is renamed where it
+stands, by its pen, and thrown away for good once asked again, which
+takes everything the browser kept of it; the one open is left for the
+page's first. On a phone, where New made the buttons of the whole window
+a row taller, ← Back to the page says ← Back.
+
 ### A list of steps is worked out in node first (11 December 2026)
 Of the two ways to be tried first of making the blueprints trivial for
 anyone, as David asked, a list of numbered steps is built first, and what

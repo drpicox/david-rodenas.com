@@ -115,7 +115,10 @@ picture.
   the board under it. **Fit** there looks from no further than titles can
   be read, at a big blueprint from where its data comes in. On a phone,
   where a finger on a canvas in the page scrolls the page, **Work on it**
-  does, over the canvas. **← Back to the page**, Escape or
+  does, over the canvas. There, **New** begins a blueprint of your own: it
+  asks where its data comes from, and opens with a picture of it; this
+  browser keeps it, and **Examples** lists it among yours, to rename or to
+  throw away. **← Back to the page**, Escape or
   the browser's Back gives the page back, where you were: Escape lets go of
   one thing at a time first — a menu or a panel, a drag, what is chosen.
   Where the browser can, **⤢** hides its own frame too, and Escape gives

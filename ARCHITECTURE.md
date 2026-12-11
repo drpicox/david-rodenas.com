@@ -577,7 +577,15 @@ keeps (`OpenBlueprint.mine`), which ● marks among the page's blueprints
 (`openExamples`). All of it is told by the text the bench keeps of a
 blueprint, and links to, which says nothing of what a bench draws beside
 it: a module put on another row of the display is a step for Undo, and no
-version of the reader's. Ctrl+Z in a
+version of the reader's. A blueprint of the reader's own is begun at
+either bench, on the whole window, from a source of the kit's, which
+`openNew` asks for in words (`OpenBlueprint.begin`): the source alone, and,
+once it has answered, the first picture the row of what comes next offers
+after it, as part of what was begun, which Undo does not take apart. It is
+no example of the page's: the page keeps it in the reader's browser, by its
+name and its text, for the place it was begun in (`BenchSetting.yours`),
+the address names it, and Examples lists it apart, to open, rename, or
+throw away once asked again (`openExamples`). Ctrl+Z in a
 field is the bench's Undo too (`keyCommandOf`), and the control a hand is
 in shows what Undo put back: every input written by hand, in a node, in the
 module the display is asked about, as a dial of the board, is drawn by one

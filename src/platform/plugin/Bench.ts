@@ -12,6 +12,16 @@ export interface BenchFiles {
   listen(listener: () => void): () => void;
 }
 
+/**
+ * A blueprint of the reader's own, begun at a bench from where its data
+ * comes from: one no page wrote, kept in their browser, whose name is theirs
+ * to change. Renamed, it is the same blueprint: the one open, and whatever
+ * else holds it, see the new name.
+ */
+export interface Yours extends Example {
+  title: string;
+}
+
 /** Where a bench stands, and what it is handed. */
 export interface BenchSetting {
   readonly kit: Kit;
@@ -22,8 +32,15 @@ export interface BenchSetting {
   readonly start?: { readonly example?: Example; readonly text?: string; readonly said?: string };
   /** The board the build wrote, shown until the blueprint has run here: the pictures do not blink out while it does. */
   readonly stillBoard?: string;
-  /** The reader's own version of each example, told after every edit, and told nothing when it is the example again. */
+  /** The reader's own version of each example, told after every edit, and told nothing when it is the example again; of a blueprint of their own, its text as it stands, until it is thrown away. */
   readonly own: { get(example: Example): string | null; set(example: Example, text: string | null): void };
+  /**
+   * The blueprints the reader began here, which no page wrote, in the order
+   * begun, where the page keeps them: told the whole list again whenever one
+   * is begun, renamed or thrown away. Where it is not handed one, a bench
+   * keeps them while it stands on the page.
+   */
+  readonly yours?: { get(): readonly Yours[]; set(yours: readonly Yours[]): void };
   /**
    * What was typed into the text of each example and not applied, and the
    * text it was typed over, where the page keeps it: told nothing once it is

@@ -43,6 +43,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     ["Shift and drag", `chooses several. Delete takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it, and ${dial.a} that ${dial.done} nothing else goes with it. Ctrl+D copies them, Ctrl+Z undoes.`],
     ["Undo, or Ctrl+Z,", "takes back the last thing done, which it names, pointed at, and the line says once it has; Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Redo, or Ctrl+Shift+Z, does it again."],
     ["Reset", "goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples."],
+    ["New", `on the whole window, begins a blueprint of your own: choose where its data comes from, and it opens with a picture of it ${board.on}. This browser keeps it, and Examples lists it among yours, to rename or throw away.`],
     [`Alt and a click on ${pin.a}`, `lets go of its ${wire.many}; so does dragging ${wire.a} off its ${input.one} into empty space.`],
     ["◉ beside a value", `puts it ${board.on} as ${dial.a}; ▶ on ${dial.a} plays it.`],
     ["Words of your own", `go under a picture in its caption, the last of its ${input.many}, and in a note ${canvas.on}, added as any ${node.one} is: type note. Both are said ${board.on} as you write them, a note among the pictures, where the blueprint has it.`],
@@ -136,6 +137,14 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       page: { said: "the page's own", about: "As the page wrote it." },
       yours: { said: "yours", about: "Yours: changed here, and kept in this browser. Reset goes back to the page's own." },
       link: { said: "from a link", about: "As a link carried it: kept in this browser once you change it. Reset goes back to the page's own." },
+      /** A blueprint the reader began, which no page wrote: theirs from the first, with nothing for Reset to go back to. */
+      begun: { said: "yours", about: "Yours, begun here with New, and kept in this browser. Examples renames it, or throws it away." },
+    },
+    /** A blueprint of the reader's own: what it is about, under its name; begun; and thrown away. */
+    yours: {
+      about: (source: string) => `Yours, begun from ${source}.`,
+      begun: (title: string) => `${title}: a blueprint of your own, kept in this browser. Examples lists it among yours, to rename or throw away.`,
+      thrownAway: (title: string) => `${title} thrown away: this browser keeps nothing of it.`,
     },
     /** A node added: what it is, and the nodes it is wired from — or the input it is wired into, for one that feeds it. */
     added: (what: string, from: readonly string[], into?: string) =>
