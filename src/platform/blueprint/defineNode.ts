@@ -59,17 +59,94 @@ export interface Defined<Inputs extends readonly InputPin[], Outputs extends rea
   refit?(pin: string, values: Readonly<Record<string, Literal>>, handed: Partial<Handed<Inputs>>): Refit | undefined;
 }
 
+/** The names a record is keyed by, of each record it may be; none, where it is none. */
+type KeysOf<Record> = Record extends object ? keyof Record : never;
+
+/** The names one field of a run's answer is keyed by — its outputs, what it settled — in whichever of the answers it may give holds it. */
+type NamesIn<Gives, Field extends keyof Ran> = Gives extends unknown ? (Field extends keyof Gives ? KeysOf<Gives[Field]> : never) : never;
+
+/** Of each field keyed by its kind's names, those a run's answers give it that its kind has not got: an output, or how one is read, it does not declare; an input it does not have, settled, or meant. */
+interface Strays<Gives, Inputs extends readonly InputPin[], Outputs extends readonly OutputPin[]> {
+  readonly outputs: Exclude<NamesIn<Gives, "outputs">, NameOf<Outputs>>;
+  readonly changes: Exclude<NamesIn<Gives, "changes">, NameOf<Outputs>>;
+  readonly settled: Exclude<NamesIn<Gives, "settled">, NameOf<Inputs>>;
+  readonly means: Exclude<NamesIn<Gives, "means">, NameOf<Inputs>>;
+}
+
+/**
+ * What a name its kind has not got is held to, which no value is, so that
+ * the compiler refuses it where it is given, and only there. Not `never`:
+ * a name held to nothing, beside the value the answer gives it, makes the
+ * whole record nothing, and every name in it would be refused, the kind's
+ * own among them.
+ */
+interface NoSuchPin {
+  readonly "a name its kind has not got": never;
+}
+
+/** What a field no run gives is held to — what it settled, written setled — which no value is. */
+interface NoSuchField {
+  readonly "a field no run gives": never;
+}
+
+/** A record that may hold its kind's names, as anything, and no stray: those are named here only to be refused. */
+type Without<Names extends PropertyKey, Stray> = { readonly [Name in Names | Extract<Stray, PropertyKey>]?: Name extends Stray ? NoSuchPin : unknown };
+
+/**
+ * A pin written apart from its kinds and typed only as a pin is, named by
+ * any words at all, would let a run read, and give, any name, and nothing
+ * above would hold: what a run is held to where one of its kind's pins is
+ * so, which no answer is. One shared is written as the words it is
+ * (`as const satisfies InputPin`), as `CAPTION.pin` is.
+ */
+interface Unnamed {
+  readonly "each pin named by the words it is called by, not by any words at all": never;
+}
+
+/**
+ * What a run's answers are held to, besides what `Running` says: where any
+ * of them names what its kind has not got — an output it does not declare,
+ * an input it does not have, settled — or a field no run gives, that name
+ * is held to what no value is, and the kind does not build. The names are
+ * worked out from what the run gives, since TypeScript looks no further
+ * into an answer whose type it worked out itself: it lets a name through
+ * beside names the kind has, and refuses one alone only where no name is
+ * one of them.
+ */
+type HeldTo<Gives, Inputs extends readonly InputPin[], Outputs extends readonly OutputPin[], Stray extends Strays<Gives, Inputs, Outputs> = Strays<Gives, Inputs, Outputs>, Beyond extends PropertyKey = Exclude<KeysOf<Gives>, keyof Ran>> = string extends NameOf<Inputs> | NameOf<Outputs>
+  ? Unnamed
+  : [Stray[keyof Stray] | Beyond] extends [never]
+    ? unknown
+    : {
+        readonly [Field in keyof Ran | Beyond]?: Field extends keyof Stray ? Without<Field extends "outputs" | "changes" ? NameOf<Outputs> : NameOf<Inputs>, Stray[Field]> : Field extends keyof Ran ? unknown : NoSuchField;
+      };
+
+/**
+ * A kind as it is written, its run's answers as it gives them, held to the
+ * names it has. Held there, and only once its pins and answers are worked
+ * out, so that the holding is no part of working them out: a pin named by
+ * any words at all, refused beside the pins instead, made the compiler work
+ * out every pin of a kind whose pins hold a function — an editor worked out
+ * from the site's files, the way a slider shows its value — as any pin at
+ * all, and refuse the kind.
+ */
+interface Writing<Inputs extends readonly InputPin[], Outputs extends readonly OutputPin[], Gives> extends Omit<Defined<Inputs, Outputs>, "run"> {
+  run(inputs: Handed<Inputs>, context: RunContext): Gives & NoInfer<HeldTo<Gives, Inputs, Outputs>>;
+}
+
 /**
  * A kind of node, as `NodeKind` says one is, written so that the compiler
  * holds its run to what it declares: it reads only the inputs it names,
  * each as the run hands it — a number a number, words words, a table a
  * table, and nothing where it may be left so — and gives every output it
- * names, each as its type says. The run makes every input its type before
- * a node is handed it, so a kind written this way converts nothing, and
- * cannot read an input it does not have. An output it gives beside those it
- * names is not refused, as TypeScript checks no more of an object it worked
- * the type of out itself; no wire can take one.
+ * names, each as its type says, and nothing else; what it says it settled,
+ * or took a value to mean, is of its own inputs, and how a figure is read,
+ * of its own outputs. The run makes every input its type before a node is
+ * handed it, so a kind written this way converts nothing, but for a
+ * program's figure that is none this time (`PinValues`).
  */
-export function defineNode<const Inputs extends readonly InputPin[], const Outputs extends readonly OutputPin[]>(kind: Defined<Inputs, Outputs>): Defined<Inputs, Outputs> {
+export function defineNode<const Inputs extends readonly InputPin[], const Outputs extends readonly OutputPin[], Gives extends Running<Inputs, Outputs>>(
+  kind: Writing<Inputs, Outputs, Gives>,
+): Defined<Inputs, Outputs> {
   return kind;
 }

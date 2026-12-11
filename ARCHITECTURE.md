@@ -348,13 +348,19 @@ knowing the other.
 A kind is written with `defineNode`, which holds its run to what it
 declares: the run makes every input its type before a node is handed it, a
 number a number, words words, a table a table, nothing where an input may
-be left so, and the kind converts nothing, reads no input it does not
-declare and gives every output it does, each as its type says, or does not
-build. What flows along each type of wire is said once (`PinValues`), and a
-feature that brings a type says what flows along it in its own folder, by
-declaring that again, as the source's graph does (`graphType`). The lists
-of a feature's nodes and the kit hold them as `NodeKind`, which each of
-them is, and so is a program's node, whose pins are its program's.
+be left so, and the kind reads no input it does not declare, gives every
+output it does and no other, each as its type says, and says what it
+settled, or how a figure is read, only of its own pins, or does not build.
+So a kind converts nothing, but in two places the types do not reach: a
+figure a program's answer does not hold this time, a break-even never
+reached, comes as nothing at any input, which the sea's day by day reads
+as a year that is none; and the NO2 kinds' days are told to be one of the
+three their editor offers, since the run hands words. What flows along each
+type of wire is said once (`PinValues`), and a feature that brings a type
+says what flows along it in its own folder, by declaring that again, as the
+source's graph does (`graphType`). The lists of a feature's nodes and the
+kit hold them as `NodeKind`, which each of them is, and so is a program's
+node, whose pins are its program's.
 
 ```mermaid
 graph LR

@@ -4,13 +4,26 @@ import { coreTypes } from "./coreTypes";
 import { defineNode } from "./defineNode";
 import { evaluateBlueprint } from "./evaluateBlueprint";
 import { kitOf } from "./kitOf";
-import type { Literal } from "./NodeKind";
+import type { InputPin, Literal, OutputPin } from "./NodeKind";
 import { dialNode } from "./nodes/dialNode";
 import type { StraightLine } from "./StraightLine";
 import type { Table } from "./Table";
 
 const TABLE: Table = { columns: [{ name: "year", kind: "number", key: true }], rows: [{ year: 2024 }, { year: 2025 }] };
 const LINE: StraightLine = { x: "year", y: "days", slope: 0.5, intercept: -1000, from: 2000, to: 2025 };
+const A_DECADE = { per: "a decade", over: "each decade" };
+/** A kind that counts the rows of a table, along a column it may be told: what the kinds below give, right and wrong. */
+const about = {
+  title: "Giving",
+  role: "step",
+  shelf: "Test",
+  summary: "gives what it should not",
+  inputs: [
+    { name: "table", label: "table", type: "table" },
+    { name: "x", label: "along", type: "text", optional: true },
+  ],
+  outputs: [{ name: "count", label: "count", type: "number" }],
+} as const;
 
 /** A kind that takes every type of wire the frame has, some of which it may do without. */
 const taking = defineNode({
@@ -113,14 +126,18 @@ describe("a kind written so that the compiler holds its run to what it declares"
     expect(kind.run({ count: 2, graph: 3 }, { read: () => "" }).said).toBe(",2,,3");
   });
 
-  it("does not build where its run gives an output it does not declare in place of one it does, or one as another type, or leaves one out, or settles an input it does not have", () => {
-    const pins = { inputs: [{ name: "table", label: "table", type: "table" }], outputs: [{ name: "count", label: "count", type: "number" }] } as const;
-    const about = { title: "Giving", role: "step", shelf: "Test", summary: "gives what it should not", ...pins } as const;
+  it("does not build where its run gives an output it does not declare, in place of one it does or beside it, or one as another type, or leaves one out", () => {
     const misnamed = defineNode({
       name: "misnamed",
       ...about,
       // @ts-expect-error: it gives no output called counted
       run: ({ table }) => ({ outputs: { counted: table.rows.length } }),
+    });
+    const beside = defineNode({
+      name: "beside",
+      ...about,
+      // @ts-expect-error: it gives no output called counted, though it gives the count it does give beside it
+      run: ({ table }) => ({ outputs: { count: table.rows.length, counted: table.rows.length } }),
     });
     const mistyped = defineNode({
       name: "mistyped",
@@ -134,17 +151,97 @@ describe("a kind written so that the compiler holds its run to what it declares"
       // @ts-expect-error: it says it gives a count, and gives none
       run: () => ({ said: "nothing" }),
     });
+    expect([misnamed, beside, mistyped, lacking].map((kind) => kind.run({ table: TABLE }, { read: () => "" }))).toEqual([
+      { outputs: { counted: 2 } },
+      { outputs: { count: 2, counted: 2 } },
+      { outputs: { count: "2" } },
+      { said: "nothing" },
+    ]);
+  });
+
+  /**
+   * A name misspelt among right ones is the slip a hand makes: a column
+   * settled as colum beside the x it settles, which no bench would ever say,
+   * since each asks the run of its inputs by their own names.
+   */
+  it("does not build where its run says what it settled, or what it took a value to mean, of an input it does not have, or how to read an output it does not have, alone or beside one it has; nor where it gives what no run gives", () => {
     const unsettled = defineNode({
       name: "unsettled",
       ...about,
       // @ts-expect-error: it has no input called column to settle
       run: ({ table }) => ({ outputs: { count: table.rows.length }, settled: { column: "year" } }),
     });
-    expect([misnamed, mistyped, lacking, unsettled].map((kind) => kind.run({ table: TABLE }, { read: () => "" }))).toEqual([
-      { outputs: { counted: 2 } },
-      { outputs: { count: "2" } },
-      { said: "nothing" },
+    const settledBeside = defineNode({
+      name: "settled-beside",
+      ...about,
+      // @ts-expect-error: it has no input called colum, though it has the x it settles beside it
+      run: ({ table }) => ({ outputs: { count: table.rows.length }, settled: { x: "year", colum: "year" } }),
+    });
+    const meantBeside = defineNode({
+      name: "meant-beside",
+      ...about,
+      // @ts-expect-error: it has no input called y to say what it meant by, though it has the x it says it of
+      run: ({ table }) => ({ outputs: { count: table.rows.length }, means: { x: "the years", y: "the days" } }),
+    });
+    const changedBeside = defineNode({
+      name: "changed-beside",
+      ...about,
+      // @ts-expect-error: it gives no output called counted to say how it is read, though it says it of the count it gives
+      run: ({ table }) => ({ outputs: { count: table.rows.length }, changes: { count: A_DECADE, counted: A_DECADE } }),
+    });
+    const misspelt = defineNode({
+      name: "misspelt",
+      ...about,
+      // @ts-expect-error: no run gives a setled, which no bench would read: what it settled is its settled
+      run: ({ table }) => ({ outputs: { count: table.rows.length }, setled: { x: "year" } }),
+    });
+    const oneOfTwo = defineNode({
+      name: "one-of-two",
+      ...about,
+      // @ts-expect-error: one of the ways it may go settles an input it has not got, though the other settles only one it has
+      run: ({ table, x }) => (x === undefined ? { outputs: { count: table.rows.length }, settled: { x: "year" } } : { outputs: { count: table.rows.length }, settled: { x, colum: x } }),
+    });
+    expect([unsettled, settledBeside, meantBeside, changedBeside, misspelt, oneOfTwo].map((kind) => kind.run({ table: TABLE }, { read: () => "" }))).toEqual([
       { outputs: { count: 2 }, settled: { column: "year" } },
+      { outputs: { count: 2 }, settled: { x: "year", colum: "year" } },
+      { outputs: { count: 2 }, means: { x: "the years", y: "the days" } },
+      { outputs: { count: 2 }, changes: { count: A_DECADE, counted: A_DECADE } },
+      { outputs: { count: 2 }, setled: { x: "year" } },
+      { outputs: { count: 2 }, settled: { x: "year" } },
     ]);
+  });
+
+  it("builds where its run says what it settled, or meant, of its own inputs, and how its own outputs are read, in each way it may go", () => {
+    const owned = defineNode({
+      name: "owned",
+      ...about,
+      run: ({ table, x }) =>
+        x === undefined
+          ? { outputs: { count: table.rows.length }, settled: { x: "year" }, means: { x: "the years" }, changes: { count: A_DECADE } }
+          : { outputs: { count: table.rows.length }, said: `along ${x}` },
+    });
+    expect([owned.run({ table: TABLE }, { read: () => "" }), owned.run({ table: TABLE, x: "month" }, { read: () => "" })]).toEqual([
+      { outputs: { count: 2 }, settled: { x: "year" }, means: { x: "the years" }, changes: { count: A_DECADE } },
+      { outputs: { count: 2 }, said: "along month" },
+    ]);
+  });
+
+  /**
+   * A pin written apart from its kinds, to be shared among them, and typed
+   * only as a pin is, is named by any words at all: the compiler would then
+   * let a run read, and settle, any name. Written as the words it is, it is
+   * taken (`CAPTION.pin`).
+   */
+  it("does not build where a pin of it is named by any words at all, as one written apart and typed only as a pin is; and builds with one written as the words it is", () => {
+    const loose: InputPin = { name: "caption", label: "caption", type: "text", optional: true };
+    const words = { name: "caption", label: "caption", type: "text", optional: true } as const satisfies InputPin;
+    const counted: OutputPin = { name: "count", label: "count", type: "number" };
+    const pins = { title: "Shared", role: "step", shelf: "Test", summary: "takes a pin written apart" } as const;
+    // @ts-expect-error: its caption is named by any words at all
+    const unnamed = defineNode({ name: "unnamed", ...pins, inputs: [{ name: "table", label: "table", type: "table" }, loose], outputs: [], run: ({ table }) => ({ said: `${table.rows.length}` }) });
+    // @ts-expect-error: its count is named by any words at all
+    const ungiven = defineNode({ name: "ungiven", ...pins, inputs: [{ name: "table", label: "table", type: "table" }], outputs: [counted], run: ({ table }) => ({ outputs: { count: table.rows.length } }) });
+    const named = defineNode({ name: "named", ...pins, inputs: [{ name: "table", label: "table", type: "table" }, words], outputs: [], run: ({ table, caption }) => ({ said: `${table.rows.length} ${caption ?? "rows"}` }) });
+    expect([unnamed, ungiven, named].map((kind) => kind.run({ table: TABLE }, { read: () => "" }))).toEqual([{ said: "2" }, { outputs: { count: 2 } }, { said: "2 rows" }]);
   });
 });

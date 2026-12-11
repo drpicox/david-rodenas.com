@@ -67,12 +67,23 @@ its run to it. The decisions in it:
   says years of its normal in words, says such a year so, and a test holds
   it. Making it NaN on its way would have told an agent's numbers a null,
   and a program's own parameter a number it refuses.
-- **What is not held.** An output a kind gives beside those it declares, in
-  the object it returns, is not refused, since TypeScript checks no more of
-  an object whose type it worked out itself; no wire can take it, since a
-  wire is checked against the outputs declared. The NO2 kinds' days are
-  still told to be one of the three choices: the run hands words, and only
-  the editor offers the three.
+- **What a run gives is said in its kind's own names.** An output, what it
+  settled or took a value to mean, how a figure is read: each named by an
+  output or an input the kind has, and a run that gives one it has not
+  got, or a field no run gives, does not build. TypeScript checks no
+  further an object whose type it worked out itself, so a name it has not
+  got went through wherever it stood beside one it has — a column settled
+  as colum beside the x it settles, an output beside the one it gives —
+  which the review of this change found, though a test said otherwise;
+  `defineNode` now works out what the run gives and holds each name in it
+  to the kind's, where it is given and only there. A pin named by any
+  words at all, as one written apart and typed only as a pin is, would
+  make every name the kind's, and is refused: one shared is written as the
+  words it is, as the caption of a picture is.
+- **What is not held.** The NO2 kinds' days are still told to be one of the
+  three choices: the run hands words, and only the editor offers the three.
+  What a refit writes on the node is keyed by any name, as what a hand or
+  an agent writes is.
 - **`defineNode` takes the place of `NodeKind` in each kind's file**, so
   that the deepest core of the source stays five deep; beside it, it went to
   six. The lists of a feature's kinds, and a program's node, whose pins are
