@@ -52,6 +52,8 @@ describe("bars", () => {
   it("choose their columns when left to them, and say which they chose", () => {
     const one: Table = { ...years, columns: years.columns.filter((column) => column.name !== "station"), rows: years.rows.slice(0, 3).map(({ station: _, ...row }) => row) };
     expect(painted(barsNode, { table: one }).settled).toEqual({ x: "year", y: "days" });
+    const stations: Table = { ...years, rows: years.rows.filter((row) => row["year"] === 2024) };
+    expect(painted(barsNode, { table: stations }).settled, "what was measured, though the year that says which row a row is comes before it").toEqual({ x: "station", y: "days" });
   });
 
   /** Every station's years, side by side, stood on one another in one row of bars: no reader could tell one station's from another's. */
@@ -199,6 +201,11 @@ describe("a scatter", () => {
     expect(caption).toMatch(/^days against year, 4 rows, r = /);
   });
 
+  it("left to choose its columns, draws what was measured against what was measured, not the year that says which row a row is", () => {
+    const rainy: Table = { columns: [{ name: "year", kind: "number", key: true }, { name: "days", kind: "number" }, { name: "rain", kind: "number" }], rows: [2024, 2025, 2026].map((year, at) => ({ year, days: 30 + 5 * at, rain: 400 - 20 * at * at })) };
+    expect(painted(scatterNode, { table: rainy, fit: false }).settled).toEqual({ x: "days", y: "rain" });
+  });
+
   it("leaves the line out when asked to", () => {
     expect(painting(scatterNode, { table: years, x: "year", y: "days", fit: false }).html).not.toContain('class="fit"');
   });
@@ -209,6 +216,13 @@ describe("a heat map", () => {
     const { html, caption } = painting(heatmapNode, { table: years, x: "year", y: "station", value: "days" });
     expect(html.match(/class="cell"/g)?.length).toBe(4);
     expect(caption).toBe("days by year and station");
+  });
+});
+
+describe("a heat map left to choose its columns", () => {
+  it("is as deep as what was measured, though a month that says which row a row is comes before it", () => {
+    const monthly: Table = { ...years, columns: [...years.columns.slice(0, 2), { name: "month", kind: "number", key: true }, { name: "days", kind: "number", unit: "nights" }], rows: years.rows.slice(0, 4).map(({ whole: _, ...row }) => ({ ...row, month: 7 })) };
+    expect(painted(heatmapNode, { table: monthly }).settled).toEqual({ x: "station", y: "year", value: "days" });
   });
 });
 

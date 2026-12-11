@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 import type { Blueprint } from "../platform/blueprint/Blueprint";
+import { evaluateBlueprint } from "../platform/blueprint/evaluateBlueprint";
 import { handedInputOf } from "../platform/blueprint/handedInputOf";
 import type { Kit } from "../platform/blueprint/kitOf";
 import type { InputPin, NodeKind } from "../platform/blueprint/NodeKind";
@@ -120,6 +121,35 @@ describe("the kinds of node a blueprint on the site can name", () => {
       });
     });
     expect(astray).toEqual([]);
+  });
+
+  /**
+   * Its list offers only columns of numbers, and the run holds to it: a column
+   * of words written there by hand, in the text, or by an agent, is refused in
+   * words that say why, where it would have drawn or worked out nonsense.
+   */
+  it("refuse, where they offer only a column of numbers of a table, a column of words written there, saying so", () => {
+    const { kit, kinds } = site();
+    const text = "station, year, month, hour, no2, tn\nGràcia, 2024, 1, 13, 40, 8.5\nGràcia, 2024, 1, 20, 52, 7.1\nEixample, 2025, 2, 13, 38, 9\nEixample, 2025, 2, 20, 47, 7.9";
+    const numeric = kinds.flatMap((kind) =>
+      kind.inputs.flatMap((pin) => {
+        const editor = editorOf(pin);
+        return editor?.kind === "column" && editor.numeric === true && kind.inputs.find((each) => each.name === editor.of)?.type === "table" ? [{ kind, pin }] : [];
+      }),
+    );
+    const taken = numeric.flatMap(({ kind, pin }) => {
+      const blueprint: Blueprint = {
+        nodes: [
+          { id: "data", kind: "your-data", x: 0, y: 0, values: { text } },
+          { id: "node", kind: kind.name, x: 0, y: 0, values: { [pin.name]: "station" } },
+        ],
+        wires: kind.inputs.filter((each) => each.type === "table").map((each) => ({ from: { node: "data", pin: "table" }, to: { node: "node", pin: each.name } })),
+      };
+      const result = evaluateBlueprint(blueprint, kit, { read: () => "" }).get("node");
+      return result?.state === "failed" && result.message.endsWith("station holds words, and this needs numbers") ? [] : [`${kind.name}.${pin.name}: ${result?.state === "failed" ? result.message : result?.state}`];
+    });
+    expect(taken).toEqual([]);
+    expect(numeric.map(({ kind, pin }) => `${kind.name}.${pin.name}`)).toEqual(expect.arrayContaining(["bars.y", "trend.x", "trend.y", "histogram.column", "scatter.x", "correlation.y", "heatmap.value", "cross.x", "cross.y", "day-parts.value"]));
   });
 
   it("show as it is handed only what an input of their own takes, and only as a picture: How is this worked out? follows the wire into it", () => {

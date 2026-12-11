@@ -180,6 +180,13 @@ describe("steps on a graph", () => {
     expect(() => run(aroundNode, { graph: graphOf(), file: "Z.ts", steps: 1, way: "both" })).toThrow("file: no file's path has Z.ts in it");
   });
 
+  it("goes as many arrows out as asked, and no further, though there is more around", () => {
+    const around = (steps: number) => run(aroundNode, { graph: graphOf(), file: "Y.ts", steps, way: "both" });
+    expect(pathsIn(around(1).outputs?.["graph"] as CodeGraph), "what it needs, and nothing needs it").toEqual(["platform/a/A.ts", "platform/a/B.ts", "features/y/Y.ts"]);
+    expect(around(1).said).toBe("features/y/Y.ts and 2 around it");
+    expect(pathsIn(around(2).outputs?.["graph"] as CodeGraph), "and, an arrow further, the other feature, which needs the same").toEqual(["platform/a/A.ts", "platform/a/B.ts", "features/x/X.ts", "features/y/Y.ts"]);
+  });
+
   it("keeps the knot: the files of the deepest core, unless another depth is asked for", () => {
     const knot = run(knotNode, { graph: graphOf() });
     expect(knot.settled).toEqual({ depth: 2 });
@@ -224,6 +231,10 @@ describe("the picture of the source", () => {
     expect(painting?.html).toContain("color-mix(in srgb, var(--bp-heat) 100%, var(--paper))");
     expect(painting?.html).toContain("color-mix(in srgb, var(--bp-heat) 30%, var(--paper))");
     expect(painting?.caption).toBe("4 files, as big as needed, coloured by reach");
+  });
+
+  it("refuses to size its balls by a column of words, which its list does not offer, saying so", () => {
+    expect(() => run(pictureNode, { graph: graphOf(), size: "box", layout: "boxes" })).toThrow("as big as: box holds words, and this needs numbers");
   });
 
   /** What David asked of the blueprints, words to be shown on the pictures: taken as the frame's own pictures take them, they are said the same under every picture of a page. */

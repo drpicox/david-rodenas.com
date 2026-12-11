@@ -50,6 +50,10 @@ describe("a correlation", () => {
     expect(settled).toEqual({ x: "year", y: "days" });
   });
 
+  it("left to choose its columns, takes what was measured, not the year that says which row a row is", () => {
+    expect(ran(correlationNode, { table: nights, of: "values" }).settled).toEqual({ x: "days", y: "rain" });
+  });
+
   it("of the ranks, asks only whether more goes with more", () => {
     expect(ran(correlationNode, { table: nights, x: "year", y: "days", of: "ranks" }).outputs?.["r"]).toBe(1);
   });
@@ -70,6 +74,14 @@ describe("a trend", () => {
     expect(said).toBe("+20.29 nights a decade");
     const uncounted: Table = { ...nights, columns: nights.columns.map(({ unit: _, ...column }) => column) };
     expect(ran(trendNode, { table: uncounted, y: "days" }).said, "by the name of its column, as a picture of it says it").toBe("+20.29 days a decade");
+  });
+
+  it("left to choose what it fits, takes what was measured, though a month that says which row a row is comes before it", () => {
+    const monthly: Table = {
+      columns: [{ name: "year", kind: "number", key: true }, { name: "month", kind: "number", key: true }, { name: "days", kind: "number", unit: "nights" }],
+      rows: nights.rows.map(({ rain: _, ...row }) => ({ ...row, month: 7 })),
+    };
+    expect(ran(trendNode, { table: monthly }).settled).toEqual({ x: "year", y: "days" });
   });
 
   it("gives the straight line it fitted, of what along what, from the first x it was fitted through to the last, to be drawn over a picture of the same columns", () => {
@@ -106,5 +118,13 @@ describe("a histogram", () => {
       { from: 350, to: 375, count: 2 },
       { from: 375, to: 400, count: 2 },
     ]);
+  });
+
+  it("left to choose its column, counts what was measured; says each bin by its edges, which tell the rows apart, in what was counted, and whose numbers they are", () => {
+    const { outputs, settled } = ran(histogramNode, { table: nights, bins: 4 });
+    expect(settled).toEqual({ column: "days" });
+    const table = outputs?.["table"] as Table;
+    expect(table.columns).toEqual([{ name: "from", kind: "number", key: true, unit: "nights" }, { name: "to", kind: "number", key: true }, { name: "count", kind: "number" }]);
+    expect(table.credits).toEqual([{ said: "Meteocat." }]);
   });
 });
