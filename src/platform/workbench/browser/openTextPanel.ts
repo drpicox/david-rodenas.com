@@ -7,12 +7,16 @@ import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
 /** What was typed into the text and not applied, and the text it was typed over: what the bench keeps of it, said here in the panel's own words, as it needs nothing of the blueprint open. */
 type Draft = { readonly typed: string; readonly over: string };
 
-/** What the text shows: the blueprint's text, or what was typed into it before and not applied, said so. */
+/** What the text shows: the blueprint's text, or what was typed into it before and not applied, said so; and where, at the line of the nodes chosen on the bench. */
 export interface TextShown {
   readonly text: string;
   readonly draft: Draft | null;
   readonly kit: Kit;
+  readonly chosen?: readonly string[];
 }
+
+/** Where a line of a text begins, counted from one: past every line before it, and the end of each. */
+const startOf = (text: string, line: number) => text.split("\n").slice(0, line - 1).reduce((at, before) => at + before.length + 1, 0);
 
 /** What the text asks of the bench: to write the blueprint as it says, and to keep what was typed into it, or nothing. */
 export interface TextHands {
@@ -32,6 +36,10 @@ export interface TextHands {
  * not applied yet, for a panel put away by Escape is not words thrown away:
  * only Throw away does that, which shows the blueprint's text again. Closed,
  * whichever way, it gives the keyboard back to where it was, and says so.
+ * Opened, the keyboard is at the start of the line of the node chosen on the
+ * bench, the first in the text, or else at the start of the text: where a
+ * browser leaves it, at the end of the last line, a text that runs wider
+ * than its box opened in the middle of a line.
  */
 export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHands, closed: () => void = () => {}, phrases: WorkbenchSaid = workbenchSaid): () => void {
   const area = el("textarea", { class: "wb-text-area", spellcheck: false, "aria-label": "The blueprint as text", rows: 14 });
@@ -61,7 +69,7 @@ export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHa
     const said = read.problems.map((problem) => el("li", {}, `line ${problem.line}: ${problem.message}`));
     problems.replaceChildren(...(refused === undefined ? [] : [el("li", {}, phrases.notApplied(refused))]), ...said);
     away.disabled = !typed();
-    return read.problems.map((problem) => problem.line);
+    return read;
   };
   const back = keyboardBack(host.ownerDocument);
   let open = true;
@@ -86,7 +94,7 @@ export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHa
     close();
   });
   apply.addEventListener("click", () => {
-    const unread = check();
+    const unread = check().problems.map((problem) => problem.line);
     if (unread.length === 0) {
       close(false);
       return hands.applied(area.value);
@@ -113,7 +121,11 @@ export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHa
     });
   });
   host.append(panel);
-  check();
+  const { lines } = check();
+  const line = Math.min(...(shown.chosen ?? []).flatMap((id) => lines.get(id) ?? []));
+  const start = Number.isFinite(line) ? startOf(area.value, line) : 0;
+  // Put there before the keyboard comes, which brings into view where it is put: put after, it stays where the keyboard was brought into view first.
+  area.setSelectionRange(start, start);
   area.focus();
   return () => close();
 }

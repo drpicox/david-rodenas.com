@@ -1085,7 +1085,7 @@ export class Workbench implements Bench {
     this.panels.toggle("text", (closed) =>
       openTextPanel(
         this.element,
-        { text: this.work.text(), draft: this.work.draft, kit: this.setting.kit },
+        { text: this.work.text(), draft: this.work.draft, kit: this.setting.kit, chosen: [...this.selection] },
         {
           applied: (text) => {
             this.preview = null;

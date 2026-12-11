@@ -7,7 +7,7 @@ import { namesReadOf } from "./namesReadOf";
 import type { InputPin, Literal, NodeKind } from "./NodeKind";
 import { type Problem, statementsOf, type Written } from "./statementsOf";
 
-/** A blueprint read from its text, what could not be read and on which line, and where its lines say its nodes stand. */
+/** A blueprint read from its text, what could not be read and on which line, on which line each node is written, and where its line says it stands. */
 export interface BlueprintRead {
   readonly blueprint: Blueprint;
   readonly problems: readonly Problem[];
@@ -15,6 +15,8 @@ export interface BlueprintRead {
   readonly placed: boolean;
   /** The nodes whose lines say where they stand. */
   readonly standing: ReadonlySet<string>;
+  /** The line each node is written on, by its name, counted as a problem's is: where the text and what it draws point at each other. */
+  readonly lines: ReadonlyMap<string, number>;
 }
 
 /**
@@ -103,5 +105,6 @@ export function parseBlueprint(text: string, kit: Kit): BlueprintRead {
   }
   problems.sort((a, b) => a.line - b.line);
   const standing = new Set(statements.flatMap((statement, at) => (statement.at === undefined ? [] : [ids[at] as string])));
-  return { blueprint: { nodes, wires }, problems, placed: standing.size === statements.length, standing };
+  const lines = new Map(statements.map((statement, at) => [ids[at] as string, statement.line]));
+  return { blueprint: { nodes, wires }, problems, placed: standing.size === statements.length, standing, lines };
 }

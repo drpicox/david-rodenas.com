@@ -383,7 +383,9 @@ as a page writes one, with no name, would otherwise take the name of the one
 of its kind under it, and with it where that one stood; and what a link
 carries and a browser keeps names each node that would be read back as
 another, the second of two pictures once the first was taken out, so that
-every node is called what it was (`printBlueprint`, its `names`).
+every node is called what it was (`printBlueprint`, its `names`). Read, the
+text says on which line each node is written (`BlueprintRead.lines`), and a
+bench opens it at the line of the node chosen.
 Yes and no are read one way by the text and by a run, 1 and 0 among them
 (`flagOf`): the text says what is wrong with a value that is neither, and a
 run, which must hand a node yes or no, takes it for no; and so do a box for

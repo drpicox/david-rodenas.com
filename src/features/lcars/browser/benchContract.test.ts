@@ -563,6 +563,22 @@ describe("what the page counts on of a bench, whichever it is", () => {
     });
 
   for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} opens its text at the line of the node chosen on it, and at the start where none is`, () => {
+      const { bench } = onAPage(make);
+      const opened = () => {
+        bench.element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]')!.click();
+        const area = bench.element.querySelector<HTMLTextAreaElement>(".wb-text textarea")!;
+        const at = [document.activeElement === area, area.value.slice(0, area.selectionStart).split("\n").length, area.selectionStart === area.selectionEnd];
+        bench.element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]')!.click();
+        return at;
+      };
+      expect(opened(), "none chosen").toEqual([true, 1, true]);
+      chooseNode(bench, "bars");
+      expect(opened(), "the picture chosen").toEqual([true, 3, true]);
+      bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
     it(`${name} opens one panel at a time over it — the examples, the text, the help — each put away by Escape in it, by its ✕, or by its button pressed again`, () => {
       const { bench } = onAPage(make, [NIGHTS, { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" }]);
       const panels = () => [...bench.element.querySelectorAll("[role=dialog]")].map((panel) => panel.getAttribute("aria-label"));

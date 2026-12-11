@@ -6,12 +6,12 @@ import { workbenchSaid } from "../workbenchSaid";
 import { openTextPanel } from "./openTextPanel";
 
 /** The text over a host, with what it was asked to apply and told to keep of what was typed, each time it was told. */
-function opened(text: string, draft: Draft | null = null, closed: () => void = () => {}) {
+function opened(text: string, draft: Draft | null = null, closed: () => void = () => {}, chosen: readonly string[] = []) {
   const host = document.createElement("div");
   document.body.append(host);
   const applied: string[] = [];
   const kept: (Draft | null)[] = [];
-  const close = openTextPanel(host, { text, draft, kit: aKit }, { applied: (written) => applied.push(written), kept: (what) => kept.push(what) }, closed);
+  const close = openTextPanel(host, { text, draft, kit: aKit, chosen }, { applied: (written) => applied.push(written), kept: (what) => kept.push(what) }, closed);
   const area = host.querySelector("textarea") as HTMLTextAreaElement;
   const typed = (words: string) => {
     area.value = words;
@@ -23,6 +23,25 @@ function opened(text: string, draft: Draft | null = null, closed: () => void = (
 }
 
 describe("the blueprint as text, in a panel", () => {
+  /** Marta's, in the study of the blueprints: the text opened with the keyboard at the end of its last line, scrolled to the middle of it. */
+  it("opens with the keyboard at the start of the line of the node chosen on the bench, the first of them in the text where several are, and at the start of the text where none is", () => {
+    const TEXT = 'n = nights\nbars = bars "A picture of the nights of every year, from the first to the last" table: n\nfit = trend table: n';
+    const caret = (chosen: readonly string[], draft: Draft | null = null) => {
+      const { host, area } = opened(TEXT, draft, () => {}, chosen);
+      const at = [document.activeElement === area, area.selectionStart, area.selectionEnd];
+      host.remove();
+      return at;
+    };
+    const line = (text: string, at: number) => text.split("\n").slice(0, at - 1).join("\n").length + 1;
+    expect(caret(["fit"])).toEqual([true, line(TEXT, 3), line(TEXT, 3)]);
+    expect(caret(["n"]), "on the first line").toEqual([true, 0, 0]);
+    expect(caret(["fit", "bars"]), "the first in the text").toEqual([true, line(TEXT, 2), line(TEXT, 2)]);
+    expect(caret([]), "none chosen").toEqual([true, 0, 0]);
+    expect(caret(["gone"]), "one the text does not name").toEqual([true, 0, 0]);
+    const typed = `# mine\n${TEXT}`;
+    expect(caret(["fit"], { typed, over: TEXT }), "in what was typed and kept").toEqual([true, line(typed, 4), line(typed, 4)]);
+  });
+
   it("shows the text, says by line what cannot be read as it is typed, and applies it, keeping nothing of what was typed", () => {
     const { host, applied, kept, typed, button } = opened("n = nights");
     expect((host.querySelector("textarea") as HTMLTextAreaElement).value).toBe("n = nights");

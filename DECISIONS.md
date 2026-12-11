@@ -29,7 +29,11 @@ Applied (`OpenBlueprint.rewrite`), a node the text still names stands where
 it stood, or where its line says, and one it names anew stands where a hand
 would have put it, beside what feeds it (`placedAnew`); at the display,
 every module keeps its row, as once a hand has put one on another, until
-Tidy hands the layout back.
+Tidy hands the layout back. Read, the text says on which line each node is
+written, and it opens at the line of the one chosen, where a browser left
+the keyboard at the end of its last line, which Marta found opened in the
+middle of a line. Where on its line a problem is, the study asked for too;
+nothing would read it yet, so it is left for whatever first does.
 
 ### A dial plays only on screen (11 December 2026)
 ▶ on a dial with a range plays it from where it stands to its end, about

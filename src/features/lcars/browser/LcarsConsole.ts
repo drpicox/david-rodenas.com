@@ -1016,7 +1016,7 @@ export class LcarsConsole implements Bench {
   /** The blueprint as text, for whatever the pads do not reach; pressed again, put away. */
   private toggleText(): void {
     this.toggle("text", (closed) =>
-      openTextPanel(this.body, { text: this.work.text(), draft: this.work.draft, kit: this.setting.kit }, { applied: (text) => this.rewrite(text), kept: (draft) => this.work.keep(draft) }, closed),
+      openTextPanel(this.body, { text: this.work.text(), draft: this.work.draft, kit: this.setting.kit, chosen: this.chosen === null ? [] : [this.chosen] }, { applied: (text) => this.rewrite(text), kept: (draft) => this.work.keep(draft) }, closed),
     );
   }
 

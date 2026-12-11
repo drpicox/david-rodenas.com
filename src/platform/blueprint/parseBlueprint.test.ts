@@ -107,6 +107,16 @@ describe("a blueprint read from its text", () => {
     expect([some.placed, [...some.standing]]).toEqual([false, ["weather-months"]]);
   });
 
+  /** Where the text and what it draws point at each other: the text opened at the line of the node chosen. */
+  it("says on which line each node is written, counting comments and blank lines as it counts a problem's, a node whose line says something it cannot read among them", () => {
+    const read = parseBlueprint(["# the heat", "heat = weather-months", "", "readout value: 1", "readout value: lots", "= join", "readout value: 2"].join("\n"), kit);
+    expect([...read.lines]).toEqual([
+      ["heat", 2],
+      ["readout", 4],
+      ["readout-2", 5],
+      ["readout-3", 7],
+    ]);
+  });
 
   it("reads past comments and blank lines, and keeps the escapes of a quoted value", () => {
     const { blueprint } = parseBlueprint('# the heat\n\nweather-months "a \\"warm\\" one\\nsecond line" # here', kit);
