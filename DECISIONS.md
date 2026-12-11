@@ -29,6 +29,11 @@ space, that one Undo takes a step out with the wires it took over, that the
 line along the top stays in view, and says when nothing reads a step yet, a
 picture greyed, Examples and Link. It scrolls within itself, as tall as 70%
 of the window, its ✕ always in reach: it ran on past the foot of the window.
+The ✕ stands in a margin of the help's own, beside the lines that scroll
+past it, whose ends it covered; and the keys are under a heading, which a
+screen reader goes to, some thousands of pixels down: what the review of
+this step found, with a setting set, which the plain words said first, now
+a setting changed.
 The LCARS display keeps its own help, in its own order, which a step of its
 own can rewrite.
 

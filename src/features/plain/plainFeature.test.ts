@@ -440,7 +440,7 @@ const REACHED: readonly { readonly at: string; readonly plain: string; readonly 
   { at: "a number of it taken from what comes next", plain: "Number added, connected to Straight-line trend.", canvas: "Number added, wired from Trend." },
   { at: "how the number is worked out asked", plain: "Number is worked out by Straight-line trend, lit with what it stands on.", canvas: "Number is worked out by Trend, lit with what it stands on." },
   { at: "the way to how the number is worked out pointed at", plain: "Number is worked out by Straight-line trend, the box lit in the drawing.", canvas: "Number is worked out by Trend, the node lit on the canvas." },
-  { at: "a filter given another column", plain: "Some years still asks for what From gives, which sets other settings too: set it, or Undo.", canvas: "Some years still asks for what From gives, which turns other inputs too: turn it, or Undo." },
+  { at: "a filter given another column", plain: "Some years still asks for what From gives, which sets other settings too: change it, or Undo.", canvas: "Some years still asks for what From gives, which turns other inputs too: turn it, or Undo." },
   { at: "dragging n.table.outputs to n.from.inputs", plain: "Not here: a box cannot feed itself.", canvas: "Not here: a node cannot feed itself." },
   { at: "dropped n.table.outputs on n.from.inputs", plain: "Not connected: a box cannot feed itself.", canvas: "Not wired: a node cannot feed itself." },
   { at: "dragging n.table.outputs to w.value.inputs", plain: "Not here: a Setting box is set by hand, and takes no connection.", canvas: "Not here: a dial is turned by hand, and takes no wire." },
@@ -502,6 +502,8 @@ describe("the blueprints in plain words", () => {
     expect(plain.bench.add).toBe("＋ Box");
     expect(plain.dialled("place")).toBe("place is among the answers now, as a setting — and in the drawing, beside the box it sets.");
     expect(new Map(plain.help).get("Choose a box")).toMatch(/offered under the drawing.*connected and written\.$/);
+    // The first line of the help, which a newcomer reads first: a setting set was said twice over.
+    expect(plain.help[0]?.[0]).toBe("Change a setting among the answers");
   });
 
   it("call every kind of node and everything that flows the site has in words a reader knows", () => {

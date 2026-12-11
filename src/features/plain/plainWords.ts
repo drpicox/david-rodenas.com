@@ -14,7 +14,7 @@ export const plainWords: Vocabulary = {
   output: { a: "an answer", one: "answer", many: "answers" },
   pin: { a: "a dot", one: "dot", many: "dots" },
   wire: { a: "a connection", one: "connection", many: "connections", verb: "connect", done: "connected", from: "to", into: "to", outOf: "from" },
-  dial: { a: "a setting", one: "setting", many: "settings", verb: "set", does: "sets", done: "set", asNode: "a Setting box" },
+  dial: { a: "a setting", one: "setting", many: "settings", verb: "change", does: "sets", done: "set", asNode: "a Setting box" },
   canvas: { one: "drawing", the: "the drawing", on: "in the drawing" },
   board: { one: "answers", the: "the answers", on: "among the answers" },
   plainTitles: true,

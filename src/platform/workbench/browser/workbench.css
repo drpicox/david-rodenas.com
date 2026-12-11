@@ -1513,7 +1513,7 @@ body.focus-mode {
   max-height: 70vh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0.8em 1em 0.6em;
+  padding: 0.8em 2em 0.6em 1em;
   border: 1px solid var(--rule);
   border-radius: 8px;
   background: var(--paper);
@@ -1521,10 +1521,11 @@ body.focus-mode {
   font-size: 0.8rem;
 }
 
-/* The keys, last, under their name, as New's sources are under their shelf's. */
+/* The keys, last, under their name, as New's sources are under their shelf's: a heading, to be gone to, drawn as the shelf's name is. */
 .app .wb-help .wb-help-keys {
   margin: 0.9em 0 0.35em;
   color: var(--dim);
+  font: inherit;
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1539,12 +1540,12 @@ body.focus-mode {
   margin: 0 0 0.35em;
 }
 
-/* Where it is pressed however far the help is scrolled. */
+/* Where it is pressed however far the help is scrolled: in the help's right margin, beside its lines as they scroll by, never over their ends. */
 .app .wb-help .wb-help-close {
   position: sticky;
   top: 0;
   float: right;
-  margin: -0.3em -0.4em 0 0.5em;
+  margin: -0.3em -1.6em 0 0.3em;
   border: none;
   padding: 0 0.3em;
   background: var(--paper);

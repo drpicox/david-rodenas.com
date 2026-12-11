@@ -50,11 +50,12 @@ describe("how to use a bench, said where the hands are", () => {
     expect(closed, "nothing heard once closed").toBe(2);
   });
 
-  it("says the keys last, under their name, apart from what the hands do; and nothing of keys where a bench gives none", () => {
+  /** What the review of the help in its new order found: the keys, some thousands of pixels down a help that scrolls, were under a name no screen reader could go to. */
+  it("says the keys last, under their name, a heading a screen reader goes to, apart from what the hands do; and nothing of keys where a bench gives none", () => {
     const host = document.createElement("div");
     openHelp(host, { ...HELP, keys: workbenchSaid.keys });
     const parts = [...(host.querySelector(".wb-help")?.children ?? [])].map((part) => `${part.tagName.toLowerCase()}${part.className ? `.${part.className}` : ""}`);
-    expect(parts).toEqual(["button.wb-help-close", "ul", "p.wb-help-keys", "ul"]);
+    expect(parts).toEqual(["button.wb-help-close", "ul", "h3.wb-help-keys", "ul"]);
     expect([host.querySelector(".wb-help-keys")?.textContent, host.querySelector(".wb-help-keys + ul li strong")?.textContent]).toEqual(["Keys", "The space bar, or A,"]);
     const none = document.createElement("div");
     openHelp(none, HELP);

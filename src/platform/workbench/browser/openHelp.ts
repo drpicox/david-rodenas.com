@@ -23,8 +23,9 @@ export interface Help {
 export function openHelp(host: HTMLElement, help: Help, closed: () => void = () => {}): () => void {
   const line = (press: string, what: string) => el("li", {}, el("strong", {}, press), ` ${what}`);
   const close = el("button", { type: "button", class: "wb-help-close", "aria-label": "Close" }, "✕");
-  // The keys last, under their name: a reader who came to read a picture and turn a dial is told first how, and finds the keys after.
-  const keys = help.keys ? [el("p", { class: "wb-help-keys" }, "Keys"), el("ul", {}, ...help.keys.map(([key, what]) => line(key, what)))] : [];
+  // The keys last, under their name: a reader who came to read a picture and turn a dial is told first how, and finds the keys after; one
+  // who hears the help read aloud goes to them as to a heading, some thousands of pixels down it.
+  const keys = help.keys ? [el("h3", { class: "wb-help-keys" }, "Keys"), el("ul", {}, ...help.keys.map(([key, what]) => line(key, what)))] : [];
   const panel = el("div", { class: help.className ?? "wb-help", role: "dialog", "aria-label": help.label }, close, el("ul", {}, ...help.lines.map(([press, what]) => line(press, what))), ...keys);
   const back = keyboardBack(host.ownerDocument);
   let open = true;

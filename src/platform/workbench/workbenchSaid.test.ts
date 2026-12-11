@@ -9,7 +9,7 @@ const BOXES: Vocabulary = {
   output: { a: "an answer", one: "answer", many: "answers" },
   pin: { a: "a dot", one: "dot", many: "dots" },
   wire: { a: "a connection", one: "connection", many: "connections", verb: "connect", done: "connected", from: "to", into: "to", outOf: "from" },
-  dial: { a: "a setting", one: "setting", many: "settings", verb: "set", does: "sets", done: "set", asNode: "a Setting box" },
+  dial: { a: "a setting", one: "setting", many: "settings", verb: "change", does: "sets", done: "set", asNode: "a Setting box" },
   canvas: { one: "drawing", the: "the drawing", on: "in the drawing" },
   board: { one: "answers", the: "the answers", on: "among the answers" },
   plainTitles: true,
@@ -116,10 +116,16 @@ describe("what the workbench says", () => {
   /** What the study of the blueprints found: the page and the help taught the desktop editor first, its keys among its first lines, to a reader who came to read a picture and turn a dial. */
   it("in its help, first how a blueprint is read and changed — a dial turned, how a picture is worked out, the next step put in, Undo, New — and the keys last, apart, which no line before them names", () => {
     expect(workbenchSaid.help.slice(0, 5).map(([what]) => what)).toEqual(["Turn a dial on the board", "How is this worked out?", "Choose a node", "Undo", "New"]);
-    expect(workbenchSaid.in(BOXES).help.slice(0, 5).map(([what]) => what)).toEqual(["Set a setting among the answers", "How is this worked out?", "Choose a box", "Undo", "New"]);
+    expect(workbenchSaid.in(BOXES).help.slice(0, 5).map(([what]) => what)).toEqual(["Change a setting among the answers", "How is this worked out?", "Choose a box", "Undo", "New"]);
     const naming = /Ctrl|⌘|Shift|\bAlt\b|space bar|Escape|Delete|Backspace|\bF\b|\bTab\b/;
     expect(workbenchSaid.help.filter(([what, said]) => naming.test(`${what} ${said}`)).map(([what]) => what)).toEqual([]);
     expect(workbenchSaid.keys.map(([key]) => key)).toEqual(["The space bar, or A,", "F", "Shift and drag", "Ctrl and the wheel", "Delete, or Backspace,", "Ctrl+Z", "Ctrl+D", "Ctrl+A", "Alt and a click on a pin", "Escape"]);
+  });
+
+  /** What the review of the help in its new order found: ＋ Node's line said "which either puts in", the space bar it once stood with gone to the keys. */
+  it("in its help, what ＋ Node does, in words that each say something, as the kinds of node are called by either words", () => {
+    expect(new Map<string, string>(workbenchSaid.help).get("＋ Node")).toBe("to add any node, which it puts in after the one chosen, as what comes next is, unless that is a picture or a dial: type what it is called, or what it does in your own words — filter, chart, average.");
+    expect(new Map<string, string>(workbenchSaid.in(BOXES).help).get("＋ Box")).toBe("to add any box, which it puts in after the one chosen, as what comes next is, unless that is a picture or a Setting box: type what it is called, or what it does in your own words — filter, chart, average.");
   });
 
   it("in its help, what a dial turned does, and what is said under the dials of what the last thing done did, until the next", () => {
@@ -210,14 +216,14 @@ describe("what the workbench says", () => {
     expect(said.dialled("place")).toBe("place is among the answers now, as a setting — and in the drawing, beside the box it sets.");
     expect(said.takenAway(["Nights", "Bars"])).toBe("2 boxes taken away, with their connections. Undo brings them back.");
     expect(said.unwiredOut("table of Nights", 2)).toBe("2 connections from table of Nights taken away. Undo brings them back.");
-    expect(said.leftAsking("Nights", "Place", true)).toBe("Nights still asks for what Place gives, which sets other settings too: set it, or Undo.");
+    expect(said.leftAsking("Nights", "Place", true)).toBe("Nights still asks for what Place gives, which sets other settings too: change it, or Undo.");
     expect(said.turns("Place", [])).toBe("Place sets nothing yet: connect it to a setting. It is lit in the drawing.");
     expect(said.refused.dial, "a dial, among settings that take a wire, by what it is").toBe("a Setting box is set by hand, and takes no connection");
     expect(workbenchSaid.in({ ...BOXES, dial: { ...BOXES.dial, asNode: undefined } }).refused.dial, "by its own name, where it is not called another").toBe("a setting is set by hand, and takes no connection");
     expect(workbenchSaid.refused.dial).toBe("a dial is turned by hand, and takes no wire");
     expect(said.next.shown("for each ten")).toBe("Among the answers: for each ten");
     expect(new Map(said.help).get("◉ beside a value")).toBe("puts it among the answers as a setting; ▶ on a setting plays it to its end, unless it is set otherwise meanwhile, and waits while neither the answers nor the drawing is on screen.");
-    expect(new Map(said.help).get("Set a setting among the answers"), "what the last edit changed marked by no name a dot has").toBe(
+    expect(new Map(said.help).get("Change a setting among the answers"), "what the last edit changed marked by no name a dot has").toBe(
       "and the pictures are drawn again with the value chosen. Under the settings is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. A tag that says changed marks each box in the drawing and each picture whose answer it changed, and a figure it changed says under it what it was. ↶ Undo there takes it back, and Redo, there in its place, does it again.",
     );
     expect(new Map(said.help).get("A connection")).toBe("goes from an answer, on the right of a box, to a setting on the left of another, of the same colour: a table to a table, a number to a number. While one is dragged, the dots it fits are lit; pointed at, it says what it carries.");
