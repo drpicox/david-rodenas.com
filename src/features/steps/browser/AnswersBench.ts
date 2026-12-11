@@ -317,16 +317,16 @@ export class AnswersBench {
     this.cards.land(by.node, this.unfolded.said);
   }
 
-  /** The step that holds a picture back, found from the board: the picture's steps unfolded, and the reader taken to that one, told that what it says is why. */
-  private find(node: string, picture?: string): void {
-    const answer = picture ?? this.work.cards().find((card) => card.held?.node === node || card.emptied?.node === node)?.node;
-    if (!answer) return;
-    if (this.unfolded?.picture !== answer) {
+  /** The step that holds a picture back, found from the board under that picture: its steps unfolded, and the reader taken to that one, told that what it says is why. */
+  private find(node: string, picture: string | undefined): void {
+    // Its way is always under the picture it holds back: the board drawn here says which.
+    if (!picture) return;
+    if (this.unfolded?.picture !== picture) {
       this.forgetUnfolded();
-      this.unfolded = { picture: answer, whole: false, said: "" };
+      this.unfolded = { picture, whole: false, said: "" };
     }
     const unfolded = this.unfolded;
-    const chain = this.chainFor(answer);
+    const chain = this.chainFor(picture);
     const step = chain.find((each) => each.node === node || each.shown.some((one) => one.node === node));
     if (!unfolded || !step) return this.render();
     unfolded.said = this.said.found(chain.indexOf(step) + 1);

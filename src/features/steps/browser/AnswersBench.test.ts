@@ -122,6 +122,7 @@ describe("Nights that do not cool, its answers first", () => {
     expect([...element.children].map((part) => part.className)).toEqual(["wb-bar", "wb-under-bar", "bp-about an-about", "st-status", "an-answers"]);
     expect(element.querySelector(".an-answers > .wb-board")).not.toBeNull();
     expect([...element.querySelectorAll(".wb-board .bp-card figcaption")].map((title) => title.textContent)).toEqual(["Days a year", "Each decade"]);
+    expect(element.querySelector(".wb-board .wb-stood"), "no table of the reader's own: a filter's words and its column are the step's").toBeNull();
     expect(element.querySelectorAll(".st-step")).toHaveLength(0);
     const buttons = [...element.querySelectorAll(".bp-card .wb-how")];
     expect(buttons.map((button) => [button.textContent, button.getAttribute("aria-label"), button.getAttribute("aria-expanded")])).toEqual([
@@ -206,6 +207,36 @@ describe("Nights that do not cool, its answers first", () => {
     expect(last.defaultPrevented, "nothing left to let go of").toBe(false);
   });
 
+  it("closes the help at Escape, the key its own, and the steps unfolded under it left as they were", async () => {
+    const element = opened(NIGHTS);
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    element.querySelector<HTMLButtonElement>(".st-key-help")?.click();
+    const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    (document.activeElement ?? element).dispatchEvent(escape);
+    expect([element.querySelector(".wb-help"), escape.defaultPrevented, unfoldedUnder(element, "Each decade").length]).toEqual([null, true, 3]);
+  });
+
+  it("draws the board at once where the build wrote none, and keeps the one it wrote until the blueprint has run here", async () => {
+    const bare = opened(NIGHTS);
+    expect(bare.querySelectorAll(".wb-board .wb-dial").length, "the dials, before any run").toBe(2);
+    const still = opened(NIGHTS, { stillBoard: '<figure class="bp-card"><figcaption>As the build drew it</figcaption></figure>' });
+    const titles = () => [...still.querySelectorAll(".wb-board .bp-card figcaption")].map((title) => title.textContent);
+    expect(titles()).toEqual(["As the build drew it"]);
+    await until(() => figureOf(still, "Each decade") !== "");
+    expect(titles()).toEqual(["Days a year", "Each decade"]);
+  });
+
+  it("keeps the reader's version as text that says nowhere a step stands: the canvas, asked for instead, lays it out", async () => {
+    const kept: (string | null)[] = [];
+    const element = opened(NIGHTS, { own: { get: () => null, set: (_, text) => void kept.push(text) } });
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    choose(element.querySelector<HTMLSelectElement>('.wb-unfolded .st-step[data-node="days"] .st-blank select[aria-label="Station"]'), "X4");
+    const text = kept.filter((each) => each !== null).at(-1) ?? "";
+    expect([text.includes('station = dial "Station" value: X4'), / @ -?\d+ -?\d+/.test(text)]).toEqual([true, false]);
+  });
+
   it("brings the step that works the answer out into view no further than it has to, clear of the strip and the prompt, and puts the keyboard on it without scrolling again", async () => {
     const element = opened(NIGHTS);
     await until(() => figureOf(element, "Each decade") !== "");
@@ -271,8 +302,8 @@ describe("Nights that do not cool, its answers first", () => {
     const held = card(element, "Each decade")?.querySelector<HTMLButtonElement>(".wb-held");
     held?.click();
     expect(unfoldedUnder(element, "Each decade")).toEqual(["days", "whole", "trend"]);
-    expect(document.activeElement?.getAttribute("data-node")).toBe(element.querySelector(".st-step.st-landed")?.getAttribute("data-node"));
-    expect(element.querySelector(".st-step.st-landed .st-told")?.textContent).toMatch(/^Step [123] holds it back: what it says under it is why\.$/);
+    expect([element.querySelector(".st-step.st-landed")?.getAttribute("data-node"), document.activeElement?.getAttribute("data-node")]).toEqual(["trend", "trend"]);
+    expect(element.querySelector(".st-step.st-landed .st-told")?.textContent).toBe("Step 3 holds it back: what it says under it is why.");
     expect(told).toEqual(["traced"]);
   });
 });
@@ -329,6 +360,19 @@ describe("a step put in under an answer: One season, year by year", () => {
     // Its value read once the blueprint has run with it, as its list of years is.
     await until(() => stepsRead(element).some((step) => step.endsWith(" Keep the rows where year is at least 2015")));
     expect(stepsRead(element)).toContain(`${unfoldedUnder(element, picture).indexOf(put) + 1} Keep the rows where year is at least 2015`);
+  });
+
+  it("marks, while a hand points at the season's dial on the board, the step unfolded that reads it, and at the answer, the step that works it out", async () => {
+    const element = opened(SEASON);
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    const pointed = () => [...element.querySelectorAll(".wb-unfolded .st-step.st-pointed")].map((step) => step.getAttribute("data-node"));
+    element.querySelector('.wb-board .wb-dial[data-node="which"]')?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(pointed()).toEqual(["only"]);
+    card(element, "Each decade")?.querySelector("figcaption")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(pointed()).toEqual(["trend"]);
+    element.querySelector(".wb-board")?.dispatchEvent(new Event("pointerleave"));
+    expect(pointed()).toEqual([]);
   });
 
   it("gives the keyboard back to the step when what can be put in closes at Escape, and counts words that find nothing once", async () => {
