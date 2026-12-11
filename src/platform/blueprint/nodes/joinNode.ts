@@ -1,5 +1,6 @@
 import type { NodeKind } from "../NodeKind";
 import type { Column, Row, Table } from "../Table";
+import { uniqueName } from "../uniqueName";
 import { mergedCredits } from "./mergedCredits";
 
 /** The columns two tables are joined on when none are named: the keys both have — a year, a month — or, if neither marks keys, every column both have. */
@@ -45,8 +46,7 @@ export const joinNode: NodeKind = {
     const renamed = new Map<string, string>();
     const added: Column[] = [];
     for (const column of right.columns.filter((each) => !on.includes(each.name))) {
-      let name = column.name;
-      for (let count = 2; taken.has(name); count += 1) name = `${column.name}${count}`;
+      const name = uniqueName(column.name, taken, "");
       taken.add(name);
       renamed.set(column.name, name);
       added.push({ ...column, name, joined: true });

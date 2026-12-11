@@ -13,6 +13,7 @@ import { sameTable } from "../blueprint/sameTable";
 import { type Suggestion, suggestionsFor } from "../blueprint/suggestionsFor";
 import type { Table } from "../blueprint/Table";
 import { tidyBlueprint } from "../blueprint/tidyBlueprint";
+import { uniqueName } from "../blueprint/uniqueName";
 import { withDial } from "../blueprint/withDial";
 import { withNode } from "../blueprint/withNode";
 import { withoutNodes } from "../blueprint/withoutNodes";
@@ -437,8 +438,7 @@ export class OpenBlueprint {
 
   /** A blueprint of the reader's own, after the others: called what it is, numbered where a blueprint is called so already, under an address none of theirs has, and kept with them. */
   private added(called: string, about: string, text: string): Yours {
-    let title = called;
-    for (let count = 2; this.examples.some((example) => example.title === title); count += 1) title = `${called} ${count}`;
+    const title = uniqueName(called, new Set(this.examples.map((example) => example.title)), " ");
     let number = 1;
     while (this.yours.some((one) => one.slug === `${YOURS}${number}`)) number += 1;
     const one: Yours = { title, slug: `${YOURS}${number}`, about, text };

@@ -1,4 +1,5 @@
 import type { Blueprint, PinRef } from "./Blueprint";
+import { holdsWords } from "./holdsWords";
 import type { Kit } from "./kitOf";
 import type { Literal } from "./NodeKind";
 
@@ -33,7 +34,7 @@ export function printBlueprint(blueprint: Blueprint, kit: Kit, { positions = tru
       const into = new Map(blueprint.wires.filter((wire) => wire.to.node === node.id).map((wire) => [wire.to.pin, wire.from]));
       const pins = kind ? kind.inputs.map((pin) => pin.name) : [...new Set([...Object.keys(node.values), ...into.keys()])];
       const typeOf = new Map(kind?.inputs.map((pin) => [pin.name, pin.type]));
-      const named = new Set(kind?.inputs.filter((pin) => typeof pin.editor === "object" && (pin.editor.kind === "column" || pin.editor.kind === "text")).map((pin) => pin.name));
+      const named = new Set(kind?.inputs.filter(holdsWords).map((pin) => pin.name));
       const written = pins.flatMap((pin) => {
         const from = into.get(pin);
         if (from) return [`${pin}: ${reference(from, named.has(pin))}`];

@@ -364,7 +364,17 @@ graph LR
 
 The blueprint is only data, so it has a text, and the text is what a page
 writes, what a link carries and what the content test runs: every blueprint a
-page writes must read without a problem and answer at every node. One place
+page writes must read without a problem and answer at every node. It is read
+in two steps: its lines first, each as the node it writes, with its line,
+knowing no kind there is (`statementsOf`); then, knowing the kinds, each
+value written on a node as a wire, where it names a node whose output could
+go into that input, or else as what the input takes (`parseBlueprint`). What
+reading the text and writing it (`printBlueprint`) agree on is said once:
+where an input holds words of its own, a column's name, a caption, a bare
+name written there is those words (`holdsWords`); and a node the text does
+not name is called after its kind, numbered apart from every other, as a node
+a bench puts in is, a column a join brings beside one of the same name, and
+a blueprint a reader begins (`uniqueName`). One place
 can hold many, each under a `## Title` line with what it is about in `#`
 lines — remarks to the language, so each one's lines are a blueprint as they
 stand (`examplesOf`): the still draws the first and writes out every one, and
