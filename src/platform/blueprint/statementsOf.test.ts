@@ -76,12 +76,21 @@ describe("the lines of a blueprint's text, read as the nodes they write", () => 
     expect(statements.map(({ line }) => line)).toEqual([12]);
   });
 
-  it("gives a name to one node only: a line that gives it again is said, and makes no node, while the first keeps it", () => {
+  it("gives a name to one node only: a line that gives it again is said, with the line that gave it and a name to give it instead, and makes no node, while the first keeps it", () => {
     const { statements, problems } = statementsOf("a = weather-months\nb = readout\na = join");
-    expect(problems).toEqual([{ line: 3, message: "a is the name of another node already" }]);
+    expect(problems).toEqual([{ line: 3, message: "a is the name of line 1 already: give this one another name, as in: a-2 = join" }]);
     expect(statements.map(({ id, kind }) => [id, kind])).toEqual([
       ["a", "weather-months"],
       ["b", "readout"],
+    ]);
+  });
+
+  /** As a reader makes another picture of a text a bench names every node in: a line copied, its title changed, and the name copied with it. */
+  it("offers, for a name given twice, one no node of the text is read under, given by a line or called so for a line that gives none, and says which line gave it first", () => {
+    const { problems } = statementsOf('readout = readout "Each decade"\nreadout "Each year"\nreadout = readout "Each decade, again"\nreadout-3 = bars\nreadout-3 = readout');
+    expect(problems).toEqual([
+      { line: 3, message: "readout is the name of line 1 already: give this one another name, as in: readout-4 = readout" },
+      { line: 5, message: "readout-3 is the name of line 4 already: give this one another name, as in: readout-3-2 = readout" },
     ]);
   });
 

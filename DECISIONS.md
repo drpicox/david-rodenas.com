@@ -66,6 +66,13 @@ back as another, so that each is called what it was (`printBlueprint`, its
 bare. Naming every node in a link too was weighed: it would say again what
 the text says already, and make every link longer; naming none in the text
 a reader writes in would leave the line written above another renaming it.
+Named so, a line copied to write another, a second number, carries its
+name with it, and is refused; it says which line gave the name, and offers
+one to give it instead that no node of the text is read under, so that
+following it renames no other. Reading a name given again as a node of its
+own was weighed: which of two lines is the copy cannot be told from the
+text, and a copy written above the line it came from would take that one's
+name, and where it stood.
 Applied (`OpenBlueprint.rewrite`), a node the text still names stands where
 it stood, or where its line says, and one it names anew stands where a hand
 would have put it, beside what feeds it (`placedAnew`); at the display,

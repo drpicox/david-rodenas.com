@@ -1,3 +1,6 @@
+import { namesReadOf } from "./namesReadOf";
+import { uniqueName } from "./uniqueName";
+
 /** What could not be read, and on which line, counting from 1, comments and blank lines among them. */
 export interface Problem {
   readonly line: number;
@@ -105,23 +108,31 @@ function statementOf(tokens: readonly Token[], line: number): Statement | string
  * two things reading the text is, and the one that needs to know no kind
  * there is. What each node takes, and so whether a name written on it is a
  * wire, is for whoever reads these with the kinds (`parseBlueprint`). A name
- * is given to one node only: a line that gives it again makes no node.
+ * is given to one node only: a line that gives it again makes no node, and
+ * is told which line gave it, and a name to give it instead, one no node of
+ * the text is read under. A bench's text names every node, so a line copied
+ * to write another, as a picture of something else, gives its name again.
  */
 export function statementsOf(text: string): { readonly statements: readonly Statement[]; readonly problems: readonly Problem[] } {
   const statements: Statement[] = [];
   const problems: Problem[] = [];
-  const taken = new Set<string>();
+  /** Each name given, and the line that gave it; and each line that gives one again. */
+  const given = new Map<string, number>();
+  const twice: { readonly line: number; readonly id: string; readonly kind: string }[] = [];
   text.split(/\r?\n/).forEach((source, index) => {
     const line = index + 1;
     const tokens = tokensOf(source);
     if (Array.isArray(tokens) && tokens.length === 0) return;
     const statement = typeof tokens === "string" ? tokens : statementOf(tokens, line);
     if (typeof statement === "string") problems.push({ line, message: statement });
-    else if (statement.id !== undefined && taken.has(statement.id)) problems.push({ line, message: `${statement.id} is the name of another node already` });
+    else if (statement.id !== undefined && given.has(statement.id)) twice.push({ line, id: statement.id, kind: statement.kind });
     else {
-      if (statement.id !== undefined) taken.add(statement.id);
+      if (statement.id !== undefined) given.set(statement.id, line);
       statements.push(statement);
     }
   });
+  // A name offered in place of one given twice is none the text reads, which is known only once every line is read.
+  const read = new Set(namesReadOf(statements));
+  for (const { line, id, kind } of twice) problems.push({ line, message: `${id} is the name of line ${given.get(id)} already: give this one another name, as in: ${uniqueName(id, read)} = ${kind}` });
   return { statements, problems };
 }

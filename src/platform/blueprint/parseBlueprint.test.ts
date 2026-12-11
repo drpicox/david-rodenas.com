@@ -129,7 +129,7 @@ describe("a blueprint read from its text", () => {
       { line: 1, message: "weather-months takes no stattion" },
       { line: 2, message: "value takes a number, not lots" },
       { line: 3, message: "a line names a kind of node, as in: heat = weather-months station: D5" },
-      { line: 5, message: "a is the name of another node already" },
+      { line: 5, message: "a is the name of line 4 already: give this one another name, as in: a-2 = weather-months" },
     ]);
     expect(blueprint.nodes.map((node) => node.id)).toEqual(["weather-months", "readout", "a"]);
   });
