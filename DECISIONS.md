@@ -75,19 +75,27 @@ text, and a copy written above the line it came from would take that one's
 name, and where it stood.
 Applied (`OpenBlueprint.rewrite`), a node the text still names stands where
 it stood, or where its line says, and one it names anew stands where a hand
-would have put it, beside what feeds it (`placedAnew`); at the display,
-every module keeps its row, as once a hand has put one on another, until
-Tidy hands the layout back. Read, the text says on which line each node is
-written, and it opens at the line of the one chosen, where a browser left
-the keyboard at the end of its last line, which Marta found opened in the
-middle of a line; Throw away, showing the text again, puts the keyboard
-there too, where it left it at the end of the last line as well. Wherever
-the panel puts the keyboard, there or at the end of a line Apply refused,
-it puts it there before the keyboard comes: a browser brings into view
-where the keyboard comes to, and not where it is put once it is there, so
-that a line refused stayed out of sight to the right. Where on its line a
-problem is, the reading of the engine's code asked for too; nothing would
-read it yet, so it is left for whatever first does.
+would have put it, beside what feeds it (`placedAnew`). One written into a
+chain, between a node and what read it, as a filter is when the method is
+changed in the text, stood a column after what feeds it, under what it
+feeds, its wire running back into it, a tangle Tidy alone undid; it stands
+now as the canvas stands a step it puts in, in a column of its own, and
+whatever stood after what feeds it a column further on, where Next would
+have put it into that chain. So Apply moves, to make that room, nodes the
+text left as they were, as a step put in does, rather than leave the wire
+running back. At the display, every module keeps its row, as once a hand
+has put one on another, until Tidy hands the layout back. Read, the text
+says on which line each node is written, and it opens at the line of the
+one chosen, where a browser left the keyboard at the end of its last line,
+which Marta found opened in the middle of a line; Throw away, showing the
+text again, puts the keyboard there too, where it left it at the end of the
+last line as well. Wherever the panel puts the keyboard, there or at the
+end of a line Apply refused, it puts it there before the keyboard comes: a
+browser brings into view where the keyboard comes to, and not where it is
+put once it is there, so that a line refused stayed out of sight to the
+right. Where on its line a problem is, the reading of the engine's code
+asked for too; nothing would read it yet, so it is left for whatever first
+does.
 
 ### A dial plays only on screen (11 December 2026)
 ▶ on a dial with a range plays it from where it stands to its end, about

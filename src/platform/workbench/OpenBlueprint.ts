@@ -95,8 +95,8 @@ const UNPLACED: StepPlaced = (blueprint) => blueprint;
  * lines do not say where: handed the blueprint the text makes, every other
  * node standing where it stood, or where its line says, and the names of
  * those, in the order the text writes them, it gives the blueprint back
- * with them where they stand. A bench that lays its nodes out itself leaves
- * it as it is.
+ * with them where they stand, and whatever it moved to make room for them.
+ * A bench that lays its nodes out itself leaves it as it is.
  */
 export type AnewPlaced = (blueprint: Blueprint, anew: readonly string[]) => Blueprint;
 
@@ -776,11 +776,12 @@ export class OpenBlueprint {
    * name — a module's row at the display, what is chosen — is still its own,
    * and it stands where it stood, or where its line says; one the text names
    * anew stands where its line says, or else where the bench puts it
-   * (`placed`), beside what stands. Where Apply laid the whole of a canvas
-   * out again, once a node had been taken out, every node a reader had put
-   * somewhere was somewhere else. A text with nothing standing to put its
-   * nodes beside, written whole anew, is laid out as a page's is. What the
-   * text names anew.
+   * (`placed`), beside what stands, which moves on, where it is written into
+   * a chain, to make room for it, as for a step put in. Where Apply laid the
+   * whole of a canvas out again, once a node had been taken out, every node
+   * a reader had put somewhere was somewhere else. A text with nothing
+   * standing to put its nodes beside, written whole anew, is laid out as a
+   * page's is. What the text names anew.
    */
   rewrite(text: string, placed: AnewPlaced = UNMOVED): string[] {
     const read = parseBlueprint(text, this.setting.kit);

@@ -133,7 +133,9 @@ picture.
   shown there again, even after another page, until **Apply** writes it or
   **Throw away** lets it go. Apply writes nothing while a line cannot be
   read, and says which; it leaves every node where it stood, called what it
-  was, and puts one you wrote anew beside what feeds it.
+  was, and puts one you wrote anew beside what feeds it; one you wrote into
+  a chain, between a node and what read it, gets a column of its own, what
+  follows it moved a column further on.
 - **Full screen** gives the editor the whole window, and the tab its name:
   the canvas as wide as the window and as tall as it leaves room for, and
   the board under it. On a phone,

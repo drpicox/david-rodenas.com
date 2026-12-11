@@ -1555,6 +1555,22 @@ describe("a blueprint worked on in the page", () => {
     expect(at("show-table")[0], "a column to the right of what feeds it").toBe(`${40 + NODE.width + 80}px`);
   });
 
+  /** The study's change of the method, made in the text: written so, the filter stood under the picture it fed, its wire running back into it. */
+  it("stands a step its text writes into a chain in a column of its own, whatever stood after it a column further on, as Next puts one in; one Undo puts every node back", () => {
+    const COLUMN = NODE.width + 80;
+    const { element } = bench(`n = nights @ 40 40\nb = bars table: n @ ${40 + COLUMN} 40`);
+    const at = (id: string) => {
+      const node = element.querySelector<HTMLElement>(`.wb-node[data-node="${id}"]`);
+      return node ? Number.parseFloat(node.style.left) : null;
+    };
+    (element.querySelector('button[title^="The blueprint as text"]') as HTMLButtonElement).click();
+    (element.querySelector(".wb-text textarea") as HTMLTextAreaElement).value = "n = nights\nsome = keep table: n\nb = bars table: some";
+    (element.querySelector(".wb-apply") as HTMLButtonElement).click();
+    expect([at("n"), at("some"), at("b")]).toEqual([40, 40 + COLUMN, 40 + 2 * COLUMN]);
+    element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Undo"]')?.click();
+    expect([at("n"), at("some"), at("b")], "undone").toEqual([40, null, 40 + COLUMN]);
+  });
+
   it("brings a node its text names anew into view once applied, moving the canvas no more than it has to and coming no nearer or further; a blueprint written whole anew it looks at as Fit does", () => {
     const { workbench, element } = bench("n = nights @ 0 0");
     sized(element, 400, 300);

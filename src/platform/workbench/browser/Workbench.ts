@@ -1129,7 +1129,7 @@ export class Workbench implements Bench {
         {
           applied: (text) => {
             this.preview = null;
-            const anew = this.work.rewrite(text, (blueprint, unplaced) => placedAnew(blueprint, this.setting.kit, unplaced));
+            const anew = this.work.rewrite(text, (blueprint, unplaced) => placedAnew(blueprint, this.setting.kit, unplaced, this.stood));
             // A blueprint written whole anew is looked at whole; otherwise only what is new is brought into view, and whoever is looking keeps what they were looking at.
             if (anew.length === this.work.now.nodes.length) this.fit();
             else this.reveal(anew);

@@ -767,9 +767,11 @@ while a line of it cannot be read, saying which (`openTextPanel`). Applied,
 as one step (`OpenBlueprint.rewrite`), a node the text still names is the
 one it was, where it stood, or where its line says, and one it names anew
 stands where a hand would have put it, beside what feeds it, on no other
-node (`placedAnew`); at the display, every module stays on the row it stood
-on, and the display finds a place for what is new. A text with nothing in
-it that stood is laid out as a page's is. A
+node (`placedAnew`), and, written into a chain, in a column of its own,
+whatever reads it a column further on, as a step put in stands, the canvas
+handing it the way it stands one (`placedAfter`); at the display, every
+module stays on the row it stood on, and the display finds a place for what
+is new. A text with nothing in it that stood is laid out as a page's is. A
 key pressed on a bench is the bench's: its root carries `data-bench`, and
 the site's prompt, which takes a letter typed anywhere, leaves alone a key
 pressed there, as it does any key already answered, and so does the search
