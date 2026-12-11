@@ -77,7 +77,7 @@ function stepsOf(title: string): Record<string, string> {
  * sentence with all of it.
  */
 describe("the steps of every blueprint a page writes, each said in its kind's sentence", () => {
-  // Running every blueprint of the site is the build's own work: under the coverage the deploy counts, on a machine not this one, it takes longer than a test is given by default.
+  // Running every blueprint of every page is the build's own work, the ones about this site's own source most of it: seven tenths of a second alone, up to four and a half when three checks run at once, as they do when agents commit together, and longer again under the coverage the deploy counts, on a machine slower than a desk, where the thirty seconds it gives each test are not given a hook, which has ten.
   beforeAll(() => {
     examples = everyExample();
     trials = TRIALS.map(({ title, text }) => ran(title, text));

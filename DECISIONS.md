@@ -23,29 +23,41 @@ looked at. The decisions:
   machine, and are the deploy's.
 - **A test over two seconds is first made cheaper, its claim no weaker.**
   What the test itself spent is spent once: the display's walk asks the page
-  once for every rule not met yet, where it asked once a rule after each look
-  (`skinContract.test.ts`); the walk in plain words listens in one pass over
-  the page, and looks up what it was to hear among what it heard, where it
-  searched some fifty thousand words fifty times (`plainFeature.test.ts`);
-  the stylesheets a file imports are read from the graph's own reading of
-  it, where every file was read again (`architecture.test.ts`); and a dial
-  played is moved on by the test's own timers, where it waited a second and
-  a third (`controlFor.test.ts`). Each was broken where it holds, and went
-  red.
+  once for every rule not met yet, where it asked once a rule after each
+  look, and is walked once for the two questions asked of it, where each
+  walked it for itself (`skinContract.test.ts`); the walk in plain words
+  listens in one pass over the page, and looks up what it was to hear among
+  what it heard, where it searched some fifty thousand words fifty times
+  (`plainFeature.test.ts`); the stylesheets a file imports are read from the
+  graph's own reading of it, where every file was read again, and a file it
+  kept no reading of is said (`architecture.test.ts`); and a dial played is
+  moved on by the test's own timers, where it waited a second and a third
+  (`controlFor.test.ts`). Each was broken where it holds, and went red.
 - **What is still over two seconds, being the work of the code it asks for,
   has a time of its own, named and written beside it with why**: the walks
-  (`WALK`), a step put in after every node of every blueprint of the page
-  (`EVERYWHERE`), every offer after every step of One season
+  in plain words (`WALK`), a step put in after every node of every blueprint
+  of the page (`EVERYWHERE`), every offer after every step of One season
   (`EVERY_OFFER`), the tools run as programs (`PROGRAMS`), commits made as an
-  agent makes them (`COMMITTING`); and the hook that runs every blueprint of
-  the page before the tests of the steps says why it has its sixty seconds.
-  Two that had one and need none lose it, the tangle and New from every
-  source, so that either, grown slower, is seen.
+  agent makes them (`COMMITTING`), and every still of every page drawn and
+  every blueprint a page writes run (`STILLS`, which they had), the pictures
+  and the blueprints about this site's own source most of either; and the
+  two hooks that run every blueprint of the page of blueprints, or of every
+  page, before the tests of the steps say why they have their sixty seconds,
+  a hook being given ten, which the thirty the deploy gives each test do not
+  reach. The display's one walk, in a hook, needs none of its own: about
+  half a second alone and up to three and a half with three suites at once,
+  of the ten a hook is given. Two that had one and need none lose it, the
+  tangle and New from every source, up to 1.2 and 2.1 seconds with three
+  suites at once, so that either, grown slower, is seen.
 - **A budget of time the code keeps is not read from a busy machine's clock
   in a test of something else.** The tests of the list of steps stand time
   still for its budgets, and each budget is held where it is kept, by a test
-  with a clock of its own (`StepChooser.test.ts`, `choosingAfter.test.ts`,
-  `choicePreview.test.ts`).
+  with a clock of its own: the offers tried as the chooser opens
+  (`choosingAfter.test.ts`), what a step would give for each value of a
+  list (`choicePreview.test.ts`), and, in the chooser, what the answers would
+  become with a value under a hand and what words written for a step would
+  give (`StepChooser.test.ts`), the last held by no test until the review of
+  this found it.
 
 Measured with three suites at once, as when agents commit together: the
 walks in plain words took 7.8 to 11.8 seconds before and 2.3 to 4.6 after;
@@ -56,6 +68,13 @@ eighth in each round run side by side, and ten tests failed in six runs of
 the tree before, none in three after. Alone, the walks in plain words took
 2.9 seconds before and 1.1 and 0.9 after, the display's 1.4 and 1.5 before
 and 0.6 and 0.5 after.
+
+Once its two questions shared one walk, the display's took 1.5 and 1.6
+seconds in a round of three suites at once, the tree before beside two of
+the tree after, where the two walks before took 1.7 and 0.9; and 0.4 alone,
+where they took 0.45 and 0.3. In the same round the stills of every page
+took 5.5 seconds, every blueprint of every page 3.3, and the two hooks that
+run blueprints before the tests of the steps 3.5 and 3.1.
 
 ### The answers first, a flag (11 December 2026)
 The second of the two ways to be tried of making the blueprints trivial for

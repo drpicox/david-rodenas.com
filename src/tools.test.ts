@@ -27,11 +27,13 @@ const DRIVES_CHROME = /["'`](?:Browser|Emulation|Input|Page|Runtime|Target)\.[a-
  * its own: node started, and what the tool loads and starts, Vite and the
  * compiler for the mutation tool, a Chrome of the test's own for the tools
  * that drive one, a copy of a working tree; some of it waited for on
- * purpose, a Chrome slow to start, a tool watched for five seconds to see
- * that it ends. Up to four seconds alone, and up to thirteen when three
- * checks run at once, as they do when agents commit together, where every
- * program waits its turn to start. A tool is what it does run as a program:
- * none of it can be left out.
+ * purpose, a Chrome slow to start. Up to four seconds alone, and up to
+ * thirteen when three checks run at once, as they do when agents commit
+ * together, where every program waits its turn to start. A tool is what it
+ * does run as a program: none of it can be left out. And a tool that does
+ * not end, where it should, is waited for five seconds before it is said to
+ * be still running, which the five a test is given by default would cut
+ * short, saying only that the test ran out of its time.
  */
 const PROGRAMS = 30_000;
 

@@ -86,7 +86,11 @@ describe("the content", () => {
 /**
  * Drawing every still of every page is the build's own work, and it grows with the site: a tangle of the source,
  * a picture of it at a commit, a year of hours. Under the coverage the deploy counts, on a machine not this one,
- * it took longer than a test is given by default, and failed a deploy for being slow rather than wrong.
+ * it took longer than a test is given by default, and failed a deploy for being slow rather than wrong; running
+ * every blueprint a page writes is work of the same kind, and has the same time. Here the stills take nine tenths
+ * of a second alone, the pictures of this site's own source most of it, and the blueprints seven tenths, the ones
+ * about the source most of that; and up to five and a half and four and a third when three checks run at once,
+ * as they do when agents commit together. Each still and each blueprint is to be asked for: none can be left out.
  */
 const STILLS = 60_000;
 

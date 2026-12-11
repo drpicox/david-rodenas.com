@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
 import type { Example } from "../../../platform/blueprint/examplesOf";
 import { kitOf } from "../../../platform/blueprint/kitOf";
@@ -135,19 +135,24 @@ const BARS: Example = { title: "Bars", slug: "bars", about: "", text: "m = night
 
 /** What a test has shown, to stop once it is done: a display keeps working, and listening to the window, until it is stopped. */
 const benches: LcarsConsole[] = [];
-/**
- * The time a walk of the display through every look it has is given: half a
- * second alone, and up to three and a half when three checks run at once, as
- * they do when agents commit together, the first walk of a run paying besides
- * for all the display's code compiled on the way: near enough the five a test
- * is given by default to refuse commits for being slow rather than wrong.
- * What is left is the display's own drawing, which the walk only asks for,
- * and every look is to be shown for every rule to meet something: none can be
- * left out.
- */
-const WALK = 30_000;
+/** jsdom lays nothing out, so it has nowhere to scroll to: asked to, the page stays where it is. */
+function nowhereToScroll(): void {
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  Element.prototype.scrollIntoView ??= () => {};
+}
+/** Whatever was shown, stopped and taken away. */
+function cleared(): void {
+  for (const bench of benches.splice(0)) bench.stop();
+  document.body.replaceChildren();
+  vi.restoreAllMocks();
+}
+/** What a walk of the display through every look it has met on the way. */
+interface Walked {
+  readonly met: ReadonlySet<string>;
+  readonly properties: ReadonlySet<string>;
+}
 /** The display with a blueprint on it, opened as a reader opens it, and every rule of the frame's it met and property written on anything it showed on the way. */
-async function shown(): Promise<{ met: Set<string>; properties: Set<string> }> {
+async function shown(): Promise<Walked> {
   const files = new FilesInBrowser((path) => (path.includes("never") ? new Promise<string>(() => {}) : Promise.resolve("")));
   // Bars as the reader left it on another day, which the page's blueprints mark as theirs.
   const bench = new LcarsConsole({ kit, files, examples: [EVERYTHING, BARS], own: { get: (example) => (example === BARS ? "m = nights from: 2001\nbars table: m" : null), set: () => {} }, linkTo: String, copy: async () => {} });
@@ -219,21 +224,46 @@ async function shown(): Promise<{ met: Set<string>; properties: Set<string> }> {
 }
 
 describe("the display's look, and the frame it restyles", () => {
-  beforeEach(() => {
-    // jsdom lays nothing out, so it has nowhere to scroll to.
-    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
-    Element.prototype.scrollIntoView ??= () => {};
-  });
-  afterEach(() => {
-    for (const bench of benches.splice(0)) bench.stop();
-    document.body.replaceChildren();
-    vi.restoreAllMocks();
-  });
+  beforeEach(nowhereToScroll);
+  afterEach(cleared);
 
-  it("restyles only what the frame shows: each of its rules that names the frame's markup meets something on its board, in the menu of kinds, the page's blueprints and the reader's own, where a new one's data comes from, the text, the help, or a look at what a module gives", { timeout: WALK }, async () => {
-    const { met } = await shown();
-    expect(FRAME_RULES.filter((rule) => !met.has(rule)), "a rule of the display's restyles what the frame no longer writes: follow the frame's new name, or show here what writes it").toEqual([]);
-    expect(FRAME_RULES).toEqual(expect.arrayContaining([".wb-examples li > button.current", ".wb-new .wb-shelf", ".wb-yours li.asking .wb-yours-tools", ".bp-plot .legend text", ".bp-card.waiting .bp-problem", ".bp-card.changed figcaption", ".bp-was"]));
+  describe("walked through every look it has", () => {
+    /**
+     * One walk, asked two questions: the walk is most of what either costs,
+     * and what it meets and what it writes are the same whichever asks. About
+     * half a second alone, and up to three and a half when three checks run
+     * at once, as they do when agents commit together, the first walk of a
+     * run paying besides for the display's code compiled on the way: within
+     * the ten seconds a hook is given, so it has no time of its own.
+     */
+    let walked: Walked;
+    beforeAll(async () => {
+      nowhereToScroll();
+      try {
+        walked = await shown();
+      } finally {
+        cleared();
+      }
+    });
+
+    it("restyles only what the frame shows: each of its rules that names the frame's markup meets something on its board, in the menu of kinds, the page's blueprints and the reader's own, where a new one's data comes from, the text, the help, or a look at what a module gives", () => {
+      const { met } = walked;
+      expect(FRAME_RULES.filter((rule) => !met.has(rule)), "a rule of the display's restyles what the frame no longer writes: follow the frame's new name, or show here what writes it").toEqual([]);
+      expect(FRAME_RULES).toEqual(expect.arrayContaining([".wb-examples li > button.current", ".wb-new .wb-shelf", ".wb-yours li.asking .wb-yours-tools", ".bp-plot .legend text", ".bp-card.waiting .bp-problem", ".bp-card.changed figcaption", ".bp-was"]));
+    });
+
+    it("reads no property of its own that nothing sets, and none set twice: its stylesheets set its colours and its spacing, the console each size of SCHEMATIC, the schematic where the flow has come on each conduit", () => {
+      const { properties } = walked;
+      const wanted = readIn(display, "--lc-");
+      const bySheets = setIn(display, "--lc-");
+      const onTheDisplay = new Set([...properties].filter((name) => name.startsWith("--lc-")));
+      expect({
+        setByNothing: [...wanted].filter((name) => !bySheets.has(name) && !onTheDisplay.has(name)),
+        // An inline property wins over any rule, so the stylesheets' own would never be seen.
+        setTwice: [...onTheDisplay].filter((name) => bySheets.has(name)),
+      }, "set each property the display reads once: in its stylesheets, or on the element by the console or the schematic").toEqual({ setByNothing: [], setTwice: [] });
+      expect([...onTheDisplay]).toEqual(expect.arrayContaining(["--lc-pad", "--lc-step", "--lc-from"]));
+    });
   });
 
   it("lets a panel opened over the decks scroll inside itself, never taller than the decks nor than the window: the glass cuts off whatever stands out of it, as it cut a phone's list of the page's blueprints after the eighth", () => {
@@ -453,18 +483,5 @@ describe("the display's look, and the frame it restyles", () => {
       "give the display's own value of each colour the blueprints give, in its stylesheets, and none they do not",
     ).toEqual({ notGivenAgain: [], noLongerGiven: [] });
     expect(given.size).toBeGreaterThan(10);
-  });
-
-  it("reads no property of its own that nothing sets, and none set twice: its stylesheets set its colours and its spacing, the console each size of SCHEMATIC, the schematic where the flow has come on each conduit", { timeout: WALK }, async () => {
-    const { properties } = await shown();
-    const wanted = readIn(display, "--lc-");
-    const bySheets = setIn(display, "--lc-");
-    const onTheDisplay = new Set([...properties].filter((name) => name.startsWith("--lc-")));
-    expect({
-      setByNothing: [...wanted].filter((name) => !bySheets.has(name) && !onTheDisplay.has(name)),
-      // An inline property wins over any rule, so the stylesheets' own would never be seen.
-      setTwice: [...onTheDisplay].filter((name) => bySheets.has(name)),
-    }, "set each property the display reads once: in its stylesheets, or on the element by the console or the schematic").toEqual({ setByNothing: [], setTwice: [] });
-    expect([...onTheDisplay]).toEqual(expect.arrayContaining(["--lc-pad", "--lc-step", "--lc-from"]));
   });
 });

@@ -244,10 +244,13 @@ describe("the stylesheets", () => {
   const cssOf = (sheet: string) => readFileSync(join(SRC, sheet), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   /** The folder of src/platform, or the feature, a file belongs to; the list belongs to neither. */
   const boxOf = (path: string) => /^(?:features|platform)\/[^/]+/.exec(path)?.[0] ?? path;
-  const cssImportsOf = (text: string) =>
-    (readings.get(text)?.imports ?? [])
-      .map(({ specifier }) => specifier)
-      .filter((specifier) => /\.css($|\?)/.test(specifier));
+  /** The stylesheets a file imports, as the compiler found them reading the graph: a file it kept no reading of is said, rather than taken to import none. */
+  const cssImportsOf = (path: string) => {
+    const text = textOf.get(path);
+    const reading = text === undefined ? undefined : readings.get(text);
+    if (!reading) throw new Error(`the graph kept no reading of ${path}: what it imports is not known here`);
+    return reading.imports.map(({ specifier }) => specifier).filter((specifier) => /\.css($|\?)/.test(specifier));
+  };
 
   /**
    * What a stylesheet names, read as the build reads it: an import counts
@@ -292,9 +295,9 @@ describe("the stylesheets", () => {
   }
 
   it("are imported by no code but main.ts, which imports their list and nothing else", () => {
-    const importing = every.filter((source) => source.path !== "main.ts" && cssImportsOf(source.text).length > 0).map((source) => source.path);
+    const importing = every.filter((source) => source.path !== "main.ts" && cssImportsOf(source.path).length > 0).map((source) => source.path);
     expect(importing, "no code imports a stylesheet: list it in src/styles.css, where the cascade needs it").toEqual([]);
-    expect(cssImportsOf(textOf.get("main.ts") ?? ""), "main.ts imports the list alone: a stylesheet it imported besides would stand where the list's order does not reach").toEqual([`./${LIST}`]);
+    expect(cssImportsOf("main.ts"), "main.ts imports the list alone: a stylesheet it imported besides would stand where the list's order does not reach").toEqual([`./${LIST}`]);
   });
 
   it("are each reached from the list once, through imports the build reads, and none is forgotten", () => {

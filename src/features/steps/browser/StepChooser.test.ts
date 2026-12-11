@@ -78,6 +78,13 @@ const press = (selector: string, words?: string) => {
   if (!found) throw new Error(`nothing to press at ${selector} ${words ?? ""}`);
   found.click();
 };
+/** Words written where an offer asks for them, as a hand writes them. */
+const write = (words: string) => {
+  const field = document.querySelector<HTMLInputElement>(".st-chooser-write");
+  if (!field) throw new Error("no field to write in");
+  field.value = words;
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+};
 const shown = (element: Element | null) => element !== null && element.closest("[hidden]") === null;
 
 afterEach(() => {
@@ -325,15 +332,14 @@ describe("what can be put in after a step, chosen where the step stands", () => 
   it("asks for the words a step needs before it is put in, saying as they are written what it would give or why it cannot, and puts it in with them on Enter or its button", () => {
     const { hands, did } = handsOf({ offers: () => ({ change: [FORMULA], look: [] }) });
     opened(hands);
+    const focused = vi.spyOn(HTMLElement.prototype, "focus");
     press("button.st-offer", "Add a column called…");
+    expect([shown(document.querySelector(".st-chooser-groups")), focused.mock.calls.at(-1)], "the words asked for in the offers' place, the page left where it stood").toEqual([false, [{ preventScroll: true }]]);
+    focused.mockRestore();
     const field = document.querySelector<HTMLInputElement>(".st-chooser-write");
     const put = document.querySelector<HTMLButtonElement>(".st-chooser-put");
     expect([shown(field), document.activeElement === field, field?.placeholder, document.querySelector(".st-chooser-values .st-chooser-asks")?.textContent, put?.disabled]).toEqual([true, true, "the names of columns, numbers, + - * / ^", "Add a column called result, worked out as", true]);
     if (!field) throw new Error("no field to write in");
-    const write = (words: string) => {
-      field.value = words;
-      field.dispatchEvent(new Event("input", { bubbles: true }));
-    };
     write("tx - tn");
     expect([document.querySelector(".st-chooser-values .st-chooser-answer")?.textContent, put?.disabled]).toEqual(["formula: the table has no column tx — it has year, tn, rows", true]);
     field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
@@ -345,6 +351,37 @@ describe("what can be put in after a step, chosen where the step stands", () => 
     expect([did, enter.defaultPrevented]).toEqual([[["put", "formula", ["lines", "trend"], { formula: "tn * 2" }]], true]);
     put?.click();
     expect(did.length).toBe(2);
+  });
+
+  it("tries the words written no more once one try took longer than its time budget, saying nothing of what they would give: only putting them in tries them then, and says why where they cannot go in", () => {
+    let clock = 0;
+    const tried = vi.fn(() => {
+      clock += 100;
+      return { gives: "19 years" };
+    });
+    const putIn: string[] = [];
+    const { hands } = handsOf({
+      offers: () => ({ change: [FORMULA], look: [] }),
+      tried,
+      put: (_offer, _readers, written) => {
+        const formula = written?.["formula"] ?? "";
+        if (/tx/.test(formula)) return "formula: the table has no column tx — it has year, tn, rows";
+        putIn.push(formula);
+      },
+    });
+    opened(hands, () => clock);
+    press("button.st-offer", "Add a column called…");
+    const answer = () => document.querySelector(".st-chooser-values .st-chooser-answer")?.textContent;
+    const put = document.querySelector<HTMLButtonElement>(".st-chooser-put");
+    write("tn * 2");
+    expect([answer(), put?.disabled], "the first try said, though it took too long").toEqual(["It would give 19 years.", false]);
+    write("tx - tn");
+    expect([tried.mock.calls.length, answer(), put?.disabled], "not tried, so not known to fail: nothing said, and the button not held back").toEqual([1, "", false]);
+    put?.click();
+    expect([putIn, answer()], "tried as it is put in, and refused").toEqual([[], "formula: the table has no column tx — it has year, tn, rows"]);
+    write("tn * 3");
+    put?.click();
+    expect([tried.mock.calls.length, putIn]).toEqual([1, ["tn * 3"]]);
   });
 
   it("says why an offer it put in at once could not go in after all, where it is told so as it is put in, and stays open", () => {
