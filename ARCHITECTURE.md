@@ -650,7 +650,13 @@ steps before it did to it (`lineageOf`, `workedOutBy`, `noAnswerOf`,
 `leftOutOf`, `emptiedBy`); `layout/`, where nodes stand, how big they and
 their wires are drawn, and how far the canvas looks from them (`NODE`,
 `nodeShapeOf`, `tidyBlueprint`, `LEGIBLE`); `still/`, the
-board and the blueprint drawn before any script, with their stylesheets;
+board and the blueprint drawn as markup, needing no page, for the still a
+page holds before any script (`blueprintStill`, `renderBoard`,
+`renderBlueprintSvg`) and for the browser after it — the blueprint drawn
+where a bench shows one not to be worked on, as the list of steps' map
+does, and a note's words broken into lines (`wrapped`), as an LCARS
+module shows them, a line a row — with the stylesheets of the board, which
+the board a bench draws wears too, and of the blueprint drawn;
 `tables/`, what is done to a table's rows and columns (`ROW_TESTS`,
 `keptRows`, `pickColumn`, `groupedBy`, `meansBy`); `statistics/`, a fit,
 ranks, a summary, and how a change is said; `sentences/`, each step said as
