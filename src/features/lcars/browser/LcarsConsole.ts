@@ -644,9 +644,10 @@ export class LcarsConsole implements Bench {
   /** Of the modules a conduit asked for at a pad could feed, the one standing nearest the module it is run from, brought into view: the line says to press one, and on a phone none was in view. */
   private nearestTaker(): void {
     const joining = this.joining();
+    if (!joining) return;
     const { modules } = this.laid();
-    const from = modules.find((module) => module.id === joining?.from.node);
-    if (!joining || !from) return;
+    const from = modules.find((module) => module.id === joining.from.node);
+    if (!from) return;
     const far = (module: (typeof modules)[number]) => [Math.abs(module.column - from.column), Math.abs(module.row - from.row)] as const;
     const [nearest] = modules.filter((module) => joining.into.has(module.id)).sort((a, b) => far(a)[0] - far(b)[0] || far(a)[1] - far(b)[1]);
     if (nearest) this.inView(nearest.id);

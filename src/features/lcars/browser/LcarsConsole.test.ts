@@ -9,6 +9,15 @@ import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrows
 import { LcarsConsole } from "./LcarsConsole";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+/**
+ * Waited on, a settle at a time, until it holds, or two seconds of settles
+ * have gone by: a run comes a moment after what asked for it, and on a busy
+ * machine later than one settle, which a check made while other work ran
+ * found, refusing a commit. What it was to come to, the expect after it says.
+ */
+const until = async (holds: () => boolean) => {
+  for (let tries = 0; tries < 400 && !holds(); tries += 1) await settle();
+};
 const anExample = (text: string, title = "", about = ""): Example => ({ title, slug: title.toLowerCase().replace(/\W+/g, "-"), about, text });
 
 /** A console on the page with a blueprint — or several — what it keeps of each, the reader's own versions it starts with, and what it copies. */
@@ -160,7 +169,7 @@ describe("a blueprint on the display of a starship", () => {
     list.selectedIndex = 1;
     list.dispatchEvent(new Event("change"));
     expect(status()).toBe("Hot nights now feeds Keep rows.");
-    await settle();
+    await until(() => status() !== "Hot nights now feeds Keep rows.");
     expect(status(), "once it has run").toBe("Hot nights now feeds Keep rows. What could come after Keep rows is offered in turn.");
     const chosen = take().querySelector("select");
     expect([chosen?.options[chosen.selectedIndex]?.textContent, take().querySelector(".lc-cut")?.textContent, element.querySelector(".lc-query-said")?.textContent]).toEqual(["Hot nights", "Cut", "changes no answer · 5 of 5 rows · choose a value"]);
@@ -180,7 +189,7 @@ describe("a blueprint on the display of a starship", () => {
       list.selectedIndex = at;
       list.dispatchEvent(new Event("change"));
     }
-    await settle();
+    await until(() => status() !== "Warm nights now feeds Keep rows.");
     const reads = () => [...element.querySelectorAll<HTMLElement>(".lc-conduit")].map((conduit) => conduit.dataset["key"]).filter((wire) => wire?.startsWith("wire:k.table:"));
     const shown = () => list.options[list.selectedIndex]?.textContent;
     expect([element.querySelector('.lc-take[data-pin="table"] select'), document.activeElement, shown(), reads(), status()]).toEqual([list, list, "Warm nights", ["wire:k.table:c.table"], "Warm nights now feeds Keep rows. What could come after Keep rows is offered in turn."]);
@@ -229,9 +238,10 @@ describe("a blueprint on the display of a starship", () => {
     await settle();
     const next = () => element.querySelector<HTMLElement>(".lc-next")!;
     module("k")?.click();
+    await until(() => next().textContent !== "Next");
     expect([next().hidden, next().textContent, next().querySelectorAll("button").length]).toEqual([false, "Nextoffered once Far's data has come.", 0]);
     arrive("");
-    await settle();
+    await until(() => next().querySelectorAll("button").length > 0);
     expect([next().hidden, next().querySelector(".lc-next-coming"), next().querySelectorAll("button").length > 0]).toEqual([false, null, true]);
   });
 
@@ -262,7 +272,7 @@ describe("a blueprint on the display of a starship", () => {
     expect(kept.at(-1)).toBe("n = nights\nbars table: keep\ntrend table: keep y: nights\nkeep = keep table: n column: year is: at-least value: 2000");
     expect(module("keep")?.getAttribute("aria-pressed")).toBe("true");
     expect(status(), "called by the title it stands under").toBe("Keep rows: put in after Nights; Bars and Trend now read it.");
-    await settle();
+    await until(() => status() !== "Keep rows: put in after Nights; Bars and Trend now read it.");
     expect(status(), "once it has run").toBe("Keep rows: put in after Nights; Bars and Trend now read it. What could come after Keep rows is offered in turn.");
     key("undo").click();
     expect(kept.at(-1)).toBeNull();
@@ -1416,8 +1426,8 @@ describe("a conduit run by hand on the display of a starship", () => {
     expect([joining(), module("n")?.getAttribute("aria-pressed"), status()], "asked for at Feed").toEqual([false, "true", "Press a module to ask what it takes and gives. Drag the port at its end onto another module to feed it."]);
     feed().click();
     module("k")?.click();
-    await settle();
     module("k")?.click();
+    await until(() => status() !== "Nights now feeds Keep rows.");
     expect([joining(), module("k")?.getAttribute("aria-pressed"), status()], "run on").toEqual([false, "true", "Nights now feeds Keep rows. What could come after Keep rows is offered in turn."]);
   });
 
@@ -1430,22 +1440,22 @@ describe("a conduit run by hand on the display of a starship", () => {
     module("n")?.click();
     feed().click();
     module("k")?.click();
-    await settle();
     expect(joining(), "run on").toBe(true);
     press(element, "Escape");
+    await until(() => status() === done);
     expect([joining(), module("k")?.getAttribute("aria-pressed"), status()], "Escape").toEqual([false, "true", done]);
     key("undo").click();
     module("n")?.click();
     feed().click();
     module("k")?.click();
-    await settle();
     feed().click();
+    await until(() => status() === done);
     expect([joining(), status()], "Feed again").toEqual([false, done]);
     key("undo").click();
     drag(out(module("n")), module("k")!);
     // A browser sends a click where a drag ends, which is no press.
     element.querySelector<HTMLElement>(".lc-schematic")?.click();
-    await settle();
+    await until(() => status() === done);
     expect([keys(element).sort(), joining(), status()], "dragged").toEqual([["wire:bars.table:m.table", "wire:k.table:n.table"], false, done]);
     module("n")?.click();
     feed().click();
@@ -1524,18 +1534,18 @@ describe("a conduit run by hand on the display of a starship", () => {
     module("j")?.click();
     element.querySelector<HTMLButtonElement>(".lc-choice button")?.click();
     expect(status(), "before it has run").toBe("Nights now feeds left of Join.");
-    await settle();
+    await until(() => status() !== "Nights now feeds left of Join.");
     expect([status(), next().hidden, element.querySelector(".lc-query-said")?.textContent], "a join fed on one side").toEqual(["Nights now feeds left of Join. Choose where Join reads its right from in the list below.", true, "choose where it reads its right from"]);
     choose("right", "Nights");
-    await settle();
+    await until(() => status() !== "Nights now feeds right of Join.");
     expect([status(), next().hidden], "and on the other").toEqual(["Nights now feeds right of Join. What could come after Join is offered in turn.", false]);
     module("k")?.click();
     expect(status(), "another module asked, which Next is under now").toBe("Nights now feeds right of Join.");
     choose("table", "Far");
-    await settle();
+    await until(() => status() !== "Far now feeds Keep rows.");
     expect(status(), "data on its way").toBe("Far now feeds Keep rows. What could come after Keep rows is offered once Far's data has come.");
     arrive("");
-    await settle();
+    await until(() => status().endsWith("in turn."));
     expect(status(), "come").toBe("Far now feeds Keep rows. What could come after Keep rows is offered in turn.");
   });
 
@@ -1546,12 +1556,12 @@ describe("a conduit run by hand on the display of a starship", () => {
     module("n")?.click();
     key("add").click();
     element.querySelector<HTMLElement>('.wb-menu [data-kind="join"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    await settle();
+    await until(() => status() !== "Join: added, fed from Nights.");
     expect([status(), next().hidden], "a join, fed on one side").toEqual(["Join: added, fed from Nights. Choose where Join reads its right from in the list below.", true]);
     module("n")?.click();
     [...element.querySelectorAll<HTMLButtonElement>(".lc-next button")].find((pad) => pad.textContent === "Trend of nights")?.click();
     expect(status(), "before it has run").toBe("Trend: added, fed from Nights.");
-    await settle();
+    await until(() => status() !== "Trend: added, fed from Nights.");
     expect([status(), next().hidden], "a trend").toEqual(["Trend: added, fed from Nights. What could come after Trend is offered in turn.", false]);
   });
 
@@ -1632,6 +1642,43 @@ describe("a conduit run by hand on the display of a starship", () => {
     } finally {
       delete (Element.prototype as Partial<Element>).scrollIntoView;
     }
+  });
+
+  /** What the mutation tool found, breaking the lines that find the nearest: no test had two modules that could take the conduit, so none said which was the nearer, nor from which module it was measured. */
+  it("brings into view, of the modules a conduit asked for at Feed could feed, the one nearest the module it runs from, its column first, as a phone shows a column at a time: one further down its column before one a column across, fewer rows away", async () => {
+    const { element, module } = display("n = nights\nbars table: n\nm = nights\ns = sort table: m\nk = keep\nj = keep");
+    await settle();
+    const brought: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      brought.push(`${(this as HTMLElement).style.left} ${(this as HTMLElement).style.top}`);
+    };
+    const at = (id: string) => `${module(id)?.style.left} ${module(id)?.style.top}`;
+    const placed = (id: string) => [Number(module(id)?.dataset["column"]), Number(module(id)?.dataset["row"])];
+    /** Feed pressed under the module asked, and what it brought into view. */
+    const fed = (id: string) => {
+      module(id)?.click();
+      brought.length = 0;
+      (element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement).click();
+      return [...brought];
+    };
+    try {
+      expect(["n", "bars", "s", "k", "j"].map(placed), "Nights and Bars on the first row, Sort a row down from Bars, Keep rows and the other two and three rows down from Nights").toEqual([[0, 0], [1, 0], [1, 1], [0, 2], [0, 3]]);
+      expect(fed("n"), "from Nights, Keep rows, down its column, before Sort, a column across").toEqual([at("k")]);
+      module("n")?.click();
+      expect(fed("s"), "from Sort, Bars, up its column, before Keep rows, a column across").toEqual([at("bars")]);
+    } finally {
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+    }
+  });
+
+  /** What the mutation tool found, breaking the line that adds what the menu of kinds took: only a note is written beside the module chosen, and nothing held that anything else was not. */
+  it("writes a module added from Add at the end of the text, with a picture chosen, which nothing can come after: only a note goes beside it, being about it", async () => {
+    const { element, module, key, kept } = display("n = nights\nbars table: n\nm = nights");
+    await settle();
+    module("bars")?.click();
+    key("add").click();
+    element.querySelector<HTMLElement>('.wb-menu [data-kind="sort"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(kept.at(-1)?.split("\n")).toEqual(["n = nights", "bars table: n", "m = nights", "sort"]);
   });
 
   it("is taken out by the pad beside the input it feeds", async () => {

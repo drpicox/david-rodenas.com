@@ -71,6 +71,11 @@ const far: NodeKind = {
 };
 const FAR: Example = { title: "Far", slug: "far", about: "", text: 'at = dial "At" value: seven\nv = far at: at\nreadout "The number" value: v' };
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+/** Waited on, a settle at a time, until it holds: a run comes a moment after what asked for it, or a file after it was asked for, and on a busy machine later than one settle, where a check made while other work ran found the picture still fetching. */
+async function until(holds: () => boolean): Promise<void> {
+  for (let tries = 0; tries < 200 && !holds(); tries += 1) await settle();
+  if (!holds()) throw new Error("it never came to hold");
+}
 const Pointer = (window.PointerEvent ?? MouseEvent) as typeof MouseEvent;
 /** A node chosen as a hand chooses it: at the canvas, its title pressed and let go of where it was pressed; at the display, its module pressed. */
 function chooseNode(bench: Bench, node: string): void {
@@ -130,18 +135,18 @@ describe("what the page counts on of a bench, whichever it is", () => {
       const files = new FilesInBrowser((path) => new Promise<string>((resolve) => asked.set(path, resolve)));
       const { bench } = onAPage(make, [FAR], { kit: kitOf([...aKit.kinds.values(), far], [...aKit.types.values()]), files });
       bench.wake();
-      await settle();
       const card = () => bench.element.querySelector<HTMLElement>('.bp-card[data-key="card:readout"]');
+      await until(() => asked.has("/data/seven.txt") && card()?.classList.contains("waiting") === true);
       expect([card()?.className, card()?.querySelector(".bp-problem")?.textContent], "nothing yet to keep").toEqual(["bp-card waiting", "Fetching its data…"]);
       asked.get("/data/seven.txt")?.("7");
-      await settle();
+      await until(() => card()?.querySelector(".bp-readout") != null);
       const number = card()?.querySelector(".bp-readout");
       expect([card()?.className, number?.textContent]).toEqual(["bp-card", "7"]);
       turn(bench, "eight");
-      await settle();
+      await until(() => asked.has("/data/eight.txt") && card()?.classList.contains("waiting") === true);
       expect([card()?.className, card()?.querySelector(".bp-problem")?.textContent, card()?.querySelector(".bp-readout")], "the last number kept while the next comes").toEqual(["bp-card waiting stale", "Fetching its data…", number]);
       asked.get("/data/eight.txt")?.("8");
-      await settle();
+      await until(() => card()?.classList.contains("waiting") === false);
       expect([card()?.className, card()?.querySelector(".bp-problem")?.textContent, card()?.querySelector(".bp-readout"), number?.textContent], "marked once the file has come, and not while it was on its way").toEqual(["bp-card changed", "", number, "8"]);
       bench.stop();
     });
@@ -759,10 +764,6 @@ describe("a blueprint of the reader's own, begun at either bench on the site's d
     document.body.append(host);
     stops.push(mountWorkbench(kit, () => false, another)(host));
     return host;
-  }
-  async function until(holds: () => boolean): Promise<void> {
-    for (let tries = 0; tries < 200 && !holds(); tries += 1) await settle();
-    if (!holds()) throw new Error("it never came to hold");
   }
   const press = (host: HTMLElement, title: string) => host.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)!.click();
   const titleOf = (host: HTMLElement) => host.querySelector(".wb-about strong, .lc-title")?.textContent;

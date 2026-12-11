@@ -116,7 +116,11 @@ function keyboardLeftNowhere(make: BenchMaker, lacking: readonly Part[] = []): s
       if (!button) return void broken.push(`nothing to press at ${selector}`);
       if (!safari) return void pressed(bench, selector);
       (document.activeElement as HTMLElement | null)?.blur();
+      // Taken by the bench, the keyboard is not to move the page to the button, which was pressed where it stands.
+      const focused = vi.spyOn(HTMLElement.prototype, "focus");
       button.click();
+      if (focused.mock.contexts.some((taker, at) => taker === button && JSON.stringify(focused.mock.calls[at]) !== JSON.stringify([{ preventScroll: true }]))) broken.push(`the page moved to ${selector} as it took the keyboard${way}`);
+      focused.mockRestore();
     };
     const holding = (selector: string, what: string) => {
       if (!document.activeElement?.closest(selector)) broken.push(`${what}, not holding the keyboard${way}`);
@@ -331,6 +335,16 @@ const PROMISES: readonly { readonly said: string; readonly broken: (make: BenchM
         make: canvasThat((bench) => {
           const button = bench.element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]');
           if (button) button.focus = () => {};
+          return bench;
+        }),
+      },
+      {
+        as: "a canvas whose button of the help takes the keyboard first by moving the page to it",
+        names: 'the page moved to button[title^="Help"] as it took the keyboard, its button pressed as Safari presses it',
+        make: canvasThat((bench) => {
+          const button = bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]');
+          // Its own focus, asked for without saying the page is to stay where it is.
+          if (button) button.focus = () => HTMLElement.prototype.focus.call(button);
           return bench;
         }),
       },

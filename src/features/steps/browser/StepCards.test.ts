@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
 import { el } from "../../../platform/browser/el";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
@@ -98,15 +98,20 @@ describe("the steps of a blueprint, drawn as cards", () => {
     const { list, cards } = drawn("n = nights\nfit = trend table: n y: nights");
     await until(() => (list.querySelector('[data-node="fit"] .st-gave')?.textContent ?? "") !== "");
     const left: Record<string, string> = {};
+    // The page is not moved to the button as it takes the keyboard: it was pressed where it stands.
+    const focused = vi.spyOn(HTMLElement.prototype, "focus");
     for (const button of ["st-add", "st-more"]) {
       const pressed = list.querySelector<HTMLButtonElement>(`[data-node="n"] .${button}`)!;
       (document.activeElement as HTMLElement | null)?.blur();
+      focused.mockClear();
       pressed.click();
+      const moved = focused.mock.contexts.some((taker, at) => taker === pressed && JSON.stringify(focused.mock.calls[at]) !== JSON.stringify([{ preventScroll: true }]));
       const opened = list.querySelector(".st-chooser, .st-menu");
       const holding = opened?.contains(document.activeElement) === true;
       cards.closeOpen();
-      left[button] = `${holding ? "held by what opened" : "not held"}, then ${document.activeElement === pressed ? "the button" : document.activeElement === document.body ? "the page's body" : (document.activeElement?.className ?? "nowhere")}`;
+      left[button] = `${holding ? "held by what opened" : "not held"}, then ${document.activeElement === pressed ? "the button" : document.activeElement === document.body ? "the page's body" : (document.activeElement?.className ?? "nowhere")}${moved ? ", the page moved to it" : ""}`;
     }
+    focused.mockRestore();
     expect(left).toEqual({ "st-add": "held by what opened, then the button", "st-more": "held by what opened, then the button" });
   });
 
