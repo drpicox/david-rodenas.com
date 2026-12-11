@@ -83,13 +83,14 @@ describe("the face a module shows on the schematic: what comes into it, what it 
 
   /** What David asked of the blueprints: words on the blueprint being made, which a note on the display showed cut to one row, under the name of its input. */
   it("says a note's words, as many lines of them as a module has room for, and no name of an input, where the words are all the note is", () => {
-    const noted = faces('a = note text: "Turn the station and see the line move."\nb = note text: "One.\\nTwo.\\nThree.\\nFour.\\nFive."\nc = note');
+    const noted = faces('a = note text: "Turn the station and see the line move."\nb = note text: "One.\\nTwo.\\nThree.\\nFour.\\nFive."\nc = note\nd = note text: "One.\\nTwo.\\nThree.\\nFour."');
     expect(noted["a"]?.rows).toEqual([
       { pin: "text", label: "", value: "Turn the station", how: "written" },
       { pin: "text", label: "", value: "and see the line", how: "written" },
       { pin: "text", label: "", value: "move.", how: "written" },
     ]);
     expect(noted["b"]?.rows.map((row) => row.value), "four lines at most, the last saying there are more").toEqual(["One.", "Two.", "Three.", "Four.…"]);
+    expect(noted["d"]?.rows.map((row) => row.value), "four, and nothing saying there are more where there are none").toEqual(["One.", "Two.", "Three.", "Four."]);
     expect(noted["c"]?.rows, "a note of no words").toEqual([]);
   });
 

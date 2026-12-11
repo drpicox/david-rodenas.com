@@ -41,6 +41,16 @@ describe("the pictures of a blueprint's board, one for every node that paints", 
     expect(cardsOf(noted, aKit, new Map()).map((card) => card.node), "before it has run").toEqual(["bars"]);
   });
 
+  /** A note's words can come along a wire, as the rocket's program gives the trip it works out as words: while what they come from cannot answer, a note stands as a picture does, with what it said the last time. */
+  it("keep a note whose words come along a wire, while what they come from cannot answer anew, with the words it had", () => {
+    const { blueprint: noted } = parseBlueprint('n = nights\ntrip = note text: "To the Moon."', aKit);
+    const ran = evaluateBlueprint(noted, aKit, { read: () => "" });
+    const was = ran.get("trip");
+    if (was?.state !== "done") throw new Error("the note ran");
+    const held = new Map<string, NodeResult>([...ran, ["n", { state: "failed", inputs: {}, message: "no file", key: [] }], ["trip", { state: "blocked", by: "n", was }]]);
+    expect(cardsOf(noted, aKit, held).map((card) => [card.node, card.was?.words, card.held?.node])).toEqual([["trip", "To the Moon.", "n"]]);
+  });
+
   /** Before the blueprint had run, every picture said it was fetching its data, whether it needed a file or not. */
   it("say nothing while the blueprint has not run: not that a file is on its way, which no one has asked for yet", () => {
     expect(cardsOf(blueprint, aKit, new Map())).toEqual([

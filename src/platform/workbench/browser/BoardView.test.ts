@@ -148,8 +148,8 @@ describe("the board beside the canvas", () => {
    * the board's title, which they had to be told could be pressed, took them
    * one wire short of: the node that works out what a picture shows.
    */
-  it("shows a note as the page did before any script, among the pictures where the blueprint has it, its words under the title given it; and no way to how it is worked out, since nothing works out a note", () => {
-    const { blueprint } = parseBlueprint('n = nights\nnote "Read me" text: "Turn the station.\\nSee the line move."\nbars "Nights a year" table: n\nquiet = note', aKit);
+  it("shows a note as the page did before any script, among the pictures where the blueprint has it, its words under the title given it, and under none where none was given; and no way to how it is worked out, since nothing works out a note", () => {
+    const { blueprint } = parseBlueprint('n = nights\nnote "Read me" text: "Turn the station.\\nSee the line move."\nbars "Nights a year" table: n\nquiet = note\naside = note text: "Faint: not measured whole."', aKit);
     const evaluation = evaluateBlueprint(blueprint, aKit, { read: () => "" });
     const still = document.createElement("div");
     still.innerHTML = renderBoard(blueprint, aKit, evaluation, () => "");
@@ -157,7 +157,7 @@ describe("the board beside the canvas", () => {
     view.show([], cardsOf(blueprint, aKit, evaluation));
     const parts = (where: Element) => [...where.querySelectorAll(".bp-card")].map((card) => [card.className, ...[...card.children].map((part) => part.className || part.tagName.toLowerCase()).filter((part) => part !== "bp-problem" && part !== "wb-how")].join(" "));
     expect(parts(view.element), "as the page has it").toEqual(parts(still));
-    expect(parts(still)).toEqual(["bp-card note figcaption bp-words", "bp-card figcaption bp-painting bp-caption bp-credits"]);
+    expect(parts(still)).toEqual(["bp-card note figcaption bp-words", "bp-card figcaption bp-painting bp-caption bp-credits", "bp-card note bp-words"]);
     const note = view.element.querySelector('.bp-card.note[data-key="card:note"]');
     expect([note?.querySelector("figcaption")?.textContent, note?.querySelector(".bp-words")?.textContent, note?.querySelector(".wb-how")]).toEqual(["Read me", "Turn the station.\nSee the line move.", null]);
   });
