@@ -61,4 +61,21 @@ describe("Undo, on the page's blueprints, names what it would take back, as the 
     open.takeOut([put.added]);
     expect(open.undoing).toBe("Keep rows taken out");
   });
+
+  /** The review of the notes found Undo: Note: text Turn the station, where text, the name no row shows, read as one of the reader's own words. */
+  it("names the words written in a note, and the table pasted into Your numbers, by their node alone, since they are all it takes and their row has no name", async () => {
+    const open = opened("Nights that do not cool");
+    await settle();
+    const note = open.add("note", { x: 0, y: 0 });
+    open.write(note, "text", "Turn the station: the bars move.", true);
+    expect(open.undoing).toBe("Note: Turn the station: the bars move.");
+    open.write(note, "text", "Turn the station.\nThe bars move.", true);
+    expect(open.undoing).toBe("Note: 2 lines");
+    open.write(note, "text", "", true);
+    expect(open.undoing).toBe("Note: cleared");
+    const own = opened("Your own");
+    await settle();
+    own.write("mine", "text", "year, value\n2024, 3\n2025, 5", true);
+    expect(own.undoing).toBe("Your numbers: 3 lines");
+  });
 });

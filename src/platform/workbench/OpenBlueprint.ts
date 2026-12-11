@@ -722,7 +722,8 @@ export class OpenBlueprint {
       if (!input) return { label: pin, editor: { kind: "text" } };
       const declared = typeof input.editor === "function" ? undefined : input.editor?.kind;
       const editor = resolvedEditor(node, input, kit, files.read, this.evaluation);
-      return { label: input.label || pin, editor, listed: editor.kind === "choice" && declared !== "column" && declared !== "values" };
+      // An input its row gives no name, a note's words, the table of Your own, is all its node takes, and is said after the node's title alone.
+      return { label: input.label, editor, listed: editor.kind === "choice" && declared !== "column" && declared !== "values" };
     },
   };
 

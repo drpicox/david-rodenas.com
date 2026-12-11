@@ -98,12 +98,14 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
      */
     edit: {
       set: (dial: string, to: string) => `${dial} set to ${to}`,
-      cleared: (what: string) => `${what} cleared`,
+      /** A value rubbed out, after what its input is called; one that has no name, as a note's words have none, after its node's title alone. */
+      cleared: (what: string) => (what ? `${what} cleared` : "cleared"),
       /** Values written on a node: its title, then each as its row shows it. */
       written: (title: string, values: readonly string[]) => `${title}: ${values.join(", ")}`,
-      value: (label: string, said: string) => `${label} ${said}`,
+      /** A value after what its input is called; where that is nothing, as the row of a note's words says nothing, the value alone, which a name the row never shows would read as the start of. */
+      value: (label: string, said: string) => (label ? `${label} ${said}` : said),
       /** A value of several lines, as a table pasted: by how many. */
-      lines: (label: string, count: number) => `${label} of ${count} lines`,
+      lines: (label: string, count: number) => (label ? `${label} of ${count} lines` : `${count} lines`),
       added: (titles: readonly string[]) => (titles.length > 3 ? `${titles.length} ${node.many} added` : `${and(titles)} added`),
       addedFrom: (title: string, from: string) => `${title} added, ${wire.done} ${wire.from} ${from}`,
       addedInto: (title: string, into: string) => `${title} added, ${wire.done} ${wire.into} ${into}`,

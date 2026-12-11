@@ -188,7 +188,10 @@ its name and not its code; a value chosen from a list the kind keeps, a
 filter's test, as the list says it; any other value after what its input
 is called, *Keep rows: value 2015*, rather than as the filter would read
 it whole, *year is at least 2015*, which only a kind could say, and none
-is asked to yet. Where what changed does not name the step, whoever made
+is asked to yet; and a value whose row has no name, all its node takes —
+a note's words, the table pasted into Your numbers — after the node's
+title alone, *Note: Turn the station*, where the name of the input, which
+no row shows, read as the first of the reader's own words. Where what changed does not name the step, whoever made
 it does: Reset, Tidy, an agent's blueprint, a module carried to another
 row of the LCARS display, which the blueprint does not hold, and a
 conduit fed or cut there, in the display's own words. The words go
