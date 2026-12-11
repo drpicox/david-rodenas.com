@@ -13,7 +13,7 @@ type Shows = (values: Record<string, Literal>, editors: ReadonlyMap<string, Reso
 const resultOf = (ran: Parameters<Shows>[2]) => (ran ? { state: "done" as const, inputs: {}, outputs: {}, settled: ran.settled, said: "", key: [] } : undefined);
 const VIEWS: Readonly<Record<string, () => { element: HTMLElement; shows: Shows }>> = {
   "a node of the canvas": () => {
-    const view = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {}, takeOut: () => {} }, workbenchSaid);
+    const view = new NodeView(aKit, "n", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} }, workbenchSaid);
     return { element: view.element, shows: (values, editors, ran) => view.show({ node: { id: "n", kind: ran?.kind ?? "nights", x: 0, y: 0, values }, result: resultOf(ran), wiredIn: new Set(), wiredOut: new Set(), editors, selected: false }) };
   },
   "the module asked, at the display": () => {

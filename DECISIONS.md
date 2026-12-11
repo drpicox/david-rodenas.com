@@ -168,25 +168,38 @@ at, as a link is. A chart pressed asks nothing: a reader presses one to
 read it, and how it is worked out is under it. The button stays, for the
 keyboard and for whoever reads it first.
 
-### A finger takes a node out by Take out, over the node chosen (11 December 2026)
+### A finger renames a node and takes it out from under the canvas (11 December 2026)
 The going-over that is to make the blueprints trivial for anyone, as David
 asked, found that a finger could not take a node out: a phone has no
-Delete key, and the canvas had no other way. The node chosen alone has a
-button of its own now, Take out, which does what Delete does, through the
-same step (`OpenBlueprint.takeOut`): the chain the node stood in joined
-again, a dial that turned nothing else gone with it, said on the line, one
-Undo bringing it back, the keyboard kept on the bench. It stands over the
-node's top edge, at its left, small as the node's words, where nothing of
-the node is pressed: not on its title, which a hand drags it by, nor among
-its rows, whose dots a finger holds, nor by ✎, at the head's right, which
-under fingers is pressed from the head's foot up; and under fingers it is
-pressed as far around it as a fingertip covers, 44 pixels on the screen
-however near the canvas is looked at, from the node's top edge up, as ✎
-and the dots are. A press on it is its own, never a drag of the node. The
-node chosen stands over the others, so that a node drawn after it, above
-it in the same column, does not cover the button. Nodes chosen together
-have none: Delete takes them all at once. It is offered at a desk too, where it teaches what Delete does by its title;
-the help says it, among the node's own buttons.
+Delete key, and the canvas had no other way. The node chosen alone is
+taken out now by Take out, which does what Delete does, through the same
+step (`OpenBlueprint.takeOut`): the chain the node stood in joined again, a
+dial that turned nothing else gone with it, said on the line, one Undo
+bringing it back, the keyboard kept on the bench. Beside it stands Rename,
+which writes the node's name where its title stands, as ✎ does: two taps
+on a title come nearer, so a finger renamed with ✎ alone. Both stand in
+the row under the canvas, first, before what could come next, which is
+about the node chosen too; each as tall as a fingertip under fingers, as
+the offers beside them are now; at the row's left, where a finger reaching
+for + − and Fit, over the canvas's right foot, never meets them.
+
+Take out stood first over the node chosen, a small button pressed as far
+around it as a fingertip covers, and the node chosen was lifted over the
+others so that none drawn after it covered the button. The review of it
+found that reach lying over the foot of the node above, so that a tap
+there took the chosen one out; and ✎'s, which rose over the node's top,
+renaming it: over a node drawn after it once the node chosen was lifted,
+and over one drawn before it, as Station is before Kind of day, however it
+stood. Under the canvas they cover nothing, and nothing pressed there
+means anything else; the node chosen is lifted no longer, and under
+fingers a node draws no ✎, which nothing hovers over to show anyway. Nor
+are they offered under fingers on a canvas in the page, where fingers
+scroll the page and do not work on the blueprint, as the ＋ on a wire is
+not: the review found a press on a number on the board choosing Trend
+there, and Take out, offered over it, taking Trend out at the next tap.
+Nodes chosen together have neither: Delete takes them all at once. They
+are offered at a desk too, where their titles say what they do; the help
+says them.
 
 ### The list of steps reads a blueprint beside its board, a flag (11 December 2026)
 The first of the two ways to be tried of making the blueprints trivial for
@@ -745,20 +758,19 @@ On her phone, on the whole window, Marta tapped twice on the canvas to see
 it bigger, as on a map, and the menu of what to add opened, its search took
 the keyboard, and the phone's rose over the canvas she was trying to read. A
 double-click, or two taps, now comes nearer where it lands, by the step +
-takes, the point under it staying there, in the page as on the whole
-window, and on a node too, but for a field or a button on it. A hand's
-double-click on a title still renames the node; two taps there come nearer,
-since a name being written takes the keyboard, and a finger renames with ✎,
-shown on the node chosen where nothing hovers, and pressed under fingers
-anywhere a fingertip covers around it, however near the canvas is looked
-at: drawn as near as the node's words, it was 7.4 pixels across at the zoom
-a phone opens the canvas at. Its reach rises over the node's top rather than
-over its first row, whose dot a finger drags. The menu of kinds opens from
-＋ Node and the space bar, which its title names, from a ＋ on a wire, and
-from a wire let go in empty space: each is a reader asking to add. A right
-click, which a finger held down says too, opens none, and a node is no
-longer asked for at a point of the canvas: what is added stands where
-nothing else does, or after what is chosen, as it did from ＋ Node.
+takes, the point under it staying there, in the page as on the whole window,
+and on a node too, but for a field or a button on it. A hand's double-click
+on a title still renames the node; two taps there come nearer, since a name
+being written takes the keyboard, and a finger renames with Rename, under
+the canvas, with the node chosen: ✎, drawn as near as the node's words, was
+7.4 pixels across at the zoom a phone opens the canvas at, and a reach as
+big as a fingertip around it, rising over the node's top, lay over the foot
+of the node above, as the entry on Rename and Take out says. The menu of
+kinds opens from ＋ Node and the space bar, which its title names, from a ＋
+on a wire, and from a wire let go in empty space: each is a reader asking to
+add. A right click, which a finger held down says too, opens none, and a
+node is no longer asked for at a point of the canvas: what is added stands
+where nothing else does, or after what is chosen, as it did from ＋ Node.
 
 ### +, − and Fit stand over the canvas (11 December 2026)
 On a phone, a reader can pinch a canvas only on the whole window, and in

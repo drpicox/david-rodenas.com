@@ -66,8 +66,8 @@ function saidIn(words: Vocabulary) {
     ],
     [add, `to add any ${node.one}, which it puts in after the one chosen, as what comes next is, unless that is a picture or ${dial.asNode ?? dial.a}: type what it is called, or what it does in your own words — filter, chart, average.`],
     [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; + and − at the foot of ${canvas.the} come nearer and go further, and a double-click, or two taps, comes nearer where it lands; Fit, under them, fits as much of it as can be read, from where its data comes in, or around what is chosen, in the page as on the whole window, so that a browser zoomed in draws it bigger.`],
-    ["Double-click a title", `to rename the ${node.one}, or press ✎ beside it, which under fingers stands on the ${node.one} chosen.`],
-    ["Take out", `over the ${node.one} chosen takes it out, and joins again the chain it stood in: whatever read it reads what fed it. Undo brings it back.`],
+    ["Double-click a title", `to rename the ${node.one}, as ✎ beside it does, and Rename under ${canvas.the}.`],
+    ["Rename and Take out", `under ${canvas.the}, while one ${node.one} is chosen, rename it where its title stands, and take it out, joining again the chain it stood in: whatever read it reads what fed it. Undo brings it back.`],
     ["◉ beside a value", `puts it ${board.on} as ${dial.a}; ▶ on ${dial.a} plays it to its end, unless it is set otherwise meanwhile, and waits while neither ${board.the} nor ${canvas.the} is on screen.`],
     ["Words of your own", `go under a picture in its caption, the last of its ${input.many}, and in a note ${canvas.on}, added as any ${node.one} is: type note. Both are said ${board.on} as you write them, a note among the pictures, where the blueprint has it: right after the picture chosen as you add it, if one is, and the keyboard in its box.`],
     [`${first(node.a)} drawn dashed`, `changes no answer: what it gives goes to no picture ${board.on}, so nothing done to it changes one until it is ${wire.done} on the way to one.`],
@@ -381,7 +381,11 @@ function saidIn(words: Vocabulary) {
       rename: `Rename the ${node.one}`,
       promote: `Put it ${board.on}, as ${dial.a}`,
       promoteLabel: (name: string) => `Put ${name} ${board.on} as ${dial.a}`,
-      /** The button over the node chosen alone that takes it out, as Delete does, for a hand that has no Delete key: what it says, what it is called, by the node's title, and what it does. */
+      /** The button under the canvas that writes a name for the node chosen alone where its title stands, for a hand that cannot double-click it: what it says, what it is called, by the node's title, and what it does. */
+      renameIt: "Rename",
+      renameItLabel: (title: string) => `Rename ${title}`,
+      renameItTitle: "Give it a name of its own, written where its title stands",
+      /** The button under the canvas that takes the node chosen alone out, as Delete does, for a hand that has no Delete key: what it says, what it is called, by the node's title, and what it does. */
       takeOut: "Take out",
       takeOutLabel: (title: string) => `Take out ${title}`,
       takeOutTitle: "Take it out, as Delete does, joining again the chain it stood in; Undo brings it back",

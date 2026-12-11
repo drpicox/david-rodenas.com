@@ -83,6 +83,7 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   "bench.dialFoot": [["Badalona"]],
   "bench.plus": [["A year a row"], ["Straight-line trend", "for each ten"]],
   "nodes.promoteLabel": [["place"]],
+  "nodes.renameItLabel": [["Nights"]],
   "nodes.takeOutLabel": [["Nights"]],
   "nodes.unknown": [["weather"]],
   "board.empty": [[["Bar chart", "Line chart", "Scatter chart"]]],

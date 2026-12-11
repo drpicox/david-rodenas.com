@@ -686,28 +686,70 @@ describe("a blueprint worked on in the page", () => {
 
     /**
      * A phone has no Delete key, and the canvas had no other way to take a
-     * node out: the node chosen alone has a button of its own, which does
-     * what Delete does, and a press on it is its own, never a drag.
+     * node out: the node chosen alone is taken out by a button, which does
+     * what Delete does. The review of the one that stood over the node found
+     * a finger's reach around it, on the node above, taking the chosen one
+     * out: it stands under the canvas, over nothing on it.
      */
-    it("and with its own Take out, which the node chosen alone has: the chain joined again, said on the line, one Undo bringing it back, the keyboard kept on the bench; a press on it drags nothing", () => {
+    it("and with Take out, under the canvas, on no node, which the node chosen alone has: the chain joined again, said on the line, one Undo bringing it back, the keyboard kept on the bench", () => {
       const { element, kept } = bench("n = nights @ 0 0\nkeep table: n @ 316 0\nbars table: keep @ 632 0");
       const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+      const button = element.querySelector<HTMLButtonElement>(".wb-take-out")!;
+      const offered = () => (button.hidden ? null : button.getAttribute("aria-label"));
+      expect([offered(), button.closest(".wb-canvas, .wb-node"), button.closest(".wb-stage")], "under the canvas, on no node, with nothing chosen offered for none").toEqual([null, null, element.querySelector(".wb-stage")]);
       chooseNode(element, "keep");
-      const button = () => element.querySelector<HTMLButtonElement>('.wb-node[data-node="keep"] .wb-take-out')!;
-      const offered = () => [...element.querySelectorAll<HTMLButtonElement>(".wb-take-out")].filter((each) => !each.hidden).map((each) => each.closest<HTMLElement>(".wb-node")?.dataset["node"]);
-      expect(offered(), "the node chosen alone").toEqual(["keep"]);
+      expect(offered(), "the node chosen alone").toBe("Take out Keep rows");
       key(canvas, "a", { ctrlKey: true });
-      expect(offered(), "every node chosen, which Delete takes together").toEqual([]);
+      expect(offered(), "every node chosen, which Delete takes together").toBeNull();
+      key(canvas, "Escape");
       chooseNode(element, "keep");
-      const at = { clientX: 330, clientY: -10 };
-      press(button(), at);
-      move(canvas, { clientX: 400, clientY: 60 });
-      release(canvas, { clientX: 400, clientY: 60 });
-      expect([element.querySelector<HTMLElement>('.wb-node[data-node="keep"]')?.style.left, kept], "pressed and dragged off it").toEqual(["316px", []]);
-      pressAsABrowserDoes(button());
+      pressAsABrowserDoes(button);
       expect([readFrom(kept.at(-1)), status(element), document.activeElement === canvas]).toEqual([["bars ← n"], "Keep rows taken out: Bars now reads Nights. Undo brings it back.", true]);
       element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Undo"]')!.click();
       expect([kept.at(-1), element.querySelectorAll(".wb-wire").length], "one Undo").toEqual([null, 2]);
+    });
+
+    /**
+     * What the review of Take out found on a phone: in the page, where
+     * fingers scroll the canvas rather than work on it, a tap on the number
+     * chose Trend, and Take out, offered for it, took a tap, and Trend out.
+     * Under fingers it is offered only on the whole window, as the ＋ on a
+     * wire is.
+     */
+    it("is offered under fingers only on the whole window, where they work on the blueprint, with Rename: in the page, a node chosen from the board, by its number or by How is this worked out?, is shown, not offered to be renamed or taken out", async () => {
+      vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
+      const { element } = bench('n = nights @ 0 0\ntrend table: n y: nights @ 316 0\nreadout "Each decade" value: trend.per-ten @ 632 0');
+      await settle();
+      const shown = () => [element.querySelector(".wb-node.selected")?.getAttribute("data-node"), ...[...element.querySelectorAll<HTMLButtonElement>(".wb-rename-it, .wb-take-out")].flatMap((button) => (button.hidden ? [] : [button.getAttribute("aria-label")]))];
+      element.querySelector('.bp-card[data-key="card:readout"] .bp-readout .value')!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      expect(shown(), "its number pressed").toEqual(["trend"]);
+      element.querySelector<HTMLButtonElement>('.bp-card[data-key="card:readout"] .wb-how')!.click();
+      expect(shown(), "How is this worked out? pressed").toEqual(["trend"]);
+      element.querySelector<HTMLButtonElement>(".wb-work-on")!.click();
+      expect(shown(), "on the whole window").toEqual(["trend", "Rename Trend", "Take out Trend"]);
+      const back = travelled();
+      element.querySelector<HTMLButtonElement>(".wb-back")!.click();
+      await back;
+      expect(shown(), "back in the page, Trend still chosen").toEqual(["trend"]);
+    });
+
+    /**
+     * Under fingers ✎ stood on the node chosen, pressed as far around it as a
+     * fingertip covers, which rose over the node's top: on a phone, over the
+     * foot of the node above, as Station stands over Kind of day. A finger
+     * renames the node chosen from under the canvas, as it takes it out.
+     */
+    it("renames the node chosen from under the canvas too, where it is written: its title made writable where it stands, the keyboard in it, and Enter names it", () => {
+      const { element } = bench("n = nights @ 0 0\nbars table: n @ 316 0");
+      chooseNode(element, "bars");
+      const rename = element.querySelector<HTMLButtonElement>(".wb-rename-it")!;
+      expect([rename.hidden, rename.closest(".wb-canvas, .wb-node")], "under the canvas, on no node").toEqual([false, null]);
+      pressAsABrowserDoes(rename);
+      const title = element.querySelector<HTMLElement>('.wb-node[data-node="bars"] .wb-title')!;
+      expect([title.getAttribute("contenteditable"), document.activeElement === title]).toEqual(["true", true]);
+      title.textContent = "Nights a year";
+      key(title, "Enter");
+      expect([element.querySelector('.wb-node[data-node="bars"] .wb-title')?.textContent, document.activeElement === rename], "named, and the keyboard back where it was").toEqual(["Nights a year", true]);
     });
 
     it("takes away what stood in no chain, with its wires, and says so as before", () => {
@@ -813,16 +855,16 @@ describe("a blueprint worked on in the page", () => {
   });
 
   /**
-   * Two taps on a title come nearer, so a finger renames a node with ✎,
-   * which the review of that step measured 7.4 pixels across on a phone, at
-   * the zoom the canvas opens at there. Under fingers, the chosen node's ✎
-   * reaches as far around it as a fingertip, however near the canvas is
-   * looked at: a reach the stylesheet draws nowhere, sized by the zoom the
-   * canvas is drawn at, as the bench writes it on the canvas. So does every
-   * dot, which a finger taps to hold, and Marta found 2.8 pixels across; and
-   * the chosen node's Take out, which a finger presses for want of Delete.
+   * Under fingers every dot, which a finger taps to hold, and Marta found 2.8
+   * pixels across, reaches as far around it as a fingertip, however near the
+   * canvas is looked at: a reach the stylesheet draws nowhere, sized by the
+   * zoom the canvas is drawn at, as the bench writes it on the canvas. Nothing
+   * else on the canvas does: ✎, which the review of that step measured 7.4
+   * pixels across on a phone, reached over the node's top, onto the foot of
+   * the node above; a finger renames the node chosen, and takes it out,
+   * from under the canvas, where every button is a fingertip tall.
    */
-  it("gives the chosen node's ✎ and Take out, and every dot, a reach as big as a fingertip under fingers, however near the canvas is looked at: what the stylesheet sizes so meets them and nothing else, by the zoom the canvas is drawn at", () => {
+  it("gives every dot a reach as big as a fingertip under fingers, however near the canvas is looked at, and nothing else on the canvas: what the stylesheet sizes so meets the dots alone, by the zoom the canvas is drawn at; ✎ is not drawn on a node there", () => {
     // Not from import.meta.url: in a page made by jsdom, Vite makes new URL(…, import.meta.url) an address on the page, which node's files refuse.
     const sheet = readFileSync(join(__dirname, "workbench.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const coarse = [...sheet.matchAll(/@media \(pointer: coarse\) \{([\s\S]*?)\n\}/g)].map(([, rules = ""]) => rules).join("\n");
@@ -838,9 +880,40 @@ describe("a blueprint worked on in the page", () => {
     page.append(element);
     chooseNode(element, "n");
     const reached = reaching.flatMap((selector) => [...document.querySelectorAll(selector)]);
-    expect(new Set(reached)).toEqual(new Set([element.querySelector('.wb-node[data-node="n"] .wb-rename'), element.querySelector('.wb-node[data-node="n"] .wb-take-out'), ...element.querySelectorAll(".wb-pin")]));
-    expect(reached.length, "each once").toBe(2 + element.querySelectorAll(".wb-pin").length);
+    expect(new Set(reached)).toEqual(new Set(element.querySelectorAll(".wb-pin")));
+    expect(reached.length, "each once").toBe(element.querySelectorAll(".wb-pin").length);
     expect(Number(element.querySelector<HTMLElement>(".wb-canvas")!.style.getPropertyValue("--wb-zoom")), "the zoom it is sized by").toBe(looking(element).zoom);
+    const pen = element.querySelector('.wb-node[data-node="n"] .wb-rename')!;
+    const hidden = [...coarse.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selector = "", body = ""]) => /display:\s*none;/.test(body) && selector.split(/,\s*/).some((each) => pen.matches(each.trim())));
+    expect(hidden.length, "✎ on the node chosen, not drawn").toBe(1);
+  });
+
+  /**
+   * The review of Take out, which stood over the node chosen, found the node
+   * chosen lifted over the others, so that none drawn after it covered the
+   * button: ✎'s reach, which rises over the node's top, then rose over the
+   * foot of the node above, and a tap there renamed the node below. The node
+   * chosen stands among the others as it is drawn; and Rename and Take out,
+   * under the canvas, are as tall as a fingertip under fingers, reaching over
+   * nothing.
+   */
+  it("lifts the node chosen over no other, so that a node drawn after it keeps its own foot from a fingertip's reach out of it; and makes Rename and Take out, under the canvas, a fingertip tall under fingers", () => {
+    // Not from import.meta.url: in a page made by jsdom, Vite makes new URL(…, import.meta.url) an address on the page, which node's files refuse.
+    const sheet = readFileSync(join(__dirname, "workbench.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const rulesIn = (text: string) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector = "", body = ""]) => ({ selectors: selector.trim().split(/,\s*/), body }));
+    const coarse = [...sheet.matchAll(/@media \(pointer: coarse\) \{([\s\S]*?)\n\}/g)].map(([, rules = ""]) => rules).join("\n");
+    const { element } = bench("n = nights @ 0 0\nm = nights @ 0 200");
+    // On the site's page, as every bench stands, whose stylesheet names it so.
+    const page = document.createElement("div");
+    page.className = "app";
+    element.replaceWith(page);
+    page.append(element);
+    chooseNode(element, "m");
+    const chosen = element.querySelector('.wb-node[data-node="m"]')!;
+    const meeting = (rules: ReturnType<typeof rulesIn>, found: Element, said: RegExp) => rules.filter((rule) => said.test(rule.body) && rule.selectors.some((selector) => !selector.includes("::") && found.matches(selector)));
+    expect(meeting(rulesIn(sheet), chosen, /z-index:/).map((rule) => rule.selectors.join(", ")), "nothing lifts the node chosen").toEqual([]);
+    for (const button of element.querySelectorAll<HTMLButtonElement>(".wb-rename-it, .wb-take-out"))
+      expect([button.hidden, meeting(rulesIn(coarse), button, /min-height:\s*44px;/).length], `${button.textContent}, offered, a fingertip tall`).toEqual([false, 1]);
   });
 
   /**

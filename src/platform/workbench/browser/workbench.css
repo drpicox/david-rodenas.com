@@ -116,7 +116,7 @@
 /* Each in the one column, by name: the way to the whole window shares the canvas's cell under fingers, and the canvas, left to find a cell of its own, took a second one, two pixels wide. */
 .app .wb-stage > .wb-signs { grid-row: 1; grid-column: 1; }
 .app .wb-stage > .wb-canvas { grid-row: 2; grid-column: 1; }
-.app .wb-stage > .wb-next { grid-row: 3; grid-column: 1; }
+.app .wb-stage > .wb-under-canvas { grid-row: 3; grid-column: 1; }
 
 /*
  * Under fingers, the way to the whole window stands over a canvas in the
@@ -1254,14 +1254,27 @@
 }
 
 /*
- * What could come after the chosen node, a click away: a row under the
- * canvas, where it covers nothing on it, and one line, which scrolls
- * sideways where there are more offers than it holds, so the canvas keeps
- * its size whatever is chosen. As tall whatever it holds, with room under
- * the offers for the thin bar some systems draw to scroll it by, which takes
- * from the row, not from the canvas.
+ * What can be done with the node chosen alone, a click away: a row under
+ * the canvas, where it covers nothing on it, and one line, so the canvas
+ * keeps its size whatever is chosen. Rename and Take out first, then what
+ * could come after it, which scrolls sideways where there are more offers
+ * than it holds, the two staying where they are. As tall whatever it holds,
+ * with room under the offers for the thin bar some systems draw to scroll
+ * them by, which takes from the row, not from the canvas.
  */
+.app .wb-under-canvas {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  background: var(--paper);
+}
+
 .app .wb-next {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.4em;
@@ -1269,12 +1282,17 @@
   padding: 0 0.6em;
   overflow-x: auto;
   overflow-y: hidden;
-  border: 1px solid var(--rule);
-  border-top: none;
-  border-radius: 0 0 6px 6px;
-  background: var(--paper);
   white-space: nowrap;
   scrollbar-width: thin;
+}
+
+/* Set apart from the offers, which add: they change the node chosen. Take out takes it out, as Delete does, said on the line, and Undo brings it back. */
+.app .wb-under-canvas > .wb-rename-it,
+.app .wb-under-canvas > .wb-take-out {
+  flex: none;
+  margin-left: 0.6em;
+  padding: 0.15em 0.75em;
+  font-size: 0.74rem;
 }
 
 .app .wb-next-said {
@@ -1588,10 +1606,27 @@ body.focus-mode {
   }
 }
 
-/* Under fingers, a canvas in the page is only looked at, the page scrolling over it: nothing is chosen there, so nothing comes next, until it is opened full screen. */
+/*
+ * Under fingers, a canvas in the page is only looked at, the page scrolling
+ * over it: nothing is worked on there, so nothing comes next, nor is
+ * anything renamed or taken out, until it is opened full screen. There,
+ * Rename, Take out and what could come next are each as tall as a
+ * fingertip, and the row as tall as it needs to be to hold them, whatever
+ * it holds.
+ */
 @media (pointer: coarse) {
-  .app .workbench:not(.full) .wb-next {
+  .app .workbench:not(.full) .wb-under-canvas {
     display: none;
+  }
+
+  .app .wb-next {
+    height: calc(44px + 0.5rem);
+  }
+
+  .app .wb-next button,
+  .app .wb-under-canvas > .wb-rename-it,
+  .app .wb-under-canvas > .wb-take-out {
+    min-height: 44px;
   }
 
   .app .workbench:not(.full) .wb-canvas {
@@ -1927,79 +1962,21 @@ body.focus-mode {
   opacity: 1;
 }
 
-/* Under fingers, which point at nothing, on the node chosen: two taps on its title come nearer, and ✎ is how a finger renames it. */
-@media (hover: none) {
-  .app .wb-node.selected .wb-rename {
-    opacity: 1;
-  }
-}
-
 /*
- * And it is pressed as far around it as a fingertip covers, however near
- * the canvas is looked at, where drawn as near as the node's words it is a
- * few pixels across: a reach drawn nowhere, from the foot of the node's
- * head up, over the node's top rather than over its first row, whose dot a
- * finger drags. Sized by the zoom the bench writes on the canvas, as the ＋
- * on a wire is placed by it.
+ * Under fingers, which point at nothing, a node draws no ✎: drawn as near
+ * as the node's words it is a few pixels across, and pressed as far around
+ * it as a fingertip covers, it reached over the node's top, onto the foot
+ * of the node above. Two taps on a title come nearer; Rename, under the
+ * canvas, is how a finger renames the node chosen.
  */
 @media (pointer: coarse) {
-  .app .wb-node.selected .wb-rename {
-    position: relative;
-    align-self: stretch;
-  }
-
-  .app .wb-node.selected .wb-rename::after {
-    content: "";
-    position: absolute;
-    left: calc(50% - 22px / var(--wb-zoom, 1));
-    bottom: 0;
-    width: calc(44px / var(--wb-zoom, 1));
-    height: calc(44px / var(--wb-zoom, 1));
+  .app .wb-node .wb-rename {
+    display: none;
   }
 }
 
 .app .wb-rename:hover {
   color: var(--accent) !important;
-}
-
-/*
- * Over the node chosen alone, at its left, a button of the site's as small
- * as the node's words: Take out, which does what Delete does, for a hand
- * that has no Delete key. Over the node's top edge, clear of its title,
- * which a hand drags it by, of its first row's dots, and of ✎, at its
- * right; the node chosen stands over the others, so that none drawn after
- * it covers the button.
- */
-.app .wb-node .wb-take-out {
-  position: absolute;
-  left: 0.9em;
-  bottom: calc(100% + 4px);
-  padding: 0 0.6em;
-  border-radius: 0.8em;
-  background: var(--paper);
-  font: 10px/1.6 var(--mono);
-  white-space: nowrap;
-}
-
-.app .wb-node .wb-take-out:hover {
-  background: var(--accent);
-  color: var(--paper);
-}
-
-.app .wb-node.selected {
-  z-index: 1;
-}
-
-/* Under fingers it is pressed as far around it as a fingertip covers, however near the canvas is looked at: a reach drawn nowhere, from the node's top edge up, never over the title under it. */
-@media (pointer: coarse) {
-  .app .wb-node.selected .wb-take-out::after {
-    content: "";
-    position: absolute;
-    left: calc(50% - 22px / var(--wb-zoom, 1));
-    bottom: -4px;
-    width: calc(44px / var(--wb-zoom, 1));
-    height: calc(44px / var(--wb-zoom, 1));
-  }
 }
 
 .app .wb-head .wb-rename {

@@ -86,7 +86,7 @@ type PanelKind = (typeof PANELS)[number];
 /** What Fit does: no further than its titles can be read, so the whole of a big blueprint is not seen. */
 const FIT = "Fit as much of the blueprint into view as can be read (F)";
 /** What on the canvas takes a press of its own, a field, a button, the menu, a question, a name being written: the canvas hears nothing of it. */
-const PRESSED_APART = ".wb-menu, .wb-which, .wb-edit, .wb-promote, .wb-rename, .wb-take-out, .wb-peek, .wb-peek-panel, .wb-plus, [contenteditable]";
+const PRESSED_APART = ".wb-menu, .wb-which, .wb-edit, .wb-promote, .wb-rename, .wb-peek, .wb-peek-panel, .wb-plus, [contenteditable]";
 /** Half a fingertip, in pixels on the screen: under fingers a dot is taken by a tap that far from it, the nearest, as a phone sizes what a finger presses, 44 pixels across. */
 const FINGERTIP = 22;
 /** How far, in pixels on the screen, a press may wander and still be let go where it came down, a click or a tap: a finger's further than a mouse's. */
@@ -144,7 +144,7 @@ export class Workbench implements Bench {
   private pressedOn: EventTarget | null = null;
   /** Whether the last press on the canvas was a finger's, whose double tap comes nearer even on a title, which a hand's renames. */
   private pressedByFinger = false;
-  /** What could come after the chosen node, a click away, under the canvas. */
+  /** Under the canvas, what can be done with the node chosen alone: Rename, Take out, and what could come after it, a click away. */
   private readonly next: NextRowView;
   /** The line along the top of the canvas: what was just done, and what is under the pointer. */
   private readonly signs: SignLineView;
@@ -212,7 +212,10 @@ export class Workbench implements Bench {
     const phrases = workbenchSaid.in(words);
     this.phrases = phrases;
     this.work = new OpenBlueprint(setting, () => this.drawn(), { positions: true }, phrases, (picture) => this.pictured(picture));
-    this.next = new NextRowView((chosen, label) => this.follow(chosen, label), phrases);
+    this.next = new NextRowView((chosen, label) => this.follow(chosen, label), phrases, {
+      rename: (chosen) => this.views.get(chosen)?.rename(),
+      takeOut: (chosen) => this.takeOut([chosen]),
+    });
     this.signs = new SignLineView(phrases);
 
     this.wires = document.createElementNS(SVG, "svg");
@@ -550,7 +553,6 @@ export class Workbench implements Bench {
             promote: (id, pin) => this.promote(id, pin),
             rename: (id, title) => this.edit(withTitle(this.work.now, id, title)),
             peek: (id, pin, anchor) => this.peek(id, pin, anchor),
-            takeOut: (id) => this.takeOut([id]),
           },
           this.phrases,
         );
@@ -566,7 +568,6 @@ export class Workbench implements Bench {
         wiredOut: this.scene.wiredOutOf(node.id),
         editors: dial ? new Map([["value", dial.editor]]) : this.work.editorsOf(node),
         selected: this.selection.has(node.id),
-        alone: this.selection.size === 1,
         // A dial says what it is set to as the board does: a station by its name, not its code.
         ...(dial && { foot: this.phrases.bench.dialFoot(dial.said) }),
         ...(result?.state === "blocked" && { holder: this.scene.title(result.by) }),
@@ -690,11 +691,17 @@ export class Workbench implements Bench {
       }, PLUS_STAYS);
   }
 
-  /** What could come after the one node chosen, read off what it gave. */
+  /**
+   * What could come after the one node chosen, read off what it gave; and
+   * Rename and Take out, but not under fingers on a canvas in the page,
+   * which scroll the page there and work on the blueprint only on the whole
+   * window: a node chosen there from the board is shown, not offered to be
+   * renamed or taken out.
+   */
   private offerNext(): void {
     const [chosen] = this.selection.size === 1 ? [...this.selection] : [];
     const offered = chosen ? this.work.nextFor(chosen).map((offer) => ({ label: this.offerSaid(chosen, offer), kind: this.setting.kit.kinds.get(offer.kind)?.title ?? offer.kind })) : [];
-    this.next.show(chosen ? { id: chosen, title: this.scene.title(chosen) } : null, offered);
+    this.next.show(chosen ? { id: chosen, title: this.scene.title(chosen) } : null, offered, this.focus.open || !this.touching());
   }
 
   /** A next step taken, written as offered: put in after the node it follows, a column to its right, and chosen — so what could come after it is offered in turn. */
@@ -824,12 +831,13 @@ export class Workbench implements Bench {
     this.applyCamera();
   }
 
-  /** Given the whole window, or given it back: the way out shown, or the way in, what was opened there put away, the ＋s offered as the hands there may use them, how to begin said as the hands there do it, and the board told, under the canvas there. */
+  /** Given the whole window, or given it back: the way out shown, or the way in, what was opened there put away, the ＋s, Rename and Take out offered as the hands there may use them, how to begin said as the hands there do it, and the board told, under the canvas there. */
   private focusChanged(): void {
     const { open } = this.focus;
     if (!open) this.putAway();
     this.board.onTheWholeWindow(open);
     this.drawPluses();
+    if (!this.gesture) this.offerNext();
     this.buttons.back.hidden = !open;
     this.buttons.new.hidden = !open;
     this.buttons.full.hidden = open;
@@ -893,11 +901,11 @@ export class Workbench implements Bench {
   }
 
   /**
-   * Some nodes taken out, by Delete or by the button over the one chosen,
-   * each where it stood in a chain, the chain joined again, and with them
-   * the dials that turned nothing else, as one edit; and said: which reads
-   * what now in its place, or, where none stood in one, that they went with
-   * their wires, and which dials went too.
+   * Some nodes taken out, by Delete or by Take out under the canvas, each
+   * where it stood in a chain, the chain joined again, and with them the
+   * dials that turned nothing else, as one edit; and said: which reads what
+   * now in its place, or, where none stood in one, that they went with their
+   * wires, and which dials went too.
    */
   private takeOut(ids: readonly string[]): void {
     this.preview = null;
