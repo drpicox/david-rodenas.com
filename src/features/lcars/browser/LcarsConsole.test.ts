@@ -922,6 +922,29 @@ describe("a blueprint on the display of a starship", () => {
     expect(element.querySelector(".lc-help")).toBeNull();
   });
 
+  it("says on the pad of each panel whether it is open, puts the panel away at a press elsewhere, but for the text, and at its own pad pressed again, a press and its click", () => {
+    const { element, key } = display([anExample("n = nights", "Hot nights"), anExample("m = nights\nbars table: m", "Bars")]);
+    key("full").click();
+    const said = () => ["examples", "new", "text", "help"].map((name) => key(name).getAttribute("aria-expanded"));
+    const open = () => element.querySelector(".wb-examples, .wb-text, .lc-help")?.className ?? null;
+    const pressed = (target: Element) => {
+      point(target, "pointerdown");
+      point(target, "pointerup");
+      (target as HTMLElement).click();
+    };
+    expect(said(), "none open").toEqual(["false", "false", "false", "false"]);
+    pressed(key("help"));
+    expect([said(), open()], "the help").toEqual([["false", "false", "false", "true"], "lc-help"]);
+    pressed(key("help"));
+    expect([said(), open()], "the help, its pad pressed again").toEqual([["false", "false", "false", "false"], null]);
+    pressed(key("examples"));
+    point(element.querySelector(".lc-schematic")!, "pointerdown");
+    expect([said(), open()], "the examples, at a press on the schematic").toEqual([["false", "false", "false", "false"], null]);
+    pressed(key("text"));
+    point(element.querySelector(".lc-schematic")!, "pointerdown");
+    expect([said(), open()], "the text, at a press on the schematic, which is a look at what it says").toEqual([["false", "false", "true", "false"], "wb-text"]);
+  });
+
   it("keeps the board the build wrote until the blueprint has run here", async () => {
     const { element } = display(NIGHTS, { stillBoard: '<figure class="bp-card"><figcaption>From the build</figcaption></figure>' });
     expect(element.querySelector(".wb-board figcaption")?.textContent).toBe("From the build");

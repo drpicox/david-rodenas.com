@@ -1,5 +1,6 @@
 import { el } from "../../browser/el";
 import { keyboardBack } from "../../browser/keyboardBack";
+import { dismissible } from "./dismissible";
 
 /** Where the data of a blueprint can come from, as a reader is told of it: a kind of source, by its name and what it is, and the shelf it is kept on. */
 export interface Source {
@@ -15,7 +16,8 @@ export interface Source {
  * shelf it is kept on, in the order the kit keeps them. The one chosen is
  * handed over, and the panel closes, giving the keyboard back to where it
  * was. Its ✕ closes it choosing none, and so does Escape pressed in it,
- * which nothing under it hears, as every panel over a bench closes; closed,
+ * which nothing under it hears, as every panel over a bench closes, a press
+ * anywhere else, and an Escape nothing else answered (`dismissible`); closed,
  * whichever way, it says so. Returns how to close it without choosing.
  */
 export function openNew(host: HTMLElement, sources: readonly Source[], take: (kind: string) => void, closed: () => void = () => {}): () => void {
@@ -36,10 +38,12 @@ export function openNew(host: HTMLElement, sources: readonly Source[], take: (ki
   const shut = () => {
     if (!shown) return;
     shown = false;
+    stop();
     back(panel);
     panel.remove();
     closed();
   };
+  const stop = dismissible(panel, shut);
   close.addEventListener("click", shut);
   panel.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;

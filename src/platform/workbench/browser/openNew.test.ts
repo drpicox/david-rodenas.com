@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { openNew, type Source } from "./openNew";
 
 const SOURCES: readonly Source[] = [
@@ -7,6 +7,10 @@ const SOURCES: readonly Source[] = [
   { kind: "weather-days", title: "Days of a kind", summary: "How many days of a kind each year at a weather station.", shelf: "Weather" },
   { kind: "weather-months", title: "Weather by month", summary: "A weather station month by month.", shelf: "Weather" },
 ];
+
+
+// A panel left open on the page would answer the next test's presses and Escape: off the page, it hears nothing.
+afterEach(() => document.body.replaceChildren());
 
 describe("where the data of a new blueprint comes from, asked before it begins", () => {
   it("asks it in words, lists each source by its name and what it is, under the shelf it is kept on, and gives the one chosen, closing", () => {
@@ -50,5 +54,19 @@ describe("where the data of a new blueprint comes from, asked before it begins",
     close();
     close();
     expect([host.querySelector(".wb-new"), taken, closed]).toEqual([null, [], 3]);
+  });
+
+  it("closes at a press anywhere else, and at an Escape nothing else answered, choosing none, as anything opened over a page does", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const taken: string[] = [];
+    let closed = 0;
+    openNew(host, SOURCES, (kind) => taken.push(kind), () => (closed += 1));
+    host.querySelector(".wb-new .wb-shelf")?.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    openNew(host, SOURCES, (kind) => taken.push(kind), () => (closed += 1));
+    (document.activeElement as HTMLElement | null)?.blur();
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect([host.querySelector(".wb-new"), taken, closed]).toEqual([null, [], 2]);
   });
 });

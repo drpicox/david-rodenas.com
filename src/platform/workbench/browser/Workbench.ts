@@ -80,6 +80,9 @@ type Gesture =
   | { readonly kind: "marquee"; readonly from: { x: number; y: number }; at: { x: number; y: number }; readonly base: ReadonlySet<string> };
 
 const SVG = "http://www.w3.org/2000/svg";
+/** The panels opened over the bench from its bar, one at a time, each by a button of its own, which says whether it is open. */
+const PANELS = ["examples", "new", "text", "help"] as const;
+type PanelKind = (typeof PANELS)[number];
 /** What Fit does: no further than its titles can be read, so the whole of a big blueprint is not seen. */
 const FIT = "Fit as much of the blueprint into view as can be read (F)";
 /** What on the canvas takes a press of its own, a field, a button, the menu, a question, a name being written: the canvas hears nothing of it. */
@@ -157,7 +160,7 @@ export class Workbench implements Bench {
   private readonly about: HTMLElement;
   private readonly board: BoardView;
   private readonly views = new Map<string, NodeView>();
-  private readonly buttons: Record<"examples" | "new" | "undo" | "redo" | "reset" | "fit" | "full" | "back" | "browserFull", HTMLButtonElement>;
+  private readonly buttons: Record<PanelKind | "undo" | "redo" | "reset" | "fit" | "full" | "back" | "browserFull", HTMLButtonElement>;
   /** Beside Reset, whose the blueprint open is: the page's own, or yours, which Reset takes back to the page's. */
   private readonly whose = el("span", { class: "wb-whose" });
   /** The bench given the whole window, and given back. */
@@ -245,6 +248,8 @@ export class Workbench implements Bench {
       examples: button("Examples", "Open another blueprint here: one of the page's examples, or one of your own", () => this.toggleExamples(), "wb-examples-button"),
       // Offered on the whole window, which is where a blueprint is made: in the page, it stands among the page's words.
       new: button("New", "New: begin a blueprint of your own, from where its data comes from", () => this.toggleNew(), "wb-new-button"),
+      text: button("Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
+      help: button("?", "Help: how to use it", () => this.toggleHelp(), "wb-help-button"),
       undo: button("Undo", "Undo (Ctrl+Z)", () => this.step("undo")),
       redo: button("Redo", "Redo (Ctrl+Shift+Z)", () => this.step("redo")),
       reset: button("Reset", "Reset the blueprint to what the page wrote", () => this.reset()),
@@ -255,6 +260,7 @@ export class Workbench implements Bench {
       browserFull: button("⤢", "Hide the browser's own frame too", () => this.focus.toggleBrowserFull(), "wb-browser-full"),
     };
     this.buttons.back.append(el("span", { class: "wb-back-more" }, " to the page"));
+    for (const kind of PANELS) this.buttons[kind].setAttribute("aria-expanded", "false");
     // Under fingers, which scroll the page over a canvas in it, the canvas is worked on on the whole window: the way there is over it.
     const workOn = button("Work on it", "Work on it on the whole window, with your fingers", () => this.focus.enter(workOn), "wb-work-on");
     // Over the canvas, at its foot, where a map keeps them and a thumb finds them: a reader who cannot pinch, or turn a
@@ -271,11 +277,11 @@ export class Workbench implements Bench {
       this.buttons.undo,
       this.buttons.redo,
       button("Tidy", phrases.bench.tidyTitle, () => this.tidy()),
-      button("Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
+      this.buttons.text,
       button("Link", "Copy a link to the blueprint as it is now", () => void this.share()),
       // Whose the blueprint is stands with Reset, which takes it back to the page's: one piece, which a bar that wraps never parts.
       el("span", { class: "wb-reset" }, this.buttons.reset, this.whose),
-      button("?", "Help: how to use it", () => this.toggleHelp(), "wb-help-button"),
+      this.buttons.help,
       this.buttons.browserFull,
       this.buttons.full,
     );
@@ -1132,7 +1138,7 @@ export class Workbench implements Bench {
 
   /** The blueprint as text, to read, copy or write; pressed again, put away. */
   private toggleText(): void {
-    this.panels.toggle("text", (closed) =>
+    this.togglePanel("text", (closed) =>
       openTextPanel(
         this.element,
         { text: this.work.text(), draft: this.work.draft, kit: this.setting.kit, chosen: [...this.selection] },
@@ -1153,7 +1159,11 @@ export class Workbench implements Bench {
     if (this.panels.kind === "text") this.setting.told?.("text");
   }
 
-  /** A panel opened over the bench in place of any other, or, its own button pressed again, put away: however it closes, the bench knows it has. */
+  /** A panel opened over the bench in place of any other, or, its own button pressed again, put away: however it closes, the bench knows it has, and its button says whether it is open. */
+  private togglePanel(kind: PanelKind, show: (closed: () => void) => () => void): void {
+    const button = this.buttons[kind];
+    this.panels.toggle(kind, show, (open) => button.setAttribute("aria-expanded", String(open)));
+  }
 
   private async share(): Promise<void> {
     const link = this.work.link();
@@ -1168,7 +1178,7 @@ export class Workbench implements Bench {
   /** The page's blueprints, and those the reader began, to open any of them here, and to rename or throw away one of the reader's; pressed again, put away. */
   private toggleExamples(): void {
     const { work } = this;
-    this.panels.toggle("examples", (closed) =>
+    this.togglePanel("examples", (closed) =>
       openExamples(this.element, work.examples, work.example, (example) => this.open(example), closed, (example) => work.mine(example), {
         isYours: (example) => work.isYours(example),
         rename: (example, title) => this.rename(example, title),
@@ -1180,7 +1190,7 @@ export class Workbench implements Bench {
   /** Where the data of a new blueprint of the reader's own comes from, asked; pressed again, put away. */
   private toggleNew(): void {
     const sources = this.work.sources().map((kind) => ({ kind: kind.name, title: kind.title, summary: kind.summary, shelf: kind.shelf }));
-    this.panels.toggle("new", (closed) => openNew(this.element, sources, (kind) => this.begin(kind), closed));
+    this.togglePanel("new", (closed) => openNew(this.element, sources, (kind) => this.begin(kind), closed));
   }
 
   /**
@@ -1231,7 +1241,7 @@ export class Workbench implements Bench {
 
   /** What the hands do, said where the hands are; pressed again, put away. */
   private toggleHelp(): void {
-    this.panels.toggle("help", (closed) => openHelp(this.element, { label: "How to use it", lines: this.phrases.help }, closed));
+    this.togglePanel("help", (closed) => openHelp(this.element, { label: "How to use it", lines: this.phrases.help }, closed));
   }
 
   private touching(): boolean {

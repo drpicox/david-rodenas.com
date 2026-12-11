@@ -3,6 +3,7 @@ import { keyboardBack } from "../../browser/keyboardBack";
 import type { Kit } from "../../blueprint/kitOf";
 import { type BlueprintRead, parseBlueprint } from "../../blueprint/parseBlueprint";
 import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
+import { dismissible } from "./dismissible";
 
 /** What was typed into the text and not applied, and the text it was typed over: what the bench keeps of it, said here in the panel's own words, as it needs nothing of the blueprint open. */
 type Draft = { readonly typed: string; readonly over: string };
@@ -31,7 +32,9 @@ export interface TextHands {
  * writes nothing while a line cannot be: it says which, the first, and leaves
  * the keyboard at its end, for a line the blueprint left out unseen would be
  * a line lost, and what was typed with it. Close, or Escape pressed anywhere in it,
- * closes it applying nothing, as every panel over a bench closes — but what
+ * or anywhere else where nothing else answers it, closes it applying nothing,
+ * as every panel over a bench closes, though not a press elsewhere, which is a
+ * look at what it says, or at what it would change (`dismissible`) — but what
  * was typed is kept, and shown again in its place the next time, said to be
  * not applied yet, for a panel put away by Escape is not words thrown away:
  * only Throw away does that, which shows the blueprint's text again. Closed,
@@ -86,11 +89,13 @@ export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHa
   const close = (keep = true) => {
     if (!open) return;
     open = false;
+    stop();
     back(panel);
     panel.remove();
     hands.kept(keep && typed() ? { typed: area.value, over } : null);
     closed();
   };
+  const stop = dismissible(panel, () => close(), false);
   area.addEventListener("input", () => check());
   // What is typed is the text's: the bench under it has keys of its own.
   area.addEventListener("keydown", (event) => {

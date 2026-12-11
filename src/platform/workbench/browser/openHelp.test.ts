@@ -32,6 +32,24 @@ describe("how to use a bench, said where the hands are", () => {
     expect([host.querySelector(".wb-help"), heard]).toEqual([null, []]);
   });
 
+  /** What the study of the blueprints found: the help stayed open over the board and its dials through two of Anna's tasks, at her presses elsewhere and at Escape pressed with the keyboard off the bench, until she found its ✕. */
+  it("closes at a press anywhere else, and at an Escape nothing else answered, wherever the keyboard is, as anything opened over a page does, saying so", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    let closed = 0;
+    openHelp(host, HELP, () => (closed += 1));
+    host.querySelector(".wb-help li")?.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect([host.querySelector(".wb-help") !== null, closed], "a press on it").toEqual([true, 0]);
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect([host.querySelector(".wb-help"), closed], "a press elsewhere").toEqual([null, 1]);
+    openHelp(host, HELP, () => (closed += 1));
+    key(document.body, "Escape");
+    expect([host.querySelector(".wb-help"), closed], "Escape on the page").toEqual([null, 2]);
+    key(document.body, "Escape");
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(closed, "nothing heard once closed").toBe(2);
+  });
+
   it("says another bench's own lines, in its own look", () => {
     const host = document.createElement("div");
     openHelp(host, { label: "How this display is worked", lines: [["Press a module", "to ask what it does."]], className: "lc-help" });

@@ -15,17 +15,25 @@ export class PanelSlot {
   /**
    * The panel of a kind opened, or put away if it was the one open: `show`
    * opens it, is handed what to call once it closes itself, and gives back
-   * how to close it.
+   * how to close it; `marked` is told it is open, and told it is not once it
+   * closes, whichever way, so that the button that opens it can say so — to
+   * whoever hears the bar read aloud, and to a panel that a press elsewhere
+   * puts away, which leaves the press on that button to the button.
    */
-  toggle(kind: string, show: (closed: () => void) => () => void): void {
+  toggle(kind: string, show: (closed: () => void) => () => void, marked: (open: boolean) => void = () => {}): void {
     const was = this.open;
     was?.close();
     if (was?.kind === kind) return;
+    let open = true;
     const panel = { kind, close: () => {} };
     panel.close = show(() => {
-      if (this.open === panel) this.open = null;
+      if (!open) return;
+      open = false;
+      marked(false);
+      this.open = null;
     });
     this.open = panel;
+    marked(true);
   }
 
   /** Whatever is open put away: says whether there was anything. */

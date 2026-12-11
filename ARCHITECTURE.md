@@ -788,9 +788,13 @@ field of what is worked on, given back to it, what is chosen — each bench
 saying what it held (`dismiss`); then the browser's own full screen, where
 it was taken, which a browser that keeps Escape to itself gives back first;
 and, with nothing left, gives the page back. A panel opens over either one at a
-time, the one rule kept for both in one place (`PanelSlot`), and closes by
-Escape, by its ✕, or by its button again; the text, closed so, keeps what
-was typed into it, which the blueprint open keeps for each example where
+time, the one rule kept for both in one place (`PanelSlot`), its button
+saying whether it is open (`aria-expanded`), and closes by Escape, by its
+✕, by its button again, or as anything opened over a page does, at a press
+anywhere else and at an Escape nothing else answered, wherever the keyboard
+is (`dismissible`) — but for the text, which a press elsewhere leaves open,
+since it is written in while what it says is looked at; the text, closed,
+keeps what was typed into it, which the blueprint open keeps for each example where
 the page keeps the reader's own version of it, in their browser
 (`BenchSetting.drafts`), and says so when it is found there again, until it
 is applied or thrown away (`OpenBlueprint.keep`), and Apply writes nothing

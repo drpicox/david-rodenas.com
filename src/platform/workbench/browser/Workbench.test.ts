@@ -1721,6 +1721,32 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-help")).toBeNull();
   });
 
+  /** What the study of the blueprints found: the help stayed open over the board and its dials through two of Anna's tasks, at every press elsewhere, until she found its ✕. */
+  it("says on the button of each panel whether it is open, puts the panel away at a press elsewhere, but for the text, and at its own button pressed again, a press and its click", () => {
+    const { element } = bench([anExample("n = nights @ 0 0", "Nights"), anExample("m = nights @ 0 0", "Bars of nights")]);
+    element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
+    const buttons = [".wb-examples-button", ".wb-new-button", 'button[title^="The blueprint as text"]', ".wb-help-button"];
+    const said = () => buttons.map((selector) => element.querySelector(selector)?.getAttribute("aria-expanded"));
+    const open = () => element.querySelector(".wb-examples, .wb-text, .wb-help")?.className ?? null;
+    const pressed = (selector: string) => pressAsABrowserDoes(element.querySelector(selector)!);
+    expect(said(), "none open").toEqual(["false", "false", "false", "false"]);
+    pressed(".wb-help-button");
+    expect([said(), open()], "the help").toEqual([["false", "false", "false", "true"], "wb-help"]);
+    pressed('button[title^="The blueprint as text"]');
+    expect([said(), open()], "the text, in its place").toEqual([["false", "false", "true", "false"], "wb-text"]);
+    pressAsABrowserDoes(element.querySelector(".wb-canvas")!);
+    expect([said(), open()], "the text, at a press on the canvas, which is a look at what it says").toEqual([["false", "false", "true", "false"], "wb-text"]);
+    pressed('button[title^="The blueprint as text"]');
+    expect([said(), open()], "the text, its button pressed again").toEqual([["false", "false", "false", "false"], null]);
+    pressed(".wb-examples-button");
+    pressed(".wb-examples-button");
+    expect([said(), open()], "the examples, their button pressed again").toEqual([["false", "false", "false", "false"], null]);
+    pressed(".wb-new-button");
+    expect([said(), open()], "New").toEqual([["false", "true", "false", "false"], "wb-examples wb-new"]);
+    pressAsABrowserDoes(element.querySelector(".wb-canvas")!);
+    expect([said(), open()], "New, at a press on the canvas").toEqual([["false", "false", "false", "false"], null]);
+  });
+
   it("chooses nodes in a rectangle dragged with Shift", () => {
     const { element } = bench("a = nights @ 0 0\nb = nights @ 0 200\nc = nights @ 600 0");
     const canvas = element.querySelector(".wb-canvas")!;
@@ -1771,9 +1797,10 @@ describe("the whole window, to work on it", () => {
     const { element } = bench([NIGHTS]);
     const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
     element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
-    element.querySelector<HTMLButtonElement>(".wb-help-button")?.click();
     press(element.querySelector('.wb-node[data-node="bars"] .wb-head')!, { clientX: 420, clientY: 10 });
     move(canvas, { clientX: 470, clientY: 60 });
+    // Opened once the node is pressed, which would put it away, by its button pressed with the keyboard.
+    element.querySelector<HTMLButtonElement>(".wb-help-button")?.click();
     const field = element.querySelector<HTMLElement>('.wb-node[data-node="n"] .wb-edit input')!;
     field.focus();
     const held = () => [element.querySelector(".wb-help") !== null, element.querySelector<HTMLElement>('.wb-node[data-node="bars"]')?.style.left !== "400px", document.activeElement === field, element.querySelector(".wb-node.selected") !== null, element.classList.contains("full")];

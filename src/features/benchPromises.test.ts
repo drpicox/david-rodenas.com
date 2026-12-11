@@ -109,6 +109,48 @@ function keyboardLeftNowhere(make: BenchMaker): string[] {
   return broken;
 }
 
+/**
+ * A panel open over the bench — the help — put away as anything opened over
+ * a page is: by a press anywhere else, on the page or on the bench, and by
+ * Escape pressed where nothing else answers it, the site's prompt among those
+ * places; and its button saying whether it is open, so that pressed again, a
+ * press and its click, it puts it away and does not open it again. What was
+ * left open.
+ */
+function leftOpen(make: BenchMaker): string[] {
+  const { bench, prompt } = onAPage(make);
+  const broken: string[] = [];
+  const button = bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]');
+  if (!button) return ["no help to open"];
+  const help = () => bench.element.querySelector("[role=dialog]");
+  const press = (target: Element | null) => target?.dispatchEvent(new Event("pointerdown", { bubbles: true, cancelable: true }));
+  const opened = (when: string) => {
+    if (!help()) button.click();
+    if (!help()) broken.push(`no help opened ${when}`);
+    else if (button.getAttribute("aria-expanded") !== "true") broken.push(`its button not saying it is open ${when}`);
+  };
+  const gone = (after: string) => {
+    if (help()) broken.push(`the help, still open after ${after}`);
+    else if (button.getAttribute("aria-expanded") !== "false") broken.push(`its button still saying it is open after ${after}`);
+  };
+  opened("at first");
+  press(document.querySelector("main h1"));
+  gone("a press elsewhere on the page");
+  opened("again");
+  press(bench.element);
+  gone("a press elsewhere on the bench");
+  opened("once more");
+  prompt.focus();
+  prompt.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  gone("Escape pressed in the site's prompt");
+  opened("before its button is pressed again");
+  press(button);
+  button.click();
+  gone("its button pressed again");
+  bench.stop();
+  return broken;
+}
+
 /** Another blueprint opened, or one an agent wrote, with nothing of the last left over it: the last one's text, applied there, would write it back. What was left. */
 function leftOverTheNext(make: BenchMaker): string[] {
   const { bench } = onAPage(make, [NIGHTS, BARS]);
@@ -221,6 +263,33 @@ const PROMISES: readonly { readonly said: string; readonly broken: (make: BenchM
           bench.element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]')?.click();
         },
       })),
+    },
+  },
+  {
+    said: "puts away the panel open over it — the help — at a press anywhere else and at an Escape nothing else answers, and its button says whether it is open, so that pressed again it puts it away",
+    broken: leftOpen,
+    names: "the help, still open after a press elsewhere on the page",
+    breaker: {
+      as: "a canvas whose help is a panel of its own, put away only by its ✕ or its button",
+      make: canvasThat((bench) => {
+        const button = bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]');
+        const own = button?.cloneNode(true) as HTMLButtonElement | undefined;
+        own?.removeAttribute("aria-expanded");
+        own?.addEventListener("click", () => {
+          const open = bench.element.querySelector(".own-help");
+          if (open) return open.remove();
+          const close = document.createElement("button");
+          close.className = "wb-help-close";
+          const panel = document.createElement("div");
+          panel.className = "own-help";
+          panel.setAttribute("role", "dialog");
+          panel.append(close);
+          close.addEventListener("click", () => panel.remove());
+          bench.element.append(panel);
+        });
+        if (own) button?.replaceWith(own);
+        return bench;
+      }),
     },
   },
   {

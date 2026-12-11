@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../blueprint/aKit";
 import type { Draft } from "../OpenBlueprint";
 import { workbenchSaid } from "../workbenchSaid";
@@ -26,6 +26,10 @@ function opened(text: string, draft: Draft | null = null, closed: () => void = (
 const TEXT = 'n = nights\nbars = bars "A picture of the nights of every year, from the first to the last" table: n\nfit = trend table: n';
 /** Where a line of a text begins, counted from one. */
 const line = (text: string, at: number) => text.split("\n").slice(0, at - 1).join("\n").length + 1;
+
+
+// A panel left open on the page would answer the next test's presses and Escape: off the page, it hears nothing.
+afterEach(() => document.body.replaceChildren());
 
 describe("the blueprint as text, in a panel", () => {
   /** Marta's, in the study of the blueprints: the text opened with the keyboard at the end of its last line, scrolled to the middle of it. */
@@ -123,6 +127,18 @@ describe("the blueprint as text, in a panel", () => {
       expect([host.querySelector(".wb-text"), applied, kept], shut).toEqual([null, [], [{ typed: "n = nights\nbars table: n", over: "n = nights" }]]);
       host.remove();
     }
+  });
+
+  it("stays at a press elsewhere, which is a look at what it says or at what it would change, and closes at an Escape nothing else answered, wherever the keyboard is, keeping what was typed", () => {
+    let closed = 0;
+    const { host, kept, typed } = opened("n = nights", null, () => (closed += 1));
+    typed("n = nights\nbars table: n");
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect([host.querySelector(".wb-text") !== null, closed], "a press elsewhere").toEqual([true, 0]);
+    (document.activeElement as HTMLElement | null)?.blur();
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect([host.querySelector(".wb-text"), closed, kept], "Escape on the page").toEqual([null, 1, [{ typed: "n = nights\nbars table: n", over: "n = nights" }]]);
+    host.remove();
   });
 
   it("keeps nothing when nothing was typed, or what was typed is the text again", () => {

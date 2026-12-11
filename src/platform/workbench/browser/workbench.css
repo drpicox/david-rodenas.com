@@ -87,7 +87,9 @@
   }
 }
 
-.app .wb-bar .wb-browser-full[aria-pressed="true"] {
+/* What is on is drawn pressed: the browser's own full screen, and the button of the panel open over the bench, which, pressed again, puts it away. */
+.app .wb-bar .wb-browser-full[aria-pressed="true"],
+.app .wb-bar button[aria-expanded="true"] {
   background: var(--accent);
   color: var(--paper);
 }

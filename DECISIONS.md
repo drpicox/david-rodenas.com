@@ -7,6 +7,27 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A panel goes as anything opened over a page goes (11 December 2026)
+The study of the blueprints, in the going-over that is to make them trivial
+for anyone, as David asked, saw the help stay open over the board and its
+dials through two of Anna's tasks: she pressed elsewhere, and pressed Escape
+with the keyboard off the bench, and only its ✕ closed it. A panel over a
+bench — the help, the examples, New — closed by its ✕, by its button pressed
+again, and by Escape pressed on the bench; now it goes too at a press
+anywhere else, on the page or on the bench, and at an Escape nothing else
+answered, wherever the keyboard is, as a menu, a question and a look at an
+output already did. One Escape still lets go of one thing: what has the
+keyboard answers it first, and a panel goes only at an Escape nobody
+answered. The text is left open by a press elsewhere, since it is written in
+while what it says, or what it would change, is looked at; it goes at
+Escape, and what was typed is kept, as before. The button of each panel says
+whether it is open (`aria-expanded`), to whoever hears the bar read aloud,
+and on the canvas is drawn pressed while it is; a press on it is left to it,
+so that pressed again it puts its panel away, where the press would have
+closed it and its click opened it again. A panel taken off the page with its
+bench, as a move to another page without a load takes it, hears nothing
+more, and keeps no Escape from the next page.
+
 ### The space bar is the page's, and a letter typed on it leaves it where it is (11 December 2026)
 The study of the blueprints, in the going-over that is to make them trivial
 for anyone, as David asked, saw Anna's first key on the page, the space bar,

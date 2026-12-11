@@ -1,5 +1,6 @@
 import { el } from "../../browser/el";
 import { keyboardBack } from "../../browser/keyboardBack";
+import { dismissible } from "./dismissible";
 import type { Example } from "../../blueprint/examplesOf";
 
 /** What a bench does with the blueprints the reader began, which are listed apart from the page's: which they are, and how one is renamed, or thrown away. */
@@ -20,7 +21,8 @@ export interface OwnBlueprints {
  * asks once more, since nothing brings it back. The one chosen is handed
  * over, and the panel closes, giving the keyboard back to where it was. Its
  * ✕ closes it choosing none, and so does Escape pressed in it, which nothing
- * under it hears, as every panel over a bench closes; closed, whichever way,
+ * under it hears, as every panel over a bench closes, a press anywhere else,
+ * and an Escape nothing else answered (`dismissible`); closed, whichever way,
  * it says so. Returns how to close it without choosing.
  *
  * @param mine whether the reader changed one, which ● marks
@@ -46,10 +48,12 @@ export function openExamples(
   const shut = () => {
     if (!shown) return;
     shown = false;
+    stop();
     back(panel);
     panel.remove();
     closed();
   };
+  const stop = dismissible(panel, shut);
   close.addEventListener("click", shut);
   /** What waits for a press on the panel to be over, and for the click it makes: drawn sooner, it could move what was pressed from under it. */
   const waiting: (() => void)[] = [];

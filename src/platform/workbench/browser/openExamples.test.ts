@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { Example } from "../../blueprint/examplesOf";
 import { openExamples, type OwnBlueprints } from "./openExamples";
 
 const example = (title: string, about = ""): Example => ({ title, slug: title.toLowerCase(), about, text: "" });
+
+
+// A panel left open on the page would answer the next test's presses and Escape: off the page, it hears nothing.
+afterEach(() => document.body.replaceChildren());
 
 describe("the page's blueprints, to open one", () => {
   it("lists each by its title and what it is about, marks the one open, and gives the one chosen, closing", () => {
@@ -50,6 +54,21 @@ describe("the page's blueprints, to open one", () => {
     openExamples(host, [example("Nights"), example("Bars")], example("Nights"), (chosen) => taken.push(chosen), () => (closed += 1));
     document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     expect([host.querySelector(".wb-examples"), taken, closed, heard]).toEqual([null, [], 1, []]);
+  });
+
+  it("closes at a press anywhere else, and at an Escape nothing else answered, choosing none, as anything opened over a page does", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const taken: Example[] = [];
+    let closed = 0;
+    const open = () => openExamples(host, [example("Nights"), example("Bars")], example("Nights"), (chosen) => taken.push(chosen), () => (closed += 1));
+    open();
+    host.querySelector(".wb-examples p")?.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    open();
+    (document.activeElement as HTMLElement | null)?.blur();
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect([host.querySelector(".wb-examples"), taken, closed]).toEqual([null, [], 2]);
   });
 
   describe("and the reader's own, which they began", () => {

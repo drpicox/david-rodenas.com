@@ -53,6 +53,9 @@ const two = (count: number) => String(count).padStart(2, "0");
 const and = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? ""));
 /** No module put anywhere by hand: the layout is all the display's. */
 const NOWHERE: ReadonlyMap<string, number> = new Map();
+/** The panels opened over the display from its pads, one at a time, each by a pad of its own, which says whether it is open. */
+const PANELS = ["examples", "new", "text", "help"] as const;
+type PanelKind = (typeof PANELS)[number];
 /** What pressing does, said where the pads are: a pad, or what a hand does, then what it does. */
 const HELP: readonly (readonly [string, string])[] = [
   ["Press a module", "to ask what it does, what it takes and what it gives: its inputs are written there, and a table is chosen from a list of what could feed it, which says what does."],
@@ -160,7 +163,7 @@ export class LcarsConsole implements Bench {
   private readonly status = el("p", { class: "lc-status", "aria-live": "polite" });
   private readonly query: QueryView;
   private readonly board: BoardView;
-  private readonly keys: Record<"examples" | "new" | "undo" | "redo" | "reset" | "tidy" | "flow" | "full" | "back" | "browserFull", HTMLButtonElement>;
+  private readonly keys: Record<PanelKind | "undo" | "redo" | "reset" | "tidy" | "flow" | "full" | "back" | "browserFull", HTMLButtonElement>;
   /** ◀ and ▶, which leaf through the blueprints while there is more than one. */
   private readonly flips: readonly HTMLButtonElement[];
   /** Under Reset, whose the blueprint open is: the page's own, or yours, which Reset takes back to the page's. */
@@ -214,6 +217,8 @@ export class LcarsConsole implements Bench {
     this.keys = {
       examples: key("examples", "Examples", "Open another blueprint here: one of the page's examples, or one of your own", () => this.toggleExamples()),
       new: key("new", "New", "New: begin a blueprint of your own, from where its data comes from", () => this.toggleNew()),
+      text: key("text", "Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
+      help: key("help", "Help", "Help: how this display is worked", () => this.toggleHelp()),
       undo: key("undo", "Undo", "Undo (Ctrl+Z)", () => this.work.undo()),
       redo: key("redo", "Redo", "Redo (Ctrl+Shift+Z)", () => this.work.redo()),
       reset: key("reset", "Reset", "Reset the blueprint to what the page wrote", () => this.work.reset()),
@@ -223,6 +228,7 @@ export class LcarsConsole implements Bench {
       back: key("back", "← Back to the page", "Back to the page (Esc)", () => this.focus.leave()),
       browserFull: key("browser-full", "⤢ Whole screen", "Whole screen: hide the browser's own frame too", () => this.focus.toggleBrowserFull()),
     };
+    for (const kind of PANELS) this.keys[kind].setAttribute("aria-expanded", "false");
     const flip = (name: string, label: string, title: string, by: number) => {
       const made = el("button", { type: "button", class: `lc-flip lc-flip-${name}`, title, "aria-label": title }, label);
       made.addEventListener("click", () => this.flip(by));
@@ -242,9 +248,9 @@ export class LcarsConsole implements Bench {
       this.keys.reset,
       this.whose,
       this.keys.tidy,
-      key("text", "Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
+      this.keys.text,
       key("link", "Link", "Copy a link to the blueprint as it is now", () => void this.share()),
-      key("help", "Help", "Help: how this display is worked", () => this.toggleHelp()),
+      this.keys.help,
       this.keys.flow,
       this.keys.browserFull,
       this.keys.full,
@@ -1049,13 +1055,14 @@ export class LcarsConsole implements Bench {
 
   /**
    * A panel opened over the display in place of any other, or, its own pad
-   * pressed again, put away: however it closes, the display knows it has.
-   * Opened, it is brought whole into view: it opens at the top of the decks,
+   * pressed again, put away: however it closes, the display knows it has,
+   * and its pad says whether it is open. Opened, it is brought whole into view: it opens at the top of the decks,
    * which on a phone is under the pads and a long way down the window, and
    * the page's twenty blueprints ran on below its foot.
    */
-  private toggle(kind: string, show: (closed: () => void) => () => void): void {
-    this.panels.toggle(kind, show);
+  private toggle(kind: PanelKind, show: (closed: () => void) => () => void): void {
+    const pad = this.keys[kind];
+    this.panels.toggle(kind, show, (open) => pad.setAttribute("aria-expanded", String(open)));
     if (this.panels.kind === kind) this.body.lastElementChild?.scrollIntoView?.({ block: "nearest" });
   }
 

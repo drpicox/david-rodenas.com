@@ -38,6 +38,24 @@ describe("the one place a bench opens its panels", () => {
     expect(slot.kind).toBe("help");
   });
 
+  it("tells the button of each panel whether it is open, however it opens or closes: by its button, by another opened, by itself, or put away", () => {
+    const shown: string[] = [];
+    const said: string[] = [];
+    const slot = new PanelSlot();
+    const panel = aPanel(shown);
+    const button = (name: string) => (open: boolean) => said.push(`${name} ${open ? "open" : "shut"}`);
+    slot.toggle("help", panel.open("help"), button("help"));
+    slot.toggle("text", panel.open("text"), button("text"));
+    slot.toggle("text", panel.open("text"), button("text"));
+    slot.toggle("help", panel.open("help"), button("help"));
+    panel.closeItself();
+    panel.closeItself();
+    slot.toggle("examples", panel.open("examples"), button("examples"));
+    slot.close();
+    slot.close();
+    expect(said).toEqual(["help open", "help shut", "text open", "text shut", "help open", "help shut", "examples open", "examples shut"]);
+  });
+
   it("puts away what is open, saying whether there was anything", () => {
     const shown: string[] = [];
     const slot = new PanelSlot();
