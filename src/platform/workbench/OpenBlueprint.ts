@@ -26,6 +26,7 @@ import { withValue } from "../blueprint/withValue";
 import { withWire } from "../blueprint/withWire";
 import type { BenchSetting, Yours } from "../plugin/Bench";
 import type { BenchEvent } from "../plugin/BENCH_EVENTS";
+import type { Vocabulary } from "../plugin/Vocabulary";
 import { type Card, cardsOf } from "./cardsOf";
 import { EditHistory } from "./EditHistory";
 import { editSaid, type Naming } from "./editSaid";
@@ -213,13 +214,18 @@ export class OpenBlueprint {
    * @param phrases the words it says what was done in: the canvas's, or those the bench is told
    * @param pictured told, once it has been drawn, of the first picture a blueprint of the reader's own was given, which they are to see at once
    */
+  /** What it says, in the words the bench is told for the parts of a blueprint: the canvas's, where it is told none. */
+  private readonly phrases: WorkbenchSaid;
+
+  /** @param words the words the bench calls the parts of a blueprint by, which what it says is said in: a feature's, behind a flag, or a bench's own */
   constructor(
     private readonly setting: BenchSetting,
     private readonly drawn: () => void,
     private readonly kept: Keeping = { positions: true },
-    private readonly phrases: WorkbenchSaid = workbenchSaid,
+    words?: Vocabulary,
     private readonly pictured: (picture: string) => void = () => {},
   ) {
+    this.phrases = workbenchSaid.in(words);
     this.yours = [...(setting.yours?.get() ?? [])];
     this.drafts = setting.drafts ?? heldHere();
     const { text, name } = setting.start ?? {};
@@ -230,6 +236,7 @@ export class OpenBlueprint {
     this.visiting = this.visit(this.example, linked ?? setting.own.get(this.example), Boolean(linked));
     this.begun = this.unpictured(this.example);
     // What the browser kept that is the page's own, as this bench writes it, is no version of the reader's to be said to be kept.
+    const { phrases } = this;
     this.said = setting.start?.said ?? (taken ? phrases.yours.takenIn(taken.title) : linked ? phrases.fromALink : this.draft ? phrases.draftKept : this.canReset ? phrases.kept : "");
     this.still = this.example === setting.examples[0] && !this.own ? setting.stillBoard : undefined;
     this.stopListening = setting.files.listen(() => this.schedule());

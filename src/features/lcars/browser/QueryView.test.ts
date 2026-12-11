@@ -298,8 +298,8 @@ describe("a module of the schematic, asked what it is", () => {
     view.show(shown("n", "n = nights", { next }));
     const pads = [...element.querySelectorAll<HTMLButtonElement>(".lc-next button")];
     expect(pads.map((pad) => [pad.textContent, pad.title])).toEqual([
-      ["Trend of nights", "Add it, wired from this module: Trend"],
-      ["Show the table", "Add it, wired from this module: Table"],
+      ["Trend of nights", "Add it, fed from this module: Trend"],
+      ["Show the table", "Add it, fed from this module: Table"],
     ]);
     view.show(shown("n", "n = nights from: 2010", { next }));
     expect([...element.querySelectorAll(".lc-next button")]).toEqual(pads);

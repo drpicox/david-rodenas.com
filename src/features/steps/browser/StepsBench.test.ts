@@ -392,6 +392,24 @@ describe("the bar over the list", () => {
     expect([undo?.disabled, reset?.disabled, undo?.title, whose?.textContent]).toEqual([false, false, "Undo: Nights: el Raval (Ctrl+Z)", "yours"]);
   });
 
+  /** What the review of the blueprints' words found: what was done to the blueprint was said in the canvas's words, whatever bench opened it, wired from where plain words say connected to. */
+  it("says what was done to the blueprint in the words it is told, as everything else it says: in plain words, a step a text puts in connected to another, at Undo and once undone", async () => {
+    const { element } = benchOf("n = nights", { words: wordsOf(allFeatures, (flag) => flag === "plain") });
+    await until(() => gaveOf(element, "n") !== "");
+    element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]')?.click();
+    const area = element.querySelector<HTMLTextAreaElement>(".wb-text-area");
+    if (!area) throw new Error("no text to write in");
+    area.value = "n = nights\nb = bars table: n";
+    area.dispatchEvent(new Event("input"));
+    [...element.querySelectorAll<HTMLButtonElement>(".wb-text button")].find((button) => button.textContent === "Apply")?.click();
+    const undo = element.querySelector<HTMLButtonElement>(".st-key-undo");
+    await until(() => undo?.disabled === false);
+    expect(undo?.title).toBe("Undo: Bar chart added, connected to Nights (Ctrl+Z)");
+    undo?.click();
+    await until(() => element.querySelector(".st-status")?.textContent !== "");
+    expect(element.querySelector(".st-status")?.textContent).toBe("Undone: Bar chart added, connected to Nights. Redo does it again.");
+  });
+
   it("says what the blueprint open is about, under its name", () => {
     const { element } = benchOf("n = nights");
     expect(element.querySelector(".st-about")?.textContent).toBe("Nights Made up, for a test.");

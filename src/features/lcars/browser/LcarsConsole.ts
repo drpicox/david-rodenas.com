@@ -23,6 +23,7 @@ import { menuPlacement } from "../../../platform/workbench/menuPlacement";
 import { OpenBlueprint, type Put } from "../../../platform/workbench/OpenBlueprint";
 import { PanelSlot } from "../../../platform/workbench/PanelSlot";
 import { joinsOf } from "../joinsOf";
+import { lcarsWords } from "../lcarsWords";
 import { questionOf } from "../questionOf";
 import { rowAt } from "../rowAt";
 import { SCHEMATIC } from "../SCHEMATIC";
@@ -65,7 +66,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["How is this worked out?", "under a picture of the board chooses the module that works it out, and lights the conduits the picture stands on, while the rest stand back, for as long as that module is the one chosen."],
   ["Drag a module", "up or down its column to stand it on another row; with Alt, the arrows do it for the one chosen. Its column is the flow's to say. Tidy hands the layout back to the display."],
   ["Feed", "beside an output does the same pad by pad: the module pressed next is fed. Cut, beside an input, takes its conduit out."],
-  ["Next", "offers what could come after the module chosen: a press puts it in after it, wired and written. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the flow: whatever read the module reads it, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, is fed beside it."],
+  ["Next", "offers what could come after the module chosen: a press puts it in after it, fed and written. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the flow: whatever read the module reads it, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, is fed beside it."],
   ["Dial", "beside a value puts it on the board; a dial is turned there, or where it is chosen."],
   ["Words of your own", "go under a picture in its caption, written where its module is asked, and in a note, added by Add: type note. Both are said on the board as you write them, a note among the pictures, where the blueprint has it: right after the picture chosen as you add it, if one is, and the keyboard in its box; its module shows the first of its words."],
   ["A module ringed in dashes", "changes no answer: what it gives goes to no picture on the board, so nothing done to it changes one until a conduit takes it on the way to one."],
@@ -178,7 +179,8 @@ export class LcarsConsole implements Bench {
     // Kept without where the nodes stand: this display never placed them, and the workbench tidies what does not say. What it keeps
     // beside each state is what it draws of where a hand put its modules, which makes a module carried to another row a step of its
     // own, for Undo, and one put where it is drawn as it was none.
-    this.work = new OpenBlueprint(setting, () => this.render(), { positions: false, beside: (state) => standingOf(state, this.layoutOf(state)) }, undefined, (picture) => this.pictured(picture));
+    // What it says of what was done is said in the display's words, modules and conduits, as its help says them.
+    this.work = new OpenBlueprint(setting, () => this.render(), { positions: false, beside: (state) => standingOf(state, this.layoutOf(state)) }, lcarsWords, (picture) => this.pictured(picture));
 
     this.query = new QueryView(setting.kit, {
       write: (node, pin, value, done) => this.work.write(node, pin, value, done),
@@ -604,8 +606,8 @@ export class LcarsConsole implements Bench {
       readers.length > 0
         ? `${what}: put in after ${from}; ${and(readers)} now ${readers.length === 1 ? "reads" : "read"} it.`
         : asBefore.length > 0
-          ? `${what}: added beside ${from}, wired from it; nothing reads it yet, and ${and(asBefore)} ${asBefore.length === 1 ? "reads" : "read"} ${from} as before.`
-          : `${what}: added, wired from ${from}.`;
+          ? `${what}: added beside ${from}, fed from it; nothing reads it yet, and ${and(asBefore)} ${asBefore.length === 1 ? "reads" : "read"} ${from} as before.`
+          : `${what}: added, fed from ${from}.`;
     this.work.tell(`${said} What could come after it is offered in turn.`);
   }
 

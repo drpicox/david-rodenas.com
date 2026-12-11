@@ -180,7 +180,7 @@ export class StepsBench {
     // The kinds called by their plain titles where the words asked for say so, as the canvas calls them.
     this.kit = setting.words?.plainTitles ? plainKitOf(setting.kit) : setting.kit;
     // Kept without where the nodes stand: a list places none, and the canvas, asked for instead, tidies what does not say.
-    this.work = new OpenBlueprint({ ...setting, kit: this.kit }, () => this.render(), { positions: false }, this.phrases);
+    this.work = new OpenBlueprint({ ...setting, kit: this.kit }, () => this.render(), { positions: false }, setting.words);
     this.board = new BoardView(
       {
         turn: (node, value, done) => this.work.write(node, "value", value, done),

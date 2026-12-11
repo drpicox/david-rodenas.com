@@ -277,7 +277,7 @@ export class QueryView {
     this.next.replaceChildren(
       el("span", { class: "lc-next-said" }, "Next"),
       ...next.map((offer) => {
-        const take = el("button", { type: "button", title: `Add it, wired from this module: ${this.kit.kinds.get(offer.kind)?.title ?? offer.kind}` }, offer.label);
+        const take = el("button", { type: "button", title: `Add it, fed from this module: ${this.kit.kinds.get(offer.kind)?.title ?? offer.kind}` }, offer.label);
         take.addEventListener("click", () => this.hands.follow(node.id, offer.label));
         return take;
       }),

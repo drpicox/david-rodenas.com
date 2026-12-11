@@ -211,7 +211,7 @@ export class Workbench implements Bench {
   ) {
     const phrases = workbenchSaid.in(words);
     this.phrases = phrases;
-    this.work = new OpenBlueprint(setting, () => this.drawn(), { positions: true }, phrases, (picture) => this.pictured(picture));
+    this.work = new OpenBlueprint(setting, () => this.drawn(), { positions: true }, words, (picture) => this.pictured(picture));
     this.next = new NextRowView((chosen, label) => this.follow(chosen, label), phrases, {
       rename: (chosen) => this.views.get(chosen)?.rename(),
       takeOut: (chosen) => this.takeOut([chosen]),

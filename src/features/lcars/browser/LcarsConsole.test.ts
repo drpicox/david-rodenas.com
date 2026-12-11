@@ -198,8 +198,8 @@ describe("a blueprint on the display of a starship", () => {
     expect(element.querySelector(".lc-query-said")?.textContent).toBe("3 of 3 rows");
   });
 
-  it("offers what could come after the module chosen, and adds it wired when pressed, chosen in turn", async () => {
-    const { element, module, modules, status } = display("n = nights");
+  it("offers what could come after the module chosen, and adds it fed when pressed, chosen in turn", async () => {
+    const { element, module, modules, status, key } = display("n = nights");
     await settle();
     expect(element.querySelector<HTMLElement>(".lc-next")).not.toBeNull();
     module("n")?.click();
@@ -210,9 +210,28 @@ describe("a blueprint on the display of a starship", () => {
     expect(modules()).toEqual(["n", "trend"]);
     expect(element.querySelectorAll(".lc-conduit").length).toBe(1);
     expect(module("trend")?.getAttribute("aria-pressed")).toBe("true");
-    expect(status(), "called by the title it stands under").toContain("Trend: added, wired from Nights.");
+    expect(status(), "called by the title it stands under").toContain("Trend: added, fed from Nights.");
+    expect(key("undo").title, "Undo, in the display's own words, as its help says them").toBe("Undo: Trend added, fed from Nights (Ctrl+Z)");
     await settle();
     expect(offered().map((pad) => pad.textContent)).toContain("On the board: for each ten");
+  });
+
+  /** What the review of the blueprints' words found: the display said what the canvas does, Trend added, wired from Nights, where its help says modules and conduits, and fed. */
+  it("names what its text applied did to the flow in its own words, modules and conduits, as its help does: Undo and Redo, and the line", () => {
+    const { element, key } = display("n = nights\nm = nights from: 2001\nbars table: n");
+    const apply = (text: string) => {
+      key("text").click();
+      (element.querySelector(".wb-text-area") as HTMLTextAreaElement).value = text;
+      (element.querySelector(".wb-apply") as HTMLButtonElement).click();
+    };
+    apply("n = nights\nm = nights from: 2001\nbars = bars table: m");
+    expect(key("undo").title, "a conduit run").toBe("Undo: Nights fed into Bars (Ctrl+Z)");
+    apply("n = nights\nm = nights from: 2001\nbars = bars");
+    expect(key("undo").title, "taken away").toBe("Undo: conduit into Bars taken away (Ctrl+Z)");
+    apply("n = nights\nm = nights from: 2001\nbars = bars\na = nights\nb = nights\nc = nights\nd = nights");
+    expect(key("undo").title, "many added").toBe("Undo: 4 modules added (Ctrl+Z)");
+    key("undo").click();
+    expect([key("redo").title, element.querySelector(".lc-status")?.textContent]).toEqual(["Redo: 4 modules added (Ctrl+Shift+Z)", "Undone: 4 modules added. Redo does it again."]);
   });
 
   /** The fourth task of the study of the blueprints, at the display as at the canvas: a filter added after a table it read stood apart, and the answers stayed as they were. */
@@ -228,7 +247,7 @@ describe("a blueprint on the display of a starship", () => {
     expect(kept.at(-1)).toBeNull();
     module("n")?.click();
     [...element.querySelectorAll<HTMLButtonElement>(".lc-next button")].find((pad) => pad.textContent === "Summary of nights")?.click();
-    expect([module("summary")?.querySelector(".lc-name")?.textContent, status()], "set beside, called by the title it stands under too").toEqual(["Sum up", "Sum up: added, wired from Nights. What could come after it is offered in turn."]);
+    expect([module("summary")?.querySelector(".lc-name")?.textContent, status()], "set beside, called by the title it stands under too").toEqual(["Sum up", "Sum up: added, fed from Nights. What could come after it is offered in turn."]);
   });
 
   it("puts what ADD adds in after the module chosen, where it takes what that one gives, and says so while its menu is open", async () => {
@@ -255,7 +274,7 @@ describe("a blueprint on the display of a starship", () => {
     key("add").click();
     element.querySelector<HTMLElement>('.wb-menu [data-kind="group"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(kept.at(-1)).toBe("n = nights\nbars table: n\ntrend table: n y: nights\ngroup table: n");
-    expect(status()).toBe("Group: added beside Nights, wired from it; nothing reads it yet, and Bars and Trend read Nights as before. What could come after it is offered in turn.");
+    expect(status()).toBe("Group: added beside Nights, fed from it; nothing reads it yet, and Bars and Trend read Nights as before. What could come after it is offered in turn.");
   });
 
   /**
