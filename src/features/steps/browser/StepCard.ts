@@ -122,7 +122,7 @@ export class StepCard {
   private readonly sentence = el("p", { class: "st-sentence" });
   private readonly told = el("p", { class: "st-told" });
   private readonly gave = el("p", { class: "st-gave" });
-  private readonly quiet = el("p", { class: "st-quiet-said", hidden: true });
+  private readonly quiet = el("p", { class: "st-quiet-said" });
   private readonly picture = el("div", { class: "st-picture" });
   private readonly name = el("p", { class: "st-name" });
   private readonly applies = el("p", { class: "st-applies", hidden: true });

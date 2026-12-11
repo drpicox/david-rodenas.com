@@ -126,6 +126,25 @@ describe("the steps of a blueprint, drawn as cards", () => {
     ]);
   });
 
+  it("says what a step a reader put in applies to though it changes no answer, where a step after it reads it; and, of one nothing reads, that nothing does, where nothing is drawn for it to change", async () => {
+    const step = (id: string, kind: string, values: Record<string, string> = {}) => ({ id, kind, x: 0, y: 0, values });
+    const wire = (from: string, to: string) => ({ from: { node: from, pin: "table" }, to: { node: to, pin: "table" } });
+    const applies = (list: HTMLElement, id: string) => {
+      const line = list.querySelector<HTMLElement>(`[data-node="${id}"] .st-applies`);
+      return line?.hidden === false ? line.textContent : null;
+    };
+    const quiet = drawn('n = nights\nbars "Nights" table: n', undefined, new Set(["k", "k2"]));
+    await until(() => (quiet.list.querySelector('[data-node="bars"] .st-gave')?.textContent ?? "") !== "");
+    quiet.work.edit({ nodes: [...quiet.work.now.nodes, step("k", "keep", { column: "year", is: "at-least", value: "2002" }), step("k2", "keep", { column: "year", is: "at-most", value: "2004" })], wires: [...quiet.work.now.wires, wire("n", "k"), wire("k", "k2")] });
+    await until(() => (quiet.list.querySelector('[data-node="k2"] .st-gave')?.textContent ?? "") !== "");
+    expect([applies(quiet.list, "k"), applies(quiet.list, "k2")], "the one read by the other").toEqual([expect.stringMatching(/^Applies to/), null]);
+    const alone = drawn("n = nights");
+    await until(() => (alone.list.querySelector('[data-node="n"] .st-gave')?.textContent ?? "") !== "");
+    alone.work.edit({ nodes: [...alone.work.now.nodes, step("k", "keep", { column: "year", is: "at-least", value: "2002" })], wires: [...alone.work.now.wires, wire("n", "k")] });
+    await until(() => (alone.list.querySelector('[data-node="k"] .st-gave')?.textContent ?? "") !== "");
+    expect(applies(alone.list, "k")).toBe("Nothing after it uses what it gives.");
+  });
+
   it("says nothing of changing no answer of a step whose trouble is to be mended first, as the canvas says what is wrong with a node alone", async () => {
     const { list } = drawn("n = nights\nmean = summary table: n column: nowhere", undefined, new Set(["mean"]));
     await until(() => list.querySelector('[data-node="mean"] .st-gave.trouble') !== null);

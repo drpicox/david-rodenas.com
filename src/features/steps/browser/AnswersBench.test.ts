@@ -771,6 +771,91 @@ describe("a long chain: Does the NO2 rise as the evening cools?", () => {
   });
 });
 
+describe("what the bench keeps of what was unfolded, as the blueprint changes under it", () => {
+  /** A key pressed on what is given, as a browser sends it. */
+  const press = (on: Element | null, key: string, more: KeyboardEventInit = {}) => on?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...more }));
+
+  it("shows the steps of the answer a step put in unfolds whole, where it stands in the middle they fold, the reader taken to it there", async () => {
+    const element = opened("Does the NO2 rise as the evening cools?");
+    await until(() => figureOf(element, "Colder nights, as measured") !== "");
+    how(element, "Colder nights, as measured");
+    element.querySelector<HTMLButtonElement>('.wb-unfolded .st-step[data-node="spanned"] .st-add')?.click();
+    // Handed on only to what takes the season out, which the answer unfolded does not read: it unfolds the first answer that does.
+    const other = () => [...element.querySelectorAll<HTMLInputElement>(".st-chooser-uses input:checked")].find((box) => box.closest("label")?.textContent?.trim() !== "Less each month's mean");
+    for (let box = other(); box !== undefined; box = other()) box.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent?.startsWith("Keep some years"))?.click();
+    element.querySelector<HTMLButtonElement>(".st-chooser button.st-value")?.click();
+    const unfolded = element.querySelector(".wb-unfolded")?.closest(".bp-card")?.querySelector("figcaption")?.textContent;
+    const numbers = [...element.querySelectorAll(".wb-unfolded .st-step .st-number")].map((number) => number.textContent);
+    const put = document.activeElement?.closest<HTMLElement>(".wb-unfolded .st-step");
+    expect([unfolded, numbers, element.querySelector(".wb-unfolded .an-fold"), put?.dataset["node"], put?.querySelector(".st-number")?.textContent]).toEqual(["Colder nights, the season and the years out", Array.from({ length: 15 }, (_, at) => String(at + 1)), null, expect.stringMatching(/^keep/), "12"]);
+  });
+
+  it("leaves the middle of the steps of the answer a step put in unfolds folded, where it stands after them", async () => {
+    const element = opened("Does the NO2 rise as the evening cools?");
+    await until(() => figureOf(element, "The evening's rise") !== "");
+    how(element, "The evening's rise");
+    element.querySelector<HTMLButtonElement>('.wb-unfolded .st-step[data-node="whole"] .st-add')?.click();
+    // Handed on only to what adds the day's span, which the answer unfolded does not read: it unfolds the first answer that does.
+    const other = () => [...element.querySelectorAll<HTMLInputElement>(".st-chooser-uses input:checked")].find((box) => box.closest("label")?.textContent?.trim() !== "The day's span, added");
+    for (let box = other(); box !== undefined; box = other()) box.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent?.startsWith("Keep some years"))?.click();
+    element.querySelector<HTMLButtonElement>(".st-chooser button.st-value")?.click();
+    const unfolded = element.querySelector(".wb-unfolded")?.closest(".bp-card")?.querySelector("figcaption")?.textContent;
+    const numbers = [...element.querySelectorAll(".wb-unfolded .st-step .st-number")].map((number) => number.textContent);
+    const put = document.activeElement?.closest<HTMLElement>(".wb-unfolded .st-step");
+    expect([unfolded, numbers, element.querySelector(".wb-unfolded .an-fold")?.textContent, put?.dataset["node"], put?.querySelector(".st-number")?.textContent]).toEqual(["Colder nights, as measured", ["1", "2", "3", "11", "12", "13"], "7 steps more, 4 to 10", expect.stringMatching(/^keep/), "11"]);
+  });
+
+  it("unfolds an answer taken away no longer: brought back by Undo, it stands folded, nothing said of its steps", async () => {
+    const element = opened(NIGHTS);
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Days a year");
+    element.querySelector<HTMLButtonElement>('.wb-unfolded .st-step[data-node="bars"] .st-more')?.click();
+    element.querySelector<HTMLButtonElement>(".st-menu .st-menu-out")?.click();
+    expect([card(element, "Days a year"), element.querySelectorAll(".wb-unfolded .st-step").length]).toEqual([undefined, 0]);
+    press(element.querySelector(".an-answers"), "z", { ctrlKey: true });
+    await until(() => card(element, "Days a year")?.querySelector("svg") !== null && card(element, "Days a year") !== undefined);
+    expect([unfoldedUnder(element, "Days a year"), card(element, "Days a year")?.querySelector(".wb-how")?.getAttribute("aria-expanded"), element.querySelector(".wb-strip")]).toEqual([[], "false", null]);
+  });
+
+  it("puts the keyboard on the answers where what it was on goes, a step put in taken back by Ctrl+Z pressed on it, not on the page, whose prompt takes a letter typed", async () => {
+    const element = opened(NIGHTS);
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    element.querySelector<HTMLButtonElement>('.wb-unfolded .st-step[data-node="days"] .st-add')?.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent?.startsWith("Keep some years"))?.click();
+    element.querySelector<HTMLButtonElement>(".st-chooser button.st-value")?.click();
+    const put = document.activeElement?.closest<HTMLElement>(".wb-unfolded .st-step");
+    expect(put?.dataset["node"]).toMatch(/^keep/);
+    press(put ?? null, "z", { ctrlKey: true });
+    expect([put?.isConnected, unfoldedUnder(element, "Each decade"), document.activeElement === element.querySelector(".an-answers")]).toEqual([false, ["days", "whole", "trend"], true]);
+  });
+
+  it("marks no step of another blueprint opened for what a hand pointed at in the one before, which the hand never pointed at there", async () => {
+    const element = opened([NIGHTS, SEASON]);
+    await until(() => figureOf(element, "Each decade") !== "");
+    card(element, "Each decade")?.querySelector(".wb-how")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    how(element, "Each decade");
+    const pointed = () => [...element.querySelectorAll(".wb-unfolded .st-step.st-pointed")].map((step) => step.getAttribute("data-node"));
+    expect(pointed(), "the step that works it out, which a hand at its way points at").toEqual(["trend"]);
+    const season = PAGE.find((each) => each.title === SEASON);
+    if (season) made[0]?.open(season);
+    await until(() => figureOf(element, "Each decade") !== "" && element.querySelector(".an-about strong")?.textContent === SEASON);
+    how(element, "Each decade");
+    expect([unfoldedUnder(element, "Each decade").includes("trend"), pointed()]).toEqual([true, []]);
+  });
+
+  it("stands on the board no box for a table pasted into a step whose table comes over a wire instead", async () => {
+    const element = opened("Your own");
+    await until(() => element.querySelector(".bp-card svg") !== null);
+    expect(element.querySelector(".wb-stood .an-table"), "the page's own, pasted").not.toBeNull();
+    made[0]?.ask('## Yours\nwords = dial "Words" value: "year, value\\n2021, 3\\n2022, 5"\nmine = your-data text: words.value\nbars "Your picture" table: mine');
+    await until(() => card(element, "Your picture")?.querySelector("svg") !== null && card(element, "Your picture") !== undefined);
+    expect([element.querySelector(".wb-stood .an-table"), element.querySelector('.wb-dial[data-node="words"]') !== null]).toEqual([null, true]);
+  });
+});
+
 describe("Your own", () => {
   it("stands the reader's table on the board where a dial would, saying its rows; pasted over, the picture is drawn again, and the step that reads it, unfolded, shows the same table", async () => {
     const told: string[] = [];
