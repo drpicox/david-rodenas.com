@@ -722,8 +722,8 @@ come after a step, in two groups, what changes the rows on their way and
 what only looks at them, never what a step after it already does
 (`chooserOf`, from `suggestionsFor`, the kinds' sentences and `kindsFor`),
 the steps a new one would be read by (`appliesTo`, from `withStepAfter`),
-what a step gave, in its table's grain, 19 years, 2007 to 2025, and what it
-kept and left out (`resultOf`, `rowsCalled`, `rowsLeftOut`), what each choice
+what a step gave, in its table's grain, how many years and from which to
+which, and what it kept and left out (`resultOf`, `rowsCalled`, `rowsLeftOut`), what each choice
 of a list would give before it is chosen, running that one step on what it
 was handed, as a hand writes it (`literalAs`), and never fetching a file
 (`choicePreview`), and a trend's dots with the line it fits (`trendPreview`).

@@ -26,6 +26,13 @@ describe("the features the site installs", () => {
     expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
   });
 
+  /** The first bench whose flag is on is the one a blueprint opens at: a reader who switched on both the display and the steps chose the display first. */
+  it("put the list of steps after the LCARS display, so that a reader who chose the display keeps it", () => {
+    const names = allFeatures.map((feature) => feature.name);
+    expect(names.indexOf("lcars")).toBeGreaterThanOrEqual(0);
+    expect(names.indexOf("steps")).toBeGreaterThan(names.indexOf("lcars"));
+  });
+
   it("bring no program, and no place on a page, by a name another already has", () => {
     const programs = allFeatures.flatMap((feature) => feature.programs ?? []).map((program) => program.name);
     expect(programs.filter((name, index) => programs.indexOf(name) !== index)).toEqual([]);

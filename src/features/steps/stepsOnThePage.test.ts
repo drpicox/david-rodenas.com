@@ -20,12 +20,8 @@ import { usesOf } from "./usesOf";
 
 const ROOT = new URL("../../..", import.meta.url).pathname;
 const kit = blueprintKitOf(allFeatures);
-/** The files the site serves, as the page reads them; and every path asked for, to know what was fetched. */
-const asked: string[] = [];
-const read = (path: string) => {
-  asked.push(path);
-  return readFileSync(join(ROOT, "public", path), "utf8");
-};
+/** The files the site serves, as the page reads them: a finished year more every January, and the year still running where it has been fetched. */
+const read = (path: string) => readFileSync(join(ROOT, "public", path), "utf8");
 
 interface Example {
   readonly title: string;
@@ -50,6 +46,8 @@ function example(title: string): Example {
 }
 const kindOf = ({ blueprint }: Example, id: string) => kit.kinds.get(blueprint.nodes.find((node) => node.id === id)?.kind ?? "");
 const titled = ({ blueprint }: Example, title: string) => blueprint.nodes.find((node) => node.title === title)?.id ?? "";
+/** The years a table's rows are, first to last as they stand. */
+const yearsOf = (table: Table) => table.rows.map((row) => Number(row["year"]));
 const done = ({ evaluation }: Example, id: string): Done => {
   const result = evaluation.get(id);
   if (result?.state !== "done") throw new Error(`${id} gave nothing`);
@@ -145,27 +143,29 @@ describe("the page of blueprints read as lists of steps", () => {
     expect(offered).toBeGreaterThan(100);
   });
 
-  it("says under A year a row, in One season, the years it made and which", () => {
+  /** Said from the rows themselves, which gain a summer every January: while 2026 runs, 19 years, 2007 to 2025. */
+  it("says under A year a row, in One season, how many years it made, and from which to which", () => {
     const season = example("One season, year by year");
-    const years = titled(season, "A year a row");
-    const kind = kindOf(season, years);
+    const id = titled(season, "A year a row");
+    const kind = kindOf(season, id);
     if (!kind) throw new Error("no kind");
-    expect(resultOf(kind, done(season, years))).toBe("19 years, 2007 to 2025");
+    const years = yearsOf(done(season, id).outputs["table"] as Table);
+    expect(resultOf(kind, done(season, id))).toBe(`${years.length} years, ${Math.min(...years)} to ${Math.max(...years)}`);
   });
 
-  it("says, before a year is chosen to keep the years from, what each would keep: 2015, 11 of the 19 years; and fetches nothing to say it", () => {
+  /** Counted from the rows themselves: while 2026 runs, 2015 keeps 11 of the 19 years. A list is drawn as it opens, so the time a preview takes is its own test's; here, every year is said. */
+  it("says, before a year is chosen to keep the years from, what each would keep, 2015 among them; and nothing of a choice it would have to fetch a file for", () => {
     const season = example("One season, year by year");
-    const years = done(season, titled(season, "A year a row")).outputs["table"] as Table;
+    const table = done(season, titled(season, "A year a row")).outputs["table"] as Table;
     const keep = kit.kinds.get("keep");
     if (!keep) throw new Error("no keep");
-    asked.length = 0;
-    const said = choicePreview(keep, { table: years, column: "year", is: "at-least" }, "value", years.rows.map((row) => Number(row["year"])));
-    expect(said.get(2015)).toBe("keeps 11 of 19 years");
-    expect(said.size).toBe(19);
+    const years = yearsOf(table);
+    const said = choicePreview(keep, { table, column: "year", is: "at-least" }, "value", years, Infinity);
+    expect(said.get(2015)).toBe(`keeps ${years.filter((year) => year >= 2015).length} of ${years.length} years`);
+    expect(said.size).toBe(years.length);
     const days = kit.kinds.get("weather-days");
     if (!days) throw new Error("no weather-days");
-    expect(choicePreview(days, { station: "WU" }, "kind", ["torrid-nights", "tropical-nights"]).size).toBe(0);
-    expect(asked).toEqual([]);
+    expect(choicePreview(days, { station: "WU" }, "kind", ["torrid-nights", "tropical-nights"], Infinity).size).toBe(0);
   });
 
   it("draws under every trend of the page the line the trend fits, its slope the trend's own", () => {

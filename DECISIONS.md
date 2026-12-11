@@ -84,19 +84,23 @@ brings no flag and no bench yet. The decisions in it:
   second table is offered only with one beside it, as a join with it, or
   when the words typed ask for it.
 - **Under a step is what it gave, in its table's grain** (`resultOf`,
-  `rowsCalled`): 19 years, 2007 to 2025; keeps 20 of 22 years, leaving out
-  2005 and 2026, as the board names them under a picture, from one piece of
-  the frame both use (`rowsLeftOut`, taken out of `leftOutOf` rather than
-  written twice); the years kept, where more than three were left out; all
-  246 years, where a step kept every row; a figure or a picture as its step
-  says it. What a step that gave nothing says is the bench's phrasebook's
-  (`footSaid`), in its own words.
+  `rowsCalled`), as the data stood on 11 December 2026: 19 years, 2007 to
+  2025; keeps 20 of 22 years, leaving out 2005 and 2026, as the board names
+  them under a picture, from one piece of the frame both use (`rowsLeftOut`,
+  taken out of `leftOutOf` rather than written twice); the years kept, where
+  more than three were left out; all 246 years, where a step kept every row;
+  a figure or a picture as its step says it. What a step that gave nothing
+  says is the bench's phrasebook's (`footSaid`), in its own words.
 - **A choice says what it would give before it is chosen** (`choicePreview`):
-  2015: keeps 11 of 19 years. Only that step runs, on what it was handed,
-  the choice written as a hand writes it (`literalAs`, taken out of the run
-  so that both write it alike), within forty milliseconds, and never
-  fetching a file, which would keep a list waiting for what may never be
-  chosen: a step that needs one says nothing of that choice.
+  2015: keeps 11 of 19 years, then. Only that step runs, on what it was
+  handed, the choice written as a hand writes it (`literalAs`, taken out of
+  the run so that both write it alike), within forty milliseconds, and
+  never fetching a file, which would keep a list waiting for what may never
+  be chosen: a step that needs one says nothing of that choice.
+- **The tests say these figures from the rows themselves**, which gain a
+  finished year every January, as the board's tests do: a test that held
+  19 years under One season would have refused every commit, and every
+  deploy, from the January the build first fetched 2026 whole.
 - **CLAUDE.md lists no features any more** (since the going-over of the
   harness: `allFeatures.ts` lists them and ARCHITECTURE.md draws them), so
   the feature is named in those two. The filler of S1's sentences stays in
