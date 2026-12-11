@@ -95,36 +95,53 @@ function keysReachingThePrompt(make: BenchMaker): string[] {
   return broken;
 }
 
-/** The keyboard given back to the bench when what held it closes — the menu, the examples once one is chosen, the text, the help — and never left nowhere, where the prompt takes what is typed. Where it was left. */
+/**
+ * The keyboard given back to the bench when what held it closes — the menu,
+ * the examples once one is chosen, the text, the help — and never left
+ * nowhere, where the prompt takes what is typed: each opened by its button
+ * pressed as Chrome presses it, or the keyboard does, the button taking the
+ * keyboard, and again as Safari and a phone press it, which give the button
+ * none, the keyboard left where it was, which is nowhere. What a panel gives
+ * back is what had the keyboard as it opened, and only the bench can make
+ * that its own: the review of the bench of steps found the keyboard left on
+ * the page's body by Escape in its text, opened so. Where it was left.
+ */
 function keyboardLeftNowhere(make: BenchMaker, lacking: readonly Part[] = []): string[] {
   const { bench } = onAPage(make, [NIGHTS, BARS]);
   const broken: string[] = [];
-  const press = (selector: string) => {
-    if (!pressed(bench, selector)) broken.push(`nothing to press at ${selector}`);
-  };
-  const holding = (selector: string, what: string) => {
-    if (!document.activeElement?.closest(selector)) broken.push(`${what}, not holding the keyboard`);
-  };
-  const onTheBench = (after: string) => {
-    if (!bench.element.contains(document.activeElement)) broken.push(`off the bench ${after}`);
-  };
-  if (!lacking.includes("the menu")) {
-    press(PRESSED_BY["the menu"]);
-    holding(".wb-menu", "the menu");
+  for (const safari of [false, true]) {
+    const way = safari ? ", its button pressed as Safari presses it" : "";
+    const press = (selector: string) => {
+      const button = bench.element.querySelector<HTMLButtonElement>(selector);
+      if (!button) return void broken.push(`nothing to press at ${selector}`);
+      if (!safari) return void pressed(bench, selector);
+      (document.activeElement as HTMLElement | null)?.blur();
+      button.click();
+    };
+    const holding = (selector: string, what: string) => {
+      if (!document.activeElement?.closest(selector)) broken.push(`${what}, not holding the keyboard${way}`);
+    };
+    const onTheBench = (after: string) => {
+      if (!bench.element.contains(document.activeElement)) broken.push(`off the bench ${after}${way}`);
+    };
+    if (!lacking.includes("the menu")) {
+      press(PRESSED_BY["the menu"]);
+      holding(".wb-menu", "the menu");
+      key("Escape");
+      onTheBench("after Escape in the menu");
+    }
+    press('button[title^="Open another"]');
+    holding("[role=dialog]", "the examples");
+    (document.activeElement as HTMLElement | null)?.click();
+    onTheBench("once an example is chosen");
+    press('button[title^="The blueprint as text"]');
+    holding(".wb-text", "the text");
     key("Escape");
-    onTheBench("after Escape in the menu");
+    onTheBench("after Escape in the text");
+    press('button[title^="Help"]');
+    pressed(bench, "[role=dialog] .wb-help-close");
+    onTheBench("once the help is closed");
   }
-  press('button[title^="Open another"]');
-  holding("[role=dialog]", "the examples");
-  (document.activeElement as HTMLElement | null)?.click();
-  onTheBench("once an example is chosen");
-  press('button[title^="The blueprint as text"]');
-  holding(".wb-text", "the text");
-  key("Escape");
-  onTheBench("after Escape in the text");
-  press('button[title^="Help"]');
-  press("[role=dialog] .wb-help-close");
-  onTheBench("once the help is closed");
   bench.stop();
   return broken;
 }
@@ -295,7 +312,7 @@ const PROMISES: readonly { readonly said: string; readonly broken: (make: BenchM
     ],
   },
   {
-    said: "gives the keyboard back to the bench when what held it closes — the menu, the examples once one is chosen, the text, the help — so that it is never left nowhere, where the prompt takes what is typed",
+    said: "gives the keyboard back to the bench when what held it closes — the menu, the examples once one is chosen, the text, the help — so that it is never left nowhere, where the prompt takes what is typed, however its button was pressed",
     broken: keyboardLeftNowhere,
     breakers: [
       {
@@ -305,6 +322,15 @@ const PROMISES: readonly { readonly said: string; readonly broken: (make: BenchM
           bench.element.addEventListener("click", (event) => {
             if ((event.target as Element).closest(".wb-help-close")) (document.activeElement as HTMLElement | null)?.blur();
           });
+          return bench;
+        }),
+      },
+      {
+        as: "a canvas whose button of the text, pressed, does not take the keyboard first, as the bench of steps did not",
+        names: "off the bench after Escape in the text, its button pressed as Safari presses it",
+        make: canvasThat((bench) => {
+          const button = bench.element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]');
+          if (button) button.focus = () => {};
           return bench;
         }),
       },

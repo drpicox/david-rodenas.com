@@ -139,6 +139,9 @@ export class StepsBar {
   /** A panel opened in place of any other, or, its button pressed again, put away: however it closes, its button says whether it is open. */
   private toggle(kind: PanelKind, show: (closed: () => void) => () => void): void {
     const button = this.keys[kind];
+    // The button takes the keyboard first, for the panel to give it back there once it closes, as at the canvas: a press gave it
+    // none in Safari or on a phone, and Escape in the text left it on the page's body, where the site's prompt takes a letter.
+    if (this.panels.kind !== kind) button.focus({ preventScroll: true });
     this.panels.toggle(kind, show, (open) => button.setAttribute("aria-expanded", String(open)));
   }
 

@@ -334,6 +334,8 @@ export class StepCards {
     const was = this.opened;
     this.closeOpen();
     if (was?.node === card.node && was.chooser) return;
+    // The button takes the keyboard first, for the chooser to give it back there as it closes: a press gave it none in Safari or on a phone.
+    card.add.focus({ preventScroll: true });
     const chooser = new StepChooser(card.after, this.choosingHands(card.node), this.said.chooser(this.around.numberOf(card.node)));
     this.opened = { node: card.node, chooser, blueprint: this.work.now, evaluation: this.work.evaluation };
     card.add.setAttribute("aria-expanded", "true");
@@ -392,6 +394,8 @@ export class StepCards {
     const was = this.opened;
     this.closeOpen();
     if (was?.node === card.node && was.menu) return;
+    // As the chooser's button does: the menu gives the keyboard back to what had it.
+    card.more.focus({ preventScroll: true });
     const { node } = card;
     const gives = this.kit.kinds.get(this.work.now.nodes.find((each) => each.id === node)?.kind ?? "")?.outputs.some((output) => output.type === "table") === true;
     const name = this.nameOf(node);

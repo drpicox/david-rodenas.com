@@ -93,6 +93,23 @@ describe("the steps of a blueprint, drawn as cards", () => {
     expect([list.querySelector(".st-chooser"), add?.getAttribute("aria-expanded"), document.activeElement]).toEqual([null, "false", add]);
   });
 
+  /** What the review of the keyboard found at the canvas and the display, and then of this bench: a press in Safari or on a phone gives the button pressed no keyboard, and what opened gave it back to the page's body, where the site's prompt takes a letter typed. */
+  it("gives the keyboard back to the button that opened what is open under a step, the chooser or the step's menu, though the press gave it none, as Safari and a phone press a button", async () => {
+    const { list, cards } = drawn("n = nights\nfit = trend table: n y: nights");
+    await until(() => (list.querySelector('[data-node="fit"] .st-gave')?.textContent ?? "") !== "");
+    const left: Record<string, string> = {};
+    for (const button of ["st-add", "st-more"]) {
+      const pressed = list.querySelector<HTMLButtonElement>(`[data-node="n"] .${button}`)!;
+      (document.activeElement as HTMLElement | null)?.blur();
+      pressed.click();
+      const opened = list.querySelector(".st-chooser, .st-menu");
+      const holding = opened?.contains(document.activeElement) === true;
+      cards.closeOpen();
+      left[button] = `${holding ? "held by what opened" : "not held"}, then ${document.activeElement === pressed ? "the button" : document.activeElement === document.body ? "the page's body" : (document.activeElement?.className ?? "nowhere")}`;
+    }
+    expect(left).toEqual({ "st-add": "held by what opened, then the button", "st-more": "held by what opened, then the button" });
+  });
+
   it("takes a word a step starts from off it as its box is rubbed out, so that it reads its own again", async () => {
     const { list, work } = drawn('n = nights\nf = formula table: n name: twice formula: "nights * 2"');
     await until(() => (list.querySelector('[data-node="f"] .st-gave')?.textContent ?? "") !== "");
