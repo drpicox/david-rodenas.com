@@ -188,6 +188,9 @@ describe("what the workbench says", () => {
     expect(workbenchSaid.refused.dial).toBe("a dial is turned by hand, and takes no wire");
     expect(said.next.shown("for each ten")).toBe("Among the answers: for each ten");
     expect(new Map(said.help).get("◉ beside a value")).toBe("puts it among the answers as a setting; ▶ on a setting plays it to its end, unless it is set otherwise meanwhile, and waits while neither the answers nor the drawing is on screen.");
+    expect(new Map(said.help).get("Under the settings"), "what the last edit changed marked by no name a dot has").toBe(
+      "is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. A tag that says changed marks each box in the drawing and each picture whose answer it changed, and a figure it changed says under it what it was. ↶ Undo there takes it back, and Redo, there in its place, does it again.",
+    );
     expect(workbenchSaid.in(undefined)).toEqual({ ...workbenchSaid, in: undefined });
   });
 });

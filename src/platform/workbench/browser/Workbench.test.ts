@@ -790,6 +790,26 @@ describe("a blueprint worked on in the page", () => {
   });
 
   /**
+   * What the last edit changed was marked on the canvas by a round mark at
+   * a node's corner, the size and the colour of a table's dot on the same
+   * edge of the node, and in plain words both were a dot: the review of the
+   * mark found that a newcomer could not tell them apart. It says changed,
+   * in ink on the paper, and no dot is drawn in ink.
+   */
+  it("marks a node and a picture the last edit changed with the word changed, in ink on the paper, which no dot is drawn in, and in no dot's round shape", () => {
+    // Not from import.meta.url: in a page made by jsdom, Vite makes new URL(…, import.meta.url) an address on the page, which node's files refuse.
+    const rules = [...readFileSync(join(__dirname, "workbench.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector = "", body = ""]) => ({ selectors: selector.trim().split(/,\s*/), body }));
+    const marks = rules.filter((rule) => rule.selectors.some((selector) => selector.includes(".changed::")));
+    expect(marks.map((rule) => rule.selectors)).toEqual([[".app .workbench .wb-node.changed::after", ".app .workbench .wb-cards .bp-card.changed::after"]]);
+    const mark = new Map([...(marks[0]?.body ?? "").matchAll(/([a-z-]+):\s*([^;]+);/g)].map(([, property = "", value = ""]) => [property, value.trim()]));
+    expect(mark.get("content")).toBe('"changed"');
+    const colours = [...mark].filter(([property]) => /^(color|background|border|box-shadow|outline)/.test(property)).flatMap(([, value]) => value.match(/var\(--[a-z-]+\)/g) ?? []);
+    expect(new Set(colours)).toEqual(new Set(["var(--ink)", "var(--paper)"]));
+    expect(mark.get("border-radius"), "round").not.toBe("50%");
+    expect(rules.filter((rule) => rule.selectors.some((selector) => selector.includes(".wb-pin")) && rule.body.includes("var(--ink)")).map((rule) => rule.selectors.join(", ")), "a dot drawn in ink").toEqual([]);
+  });
+
+  /**
    * A double click in a field chooses a word of what is written there, as
    * anywhere; on a list or a button of a node it is theirs too. The review of
    * the step that made a double click come nearer found nothing holding that,

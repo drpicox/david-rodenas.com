@@ -456,23 +456,28 @@
 }
 
 /*
- * What the last edit changed, marked where it stands until the next: a dot
- * at the corner of each node and each picture whose answer it changed, in
- * the colour of the line under the dials that says what it changed. Still,
- * so that it is the same for a reader who asked for less motion; what only
- * ran again, and gave what it gave, has none. The display marks its own.
+ * What the last edit changed, marked where it stands until the next: a tag
+ * that says changed on the top edge of each node and each picture whose
+ * answer it changed, at its right, in ink on the paper. A round mark at the
+ * corner, in the colour of the line under the dials, was a table's dot, its
+ * size and its colour on the same edge of the node, and in plain words both
+ * were a dot; no dot is drawn in ink, and none is on a top edge. Still, so
+ * that it is the same for a reader who asked for less motion; what only ran
+ * again, and gave what it gave, has none. The display marks its own.
  */
 .app .workbench .wb-node.changed::after,
 .app .workbench .wb-cards .bp-card.changed::after {
-  content: "";
+  content: "changed";
   position: absolute;
-  top: -5px;
-  right: -5px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 2px var(--paper);
+  top: 0;
+  right: 0.9em;
+  translate: 0 -50%;
+  padding: 0 0.5em;
+  border: 1px solid var(--ink);
+  border-radius: 0.8em;
+  background: var(--paper);
+  color: var(--ink);
+  font: 10px/1.35 var(--mono);
   pointer-events: none;
 }
 

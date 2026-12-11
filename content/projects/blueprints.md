@@ -96,8 +96,8 @@ picture.
   the next: each number it changed, as it is now and as it was before the
   dial began to turn, then the pictures it drew again; **↶ Undo** beside it
   takes it back, and Redo, there in its place, does it again. Until then a
-  dot marks each node and each picture whose answer it changed, and a
-  number it changed says under it what it was.
+  tag that says changed marks each node and each picture whose answer it
+  changed, and a number it changed says under it what it was.
 - **◉**, beside a value, puts it on the board as a dial; **▶** on a dial
   with a range plays it to its end, stopping wherever you set the dial
   otherwise meanwhile, and waits while neither the board nor the canvas is

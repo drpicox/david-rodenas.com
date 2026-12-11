@@ -147,12 +147,17 @@ keyboard would be noise; a picture new to the board is not named, since
 what was done names it. The wave of what ran that the study proposed is
 not drawn: the display's pulse along what ran again stays as it was.
 
-Where it changed things, it is seen too, until the next edit: a dot at the
-corner of each node and each picture whose answer it changed — on the
-canvas in the colour of the line under the dials, at the display a light,
-white in a ring of the glass's black, since a bar of white along a module's
-name was lost on the pale ones — and under a figure it changed, what it
-was, small. The marks are still, so they are the same for a reader who
+Where it changed things, it is seen too, until the next edit: each node and
+each picture whose answer it changed is marked — on the canvas by a tag on
+its top edge that says changed, in ink on the paper; at the display by a
+light at its corner, white in a ring of the glass's black, since a bar of
+white along a module's name was lost on the pale ones — and under a figure
+it changed is what it was, small. The canvas first marked them as the
+display does, with a round mark at the corner, in the colour of the line
+under the dials, and the review of the step found it a table's dot, its
+size and its colour on the same edge of the node, while in plain words
+both were called a dot: no dot is drawn in ink, or stands on a top edge,
+and the tag says what it marks in the words of either vocabulary. The marks are still, so they are the same for a reader who
 asked for less motion, and they mark what changed, not what ran: the heat
 map of the NO2 in Patterns of heat and NO2 runs again when the weather
 station is turned, and gets none. A picture an edit left with nothing to

@@ -872,7 +872,7 @@ describe("what the last edit did, said under the dials of either bench", () => {
       bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]')!.click();
       const help = new Map([...bench.element.querySelectorAll("[role=dialog] li")].map((line) => [line.querySelector("strong")?.textContent, line.textContent?.slice((line.querySelector("strong")?.textContent?.length ?? 0) + 1)]));
       expect(help.get("Under the dials"), "its help, with the bench's own words for its marks").toMatch(
-        /^is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again\. A (dot marks each node on the canvas|light marks each module) and each picture whose answer it changed, and a figure it changed says under it what it was\. ↶ Undo there takes it back, and Redo, there in its place, does it again\.$/,
+        /^is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again\. A (tag that says changed marks each node on the canvas|light marks each module) and each picture whose answer it changed, and a figure it changed says under it what it was\. ↶ Undo there takes it back, and Redo, there in its place, does it again\.$/,
       );
       bench.stop();
     });
