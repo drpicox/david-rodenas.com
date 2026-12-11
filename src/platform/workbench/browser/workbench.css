@@ -310,6 +310,16 @@
   overflow-x: auto;
 }
 
+/* A number on the bench's board is pressed to ask how it is worked out, as the button under it is: a hand pointing at it is told so, the figure underlined as a link is. */
+.app .wb-cards .bp-card[data-key] .bp-readout {
+  cursor: pointer;
+}
+
+.app .wb-cards .bp-card[data-key] .bp-readout:hover .value {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.12em;
+}
+
 .app .bp-board > .bp-dials,
 .app .wb-cards > .bp-dials {
   grid-column: 1 / -1;

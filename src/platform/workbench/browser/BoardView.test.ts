@@ -213,10 +213,26 @@ describe("the board beside the canvas", () => {
   it("asks the bench to light, while How is this worked out? is pointed at, what pressing it would choose, and not the picture it stands under", () => {
     const view = board();
     view.show([], [{ node: "r", title: "Each decade", painting: NUMBER(20) }]);
-    view.element.querySelector(".bp-readout")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    view.element.querySelector(".bp-card figcaption")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
     view.element.querySelector(".wb-how")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
     view.element.dispatchEvent(new Event("pointerleave"));
     expect(pointed.splice(0)).toEqual(["r", "how r is worked out", null]);
+  });
+
+  /**
+   * What the study of the blueprints saw Anna and Marta do: press the number
+   * on the board, expecting it to say where it comes from, and nothing
+   * happened; the way to it was the button under it. The number is a way to
+   * it too, and pointed at, lights what pressing it would choose, as the
+   * button does; a chart keeps its own.
+   */
+  it("asks how a number is worked out where the number itself is pressed, as How is this worked out? does, lighting what that would choose while it is pointed at; a chart pressed asks nothing", () => {
+    const view = board();
+    view.show([], [{ node: "b", title: "Bars", painting: { html: "<svg><rect></rect></svg>" } }, { node: "r", title: "Each decade", painting: NUMBER(20) }, { node: "s", title: "Was", was: NUMBER(18), held: TREND }]);
+    for (const pressed of [".bp-card[data-key='card:r'] .bp-readout .value", ".bp-card[data-key='card:s'] .bp-readout", ".bp-card[data-key='card:b'] rect"]) view.element.querySelector(pressed)?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect([traced.splice(0), found.splice(0)], "the number, the last one there was, and the chart pressed").toEqual([["r", "s"], []]);
+    view.element.querySelector(".bp-readout .value")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(pointed.splice(0)).toEqual(["how r is worked out"]);
   });
 
   /** A card's parts are matched by where they stand as it is drawn again: the button would be made anew, and the keyboard lost with the one it was on, where the picture before it goes. */

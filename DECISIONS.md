@@ -7,6 +7,21 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A number on the board is pressed to ask how it is worked out (11 December 2026)
+The study of the blueprints saw Anna and Marta press the number on the
+board, expecting it to say where it comes from, and nothing happened: the
+way to it was the button under it, How is this worked out?. In the going-
+over that is to make the blueprints trivial for anyone, as David asked, a
+press on the number now does what that button does, at every bench, all of
+which show the same board: what works it out chosen and brought into view,
+what it stands on lit, and counted as the button is. Pointed at, the
+number lights what pressing it would choose, as the button does, where it
+lit its own node, which pressing it no longer goes to; a hand's pointer
+says it can be pressed, and the figure is underlined while it is pointed
+at, as a link is. A chart pressed asks nothing: a reader presses one to
+read it, and how it is worked out is under it. The button stays, for the
+keyboard and for whoever reads it first.
+
 ### A finger takes a node out by Take out, over the node chosen (11 December 2026)
 The going-over that is to make the blueprints trivial for anyone, as David
 asked, found that a finger could not take a node out: a phone has no

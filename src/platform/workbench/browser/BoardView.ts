@@ -13,6 +13,17 @@ import { morphInto } from "./morphInto";
 /** How many lines under a dial have been made, so that each is named apart from every other on the page, for its control to be described by. */
 let made = 0;
 
+/**
+ * The picture a number on the board stands for, where what was pressed or
+ * pointed at is that number: a press on it asks how it is worked out, as
+ * the button under it does, which Anna and Marta expected of it, and found
+ * did nothing. Nothing for anything else of a card: a chart keeps its own.
+ */
+function howOfNumber(target: EventTarget | null): string | undefined {
+  const number = target instanceof Element ? target.closest(".bp-readout") : null;
+  return number?.closest<HTMLElement>("[data-key^='card:']")?.dataset["key"]?.slice("card:".length);
+}
+
 /** What the board asks of whoever holds the blueprint. */
 export interface BoardHands {
   turn(node: string, value: Literal, done: boolean): void;
@@ -84,13 +95,15 @@ export class BoardView {
     this.element = el("aside", { class: "wb-board", "aria-label": phrases.board.label }, this.dials, this.report, this.cards, this.empty);
     this.cards.addEventListener("click", (event) => {
       const button = (event.target as Element | null)?.closest<HTMLElement>("button[data-trace], button[data-node]");
+      const number = howOfNumber(event.target);
       if (button?.dataset["trace"]) this.hands.trace(button.dataset["trace"]);
       else if (button?.dataset["node"]) this.hands.find(button.dataset["node"]);
+      else if (number) this.hands.trace(number);
     });
     // Pointing at a dial or a picture lights the node it comes from, at the way to the step that holds a picture back, that step, and at the way to
-    // how a picture is worked out, what it would choose: which is which, on the board and on the canvas.
+    // how a picture is worked out, or at a number, which is a way to it too, what it would choose: which is which, on the board and on the canvas.
     this.element.addEventListener("pointerover", (event) => {
-      const how = (event.target as Element | null)?.closest<HTMLElement>(".wb-how[data-trace]")?.dataset["trace"];
+      const how = (event.target as Element | null)?.closest<HTMLElement>(".wb-how[data-trace]")?.dataset["trace"] ?? howOfNumber(event.target);
       if (how) return this.hands.pointHow(how);
       const from = (event.target as Element | null)?.closest<HTMLElement>(".wb-dial[data-node], .bp-problem [data-node], [data-key^='card:']");
       const picture = from?.closest<HTMLElement>("[data-key^='card:']")?.dataset["key"]?.slice("card:".length);
