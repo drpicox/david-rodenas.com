@@ -88,51 +88,45 @@ describe("keeping some rows", () => {
     expect(ROW_TESTS["between"]?.test("b", "a c")).toBe(true);
   });
 
-  it("asks, of each test, what a reader writes for it: one value to be or not to be, an end where the rows kept start or stop, the two ends of a stretch, several values, some words, or nothing", () => {
-    expect(Object.fromEntries(Object.entries(ROW_TESTS).map(([name, test]) => [name, test.asks]))).toEqual({
-      equals: "one",
-      differs: "one",
-      below: "end",
-      "at-most": "end",
-      above: "end",
-      "at-least": "end",
-      between: "two",
-      "one-of": "several",
-      contains: "words",
-      "has-a-value": "nothing",
-      "is-empty": "nothing",
-    });
-  });
-
   /**
-   * What a test asks for is said beside it, and nowhere else, so that a test
-   * added among them is offered its value as it asks, in the node and on the
-   * board, with no list of names elsewhere to add it to; and a way of asking
-   * no one has said how to offer is caught here. A dial on the board turns
-   * one value: a list where it is one of a few, to be or not to be or an end
-   * among words.
+   * How each test is offered its value to choose, said test by test as a
+   * reader meets it, in the node and on the board: of a few years, of a few
+   * words, and of more years than a list holds. A test added to the list
+   * does not build until it says here how it is offered.
    */
-  it("offers each of its tests the value it asks for, of a few years and of a few words: in the node one of them to be or not, or an end to start or stop at, and two of them for a stretch; on the board a list of one to be or not, or of an end among words, and a slider for an end among numbers; and words to write for several, for some words, and where nothing is asked", () => {
+  it("offers each test its value as a reader writes it: one of a few to be or not to be; an end where the rows kept start or stop, one of a few in the node and on the board sliding along numbers; two of a few for a stretch, in the node; and words to write where there are too many, for several values, for some words, and where nothing is asked", () => {
     const value = keepNode.inputs.find((input) => input.name === "value")!;
-    const columns = {
+    const tables = {
       years: { columns: [{ name: "c", kind: "number", key: true }], rows: [{ c: 2007 }, { c: 2008 }, { c: 2009 }] },
       words: { columns: [{ name: "c", kind: "text" }], rows: [{ c: "winter" }, { c: "summer" }] },
+      manyYears: { columns: [{ name: "c", kind: "number", key: true }], rows: Array.from({ length: 66 }, (_, at) => ({ c: 1960 + at })) },
     } satisfies Record<string, Table>;
-    const offered = (is: string, table: Table) =>
-      (["node", "board"] as const).map((at) => {
-        const handed: Evaluation = new Map([["k", { state: "done", inputs: { table, column: "c", is, value: "" }, outputs: {}, settled: { column: "c" }, said: "", key: [] }]]);
-        return resolvedEditor({ id: "k", kind: "keep", x: 0, y: 0, values: { column: "c", is } }, value, aKit, read, handed, at).kind;
-      });
-    /** In the node, and on the board: of years, and of words. */
-    const asks: Record<(typeof ROW_TESTS)[RowTest]["asks"], { readonly years: readonly string[]; readonly words: readonly string[] }> = {
-      one: { years: ["choice", "choice"], words: ["choice", "choice"] },
-      end: { years: ["choice", "number"], words: ["choice", "choice"] },
-      two: { years: ["span", "text"], words: ["span", "text"] },
-      several: { years: ["text", "text"], words: ["text", "text"] },
-      words: { years: ["text", "text"], words: ["text", "text"] },
-      nothing: { years: ["text", "text"], words: ["text", "text"] },
+    /** What is offered in the node, and on the board, of each table. */
+    type Offered = Readonly<Record<keyof typeof tables, readonly [string, string]>>;
+    const oneOfThem: Offered = { years: ["choice", "choice"], words: ["choice", "choice"], manyYears: ["text", "text"] };
+    const anEnd: Offered = { years: ["choice", "number"], words: ["choice", "choice"], manyYears: ["number", "number"] };
+    const aStretch: Offered = { years: ["span", "text"], words: ["span", "text"], manyYears: ["text", "text"] };
+    const written: Offered = { years: ["text", "text"], words: ["text", "text"], manyYears: ["text", "text"] };
+    const offered: Readonly<Record<RowTest, Offered>> = {
+      equals: oneOfThem,
+      differs: oneOfThem,
+      below: anEnd,
+      "at-most": anEnd,
+      above: anEnd,
+      "at-least": anEnd,
+      between: aStretch,
+      "one-of": written,
+      contains: written,
+      "has-a-value": written,
+      "is-empty": written,
     };
-    for (const [is, test] of Object.entries(ROW_TESTS)) expect({ years: offered(is, columns.years), words: offered(is, columns.words) }, is).toEqual(asks[test.asks]);
+    const editorsOf = (is: string, table: Table) =>
+      (["node", "board"] as const).map((at) => {
+        const ran: Evaluation = new Map([["k", { state: "done", inputs: { table, column: "c", is, value: "" }, outputs: {}, settled: { column: "c" }, said: "", key: [] }]]);
+        return resolvedEditor({ id: "k", kind: "keep", x: 0, y: 0, values: { column: "c", is } }, value, aKit, read, ran, at).kind;
+      });
+    expect(Object.keys(offered), "every test").toEqual(Object.keys(ROW_TESTS));
+    for (const [is, each] of Object.entries(offered)) expect(Object.fromEntries(Object.entries(tables).map(([name, table]) => [name, editorsOf(is, table)])), is).toEqual(each);
   });
 });
 

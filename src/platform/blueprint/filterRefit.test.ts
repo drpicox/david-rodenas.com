@@ -32,9 +32,10 @@ describe("a filter's test and value, written again for a column chosen anew", ()
     expect(givenColumn("whole", { column: "year", is: "between", value: "2008 2009" })).toEqual({ values: { is: "has-a-value", value: undefined }, was: "year is between 2008 and 2009", now: "whole has a value, keeping every row" });
   });
 
-  it("say what was asked as the filter reads it: a stretch with one end given is from that end on", () => {
+  it("say what was asked as the filter reads it: a stretch with one end given is from that end on, and several values are every one of them", () => {
     expect(givenColumn("whole", { column: "year", is: "between", value: "2008" })?.was).toBe("year is from 2008 on");
     expect(givenColumn("whole", { column: "year", is: "between", value: "2008, 2009" })?.was).toBe("year is between 2008 and 2009");
+    expect(givenColumn("whole", { column: "year", is: "one-of", value: "2007 2008 2009" })?.was).toBe("year is one of 2007 2008 2009");
   });
 
   it("say that the rows kept are those with a value of the column, where some have none: a row with nothing in it passes no test that asks for something", () => {
