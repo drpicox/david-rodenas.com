@@ -1230,13 +1230,20 @@ export class Workbench implements Bench {
     this.focus.relabel();
   }
 
-  /** A blueprint of the reader's own thrown away: the one open, left for the page's first, as Examples opens it. */
+  /**
+   * A blueprint of the reader's own thrown away: the one open, left for the
+   * page's first, which the blueprint open opens in its place, as it opens
+   * one begun, since the reader opened no other: counted, it would be.
+   */
   private throwAway(example: Example): void {
-    const [first] = this.setting.examples;
-    if (example === this.work.example && first) this.open(first);
+    const open = example === this.work.example;
+    if (open) this.forgetHand();
     this.work.throwAway(example);
     // Said again with one fewer to leaf through.
     this.tellAbout();
+    if (!open) return;
+    this.focus.relabel();
+    this.fit();
   }
 
   /** What the hands do, said where the hands are; pressed again, put away. */

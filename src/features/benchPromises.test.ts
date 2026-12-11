@@ -176,11 +176,14 @@ function leftOverTheNext(make: BenchMaker): string[] {
  * found nothing, how an answer is worked out asked under it, the whole
  * window taken, where it offers one — and what the blueprint open tells of
  * every bench, reached from it: a dial turned on the board, told as it is
- * let go, and nothing more once it has run. What was told otherwise.
+ * let go, and nothing more once it has run; another blueprint opened from
+ * its examples, but not one of the reader's own begun, where it offers New,
+ * nor the page's first, opened in the place of one of theirs thrown away
+ * while it was open. What was told otherwise.
  */
 async function toldOtherwise(make: BenchMaker): Promise<string[]> {
   const told: string[] = [];
-  const { bench } = onAPage(make, [NIGHTS], { told: (what) => told.push(what) });
+  const { bench } = onAPage(make, [NIGHTS, BARS], { told: (what) => told.push(what) });
   bench.placed();
   bench.wake();
   await settle();
@@ -211,6 +214,19 @@ async function toldOtherwise(make: BenchMaker): Promise<string[]> {
   await settle();
   heard("a dial turned on the board, and run", ["dial"]);
   if (pressed(bench, 'button[title^="Full"]')) heard("the whole window taken", ["full"]);
+  if (pressed(bench, 'button[title^="New:"]')) {
+    [...bench.element.querySelectorAll<HTMLButtonElement>(".wb-new li button")].find((one) => one.querySelector("strong")?.textContent === "Nights")?.click();
+    await settle();
+    heard("one of the reader's own begun, and given its first picture", []);
+    pressed(bench, 'button[title^="Open another"]');
+    bench.element.querySelector<HTMLButtonElement>(".wb-yours .wb-throw")?.click();
+    bench.element.querySelector<HTMLButtonElement>(".wb-yours .wb-throw-yes")?.click();
+    await settle();
+    heard("the one open thrown away, the page's first opened in its place", []);
+  }
+  pressed(bench, 'button[title^="Open another"]');
+  [...bench.element.querySelectorAll<HTMLButtonElement>("[role=dialog] li button")].find((one) => one.querySelector("strong")?.textContent === "Bars")?.click();
+  heard("another opened from its examples", ["example"]);
   bench.stop();
   return broken;
 }
