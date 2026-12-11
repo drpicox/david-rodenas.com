@@ -676,7 +676,9 @@ the first of a hand's edits of one thing, a slider dragged, a year typed
 could tell apart, not by what ran again (`changedOf`), and said in the
 bench's words (`runReportOf`) under the dials of either bench's board
 (`BoardView`), with a figure as the number says it shows it
-(`Painting.figure`), never read back out of its markup. The same report
+(`Painting.figure`), never read back out of its markup; on the whole
+window, which each bench tells the board of (`onTheWholeWindow`), it is
+brought into view once a hand lets go of what it did there. The same report
 says which nodes it changed, and what each figure showed before, so that
 the board marks those pictures and says under each figure what it was, the
 canvas marks those nodes (`NodeShown.changed`), and the display those

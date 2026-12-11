@@ -57,6 +57,10 @@ export class BoardView {
   private readonly answers = el("span", { class: "wb-report-answers", "aria-live": "polite" });
   private readonly back: HTMLButtonElement;
   private backing: RunReport["back"] = "undo";
+  /** Whether the bench has the whole window, where the board is a glimpse under the canvas and what an edit did, said under the dials, stands below the window. */
+  private whole = false;
+  /** What was done, as the line under the dials says it, by an edit a hand made at the board and let go of: brought into view on the whole window, then and as what it changed comes to be said, until the line is of another edit. */
+  private ours: string | null = null;
   /** Each dial, by the node it is: its name, the pen that renames it, the row it is turned in, and what the value chosen is. */
   private readonly controls = new Map<string, { element: HTMLElement; name: HTMLElement; rename: HTMLElement; input: InputRow; about: HTMLElement }>();
 
@@ -71,7 +75,11 @@ export class BoardView {
   ) {
     this.empty = el("p", { class: "wb-empty" }, phrases.board.empty(pictures));
     this.back = el("button", { type: "button", class: "wb-report-back", hidden: true }, phrases.report.undo);
-    this.back.addEventListener("click", () => (this.backing === "undo" ? this.hands.undo() : this.hands.redo()));
+    this.back.addEventListener("click", () => {
+      if (this.backing === "undo") this.hands.undo();
+      else this.hands.redo();
+      this.letGo();
+    });
     this.report = el("div", { class: "wb-report" }, el("p", {}, this.done, this.between, this.answers), this.back);
     this.element = el("aside", { class: "wb-board", "aria-label": phrases.board.label }, this.dials, this.report, this.cards, this.empty);
     this.cards.addEventListener("click", (event) => {
@@ -104,9 +112,30 @@ export class BoardView {
    */
   show(dials: readonly Dial[], cards: readonly Card[], traced: string | null = null, report: RunReport | null = null): void {
     this.showDials(dials);
-    this.showReport(report);
+    const news = this.showReport(report);
     morphInto(this.cards, cards.map((card) => this.cardOf(card, card.node === traced, report).html).join(""));
     this.empty.hidden = cards.length > 0 || dials.length > 0;
+    if (news) this.bring();
+  }
+
+  /** Given the whole window, or given it back, as the bench says. */
+  onTheWholeWindow(open: boolean): void {
+    this.whole = open;
+  }
+
+  /**
+   * A hand let go of what it did at the board: a dial it turned, or the
+   * button under them. Not before, while it still drags a slider, which the
+   * line brought into view would move from under it.
+   */
+  private letGo(): void {
+    this.ours = this.done.textContent;
+    this.bring();
+  }
+
+  /** The line under the dials brought into view, on the whole window, while it says what a hand did at the board; whatever holds it moved no more than it has to, and never the page: in the page the line stands right under the dial. */
+  private bring(): void {
+    if (this.whole && this.ours !== null) this.report.scrollIntoView?.({ block: "nearest" });
   }
 
   /**
@@ -115,17 +144,21 @@ export class BoardView {
    * it into Redo; and what it changed written only when that changes, since
    * words written again into a place that is heard are heard again.
    */
-  private showReport(report: RunReport | null): void {
+  private showReport(report: RunReport | null): boolean {
+    const done = report?.done ?? "";
     const answers = report?.answers ?? "";
-    this.done.textContent = report?.done ?? "";
+    const news = this.done.textContent !== done || this.answers.textContent !== answers;
+    if (done !== this.ours) this.ours = null;
+    this.done.textContent = done;
     this.between.textContent = this.done.textContent && answers ? " " : "";
     if (this.answers.textContent !== answers) this.answers.textContent = answers;
     this.report.classList.toggle("told", report !== null);
     this.back.hidden = report === null;
-    if (!report) return;
+    if (!report) return news;
     this.backing = report.back;
     this.back.textContent = report.back === "undo" ? this.phrases.report.undo : this.phrases.report.redo;
     this.back.title = report.back === "undo" ? this.phrases.bench.undo(report.edit) : this.phrases.bench.redo(report.edit);
+    return news;
   }
 
   /** A picture brought whole into view, whatever holds the board moved no more than it has to: one a reader is to see at once, which may stand under a canvas a window tall. */
@@ -234,7 +267,12 @@ export class BoardView {
       // A name being written where it stands is the hand's until it lets go.
       if (kept.name.getAttribute("contenteditable") !== "true") kept.name.textContent = dial.label;
       kept.rename.setAttribute("aria-label", `Rename ${dial.label}`);
-      kept.input.show({ editor: dial.editor, value: dial.value, options: { style: "dial", label: dial.label, changed: (value, done) => value !== undefined && this.hands.turn(dial.node, value, done) } });
+      const changed = (value: Literal | undefined, done: boolean) => {
+        if (value === undefined) return;
+        this.hands.turn(dial.node, value, done);
+        if (done) this.letGo();
+      };
+      kept.input.show({ editor: dial.editor, value: dial.value, options: { style: "dial", label: dial.label, changed } });
       // What the value chosen is is heard with the control, by whoever cannot see it stand under it.
       for (const field of kept.input.element.querySelectorAll("select, input, textarea"))
         if (dial.about === undefined) field.removeAttribute("aria-describedby");

@@ -159,6 +159,20 @@ station is turned, and gets none. A picture an edit left with nothing to
 show is marked, as it is named, and one waiting for a file is not, until
 the file has come.
 
+On the whole window the board is a glimpse under the canvas, and the line
+stood below the window, out of sight of the dial just turned: on a phone at
+either bench, and for Pere at 150 %. There it is brought into view once the
+hand lets go of what it did at the board — a choice made, a slider let go
+of, ▶ paused or at its end, the button beside the line pressed — and again
+as what that changed comes to be said, whatever holds it moved no more
+than it has to. Not before: a slider still dragged would move from under
+the finger, and ▶, whose steps are no hand's, plays with the canvas where
+it stands. Not for an edit made on the canvas, or by the bench's own Undo
+above it, which would move the canvas the reader is looking at; nor in the
+page, where the line stands right under the dial. The line was not put
+above the dials in that glimpse instead: coming, it would push the dial
+just turned out of the window, from under the hand.
+
 ### Yes and no are read by one rule, and 1 is yes (11 December 2026)
 A blueprint's text read yes and no by words of its own, yes, true and on,
 and no, false and off, refusing anything else; a run read them by another,

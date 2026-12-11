@@ -1137,10 +1137,11 @@ export class LcarsConsole implements Bench {
     this.keys.flow.setAttribute("aria-pressed", String(this.flowing));
   }
 
-  /** Given the whole window, or given it back: the way out shown, or the way in, and what was opened there put away. */
+  /** Given the whole window, or given it back: the way out shown, or the way in, what was opened there put away, and the board told, under the schematic there. */
   private focusChanged(): void {
     const { open } = this.focus;
     if (!open) this.putAway();
+    this.board.onTheWholeWindow(open);
     this.keys.back.hidden = !open;
     this.keys.new.hidden = !open;
     this.keys.full.hidden = open;

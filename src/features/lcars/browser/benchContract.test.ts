@@ -876,6 +876,34 @@ describe("what the last edit did, said under the dials of either bench", () => {
       );
       bench.stop();
     });
+
+  /**
+   * On the whole window the board is a glimpse under the canvas, and the
+   * line stood below the window, out of sight of the dial just turned, on a
+   * phone at either bench: what the review of the line found.
+   */
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name}, on the whole window, brings the line into view once a dial turned there is let go of, and as what it changed comes to be said; not in the page, nor for Undo pressed above the canvas`, async () => {
+      const brought: string[] = [];
+      vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element, how) {
+        if (this.matches(".wb-report")) brought.push(`${this.querySelector("p")?.textContent} ${JSON.stringify(how)}`);
+      });
+      const { bench } = onAPage(make, [MEAN]);
+      bench.wake();
+      await settle();
+      turn(bench, "2001");
+      await settle();
+      expect(brought.splice(0), "in the page, where it stands right under the dial").toEqual([]);
+      bench.element.querySelector<HTMLButtonElement>(".wb-full-button, .lc-key-full")?.click();
+      turn(bench, "2002");
+      await settle();
+      expect(brought.splice(0)).toEqual(['From set to 2002. {"block":"nearest"}', 'From set to 2002. The mean: 16, was 15. Nights a year redrawn. {"block":"nearest"}']);
+      [...bench.element.querySelectorAll<HTMLButtonElement>('button[title^="Undo"]')].find((button) => !button.closest(".wb-board"))?.click();
+      await settle();
+      expect(bench.element.querySelector(".wb-report p")?.textContent).toBe("Undone: From set to 2002. The mean: 15, was 16. Nights a year redrawn.");
+      expect(brought.splice(0), "Undo, pressed above the canvas").toEqual([]);
+      bench.stop();
+    });
 });
 
 /**

@@ -11,7 +11,7 @@ import { renderBoard } from "../../blueprint/renderBoard";
 import { cardsOf } from "../cardsOf";
 import type { RunReport } from "../runReportOf";
 import { workbenchSaid } from "../workbenchSaid";
-import { BoardView } from "./BoardView";
+import { type BoardHands, BoardView } from "./BoardView";
 
 const turned: [string, Literal, boolean][] = [];
 const found: string[] = [];
@@ -22,7 +22,8 @@ const pointed: (string | null)[] = [];
 const renamed: [string, string][] = [];
 /** Undo and Redo, pressed on the board. */
 const stepped: string[] = [];
-const board = () =>
+/** A board, its hands told what it asks, or doing what a bench does where it is told to. */
+const board = (bench: Partial<BoardHands> = {}) =>
   new BoardView({
     turn: (node, value, done) => turned.push([node, value, done]),
     find: (node) => found.push(node),
@@ -32,6 +33,7 @@ const board = () =>
     rename: (node, title) => renamed.push([node, title]),
     undo: () => stepped.push("undo"),
     redo: () => stepped.push("redo"),
+    ...bench,
   });
 const station: Dial = { node: "where", label: "Station", value: "WU", editor: { kind: "choice", choices: [{ value: "WU", label: "Badalona" }, { value: "X4", label: "el Raval" }] }, said: "Badalona", targets: [] };
 /** A number painted, and a trend that cannot run, which holds it back. */
@@ -358,6 +360,63 @@ describe("what the last edit did, under the dials", () => {
     await Promise.resolve();
     watching.disconnect();
     expect(written, "drawn again, nothing to hear").toEqual([]);
+  });
+
+  /**
+   * On the whole window the board is a glimpse under the canvas, and this
+   * line stood below the window, out of sight of the dial just turned, on a
+   * phone at either bench. Brought into view once the hand lets go, it moves
+   * nothing from under a hand that still drags a slider; an edit made on the
+   * canvas, where the reader looks, moves the canvas nowhere.
+   */
+  it("brings itself into view on the whole window once a hand lets go of a dial it turned, or of its button, and again as what that changed comes to be said; never in the page, while the hand still drags, or for an edit made elsewhere", () => {
+    const year: Dial = { node: "from", label: "From", value: 2000, editor: { kind: "number", min: 1780, max: 2026, step: 1 }, said: "2000", targets: [] };
+    const said = (done: string, answers = "", back: RunReport["back"] = "undo"): RunReport => ({ ...RAVAL, edit: done, done, answers, back });
+    let holds: Literal = 2000;
+    /** The dial as the blueprint holds it. */
+    const dials = () => [{ ...year, value: holds }];
+    // As a bench draws a value written, at once, saying what was done before it has run; and a value the dial holds already, which writes nothing.
+    const view: BoardView = board({
+      turn: (_node, value) => {
+        if (value !== holds) view.show(dials(), [], null, said(`From set to ${String((holds = value))}.`));
+      },
+      undo: () => view.show(dials(), [], null, said("Undone: From set to 2002.", "", "redo")),
+    });
+    view.show(dials(), [], null, null);
+    const brought: string[] = [];
+    const line = report(view)!;
+    line.scrollIntoView = (how) => void brought.push(`${line.querySelector("p")?.textContent} ${JSON.stringify(how)}`);
+    const slider = view.element.querySelector<HTMLInputElement>("input[type=range]")!;
+    const drag = (value: number) => {
+      slider.value = String(value);
+      slider.dispatchEvent(new Event("input"));
+    };
+    const letGo = () => slider.dispatchEvent(new Event("change"));
+    drag(2001);
+    letGo();
+    view.show(dials(), [], null, said("From set to 2001.", "Each decade: +0.2."));
+    expect(brought.splice(0), "in the page").toEqual([]);
+    view.onTheWholeWindow(true);
+    drag(2002);
+    view.show(dials(), [], null, said("From set to 2002.", "Each decade: +0.3."));
+    expect(brought.splice(0), "dragged, the hand still on it").toEqual([]);
+    letGo();
+    expect(brought.splice(0), "let go of").toEqual(['From set to 2002. Each decade: +0.3. {"block":"nearest"}']);
+    view.show(dials(), [], null, said("From set to 2002.", "Each decade: +0.3."));
+    expect(brought.splice(0), "drawn again, nothing new said").toEqual([]);
+    view.show(dials(), [], null, said("From set to 2002.", "Each decade: +0.3. Fetching its data…"));
+    expect(brought.splice(0), "what it did, as it comes to be said").toEqual(['From set to 2002. Each decade: +0.3. Fetching its data… {"block":"nearest"}']);
+    back(view)?.click();
+    view.show(dials(), [], null, said("Undone: From set to 2002.", "Each decade: +0.2, was +0.3.", "redo"));
+    expect(brought.splice(0), "its button pressed, and what that changed").toEqual(['Undone: From set to 2002. {"block":"nearest"}', 'Undone: From set to 2002. Each decade: +0.2, was +0.3. {"block":"nearest"}']);
+    view.show(dials(), [], null, said("Trend set to every year."));
+    view.show(dials(), [], null, said("Trend set to every year.", "Each decade: +0.4, was +0.2."));
+    expect(brought.splice(0), "an edit made elsewhere").toEqual([]);
+    view.onTheWholeWindow(false);
+    drag(2003);
+    letGo();
+    view.show(dials(), [], null, said("From set to 2003.", "Each decade: +0.5."));
+    expect(brought.splice(0), "the whole window given back").toEqual([]);
   });
 
   it("says nothing and offers nothing before the first edit, or once another blueprint is opened", () => {

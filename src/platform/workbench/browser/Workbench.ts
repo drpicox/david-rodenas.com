@@ -801,10 +801,11 @@ export class Workbench implements Bench {
     this.applyCamera();
   }
 
-  /** Given the whole window, or given it back: the way out shown, or the way in, what was opened there put away, the ＋s offered as the hands there may use them, and how to begin said as the hands there do it. */
+  /** Given the whole window, or given it back: the way out shown, or the way in, what was opened there put away, the ＋s offered as the hands there may use them, how to begin said as the hands there do it, and the board told, under the canvas there. */
   private focusChanged(): void {
     const { open } = this.focus;
     if (!open) this.putAway();
+    this.board.onTheWholeWindow(open);
     this.drawPluses();
     this.buttons.back.hidden = !open;
     this.buttons.new.hidden = !open;
