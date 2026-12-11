@@ -640,7 +640,12 @@ more, and keeps no Escape from the next page. On the canvas a panel opens
 right after the bar, where its last row ends, and is read next after it: on
 a phone the bar takes two rows, and a panel opened a row under the bench's
 top covered the second, ? among them, which the review of this step found;
-pressed again, it is what puts the help away.
+pressed again, it is what puts the help away. The button that opens a
+panel, or the menu of kinds, takes the keyboard first, at either bench, so
+that what it opened gives it back there as it closes: Safari and a phone
+give a pressed button none, and the text opened so and put away by Escape
+left the keyboard on the page's body, where the site's prompt takes a
+letter typed, unseen under a bench on the whole window.
 
 ### The space bar is the page's, and a letter typed on it leaves it where it is (11 December 2026)
 The study of the blueprints, in the going-over that is to make them trivial

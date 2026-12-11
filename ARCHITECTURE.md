@@ -903,6 +903,7 @@ means anywhere on it is decided once (`keyCommandOf`), a key pressed while a
 hand drags stops the drag first, and Tab, never taken, moves on. The
 keyboard, once on a bench, stays on it: a menu, a
 panel or a question put away gives it back to what had it (`keyboardBack`),
+the button that opened it, which takes it first where a press gave it none,
 and what is drawn again without what it was on hands it to the canvas, or
 the schematic (`keyboardKept`) — left on the page's body, a key would be the
 prompt's, unseen under full screen. And another blueprint opened, or one an

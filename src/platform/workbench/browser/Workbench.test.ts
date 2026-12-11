@@ -1031,7 +1031,7 @@ describe("a blueprint worked on in the page", () => {
    * text open over all of the canvas, ＋ Node opened the menu under it, past
    * the window's foot, where it held the keyboard out of sight.
    */
-  it("puts away a panel open over the canvas, the text, where it leaves the menu of kinds too little of the canvas to open in, and opens the menu where the panel stood; the keyboard, left in the text by a tap on ＋ Node, goes by the canvas, the page not moved to it, to the menu", () => {
+  it("puts away a panel open over the canvas, the text, where it leaves the menu of kinds too little of the canvas to open in, and opens the menu where the panel stood; the keyboard, left in the text by a tap on ＋ Node, goes by ＋ Node, the page not moved to it, to the menu, which gives it back there", () => {
     vi.stubGlobal("innerHeight", 390);
     const { element } = bench("n = nights @ 0 0");
     const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
@@ -1049,7 +1049,7 @@ describe("a blueprint worked on in the page", () => {
       const menu = element.querySelector<HTMLElement>(".wb-menu")!;
       const from = Number.parseFloat(menu.style.top);
       expect([element.querySelector(".wb-text"), from >= 0 && from + Number.parseFloat(menu.style.maxHeight) <= 346], "the text put away, the menu on the canvas").toEqual([null, true]);
-      expect([focused.mock.contexts[0] === canvas, focused.mock.calls[0], menu.contains(document.activeElement)], "the keyboard").toEqual([true, [{ preventScroll: true }], true]);
+      expect([focused.mock.contexts[0] === element.querySelector(".wb-add"), focused.mock.calls[0], menu.contains(document.activeElement)], "the keyboard").toEqual([true, [{ preventScroll: true }], true]);
     } finally {
       focused.mockRestore();
       Reflect.deleteProperty(document, "elementFromPoint");

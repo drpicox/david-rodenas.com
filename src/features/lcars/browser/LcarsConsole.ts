@@ -178,7 +178,7 @@ export class LcarsConsole implements Bench {
   private readonly status = el("p", { class: "lc-status", "aria-live": "polite" });
   private readonly query: QueryView;
   private readonly board: BoardView;
-  private readonly keys: Record<PanelKind | "undo" | "redo" | "reset" | "tidy" | "flow" | "full" | "back" | "browserFull", HTMLButtonElement>;
+  private readonly keys: Record<PanelKind | "add" | "undo" | "redo" | "reset" | "tidy" | "flow" | "full" | "back" | "browserFull", HTMLButtonElement>;
   /** ◀ and ▶, which leaf through the blueprints while there is more than one. */
   private readonly flips: readonly HTMLButtonElement[];
   /** Under Reset, whose the blueprint open is: the page's own, or yours, which Reset takes back to the page's. */
@@ -240,6 +240,7 @@ export class LcarsConsole implements Bench {
       new: key("new", "New", "New: begin a blueprint of your own, from where its data comes from", () => this.toggleNew()),
       text: key("text", "Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
       help: key("help", "Help", "Help: how this display is worked", () => this.toggleHelp()),
+      add: key("add", "Add", "Add a module: a source, a step, a picture, a note", () => this.add()),
       undo: key("undo", "Undo", "Undo (Ctrl+Z)", () => this.work.undo()),
       redo: key("redo", "Redo", "Redo (Ctrl+Shift+Z)", () => this.work.redo()),
       reset: key("reset", "Reset", "Reset the blueprint to what the page wrote", () => this.work.reset()),
@@ -263,7 +264,7 @@ export class LcarsConsole implements Bench {
       this.keys.back,
       this.keys.examples,
       this.keys.new,
-      key("add", "Add", "Add a module: a source, a step, a picture, a note", () => this.add()),
+      this.keys.add,
       this.keys.undo,
       this.keys.redo,
       this.keys.reset,
@@ -765,9 +766,10 @@ export class LcarsConsole implements Bench {
     return [...this.schematic.querySelectorAll<HTMLElement>("[data-node]")].find((module) => module.dataset["node"] === id);
   }
 
-  /** The menu of kinds, or, open, put away. */
+  /** The menu of kinds, or, open, put away. Its pad takes the keyboard first, for the menu to give it back there, as a panel gives it back to its own. */
   private add(): void {
     if (this.panels.kind === "menu") return void this.panels.close();
+    this.keys.add.focus({ preventScroll: true });
     this.offer();
   }
 
@@ -1116,6 +1118,9 @@ export class LcarsConsole implements Bench {
    */
   private toggle(kind: PanelKind, show: (closed: () => void) => () => void): void {
     const pad = this.keys[kind];
+    // The pad that opens it takes the keyboard first, for the panel to give it back there once it closes: a press gave it
+    // none in Safari or on a phone, and Escape in the text left it on the page's body, where the site's prompt takes a letter.
+    if (this.panels.kind !== kind) pad.focus({ preventScroll: true });
     this.panels.toggle(kind, show, (open) => pad.setAttribute("aria-expanded", String(open)));
     if (this.panels.kind === kind) this.body.lastElementChild?.scrollIntoView?.({ block: "nearest" });
   }

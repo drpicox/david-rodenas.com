@@ -330,12 +330,11 @@ const PROMISES: readonly { readonly said: string; readonly broken: (make: BenchM
         })),
       },
       {
-        // As a bench would that put its text away and left the keyboard to whatever had it before the text opened: the button pressed, in a browser that gives a pressed button the keyboard, and nothing of the bench's where none does.
-        as: "a canvas that does not take the keyboard back itself as an agent's blueprint puts its text away",
+        // As a bench would that put its text away and left the keyboard to whatever had it before the text opened, the button pressed given none, as Safari and a phone give a pressed button none: nothing of the bench's.
+        as: "a canvas that takes the keyboard back neither itself nor to the button that opened the text, as an agent's blueprint puts its text away",
         names: "the keyboard off the bench, once an agent wrote one",
         make: canvasThat((bench) => {
-          const canvas = bench.element.querySelector<HTMLElement>(".wb-canvas");
-          if (canvas) canvas.focus = () => {};
+          for (const taker of bench.element.querySelectorAll<HTMLElement>('.wb-canvas, button[title^="The blueprint as text"]')) taker.focus = () => {};
           return bench;
         }),
       },

@@ -160,7 +160,7 @@ export class Workbench implements Bench {
   private readonly about: HTMLElement;
   private readonly board: BoardView;
   private readonly views = new Map<string, NodeView>();
-  private readonly buttons: Record<PanelKind | "undo" | "redo" | "reset" | "fit" | "full" | "back" | "browserFull", HTMLButtonElement>;
+  private readonly buttons: Record<PanelKind | "add" | "undo" | "redo" | "reset" | "fit" | "full" | "back" | "browserFull", HTMLButtonElement>;
   /** Beside Reset, whose the blueprint open is: the page's own, or yours, which Reset takes back to the page's. */
   private readonly whose = el("span", { class: "wb-whose" });
   /** The bench given the whole window, and given back. */
@@ -259,6 +259,11 @@ export class Workbench implements Bench {
       new: button("New", "New: begin a blueprint of your own, from where its data comes from", () => this.toggleNew(), "wb-new-button"),
       text: button("Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
       help: button("?", "Help: how to use it", () => this.toggleHelp(), "wb-help-button"),
+      // It takes the keyboard first, for the menu to give it back there, as a panel gives it back to its own button: a press gave it none in Safari or on a phone.
+      add: button(phrases.bench.add, phrases.bench.addTitle, () => {
+        this.buttons.add.focus({ preventScroll: true });
+        this.openMenu(null, undefined);
+      }, "wb-add"),
       undo: button("Undo", "Undo (Ctrl+Z)", () => this.step("undo")),
       redo: button("Redo", "Redo (Ctrl+Shift+Z)", () => this.step("redo")),
       reset: button("Reset", "Reset the blueprint to what the page wrote", () => this.reset()),
@@ -282,7 +287,7 @@ export class Workbench implements Bench {
       this.buttons.back,
       this.buttons.examples,
       this.buttons.new,
-      button(phrases.bench.add, phrases.bench.addTitle, () => this.openMenu(null, undefined), "wb-add"),
+      this.buttons.add,
       this.buttons.undo,
       this.buttons.redo,
       button("Tidy", phrases.bench.tidyTitle, () => this.tidy()),
@@ -1184,6 +1189,9 @@ export class Workbench implements Bench {
   /** A panel opened over the bench in place of any other, or, its own button pressed again, put away: however it closes, the bench knows it has, and its button says whether it is open. */
   private togglePanel(kind: PanelKind, show: (closed: () => void) => () => void): void {
     const button = this.buttons[kind];
+    // The button that opens it takes the keyboard first, for the panel to give it back there once it closes: a press gave it
+    // none in Safari or on a phone, and Escape in the text left it on the page's body, where the site's prompt takes a letter.
+    if (this.panels.kind !== kind) button.focus({ preventScroll: true });
     this.panels.toggle(kind, show, (open) => button.setAttribute("aria-expanded", String(open)));
   }
 
