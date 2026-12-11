@@ -47,6 +47,13 @@ that the reader did not choose to end there. It still plays for a reader
 who asked for less motion, since it moves only when pressed, as the slider
 does under a hand.
 
+Set otherwise while it plays — typed into the dial's node on the canvas,
+taken back by Undo, Reset — it stops where that put it, rather than play on
+from where it stood: the value is the reader's choice, which the next step
+wrote over, at once where it was seen and, where it waited out of sight,
+once it was back, after the reader had seen it take. Going on from the
+value set was the other way, and would only write over it a step later.
+
 ### A look open at an output follows the run (11 December 2026)
 A look at what an output gives, opened by pressing its name on the canvas,
 showed what it gave when it was opened: with a dial played, a file come or

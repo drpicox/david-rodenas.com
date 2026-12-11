@@ -186,9 +186,12 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
     const say = (shown: number) => {
       said.textContent = editor.show ? editor.show(shown) : String(shown);
     };
+    // What the dial holds, as far as the slider knows: the value it was last shown, or the last it told.
+    let holds: number | undefined;
     const set = (next: number, done: boolean) => {
       slider.value = String(next);
       say(next);
+      holds = next;
       changed(next, done);
     };
     let playing: { readonly timer: ReturnType<typeof setInterval>; readonly watched: ReturnType<typeof watchOnScreen> } | null = null;
@@ -233,7 +236,13 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
     });
     slider.addEventListener("change", () => changed(Number(slider.value), true));
     const show = (shown: Literal | undefined) => {
-      if (shown === undefined || playing !== null) return;
+      // Shown another value than it played, the dial was set otherwise — typed on the canvas, Undo, Reset — and holds what the reader chose: played on, from where it stood, it would write over it.
+      if (playing !== null) {
+        if (Number(shown) === holds) return;
+        stop();
+      }
+      if (shown === undefined) return;
+      holds = Number(shown);
       slider.value = String(shown);
       say(Number(shown));
     };

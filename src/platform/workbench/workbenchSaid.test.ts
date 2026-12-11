@@ -187,7 +187,7 @@ describe("what the workbench says", () => {
     expect(workbenchSaid.in({ ...BOXES, dial: { ...BOXES.dial, asNode: undefined } }).refused.dial, "by its own name, where it is not called another").toBe("a setting is set by hand, and takes no connection");
     expect(workbenchSaid.refused.dial).toBe("a dial is turned by hand, and takes no wire");
     expect(said.next.shown("for each ten")).toBe("Among the answers: for each ten");
-    expect(new Map(said.help).get("◉ beside a value")).toBe("puts it among the answers as a setting; ▶ on a setting plays it, and waits while it is scrolled out of sight.");
+    expect(new Map(said.help).get("◉ beside a value")).toBe("puts it among the answers as a setting; ▶ on a setting plays it to its end, unless it is set otherwise meanwhile, and waits while it is scrolled out of sight.");
     expect(workbenchSaid.in(undefined)).toEqual({ ...workbenchSaid, in: undefined });
   });
 });

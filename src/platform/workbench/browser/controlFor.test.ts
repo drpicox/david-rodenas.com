@@ -8,6 +8,36 @@ const changed = (value: Literal | undefined, done: boolean) => {
   told.push([value, done]);
 };
 
+/** What the page watches to be on screen, which the test says whether it is: each watch, what it watches, and whether it was let go of. */
+interface Watch {
+  element?: Element;
+  readonly seen: (entries: { isIntersecting: boolean }[]) => void;
+  over: boolean;
+}
+
+/** The browser's timers, which the test moves on, and what is on screen, which it says: undone by `vi.useRealTimers` and `vi.unstubAllGlobals`. */
+function watchedOnScreen(): Watch[] {
+  const watching: Watch[] = [];
+  vi.useFakeTimers();
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      private readonly held: Watch;
+      constructor(seen: Watch["seen"]) {
+        this.held = { seen, over: false };
+        watching.push(this.held);
+      }
+      observe(element: Element) {
+        this.held.element = element;
+      }
+      disconnect() {
+        this.held.over = true;
+      }
+    },
+  );
+  return watching;
+}
+
 describe("the control that sets one input", () => {
   it("is a list for a choice, offering the node's own pick when it may choose, and saying which it was", () => {
     const control = controlFor({ kind: "choice", choices: [{ value: "tx", label: "tx" }, { value: "tn", label: "tn" }] }, undefined, { style: "inline", optional: true, settled: "tx", label: "y", changed });
@@ -94,22 +124,7 @@ describe("the control that sets one input", () => {
 
   /** Each step it plays runs the blueprint again: scrolled away, that would be every node it turns run for nobody, as a planet scrolled past is still drawn. */
   it("plays only while it is on screen: scrolled away, it waits where it stands, and goes on once it is back; and no longer watches once it is paused", () => {
-    const watching: { seen: (entries: { isIntersecting: boolean }[]) => void; over: boolean }[] = [];
-    vi.useFakeTimers();
-    vi.stubGlobal(
-      "IntersectionObserver",
-      class {
-        private readonly held: (typeof watching)[number];
-        constructor(seen: (entries: { isIntersecting: boolean }[]) => void) {
-          this.held = { seen, over: false };
-          watching.push(this.held);
-        }
-        observe() {}
-        disconnect() {
-          this.held.over = true;
-        }
-      },
-    );
+    const watching = watchedOnScreen();
     try {
       const control = controlFor({ kind: "number", min: 0, max: 10, step: 1 }, 0, { style: "dial", label: "year", changed });
       document.body.append(control.element);
@@ -131,6 +146,52 @@ describe("the control that sets one input", () => {
       control.element.remove();
       vi.advanceTimersByTime(600);
       expect([told.splice(0), watching.map((one) => one.over), play.textContent]).toEqual([[], [true, true], "▶"]);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  /**
+   * Set otherwise while it plays — typed into the dial's own node on the
+   * canvas, taken back by Undo, Reset — the dial holds what the reader chose
+   * last, which playing on wrote over: at once where it was seen, and where
+   * it waited out of sight, once it was back, the reader having seen their
+   * value take and then lost it, with nothing said.
+   */
+  it("stops where its dial is set otherwise while it plays, seen or waiting out of sight, and shows what it was set to; shown what it played itself, it plays on", () => {
+    const watching = watchedOnScreen();
+    try {
+      const heard: [Literal | undefined, boolean][] = [];
+      // Each value told is shown back, as the bench shows a dial what it holds once it has written it.
+      const control = controlFor({ kind: "number", min: 0, max: 10, step: 1 }, 0, {
+        style: "dial",
+        label: "year",
+        changed: (value, done) => {
+          heard.push([value, done]);
+          control.show(value);
+        },
+      });
+      document.body.append(control.element);
+      const play = control.element.querySelector("button.wb-play") as HTMLButtonElement;
+      const slider = control.element.querySelector("input") as HTMLInputElement;
+      const stands = () => [slider.value, control.element.querySelector("output")?.textContent, play.textContent];
+      play.click();
+      // Drawn again before its first step, a file come: shown what it holds still.
+      control.show(0);
+      vi.advanceTimersByTime(600);
+      expect([heard.splice(0), stands()], "shown what it played itself").toEqual([[[1, false]], ["1", "1", "❚❚"]]);
+      control.show(6);
+      vi.advanceTimersByTime(3000);
+      expect([heard.splice(0), stands(), watching[0]?.over], "set otherwise where it is seen").toEqual([[], ["6", "6", "▶"], true]);
+      play.click();
+      vi.advanceTimersByTime(600);
+      watching[1]?.seen([{ isIntersecting: false }]);
+      control.show(3);
+      watching[1]?.seen([{ isIntersecting: true }]);
+      vi.advanceTimersByTime(3000);
+      expect([heard.splice(0), stands(), watching[1]?.over], "set otherwise while it waited out of sight").toEqual([[[7, false]], ["3", "3", "▶"], true]);
+      control.element.remove();
     } finally {
       vi.useRealTimers();
       vi.unstubAllGlobals();

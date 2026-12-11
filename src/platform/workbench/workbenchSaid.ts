@@ -46,7 +46,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     ["Reset", "goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples."],
     ["New", `on the whole window, begins a blueprint of your own: choose where its data comes from, and it opens with a picture of it ${board.on}. This browser keeps it, and Examples lists it among yours, to rename or throw away.`],
     [`Alt and a click on ${pin.a}`, `lets go of its ${wire.many}; so does dragging ${wire.a} off its ${input.one} into empty space.`],
-    ["◉ beside a value", `puts it ${board.on} as ${dial.a}; ▶ on ${dial.a} plays it, and waits while it is scrolled out of sight.`],
+    ["◉ beside a value", `puts it ${board.on} as ${dial.a}; ▶ on ${dial.a} plays it to its end, unless it is set otherwise meanwhile, and waits while it is scrolled out of sight.`],
     ["Words of your own", `go under a picture in its caption, the last of its ${input.many}, and in a note ${canvas.on}, added as any ${node.one} is: type note. Both are said ${board.on} as you write them, a note among the pictures, where the blueprint has it: right after the picture chosen as you add it, if one is, and the keyboard in its box.`],
     ["Double-click a title", `to rename the ${node.one}, or press ✎ beside it, which under fingers stands on the ${node.one} chosen.`],
     [`${first(node.a)} drawn dashed`, `changes no answer: what it gives goes to no picture ${board.on}, so nothing done to it changes one until it is ${wire.done} on the way to one.`],
