@@ -544,10 +544,11 @@ left rows out where it gave back some of the very rows it was handed, which
 `rowsLeftOut` works out of one step for whatever says it): 2005 and 2026
 left out by Only the whole years, under a change each decade worked out
 without them. Over a picture drawn with no rows, the board says which step
-left it none and how many it was handed, with a way to it (`emptiedBy`,
-followed back the same way to the nearest step handed rows that gave none,
-a side of a join handed none followed first, or to where the rows come
-from, where that gave none). Straight under the picture, before all that, they say the
+left it none and how many it was handed, on each side of a join, or that
+a reader writes them into it, with a way to it (`emptiedBy`, followed back
+the same way to the nearest step handed rows that gave none, a side of a
+join handed none followed first, or to where the rows come from, where
+that gave none). Straight under the picture, before all that, they say the
 words a reader wrote in its caption, on the one line its field holds
 (`CAPTION`: the last input of every picture of the site, the frame's, each
 feature's and each program's, which none asks for, carried as

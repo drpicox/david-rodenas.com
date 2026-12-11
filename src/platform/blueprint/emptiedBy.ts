@@ -6,10 +6,17 @@ import type { Table } from "./Table";
 /** Only a table has rows to count: a number, words, or nothing handed at all, have none. */
 const isTable = (value: unknown): value is Table => Array.isArray((value as Partial<Table> | null | undefined)?.rows);
 
-/** The step before a picture that left it no rows to draw: where it stands, and how many rows it was handed, none where it is where the rows come from. */
+/**
+ * The step before a picture that left it no rows to draw: where it stands,
+ * the rows it was handed on each table it takes, in their order — one, a
+ * filter's; two, a join's; none where it is where the rows come from — and
+ * whether a reader writes the rows into it, as into Your numbers, where
+ * there are none until they do and nothing it asks for to change.
+ */
 export interface Emptied {
   readonly node: string;
-  readonly handed: number;
+  readonly handed: readonly number[];
+  readonly written: boolean;
 }
 
 /**
@@ -44,7 +51,9 @@ export function emptiedBy(blueprint: Blueprint, kit: Kit, evaluation: Evaluation
       if (found) return found;
     }
     const most = Math.max(0, ...handed.values());
-    return most > 0 || tables.length === 0 ? { node: at.node, handed: most } : undefined;
+    // A reader writes rows into a box of words a table can be pasted into; an editor worked out from the files, the range of a dial, is none.
+    const written = tables.length === 0 && kind.inputs.some(({ editor }) => typeof editor === "object" && editor.kind === "text" && editor.pasted === true);
+    return most > 0 || tables.length === 0 ? { node: at.node, handed: [...handed.values()], written } : undefined;
   };
 
   const node = byId.get(picture);

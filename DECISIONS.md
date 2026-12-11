@@ -153,6 +153,16 @@ that side none, since the join had nothing there to match its rows to. The board
 build writes says nothing of it: none of the thirty blueprints the site
 writes draws an empty picture, and one that did would be mended there.
 
+The review of it found the words wrong where the rows come from a reader:
+Your numbers, written with only the names of its columns, was told to
+change what it asks for, which is nothing. It is told now that it has no
+rows yet, and to write or paste some into it, as a source a reader writes
+the rows of is; a source that fetches them, a station with no year, still
+gives no rows, and what it asks for is still what to change. And a join
+that matched none of the rows of either side was told it kept none of the
+rows of the side that had more; it says now that it matches none of the
+rows it is handed, so many on one side and so many on the other.
+
 ### A number on the board is pressed to ask how it is worked out (11 December 2026)
 The study of the blueprints saw Anna and Marta press the number on the
 board, expecting it to say where it comes from, and nothing happened: the

@@ -230,8 +230,8 @@ export class BoardView {
   /** Why a picture is not this run's, in the bench's words, or, where it is and was drawn with no rows, why it shows nothing, with a way to the step that left it none: nothing, where it shows something, or where the blueprint has not run yet. */
   private whyOf(card: Card): (Markup | string)[] {
     if (card.painting && card.emptied) {
-      const { node, title, handed } = card.emptied;
-      return [this.phrases.board.noRows(title, handed), " ", tag("button", { type: "button", class: "wb-held", "data-node": node }, this.phrases.board.find(title))];
+      const { node, title, handed, written } = card.emptied;
+      return [this.phrases.board.noRows(title, handed, written), " ", tag("button", { type: "button", class: "wb-held", "data-node": node }, this.phrases.board.find(title))];
     }
     if (card.painting) return [];
     if (card.problem !== undefined) return [card.problem];

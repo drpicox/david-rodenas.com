@@ -318,25 +318,35 @@ describe("the board beside the canvas", () => {
     expect(brought).toEqual([["Bars", { block: "nearest" }]]);
   });
 
-  /** A filter that kept no hour above 24 left the hour the evening is at its highest a frame with nothing in it, and the board said nothing of why. */
-  it("says over a picture drawn with no rows which step left it none, and how many rows it was handed, with a way to that step", () => {
+  /**
+   * A filter that kept no hour above 24 left the hour the evening is at its
+   * highest a frame with nothing in it, and the board said nothing of why.
+   * The review of what it says found Your numbers, written with no rows,
+   * told to change what it asks for, which is nothing, and a join that
+   * matched nothing told it kept none of the rows of one of its sides.
+   */
+  it("says over a picture drawn with no rows which step left it none, and how many rows it was handed, on each side, with a way to that step: and, where the rows are written into it, to write some", () => {
     const view = board();
     view.show(
       [],
       [
-        { node: "p", title: "The hour the evening is at its highest", painting: { html: "<svg></svg>" }, emptied: { node: "late", title: "From hour 16 on", handed: 288 } },
-        { node: "o", title: "One", painting: { html: "<svg></svg>" }, emptied: { node: "k", title: "Keep rows", handed: 1 } },
-        { node: "m", title: "Mine", painting: { html: "<svg></svg>" }, emptied: { node: "d", title: "Your numbers", handed: 0 } },
+        { node: "p", title: "The hour the evening is at its highest", painting: { html: "<svg></svg>" }, emptied: { node: "late", title: "From hour 16 on", handed: [288], written: false } },
+        { node: "o", title: "One", painting: { html: "<svg></svg>" }, emptied: { node: "k", title: "Keep rows", handed: [1], written: false } },
+        { node: "m", title: "Mine", painting: { html: "<svg></svg>" }, emptied: { node: "d", title: "Your numbers", handed: [], written: true } },
+        { node: "s", title: "Hers", painting: { html: "<svg></svg>" }, emptied: { node: "n", title: "Station", handed: [], written: false } },
+        { node: "j", title: "Both", painting: { html: "<svg></svg>" }, emptied: { node: "t", title: "Join", handed: [12, 1], written: false } },
       ],
     );
     expect([...view.element.querySelectorAll(".bp-card .bp-problem")].map((why) => why.textContent)).toEqual([
       "Nothing to draw: From hour 16 on keeps none of the 288 rows it is handed — change what it asks for Find From hour 16 on",
       "Nothing to draw: Keep rows does not keep the one row it is handed — change what it asks for Find Keep rows",
-      "Nothing to draw: Your numbers gives no rows — change what it asks for Find Your numbers",
+      "Nothing to draw: Your numbers has no rows yet — write or paste some into it Find Your numbers",
+      "Nothing to draw: Station gives no rows — change what it asks for Find Station",
+      "Nothing to draw: Join matches none of the rows it is handed, 12 on one side and 1 on the other — change what it asks for Find Join",
     ]);
     view.element.querySelector<HTMLButtonElement>(".bp-problem button")!.click();
     expect([found.splice(0), traced.splice(0)]).toEqual([["late"], []]);
-    expect(view.element.querySelectorAll(".bp-card svg").length, "the frame still drawn under it").toBe(3);
+    expect(view.element.querySelectorAll(".bp-card svg").length, "the frame still drawn under it").toBe(5);
   });
 
   it("says why a picture is not there, and how to get one when there are none", () => {

@@ -31,11 +31,11 @@ describe("the pictures of a blueprint's board, one for every node that paints", 
 
   /** What David asked of the blueprints: words that can be put on the blueprint being made, shown where its answers are. */
   /** A filter that kept no hour above 24 left a chart of the hour the evening is at its highest a frame with nothing in it, and the board said nothing of why. */
-  it("say of a picture drawn with no rows which step before it left it none, by its title, and how many rows it was handed; nothing of one with rows", () => {
+  it("say of a picture drawn with no rows which step before it left it none, by its title, how many rows it was handed, and whether a reader writes them into it; nothing of one with rows", () => {
     const { blueprint: none } = parseBlueprint('n = nights\nsome = keep "From 3000" table: n column: year is: at-least value: 3000\nbars "Nights a year" table: some', aKit);
-    expect(cardsOf(none, aKit, evaluateBlueprint(none, aKit, { read: () => "" }))[0]).toMatchObject({ title: "Nights a year", emptied: { node: "some", title: "From 3000", handed: 5 } });
+    expect(cardsOf(none, aKit, evaluateBlueprint(none, aKit, { read: () => "" }))[0]).toMatchObject({ title: "Nights a year", emptied: { node: "some", title: "From 3000", handed: [5], written: false } });
     const { blueprint: mine } = parseBlueprint('d = your-data text: "year, value"\nbars "Mine" table: d', aKit);
-    expect(cardsOf(mine, aKit, evaluateBlueprint(mine, aKit, { read: () => "" }))[0], "where the rows come from").toMatchObject({ emptied: { node: "d", title: "Your numbers", handed: 0 } });
+    expect(cardsOf(mine, aKit, evaluateBlueprint(mine, aKit, { read: () => "" }))[0], "where the rows come from").toMatchObject({ emptied: { node: "d", title: "Your numbers", handed: [], written: true } });
     expect(cardsOf(blueprint, aKit, evaluateBlueprint(blueprint, aKit, { read: () => "" }))[0], "with rows").not.toHaveProperty("emptied");
   });
 

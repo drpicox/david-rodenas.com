@@ -88,7 +88,7 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   "nodes.unknown": [["weather"]],
   "board.empty": [[["Bar chart", "Line chart", "Scatter chart"]]],
   "board.heldBack": [["Straight-line trend", "a trend needs tn for at least two different years, and has none"], ["Straight-line trend", ""]],
-  "board.noRows": [["Keep some rows", 288], ["Keep some rows", 1], ["Your numbers", 0]],
+  "board.noRows": [["Keep some rows", [288], false], ["Keep some rows", [1], false], ["Your numbers", [], true], ["Station", [], false], ["Join", [12, 1], false]],
   "board.find": [["Straight-line trend"]],
   "board.howOf": [["Each decade"]],
   undone: [["Station set to el Raval"], [""]],

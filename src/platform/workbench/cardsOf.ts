@@ -1,5 +1,5 @@
 import type { Blueprint, PlacedNode } from "../blueprint/Blueprint";
-import { emptiedBy } from "../blueprint/emptiedBy";
+import { type Emptied, emptiedBy } from "../blueprint/emptiedBy";
 import type { Evaluation, NodeResult } from "../blueprint/Evaluation";
 import { footOf } from "../blueprint/footOf";
 import type { Kit } from "../blueprint/kitOf";
@@ -22,8 +22,8 @@ export interface Card {
   readonly waiting?: boolean;
   /** The few rows a step before it left out of what it shows, and which step: 2005 and 2026 left out by Only the whole years. */
   readonly leftOut?: string;
-  /** Where it was drawn with no rows, the step before it that left it none: where it stands, to take a reader there, its title, and how many rows it was handed, none where it is where the rows come from. */
-  readonly emptied?: { readonly node: string; readonly title: string; readonly handed: number };
+  /** Where it was drawn with no rows, the step before it that left it none: where it stands, to take a reader there, its title, the rows it was handed on each side, none where it is where the rows come from, and whether a reader writes them into it. */
+  readonly emptied?: Emptied & { readonly title: string };
   /** A note's words, which no picture stands over and nothing works out: titled only where a reader gave it a title. */
   readonly note?: true;
 }
