@@ -119,7 +119,7 @@ describe("keeping some rows", () => {
     } satisfies Record<string, Table>;
     const offered = (is: string, table: Table) =>
       (["node", "board"] as const).map((at) => {
-        const handed: Evaluation = new Map([["k", { state: "done", inputs: { table }, outputs: {}, settled: {}, said: "", key: [] }]]);
+        const handed: Evaluation = new Map([["k", { state: "done", inputs: { table, column: "c", is, value: "" }, outputs: {}, settled: { column: "c" }, said: "", key: [] }]]);
         return resolvedEditor({ id: "k", kind: "keep", x: 0, y: 0, values: { column: "c", is } }, value, aKit, read, handed, at).kind;
       });
     /** In the node, and on the board: of years, and of words. */

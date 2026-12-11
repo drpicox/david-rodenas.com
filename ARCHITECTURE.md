@@ -477,7 +477,10 @@ That is all the editor of its value reads to offer one (`resolvedEditor`) —
 one of the column's own, an end that on the board slides along its
 numbers, a stretch — and all the filter reads to keep every row while
 nothing is written yet (`keptRows`), so that a test added to the list is
-offered as it asks, with no other list to add it to. The code names a test
+offered as it asks, with no other list to add it to. The editor reads the
+test, and the column, as the filter's last run took them: a dial's, where
+one on the board turns them, and never what was written on the filter
+before a wire was drawn over it, which no run reads. The code names a test
 only by a name the compiler knows to be one (`RowTest`): the one a filter
 starts at, the one the next step offers, the one a filter given another
 column asks. A name a blueprint writes, or a dial hands, means a test only

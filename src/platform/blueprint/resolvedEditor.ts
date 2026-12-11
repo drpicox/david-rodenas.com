@@ -87,14 +87,21 @@ function rangeOf(numbers: readonly number[]): { readonly low: number; readonly h
  * along them; it is a list only where the value is one to be or not to be,
  * and words otherwise, an end of words and a stretch among them. Where the
  * column's numbers run is said with it, in the node.
+ *
+ * The column and the test are the ones the filter's last run took: the
+ * column it settled on, which it may have taken for itself, and the test it
+ * was handed — a dial's, where one on the board turns them, as the test put
+ * on the board is written on the dial and on the filter no longer, and
+ * never what was written on the filter before a wire was drawn over it,
+ * which no run reads.
  */
 function valuesEditor(node: PlacedNode, pin: string, editor: Extract<Editor, { kind: "values" }>, kit: Kit, evaluation: Evaluation | undefined, at: "node" | "board"): Resolved {
+  const ran = evaluation?.get(node.id);
+  if (ran?.state !== "done" && ran?.state !== "failed") return { kind: "text" };
   const table = tableHanded(node, editor.of, kit, evaluation);
-  const result = evaluation?.get(node.id);
-  const kind = kit.kinds.get(node.kind);
-  const named = node.values[editor.column] ?? (result?.state === "done" ? result.settled[editor.column] : undefined);
+  // A run that failed settled on nothing: the column it was handed still says where its numbers run.
+  const named = ran.state === "done" ? ran.settled[editor.column] : ran.inputs[editor.column];
   const column = table?.columns.find((each) => each.name === named);
-  const test = String(node.values[editor.test] ?? kind?.inputs.find((input) => input.name === editor.test)?.initial ?? "");
   if (!table || !column) return { kind: "text" };
   const cells = table.rows.map((row) => row[column.name]).filter(held);
   const numbers = column.kind === "number" ? (cells as number[]) : undefined;
@@ -102,7 +109,7 @@ function valuesEditor(node: PlacedNode, pin: string, editor: Extract<Editor, { k
   const fractions = numbers?.some((number) => !Number.isInteger(number)) === true;
   const numberEditor = (): Resolved => (range === undefined ? { kind: "number" } : { kind: "number", min: Math.floor(range.low), max: Math.ceil(range.high), step: fractions ? Number(((range.high - range.low) / 100).toPrecision(1)) || 1 : 1 });
   const distinct = [...new Set(cells.map(String))];
-  const asks = rowTestOf(test)?.asks;
+  const asks = rowTestOf(ran.inputs[editor.test])?.asks;
   // An end of numbers: where the rows kept start or stop among them, which on the board slides along them.
   const comparing = asks === "end" && numbers !== undefined;
   const listable = distinct.length > 0 && distinct.length <= MOST_VALUES;

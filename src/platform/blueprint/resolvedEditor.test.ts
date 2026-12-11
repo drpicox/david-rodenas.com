@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "./aKit";
-import type { PlacedNode } from "./Blueprint";
+import type { Blueprint, PlacedNode } from "./Blueprint";
 import type { Evaluation } from "./Evaluation";
 import { evaluateBlueprint } from "./evaluateBlueprint";
 import { footOf } from "./footOf";
+import { parseBlueprint } from "./parseBlueprint";
 import { resolvedEditor } from "./resolvedEditor";
 import { saidBy } from "./saidBy";
 import type { Column, Table } from "./Table";
+import { withDial } from "./withDial";
+import { withWire } from "./withWire";
 
 const read = () => "";
 const nights: PlacedNode = { id: "n", kind: "nights", x: 0, y: 0, values: {} };
@@ -57,17 +60,17 @@ describe("the value a filter asks for", () => {
     ],
     rows: Array.from({ length: last - first + 1 }, (_, at) => ({ year: first + at, tn: 20 + at / 10 })),
   });
+  /** A filter with these values written, run on a table: handed what is written, or what its inputs start with, and settled on the column written. */
+  const ranOn = (table: Table, values: PlacedNode["values"]): Evaluation => new Map([["k", { state: "done", inputs: { table, is: "equals", value: "", ...values }, outputs: {}, settled: { column: String(values["column"]) }, said: "", key: [] }]]);
   const onYears = (values: PlacedNode["values"], table: Table, at?: "node" | "board") => {
     const keep = keepWith({ column: "year", ...values });
-    const handed: Evaluation = new Map([["k", { state: "done", inputs: { table }, outputs: {}, settled: {}, said: "", key: [] }]]);
-    return resolvedEditor(keep, pinOf("keep", "value"), aKit, read, handed, at);
+    return resolvedEditor(keep, pinOf("keep", "value"), aKit, read, ranOn(table, keep.values), at);
   };
   /** A filter on one column of numbers, handed a row for each of them. */
   const onNumbers = (values: PlacedNode["values"], name: string, numbers: readonly number[], more: Partial<Column> = {}) => {
     const keep = keepWith({ column: name, ...values });
     const table: Table = { columns: [{ name, kind: "number", ...more }], rows: numbers.map((number) => ({ [name]: number })) };
-    const handed: Evaluation = new Map([["k", { state: "done", inputs: { table }, outputs: {}, settled: {}, said: "", key: [] }]]);
-    return resolvedEditor(keep, pinOf("keep", "value"), aKit, read, handed);
+    return resolvedEditor(keep, pinOf("keep", "value"), aKit, read, ranOn(table, keep.values));
   };
   const listed = (...values: string[]) => values.map((value) => ({ value, label: value }));
   const nineteen = Array.from({ length: 19 }, (_, at) => String(2007 + at));
@@ -116,7 +119,8 @@ describe("the value a filter asks for", () => {
 
   it("is a number in the column's range where there are too many values to list, saying where they run, and what in, whatever the column is called", () => {
     expect(onYears({ is: "at-least" }, yearly(1960, 2025))).toEqual({ kind: "number", min: 1960, max: 2025, step: 1, hint: "from 1960 to 2025, the values of year here" });
-    const tn = resolvedEditor(keepWith({ column: "tn", is: "above" }), pinOf("keep", "value"), aKit, read, new Map([["k", { state: "done", inputs: { table: yearly(1960, 2025) }, outputs: {}, settled: {}, said: "", key: [] }]]));
+    const above = keepWith({ column: "tn", is: "above" });
+    const tn = resolvedEditor(above, pinOf("keep", "value"), aKit, read, ranOn(yearly(1960, 2025), above.values));
     expect(tn).toMatchObject({ kind: "number", min: 20, max: 27, hint: "from 20 to 26.5 °C, the values of tn here" });
     const counts = Array.from({ length: 50 }, (_, at) => at);
     expect(onNumbers({ is: "at-least" }, "nights", counts, { key: true }), "a name that is no word to make plural").toMatchObject({ hint: "from 0 to 49, the values of nights here" });
@@ -126,6 +130,48 @@ describe("the value a filter asks for", () => {
   it("is, on the board, a number in the column's range wherever numbers are compared, however few, so that a dial that is a slider stays one", () => {
     expect(onYears({ is: "at-least" }, yearly(2007, 2025), "board")).toEqual({ kind: "number", min: 2007, max: 2025, step: 1 });
     expect(onYears({ is: "between" }, yearly(2007, 2025), "board")).toEqual({ kind: "text" });
+  });
+
+  describe("where a dial on the board turns what the filter asks", () => {
+    /** A filter of the years the nights run through, 2000 to 2004, at least one of them. */
+    const fromAYear = parseBlueprint("n = nights\nk = keep table: n column: year is: at-least", aKit).blueprint;
+    /** The filter's value, offered in the node and on the board, once the blueprint has run. */
+    const offered = (blueprint: Blueprint) => {
+      const evaluation = evaluateBlueprint(blueprint, aKit, { read });
+      const keep = blueprint.nodes.find((node) => node.id === "k")!;
+      return (["node", "board"] as const).map((at) => resolvedEditor(keep, pinOf("keep", "value"), aKit, read, evaluation, at));
+    };
+    /** A dial standing on the board, holding a value, wired over what was written on one of the filter's inputs. */
+    const wiredOver = (blueprint: Blueprint, pin: string, value: string) =>
+      withWire({ ...blueprint, nodes: [...blueprint.nodes, { id: "d", kind: "dial", x: 0, y: 0, values: { value } }] }, { from: { node: "d", pin: "value" }, to: { node: "k", pin } });
+
+    it("is offered as the test the dial hands asks, once the test is put on the board, which writes it on the dial and on the filter no longer: an end among the years, a list in the node and a slider on the board", () => {
+      const put = withDial(fromAYear, aKit, "k", "is", undefined, { x: 0, y: 0 });
+      expect(put?.blueprint.nodes.find((node) => node.id === "k")?.values, "the test is the dial's").toEqual({ column: "year" });
+      expect(offered(put!.blueprint).map((editor) => editor.kind)).toEqual(["choice", "number"]);
+    });
+
+    it("is offered as the test and the column the dial hands ask, not as what was written on the filter before a wire was drawn over it, which no run reads", () => {
+      expect(offered(wiredOver(fromAYear, "is", "equals")).map((editor) => editor.kind), "one year to be or not to be").toEqual(["choice", "choice"]);
+      const ofNights = wiredOver(parseBlueprint("n = nights\nk = keep table: n column: year is: at-most", aKit).blueprint, "column", "nights");
+      expect(offered(ofNights)).toEqual([
+        { kind: "choice", choices: listed("10", "12", "14", "16", "18"), hint: "from 10 to 18 nights, the values of nights here" },
+        { kind: "number", min: 10, max: 18, step: 1 },
+      ]);
+    });
+  });
+
+  it("is one of the values of the column the filter took for itself, where it was given none", () => {
+    const { blueprint } = parseBlueprint("n = nights\nk = keep table: n is: at-least", aKit);
+    const evaluation = evaluateBlueprint(blueprint, aKit, { read });
+    expect(resolvedEditor(blueprint.nodes[1]!, pinOf("keep", "value"), aKit, read, evaluation)).toEqual({ kind: "choice", choices: listed("2000", "2001", "2002", "2003", "2004"), hint: "from 2000 to 2004, the values of year here" });
+  });
+
+  it("is words, saying where the column's numbers run, where the filter cannot put a row to its test, which is none there is: the reader who mends it knows where they start", () => {
+    const { blueprint } = parseBlueprint("n = nights\nk = keep table: n column: year is: near", aKit);
+    const evaluation = evaluateBlueprint(blueprint, aKit, { read });
+    expect(evaluation.get("k")).toMatchObject({ state: "failed" });
+    expect(resolvedEditor(blueprint.nodes[1]!, pinOf("keep", "value"), aKit, read, evaluation)).toEqual({ kind: "text", hint: "from 2000 to 2004, the values of year here" });
   });
 
   it("is words where several values are asked for, or some words, or the column is not known yet", () => {
