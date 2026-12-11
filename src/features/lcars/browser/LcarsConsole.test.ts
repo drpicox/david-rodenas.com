@@ -775,6 +775,23 @@ describe("a blueprint on the display of a starship", () => {
     expect(modules()).toEqual(["n", "t", "readout"]);
   });
 
+  /** What the review of the blueprints' words found: the display's text said One node a line, and what it could not read, wired from a node, where the rest of the display says modules and conduits. */
+  it("says how its text is written, and what of it cannot be read, in its own words, modules and conduits, as its help does", () => {
+    const { element, key } = display("n = nights\nbars table: n");
+    key("text").click();
+    const area = element.querySelector(".wb-text-area") as HTMLTextAreaElement;
+    area.value = "n = nights\nbars = bars table: nowhere\n9x = nights";
+    area.dispatchEvent(new Event("input"));
+    const said = element.querySelector(".wb-text")?.textContent ?? "";
+    expect(said).toContain("One module a line");
+    expect(said).toContain("is a conduit from it");
+    expect([...element.querySelectorAll(".wb-problems li")].map((line) => line.textContent)).toEqual([
+      "line 2: table takes a table, fed from a module: nowhere names none",
+      "line 3: 9x cannot name a module: a name is letters, digits and dashes",
+    ]);
+    expect(said).not.toMatch(/\bnodes?\b|\bwire/);
+  });
+
   it("copies a link to the blueprint as it is now", async () => {
     const { key, copied, status } = display("n = nights from: 2010");
     key("link").click();

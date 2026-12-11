@@ -209,15 +209,19 @@ export class OpenBlueprint {
   private readonly stopListening: () => void;
 
   /**
+   * What it says, in the words the bench is told for the parts of a
+   * blueprint, the canvas's where it is told none: and what a bench says
+   * beside it, in the same words, as the panel of its text does, so that a
+   * bench that calls them otherwise needs no phrasebook of its own.
+   */
+  readonly phrases: WorkbenchSaid;
+
+  /**
    * @param drawn told whenever the bench has to draw again: the blueprint changed, or a run of it ended
    * @param kept what is kept and linked to of it, and what the bench keeps beside it
-   * @param phrases the words it says what was done in: the canvas's, or those the bench is told
+   * @param words the words the bench calls the parts of a blueprint by, which what it says is said in: a feature's, behind a flag, or a bench's own
    * @param pictured told, once it has been drawn, of the first picture a blueprint of the reader's own was given, which they are to see at once
    */
-  /** What it says, in the words the bench is told for the parts of a blueprint: the canvas's, where it is told none. */
-  private readonly phrases: WorkbenchSaid;
-
-  /** @param words the words the bench calls the parts of a blueprint by, which what it says is said in: a feature's, behind a flag, or a bench's own */
   constructor(
     private readonly setting: BenchSetting,
     private readonly drawn: () => void,

@@ -787,8 +787,10 @@ brings is handed them (`BenchSetting.words`), to say them or keep its own:
 the LCARS display keeps its own, the words its help says, modules, the
 ports at their ends, and conduits that feed what they run into
 (`lcarsWords`), which the blueprint open says what was done in too, so
-that Undo names a step as the display's line does, and the list of steps
-says them, its kinds called as the canvas calls them. Whatever bench opens
+that Undo names a step as the display's line does, and hands on to what
+the display says beside it (`OpenBlueprint.phrases`): its text, One module
+a line, and what of it cannot be read, fed from a module; and the list of
+steps says them, its kinds called as the canvas calls them. Whatever bench opens
 a blueprint hands it the words it says things in (`OpenBlueprint`'s
 `words`), and it says them in its phrasebook's sentences. A feature can bring another bench
 behind a flag (`Feature.benches`, chosen by `benchOf` each time a place is
