@@ -578,15 +578,22 @@ describe("what the page counts on of a bench, whichever it is", () => {
     it(`${name} gives the keyboard back to the button that opened a panel, or the menu of kinds, once Escape puts it away, though pressing the button gave it none, as Safari and a phone give none`, () => {
       const { bench } = onAPage(make, [NIGHTS, { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" }]);
       const left: Record<string, string> = {};
+      // The page is not moved to the button as it takes the keyboard: it was pressed where it stands.
+      const moved: string[] = [];
+      const focused = vi.spyOn(HTMLElement.prototype, "focus");
       for (const title of ["Open another", "New:", "The blueprint as text", "Help", "Add a"]) {
         (document.activeElement as HTMLElement | null)?.blur();
         const button = bench.element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)!;
+        focused.mockClear();
         button.click();
+        if (focused.mock.contexts.some((taker, at) => taker === button && JSON.stringify(focused.mock.calls[at]) !== JSON.stringify([{ preventScroll: true }]))) moved.push(title);
         (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
         const now = document.activeElement;
         left[title] = now === button ? "the button" : now === document.body ? "the page's body" : (now?.className ?? "nowhere");
       }
+      focused.mockRestore();
       expect(left).toEqual({ "Open another": "the button", "New:": "the button", "The blueprint as text": "the button", Help: "the button", "Add a": "the button" });
+      expect(moved, "the page moved to the button").toEqual([]);
       bench.stop();
     });
 

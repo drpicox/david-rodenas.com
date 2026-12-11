@@ -1300,6 +1300,10 @@ describe("a conduit run by hand on the display of a starship", () => {
     feed().click();
     feed().click();
     expect(joining()).toBe(false);
+    // A press where no module stands lets it go too, and offers nothing, as a conduit dragged there would.
+    feed().click();
+    element.querySelector<HTMLElement>(".lc-schematic")?.click();
+    expect([joining(), element.querySelector(".wb-menu")]).toEqual([false, null]);
     feed().click();
     module("bars")?.click();
     expect(keys(element)).toEqual(["wire:bars.table:n.table"]);
