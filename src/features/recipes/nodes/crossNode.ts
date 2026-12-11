@@ -6,6 +6,7 @@ import { keepNode } from "../../../platform/blueprint/nodes/keepNode";
 import { scatterNode } from "../../../platform/blueprint/nodes/scatterNode";
 import { seasonNode } from "../../../platform/blueprint/nodes/seasonNode";
 import { pickColumn } from "../../../platform/blueprint/pickColumn";
+import type { RowTest } from "../../../platform/blueprint/ROW_TESTS";
 import type { Table } from "../../../platform/blueprint/Table";
 
 const tableOf = (ran: Ran) => ran.outputs?.["table"] as Table;
@@ -63,7 +64,7 @@ export const crossNode: NodeKind = {
     const on = String(join.settled?.["on"] ?? "").split(" ");
     const theirs = right.columns.filter((column) => !on.includes(column.name)).findIndex((column) => column.name === y.name);
     const yName = joined.columns[left.columns.length + theirs]?.name ?? y.name;
-    const whole = joined.columns.some((column) => column.name === "whole") ? tableOf(keepNode.run({ table: joined, column: "whole", is: "equals", value: "yes" }, context)) : joined;
+    const whole = joined.columns.some((column) => column.name === "whole") ? tableOf(keepNode.run({ table: joined, column: "whole", is: "equals" satisfies RowTest, value: "yes" }, context)) : joined;
     const out = String(inputs["out"] ?? "both");
     const monthly = keyed(whole, "year") && keyed(whole, "month");
     const seasonless = monthly && out !== "nothing" ? tableOf(seasonNode.run({ table: whole, by: "month" }, context)) : whole;

@@ -4,6 +4,7 @@ import type { Kit } from "./kitOf";
 import { lowestOf } from "./lowestOf";
 import type { Literal, OutputPin } from "./NodeKind";
 import { pluralOf } from "./pluralOf";
+import type { RowTest } from "./ROW_TESTS";
 import type { Column, Table } from "./Table";
 
 /** A next step offered after a node: a kind to add, wired from one of its outputs into an input of the new node, with its inputs written. */
@@ -81,7 +82,7 @@ function varies(table: Table, column: string): boolean {
  */
 function keepingEvery(table: Table, column: Column): Record<string, Literal> {
   const lowest = column.kind === "number" ? lowestOf(table, column.name) : undefined;
-  return lowest === undefined ? { column: column.name, is: "equals" } : { column: column.name, is: "at-least", value: String(lowest) };
+  return lowest === undefined ? { column: column.name, is: "equals" satisfies RowTest } : { column: column.name, is: "at-least" satisfies RowTest, value: String(lowest) };
 }
 
 /** What is offered after an output: keeping some of its rows, which comes first and is not counted, and the rest, of which only the likeliest have room. */
@@ -115,7 +116,7 @@ function afterTable(table: Table, from: string, blueprint: Blueprint, node: Plac
   const other = (crossed ? (measures.find((column) => column.joined && column.name !== m) ?? unlike.at(-1)) : unlike[0])?.name;
   const whole = named("whole") !== undefined;
 
-  const filters = whole && table.rows.some((row) => row["whole"] === "no") ? offer("Only what was measured whole", "keep", { column: "whole", is: "equals", value: "yes" }) : [];
+  const filters = whole && table.rows.some((row) => row["whole"] === "no") ? offer("Only what was measured whole", "keep", { column: "whole", is: "equals" satisfies RowTest, value: "yes" }) : [];
   // Some of each key that holds more than one value; but nothing of a statistic's table, which says something of the rows and is not rows to keep some of, and after a filter not the column it keeps some of, whose value is chosen on it.
   const result = evaluation.get(node.id);
   const keptBy = node.kind === "keep" && result?.state === "done" ? result.settled["column"] : undefined;

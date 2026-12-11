@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { aKit } from "../aKit";
+import type { Evaluation } from "../Evaluation";
 import type { NodeKind } from "../NodeKind";
+import { resolvedEditor } from "../resolvedEditor";
 import type { Table } from "../Table";
 import { creditLines } from "./creditLines";
 import { formulaNode } from "./formulaNode";
@@ -11,7 +14,7 @@ import { seasonNode } from "./seasonNode";
 import { sortNode } from "./sortNode";
 import { stackNode } from "./stackNode";
 import { topNode } from "./topNode";
-import { ROW_TESTS } from "../ROW_TESTS";
+import { ROW_TESTS, type RowTest } from "../ROW_TESTS";
 
 const read = () => {
   throw new Error("no files here");
@@ -83,6 +86,52 @@ describe("keeping some rows", () => {
   it("says each test as a reader would read it", () => {
     expect(Object.values(ROW_TESTS).map((test) => test.label)).toEqual(["equals", "differs from", "is below", "is at most", "is above", "is at least", "is between", "is one of", "contains", "has a value", "is empty"]);
     expect(ROW_TESTS["between"]?.test("b", "a c")).toBe(true);
+  });
+
+  it("asks, of each test, what a reader writes for it: one value to be or not to be, an end where the rows kept start or stop, the two ends of a stretch, several values, some words, or nothing", () => {
+    expect(Object.fromEntries(Object.entries(ROW_TESTS).map(([name, test]) => [name, test.asks]))).toEqual({
+      equals: "one",
+      differs: "one",
+      below: "end",
+      "at-most": "end",
+      above: "end",
+      "at-least": "end",
+      between: "two",
+      "one-of": "several",
+      contains: "words",
+      "has-a-value": "nothing",
+      "is-empty": "nothing",
+    });
+  });
+
+  /**
+   * What a test asks for is said beside it, and nowhere else, so that a test
+   * added among them is offered its value as it asks, in the node and on the
+   * board, with no list of names elsewhere to add it to; and a way of asking
+   * no one has said how to offer is caught here. A dial on the board turns
+   * one value: a list only where it is one to be or not to be.
+   */
+  it("offers each of its tests the value it asks for, of a few years and of a few words: in the node one of them to be or not, or an end to start or stop at, and two of them for a stretch; on the board a list only of one to be or not, and a slider for an end among numbers; and words to write for several, for some words, and where nothing is asked", () => {
+    const value = keepNode.inputs.find((input) => input.name === "value")!;
+    const columns = {
+      years: { columns: [{ name: "c", kind: "number", key: true }], rows: [{ c: 2007 }, { c: 2008 }, { c: 2009 }] },
+      words: { columns: [{ name: "c", kind: "text" }], rows: [{ c: "winter" }, { c: "summer" }] },
+    } satisfies Record<string, Table>;
+    const offered = (is: string, table: Table) =>
+      (["node", "board"] as const).map((at) => {
+        const handed: Evaluation = new Map([["k", { state: "done", inputs: { table }, outputs: {}, settled: {}, said: "", key: [] }]]);
+        return resolvedEditor({ id: "k", kind: "keep", x: 0, y: 0, values: { column: "c", is } }, value, aKit, read, handed, at).kind;
+      });
+    /** In the node, and on the board: of years, and of words. */
+    const asks: Record<(typeof ROW_TESTS)[RowTest]["asks"], { readonly years: readonly string[]; readonly words: readonly string[] }> = {
+      one: { years: ["choice", "choice"], words: ["choice", "choice"] },
+      end: { years: ["choice", "number"], words: ["choice", "text"] },
+      two: { years: ["span", "text"], words: ["span", "text"] },
+      several: { years: ["text", "text"], words: ["text", "text"] },
+      words: { years: ["text", "text"], words: ["text", "text"] },
+      nothing: { years: ["text", "text"], words: ["text", "text"] },
+    };
+    for (const [is, test] of Object.entries(ROW_TESTS)) expect({ years: offered(is, columns.years), words: offered(is, columns.words) }, is).toEqual(asks[test.asks]);
   });
 });
 

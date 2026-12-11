@@ -29,8 +29,6 @@ export type Resolved = (Exclude<Editor, { readonly kind: "column" } | { readonly
 
 /** No more values than this are offered as a list: more, and a range or words are written instead. */
 const MOST_VALUES = 40;
-/** The tests that compare a number with one value: on the board, a range to slide along. */
-const COMPARING = new Set(["below", "at-most", "above", "at-least"]);
 
 const held = (cell: Cell | undefined): cell is number | string => cell !== null && cell !== undefined && cell !== "";
 
@@ -73,9 +71,10 @@ function rangeOf(numbers: readonly number[]): { readonly low: number; readonly h
 
 /**
  * One value of a column, as a filter asks for it, worked out from the
- * column the node was handed and the test it puts it to. In the node, where
- * the column has few enough values to list, it is one of them where the test
- * asks for one, and two, a stretch, where it asks for the rows between two —
+ * column the node was handed and what the test it puts it to asks for. In
+ * the node, where the column has few enough values to list, it is one of
+ * them where the test asks for one, or for an end where the rows it keeps
+ * start or stop, and two, a stretch, where it asks for the rows between two —
  * so the years offered are the years there are, and a year before the first
  * is never written by mistake; with more, a number in its range, or words.
  * A measure that runs in fractions — a mean night, a temperature — is
@@ -83,9 +82,11 @@ function rangeOf(numbers: readonly number[]): { readonly low: number; readonly h
  * a reader puts it, between the values measured; and words with spaces in
  * them are never a stretch, whose two ends are read apart by the space
  * between them. What is written there already stays among them, in its
- * place. On the board a dial keeps its slider wherever numbers are compared,
- * however few: turned, it moves along them. Where the column's numbers run
- * is said with it, in the node.
+ * place. On the board, where a dial turns one value, it keeps its slider
+ * wherever an end of numbers is asked for, however few: turned, it moves
+ * along them; it is a list only where the value is one to be or not to be,
+ * and words otherwise, an end of words and a stretch among them. Where the
+ * column's numbers run is said with it, in the node.
  */
 function valuesEditor(node: PlacedNode, pin: string, editor: Extract<Editor, { kind: "values" }>, kit: Kit, evaluation: Evaluation | undefined, at: "node" | "board"): Resolved {
   const table = tableHanded(node, editor.of, kit, evaluation);
@@ -102,19 +103,20 @@ function valuesEditor(node: PlacedNode, pin: string, editor: Extract<Editor, { k
   const numberEditor = (): Resolved => (range === undefined ? { kind: "number" } : { kind: "number", min: Math.floor(range.low), max: Math.ceil(range.high), step: fractions ? Number(((range.high - range.low) / 100).toPrecision(1)) || 1 : 1 });
   const distinct = [...new Set(cells.map(String))];
   const asks = rowTestOf(test)?.asks;
-  const comparing = COMPARING.has(test) && numbers !== undefined;
+  // An end of numbers: where the rows kept start or stop among them, which on the board slides along them.
+  const comparing = asks === "end" && numbers !== undefined;
   const listable = distinct.length > 0 && distinct.length <= MOST_VALUES;
   const list = (values: readonly string[]) => listed(values, numbers !== undefined);
   if (at === "board") {
     if (comparing) return numberEditor();
-    if (asks === "one" && !COMPARING.has(test) && listable) return { kind: "choice", choices: list(distinct) };
+    if (asks === "one" && listable) return { kind: "choice", choices: list(distinct) };
     return { kind: "text" };
   }
   const hint = range === undefined ? {} : { hint: rangeSaid(column, range.low, range.high) };
   // One value is written whole — a station's name has spaces in it — and the two ends of a stretch apart, as the test reads them.
   const written = String(node.values[pin] ?? "").trim();
   if (comparing && fractions) return { ...numberEditor(), ...hint };
-  if (asks === "one" && listable) return { kind: "choice", choices: list(written === "" ? distinct : [...distinct, written]), ...hint };
+  if ((asks === "one" || asks === "end") && listable) return { kind: "choice", choices: list(written === "" ? distinct : [...distinct, written]), ...hint };
   const spannable = !fractions && distinct.every((value) => !/[\s,]/.test(value));
   if (asks === "two" && listable && spannable) return { kind: "span", choices: list([...distinct, ...written.split(/[\s,]+/).filter(Boolean)]), ...hint };
   if (comparing) return { ...numberEditor(), ...hint };
@@ -149,8 +151,9 @@ function listed(values: readonly string[], numeric: boolean): Choice[] {
  * — or, where that is not known yet, whatever is written there already. An
  * input with nothing to say how is written as words, a number, or yes and no,
  * as its type takes. A dial on the board is turned the way the input it is
- * wired into is written, except that where a filter compares numbers it
- * slides along them.
+ * wired into is written, except a filter's value, which it turns one value
+ * at a time: sliding along the column's numbers where it is an end of them,
+ * a list where it is one to be or not to be, and words otherwise.
  */
 export function resolvedEditor(node: PlacedNode, pin: InputPin, kit: Kit, read: (path: string) => string, evaluation?: Evaluation, at: "node" | "board" = "node"): Resolved {
   let editor: Editor | undefined;

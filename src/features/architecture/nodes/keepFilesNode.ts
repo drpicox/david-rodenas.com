@@ -2,7 +2,7 @@ import { filterRefit } from "../../../platform/blueprint/filterRefit";
 import { keptRows } from "../../../platform/blueprint/keptRows";
 import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import { pickColumn } from "../../../platform/blueprint/pickColumn";
-import { ROW_TESTS } from "../../../platform/blueprint/ROW_TESTS";
+import { ROW_TESTS, type RowTest } from "../../../platform/blueprint/ROW_TESTS";
 import type { CodeGraph } from "./CodeGraph";
 import { graphTableOf } from "./graphTableOf";
 import { subgraphOf } from "./subgraphOf";
@@ -24,7 +24,7 @@ export const keepFilesNode: NodeKind = {
   inputs: [
     { name: "graph", label: "graph", type: "graph" },
     { name: "column", label: "column", type: "text", optional: true, editor: { kind: "column", of: "graph" } },
-    { name: "is", label: "is", type: "text", initial: "at-least", editor: { kind: "choice", choices: Object.entries(ROW_TESTS).map(([value, test]) => ({ value, label: test.label })) } },
+    { name: "is", label: "is", type: "text", initial: "at-least" satisfies RowTest, editor: { kind: "choice", choices: Object.entries(ROW_TESTS).map(([value, test]) => ({ value, label: test.label })) } },
     { name: "value", label: "value", type: "text", initial: "", editor: { kind: "values", of: "graph", column: "column", test: "is" }, hint: "a number or a word; two, for between; several, for one of" },
   ],
   outputs: [{ name: "graph", label: "graph", type: "graph" }],

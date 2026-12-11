@@ -2,7 +2,7 @@ import { filterRefit } from "../filterRefit";
 import { keptRows } from "../keptRows";
 import type { NodeKind } from "../NodeKind";
 import { pickColumn } from "../pickColumn";
-import { ROW_TESTS } from "../ROW_TESTS";
+import { ROW_TESTS, type RowTest } from "../ROW_TESTS";
 import type { Table } from "../Table";
 
 /** Only the rows whose column is as asked: a month of summer, the years between two, a file in one box, the rows that have a value. */
@@ -18,7 +18,7 @@ export const keepNode: NodeKind = {
   inputs: [
     { name: "table", label: "table", type: "table" },
     { name: "column", label: "column", type: "text", optional: true, editor: { kind: "column", of: "table" } },
-    { name: "is", label: "is", type: "text", initial: "equals", editor: { kind: "choice", choices: Object.entries(ROW_TESTS).map(([value, test]) => ({ value, label: test.label })) } },
+    { name: "is", label: "is", type: "text", initial: "equals" satisfies RowTest, editor: { kind: "choice", choices: Object.entries(ROW_TESTS).map(([value, test]) => ({ value, label: test.label })) } },
     { name: "value", label: "value", type: "text", initial: "", editor: { kind: "values", of: "table", column: "column", test: "is" }, hint: "a number or a word; two, for between, as 2000 2020; several, for one of, as 6 7 8" },
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],

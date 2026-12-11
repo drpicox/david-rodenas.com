@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ROW_TESTS } from "./ROW_TESTS";
+import { ROW_TESTS, type RowTest } from "./ROW_TESTS";
 import { rowTestOf } from "./rowTestOf";
 
 describe("the test a filter's name for it means", () => {
@@ -14,5 +14,18 @@ describe("the test a filter's name for it means", () => {
 
   it("is none for what is no name at all", () => {
     for (const name of [undefined, null, 3, true]) expect(rowTestOf(name), String(name)).toBeUndefined();
+  });
+
+  /**
+   * The names are a closed list the compiler knows, so that a name the code
+   * itself writes — the test a filter starts at, the one the next step offers,
+   * the one a filter given another column asks — is a test there is, or the
+   * code does not build: the line below is held to be refused by the type
+   * check, and building fails the day it is not.
+   */
+  it("is one of a closed list the compiler knows: a name written in the code that is no test does not build", () => {
+    // @ts-expect-error: there is no test called equal, only equals
+    const misspelt: RowTest = "equal";
+    expect(rowTestOf(misspelt)).toBeUndefined();
   });
 });

@@ -1,7 +1,7 @@
 import { keptRows } from "./keptRows";
 import { lowestOf } from "./lowestOf";
 import type { Refit } from "./NodeKind";
-import { ROW_TESTS } from "./ROW_TESTS";
+import { ROW_TESTS, type RowTest } from "./ROW_TESTS";
 import { rowTestOf } from "./rowTestOf";
 import type { Column, Table } from "./Table";
 
@@ -59,10 +59,10 @@ function forColumn(table: Table, column: unknown, before: Readonly<Record<string
   if (!now || now.name === was?.name) return undefined;
   const asked = saidAs(was?.name ?? String(before["column"] ?? ""), String(before["is"]), value);
   // A row with nothing in the column passes no test that asks for something, so where there are such rows, the rows kept are said to be the others.
-  const kept = table.rows.every((row) => ROW_TESTS["has-a-value"]?.test(row[now.name], "")) ? "keeping every row" : `keeping every row with a value of ${now.name}`;
+  const kept = table.rows.every((row) => ROW_TESTS["has-a-value"].test(row[now.name])) ? "keeping every row" : `keeping every row with a value of ${now.name}`;
   const lowest = now.kind === "number" ? lowestOf(table, now.name) : undefined;
-  if (lowest === undefined) return { values: { is: "has-a-value", value: undefined }, was: asked, now: `${saidAs(now.name, "has-a-value")}, ${kept}` };
-  return { values: { is: "at-least", value: String(lowest) }, was: asked, now: `${saidAs(now.name, "at-least", String(lowest))}, ${kept}` };
+  const anew: { readonly is: RowTest; readonly value?: string } = lowest === undefined ? { is: "has-a-value" } : { is: "at-least", value: String(lowest) };
+  return { values: { is: anew.is, value: anew.value }, was: asked, now: `${saidAs(now.name, anew.is, anew.value)}, ${kept}` };
 }
 
 function forTest(table: Table, values: Readonly<Record<string, unknown>>, before: Readonly<Record<string, unknown>>, pick: (name: string | undefined) => Column): Refit | undefined {

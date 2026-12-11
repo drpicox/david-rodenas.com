@@ -468,7 +468,22 @@ out, the cells of a heat map, the sea's normal for each day — adds each
 number to its key's sum as it comes, in the order it came (`meansBy`): each
 goes through its rows once, where copying a group again for every row it
 gained made a step over the hours of every year of a measuring point take a
-frame's time, or several, whenever a dial before it was turned. The
+frame's time, or several, whenever a dial before it was turned. A filter
+puts each row, or each file of a source, to one of a closed list of tests
+(`ROW_TESTS`), each saying what it is called and what it asks for: one
+value, which a cell is or is not; an end, where the rows it keeps start or
+stop; the two ends of a stretch; several values; some words; or nothing.
+That is all the editor of its value reads to offer one (`resolvedEditor`) —
+one of the column's own, an end that on the board slides along its
+numbers, a stretch — and all the filter reads to keep every row while
+nothing is written yet (`keptRows`), so that a test added to the list is
+offered as it asks, with no other list to add it to. The code names a test
+only by a name the compiler knows to be one (`RowTest`): the one a filter
+starts at, the one the next step offers, the one a filter given another
+column asks. A name a blueprint writes, or a dial hands, means a test only
+where it is that test's own (`rowTestOf`), never what every object answers
+to, toString or constructor, which the filter refuses as it refuses any
+name there is no test of, naming the tests there are. The
 pictures are markup, the same at build time and in the browser, keyed so
 that the browser can change them in place and a bar that grows is seen to;
 what the keyboard is in is never moved as they are (`morphInto`), so that
