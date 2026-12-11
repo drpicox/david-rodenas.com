@@ -8,6 +8,7 @@ import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
 import { plainKitOf } from "../../../platform/workbench/plainKitOf";
 import { type WorkbenchSaid, workbenchSaid } from "../../../platform/workbench/workbenchSaid";
 import { chainOf } from "../chainOf";
+import { looseEndsOf } from "../looseEndsOf";
 import { type HowLink, HowPanel } from "./HowPanel";
 import { StepCards } from "./StepCards";
 import { type BarSaid, StepsBar } from "./StepsBar";
@@ -36,7 +37,10 @@ function ownSaid({ node, wire, dial, canvas, board }: WorkbenchSaid["words"]) {
     how: "How is this made?",
     howOf: (title: string) => `${title}: how is this made?`,
     steps: (title: string) => `The steps that make ${title}`,
-    head: (count: number) => (count === 0 ? `No step makes it: it shows ${dial.a} ${board.on}, as it is turned.` : `Made in ${count === 1 ? "one step" : `${count} steps`}, in the order the data flows:`),
+    head: (count: number, loose: number) =>
+      count === 0
+        ? `No step makes it: it shows ${dial.a} ${board.on}, as it is turned.`
+        : `Made in ${count === 1 ? "one step" : `${count} steps`}, in the order the data flows${loose === 0 ? "" : `, and ${loose === 1 ? "one more that changes" : `${loose} more that change`} no answer`}:`,
     traced: (title: string, number: number, drawnBy: boolean) => `${title} is ${drawnBy ? "drawn" : "worked out"} in step ${number}.`,
     found: (number: number) => `Step ${number} holds it back: what it says under it is why.`,
     folded: (count: number, from: number, to: number) => ({ label: `${count === 1 ? "One step" : `${count} steps`} more, ${from} to ${to}`, about: `Show steps ${from} to ${to}, between these` }),
@@ -56,6 +60,7 @@ function ownSaid({ node, wire, dial, canvas, board }: WorkbenchSaid["words"]) {
           ["Undo, or Ctrl+Z,", "takes back the last change, and Redo, or Ctrl+Shift+Z, does it again. Reset goes back to the blueprint as the page wrote it; beside it is whose the one open is."],
           ["+ Add a step here", "under a step opens what can come after it, in two groups: what changes the rows on their way, which the steps after it then use, and what only looks at them. Where a step asks for a value, each value says what it would keep, and the one under the pointer what the answers would become. Or say in words what you want."],
           ["Applies to", "under a step you put in names the steps that use what it gives: ✕ takes one off it, and that one reads what it read before."],
+          ["A step drawn dashed", `changes no answer: what it gives goes to no picture ${board.on}. It stands under each answer whose steps it reads, after them, until a step after it puts what it gives ${board.on}.`],
           ["⋯", "beside a step renames it, takes it out, the steps after it reading what it was handed, or shows the rows it gave."],
           ...(instead ? [[`Work on these steps as ${node.many}`, `under them, or Work on it as ${drawn} over the answers, puts ${canvas.the} in this place, on the blueprint as it now is, where steps are added and taken out by hand. The answers first are a flag away: flags answers on.`] as const] : []),
           ["Examples", "opens another of the page's blueprints here, or one of your own. Your changes to each are kept apart, in this browser."],
@@ -254,10 +259,12 @@ export class AnswersBench {
       this.panel.element.remove();
       return;
     }
-    const links = chainOf(work.now, kit, open.picture);
+    const loose = looseEndsOf(work.now, kit, open.picture);
+    const links = chainOf(work.now, kit, open.picture, loose);
     this.chain = links.flatMap((link) => ("folded" in link ? link.folded : [link]));
     const shown = open.whole ? this.chain : links.flatMap((link) => ("folded" in link ? [] : [link]));
-    const drawn = this.cards.draw(shown, cards);
+    // Every step that stands on its steps and makes no answer changes none, and says so.
+    const drawn = this.cards.draw(shown, cards, loose);
     const items: HowLink[] = [];
     for (const link of open.whole ? this.chain : links) {
       if (!("folded" in link)) {
@@ -265,7 +272,7 @@ export class AnswersBench {
         if (element) items.push(element);
       } else if (link.folded[0]) items.push({ folded: link.folded.length, from: this.chain.indexOf(link.folded[0]) + 1 });
     }
-    this.panel.show({ label: this.said.steps(this.titleOf(open.picture)), head: this.said.head(this.chain.length) }, items);
+    this.panel.show({ label: this.said.steps(this.titleOf(open.picture)), head: this.said.head(this.chain.length - loose.size, loose.size) }, items);
     if (this.panel.element.parentElement !== slot) {
       slot.replaceChildren(this.panel.element);
       this.strip?.stop();
@@ -284,14 +291,20 @@ export class AnswersBench {
     return node?.title ?? this.kit.kinds.get(node?.kind ?? "")?.title ?? id;
   }
 
-  /** The steps that make an answer, every one, folded or not, in order. */
-  private chainFor(picture: string): readonly Step[] {
-    return chainOf(this.work.now, this.kit, picture).flatMap((link) => ("folded" in link ? link.folded : [link]));
+  /** The steps unfolded under an answer: those that make it (`chainOf`), and those that stand on them and make no answer, which stand nowhere else here (`looseEndsOf`), in the order the data flows, the middle of a long chain folded. */
+  private linksOf(picture: string): readonly Link[] {
+    const { work, kit } = this;
+    return chainOf(work.now, kit, picture, looseEndsOf(work.now, kit, picture));
   }
 
-  /** Whether a step stands in the folded middle of an answer's chain, and is drawn only once the chain is unfolded whole. */
+  /** The steps unfolded under an answer, every one, folded or not, in order. */
+  private chainFor(picture: string): readonly Step[] {
+    return this.linksOf(picture).flatMap((link) => ("folded" in link ? link.folded : [link]));
+  }
+
+  /** Whether a step stands in the folded middle of the steps unfolded under an answer, and is drawn only once they are unfolded whole. */
   private foldedIn(picture: string, node: string): boolean {
-    return chainOf(this.work.now, this.kit, picture).some((link) => "folded" in link && link.folded.some((step) => step.node === node));
+    return this.linksOf(picture).some((link) => "folded" in link && link.folded.some((step) => step.node === node));
   }
 
   // ---- what the board asks of the bench
@@ -366,7 +379,7 @@ export class AnswersBench {
   private unfoldWhole(): void {
     const open = this.unfolded;
     if (!open) return;
-    const folded = chainOf(this.work.now, this.kit, open.picture).find((link) => "folded" in link);
+    const folded = this.linksOf(open.picture).find((link) => "folded" in link);
     open.whole = true;
     this.render();
     const at = folded && "folded" in folded ? folded.folded[0]?.node : undefined;

@@ -393,6 +393,63 @@ describe("a step put in under an answer: One season, year by year", () => {
   });
 });
 
+describe("a step put in that changes no answer: Nights that do not cool", () => {
+  const QUIET = "Changes no answer: what it gives goes to no picture on the board.";
+  /** + Add a step here, under a step unfolded, pressed as a hand presses it. */
+  const addAfter = (element: HTMLElement, node: string) => {
+    const button = element.querySelector<HTMLButtonElement>(`.wb-unfolded .st-step[data-node="${node}"] .st-add`);
+    if (!button) throw new Error(`no + Add a step here under ${node}`);
+    button.focus();
+    button.click();
+  };
+  /** What can come after a step, by the words it begins with. */
+  const offer = (element: HTMLElement, words: string) => {
+    const button = [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((each) => each.textContent?.startsWith(words));
+    if (!button) throw new Error(`nothing offered as ${words}`);
+    return button;
+  };
+  const stepOf = (element: HTMLElement, node: string) => element.querySelector<HTMLElement>(`.wb-unfolded .st-step[data-node="${node}"]`);
+
+  it("stands, a summary of the days put in after the first step of Each decade, under it, after the steps that make it, numbered with them, saying what it gave and that it changes no answer, the keyboard on it; under Days a year too, which stands on the days; and goes at Take it out", async () => {
+    const element = opened(NIGHTS);
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    addAfter(element, "days");
+    offer(element, "Summary of days").click();
+    const nodes = unfoldedUnder(element, "Each decade");
+    const put = nodes[3] ?? "";
+    expect([nodes.length, nodes.slice(0, 3)]).toEqual([4, ["days", "whole", "trend"]]);
+    const step = stepOf(element, put);
+    expect([document.activeElement, step?.classList.contains("st-landed"), step?.querySelector(".st-number")?.textContent]).toEqual([step, true, "4"]);
+    expect(card(element, "Each decade")?.querySelector(".an-how-head")?.textContent).toBe("Made in 3 steps, in the order the data flows, and one more that changes no answer:");
+    await until(() => (step?.querySelector(".st-gave")?.textContent ?? "").startsWith("Mean "));
+    expect([step?.classList.contains("st-quiet"), step?.querySelector(".st-quiet-said")?.textContent]).toEqual([true, QUIET]);
+    how(element, "Days a year");
+    expect(unfoldedUnder(element, "Days a year")).toEqual(["days", "whole", "trend", "bars", put]);
+    stepOf(element, put)?.querySelector<HTMLButtonElement>(".st-more")?.click();
+    element.querySelector<HTMLButtonElement>(".st-menu .st-menu-out")?.click();
+    expect(unfoldedUnder(element, "Days a year")).toEqual(["days", "whole", "trend", "bars"]);
+  });
+
+  it("stands, a filter put in after the first step with neither of the two steps that read it ticked, under the answer it was put from, saying it changes no answer, and leaves the answer as it was", async () => {
+    const element = opened(NIGHTS);
+    await until(() => figureOf(element, "Each decade") !== "");
+    const before = figureOf(element, "Each decade");
+    how(element, "Each decade");
+    addAfter(element, "days");
+    // Each unticked as a hand does, one after the other: the offers are drawn again as each is.
+    const ticked = () => element.querySelector<HTMLInputElement>(".st-chooser-uses input:checked");
+    for (let box = ticked(); box !== null; box = ticked()) box.click();
+    offer(element, "Keep some years").click();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-value")].find((button) => button.dataset["value"] === "2015")?.click();
+    const put = unfoldedUnder(element, "Each decade")[3] ?? "";
+    const step = stepOf(element, put);
+    expect([unfoldedUnder(element, "Each decade").slice(0, 3), document.activeElement]).toEqual([["days", "whole", "trend"], step]);
+    await until(() => (step?.querySelector(".st-gave")?.textContent ?? "").startsWith("Keeps "));
+    expect([step?.querySelector(".st-quiet-said")?.textContent, step?.querySelector<HTMLElement>(".st-applies")?.hidden, figureOf(element, "Each decade")]).toEqual([QUIET, true, before]);
+  });
+});
+
 describe("a long chain: Does the NO2 rise as the evening cools?", () => {
   it("folds the middle of a chain longer than seven steps, a press away, numbering the steps through it; shown, the keyboard on the first of them", async () => {
     const element = opened("Does the NO2 rise as the evening cools?");

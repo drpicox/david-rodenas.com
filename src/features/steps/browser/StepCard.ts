@@ -14,6 +14,8 @@ export interface StepShown {
   readonly gave: string;
   /** Whether that is trouble to mend, rather than what it gave or a file on its way. */
   readonly trouble: boolean;
+  /** Where nothing it gives goes on to a picture of the board, that it changes no answer, in words: said under what it gave, the step drawn dashed, as the canvas draws its node. */
+  readonly quiet?: string;
   /** A picture of what it worked out, drawn under what it gave: a trend's dots and the line it fits through them; empty, the room it will take, before it has. */
   readonly picture?: string;
   /** Whether the picture is the last one it drew, kept while it cannot answer anew: drawn faint, as the board draws its last answer. */
@@ -120,6 +122,7 @@ export class StepCard {
   private readonly sentence = el("p", { class: "st-sentence" });
   private readonly told = el("p", { class: "st-told" });
   private readonly gave = el("p", { class: "st-gave" });
+  private readonly quiet = el("p", { class: "st-quiet-said", hidden: true });
   private readonly picture = el("div", { class: "st-picture" });
   private readonly name = el("p", { class: "st-name" });
   private readonly applies = el("p", { class: "st-applies", hidden: true });
@@ -145,7 +148,7 @@ export class StepCard {
     hands?: CardHands,
   ) {
     // Reachable by the list, not by Tab: a reader taken to a step is put on it, and moves on from there.
-    this.element = el("li", { class: "st-step", "data-node": node, tabindex: -1 }, this.number, el("div", { class: "st-body" }, this.name, this.told, this.sentence, this.gave, this.picture, this.applies, this.under), this.more, this.after);
+    this.element = el("li", { class: "st-step", "data-node": node, tabindex: -1 }, this.number, el("div", { class: "st-body" }, this.name, this.told, this.sentence, this.gave, this.quiet, this.picture, this.applies, this.under), this.more, this.after);
     this.add.addEventListener("click", () => hands?.add(this));
     this.more.addEventListener("click", () => hands?.more(this));
   }
@@ -166,6 +169,9 @@ export class StepCard {
     // Its line kept, said or not, as the picture's room is: what a step gave comes when the blueprint has run, and the steps under it are not moved by it.
     this.gave.textContent = shown.gave;
     this.gave.classList.toggle("trouble", shown.trouble);
+    this.quiet.textContent = shown.quiet ?? "";
+    this.quiet.hidden = shown.quiet === undefined;
+    this.element.classList.toggle("st-quiet", shown.quiet !== undefined);
     if (shown.picture !== this.drawn) {
       this.drawn = shown.picture;
       this.picture.innerHTML = shown.picture ?? "";

@@ -20,9 +20,10 @@ async function until(holds: () => boolean): Promise<void> {
 /**
  * Some steps of a blueprint of the made-up nights drawn as a bench would draw
  * them, in a list of its own, numbered as it numbers them — here, in the
- * order it is handed them — and what it was asked to bring into view.
+ * order it is handed them — and what it was asked to bring into view; those
+ * the bench says change no answer said to.
  */
-function drawn(text: string, which: (steps: readonly Step[]) => readonly Step[] = (steps) => steps) {
+function drawn(text: string, which: (steps: readonly Step[]) => readonly Step[] = (steps) => steps, quiet: ReadonlySet<string> = new Set()) {
   const setting = { kit: aKit, files: new FilesInBrowser(async () => ""), examples: [{ title: "Nights", slug: "nights", about: "", text }], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} };
   const brought: string[] = [];
   const list = el("ol", {});
@@ -32,7 +33,7 @@ function drawn(text: string, which: (steps: readonly Step[]) => readonly Step[] 
   let cards: StepCards | undefined;
   const draw = () => {
     shown = which(stepsOf(work.now, aKit));
-    const elements = cards?.draw(shown, work.cards()) ?? [];
+    const elements = cards?.draw(shown, work.cards(), quiet) ?? [];
     // Moved only where the order changed, as a bench moves them: a step moved would lose the keyboard a hand has in it.
     if (elements.length !== list.children.length || elements.some((element, at) => list.children[at] !== element)) list.replaceChildren(...elements);
   };
@@ -103,6 +104,32 @@ describe("the steps of a blueprint, drawn as cards", () => {
     };
     rubOut("f", "new column");
     expect(work.now.nodes.find((node) => node.id === "f")?.values, "back to result").not.toHaveProperty("name");
+  });
+
+  it("says of each step the bench says changes no answer that it changes none, and of no other: in place of saying, of one a reader put in, that nothing reads it", async () => {
+    const { list, work } = drawn('n = nights\nbars "Nights" table: n', undefined, new Set(["k", "mean"]));
+    await until(() => (list.querySelector('[data-node="bars"] .st-gave')?.textContent ?? "") !== "");
+    const quiet = "Changes no answer: what it gives goes to no picture on the board.";
+    const step = (id: string, kind: string, values: Record<string, string> = {}) => ({ id, kind, x: 0, y: 0, values });
+    const from = (id: string) => ({ from: { node: "n", pin: "table" }, to: { node: id, pin: "table" } });
+    work.edit({ nodes: [...work.now.nodes, step("k", "keep", { column: "year", is: "at-least", value: "2002" }), step("mean", "summary")], wires: [...work.now.wires, from("k"), from("mean")] });
+    await until(() => (list.querySelector('[data-node="mean"] .st-gave')?.textContent ?? "") !== "");
+    const said = (id: string) => {
+      const card = list.querySelector<HTMLElement>(`[data-node="${id}"]`);
+      return [card?.classList.contains("st-quiet"), card?.querySelector<HTMLElement>(".st-quiet-said")?.hidden === false ? card.querySelector(".st-quiet-said")?.textContent : null, card?.querySelector<HTMLElement>(".st-applies")?.hidden];
+    };
+    expect([said("n"), said("bars"), said("k"), said("mean")]).toEqual([
+      [false, null, true],
+      [false, null, true],
+      [true, quiet, true],
+      [true, quiet, true],
+    ]);
+  });
+
+  it("says nothing of changing no answer of a step whose trouble is to be mended first, as the canvas says what is wrong with a node alone", async () => {
+    const { list } = drawn("n = nights\nmean = summary table: n column: nowhere", undefined, new Set(["mean"]));
+    await until(() => list.querySelector('[data-node="mean"] .st-gave.trouble') !== null);
+    expect([list.querySelectorAll(".st-quiet").length, list.querySelector<HTMLElement>('[data-node="mean"] .st-quiet-said')?.hidden]).toEqual([0, true]);
   });
 
   it("marks the steps a hand points at elsewhere, while it does", async () => {

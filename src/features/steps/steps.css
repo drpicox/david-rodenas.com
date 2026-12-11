@@ -154,6 +154,18 @@
   color: var(--warn);
 }
 
+/* A step on the way to no picture: drawn dashed, as the canvas draws its node and the display rings its module, and saying so under what it gave. */
+.app .st-step.st-quiet {
+  border-style: dashed;
+}
+
+.app .st-quiet-said {
+  margin: 0.2em 0 0;
+  color: var(--dim);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
 .app .st-picture {
   max-width: 26rem;
   margin: 0.5em 0 0;

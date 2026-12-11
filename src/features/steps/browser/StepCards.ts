@@ -32,7 +32,7 @@ type Offer = Parameters<Choosing["put"]>[0];
  * share is not needed by one more file at the core of the source.
  */
 interface Phrases {
-  readonly words: { readonly dial: { readonly done: string } };
+  readonly words: { readonly dial: { readonly done: string }; readonly board: { readonly on: string } };
   readonly next: { readonly shown: (what: string) => string };
   readonly report: { readonly figure: (title: string, now: string, was?: string) => string; readonly stopped: (titles: readonly string[]) => string };
   readonly added: (what: string, from: readonly string[]) => string;
@@ -44,7 +44,7 @@ interface Phrases {
 const and = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? ""));
 
 /** What a step says, wherever it is drawn, in the words a reader is told for the parts of a blueprint: the canvas's, or plainer ones a flag asks for. */
-function cardsSaid({ dial }: Phrases["words"]) {
+function cardsSaid({ dial, board }: Phrases["words"]) {
   return {
     add: "+ Add a step here",
     addAbout: (number: number, name: string) => `Add a step here, after step ${number}: ${name}`,
@@ -70,6 +70,8 @@ function cardsSaid({ dial }: Phrases["words"]) {
     takenAway: (what: string, dials: readonly string[]) => `${what} taken out${dials.length > 0 ? `, and with it ${and(dials)}, which ${dial.done} nothing else` : ""}. Undo brings ${dials.length > 0 ? "them" : "it"} back.`,
     applies: "Applies to",
     appliesNone: "Nothing after it uses what it gives.",
+    /** A step on the way to no picture, as the canvas's help says of a node drawn dashed. */
+    quiet: `Changes no answer: what it gives goes to no picture ${board.on}.`,
     offAbout: (reader: string, from: string) => `Take ${reader} off this step: it reads ${from} again`,
     readsAgain: (reader: string, from: string) => `${reader} reads ${from} again`,
     menu: (number: number, name: string, rows: boolean | undefined): MenuSaid => ({
@@ -140,8 +142,14 @@ export class StepCards {
     return this.taken;
   }
 
-  /** The steps given drawn, in their order, each as its card, the cards of any other let go of; and their elements, for the bench to stand where it reads them. */
-  draw(steps: readonly Step[], cards: readonly Card[]): HTMLLIElement[] {
+  /**
+   * The steps given drawn, in their order, each as its card, the cards of
+   * any other let go of; and their elements, for the bench to stand where it
+   * reads them.
+   *
+   * @param quiet the steps among them that change no answer, which the bench says, knowing which steps it reads: said so, each drawn dashed, as every place that draws a step marks them
+   */
+  draw(steps: readonly Step[], cards: readonly Card[], quiet: ReadonlySet<string> = new Set()): HTMLLIElement[] {
     const { work } = this;
     this.drawn = steps;
     // What was open under a step was about the blueprint as it stood: another, by any hand, closes it.
@@ -153,7 +161,7 @@ export class StepCards {
     const elements = steps.map((step) => {
       const card = this.cards.get(step.node) ?? new StepCard(step.node, { add: (opened) => this.openChooser(opened), more: (opened) => this.openMenu(opened) });
       this.cards.set(step.node, card);
-      const shown = this.shownOf(step, this.around.numberOf(step.node), dials, figures);
+      const shown = this.shownOf(step, this.around.numberOf(step.node), dials, figures, quiet.has(step.node));
       this.gaveOf.set(step.node, shown.gave);
       card.show(shown);
       this.showRows(card);
@@ -230,22 +238,28 @@ export class StepCards {
     return true;
   }
 
-  /** A step as it is drawn: what it says (`stepSaidOf`), and a control for each blank a hand writes — the step's own, or the dial it reads. */
-  private shownOf(step: Step, number: number, dials: ReadonlyMap<string, Dial>, figures: Parameters<typeof stepSaidOf>[5]): StepShown {
+  /**
+   * A step as it is drawn: what it says (`stepSaidOf`), and a control for
+   * each blank a hand writes — the step's own, or the dial it reads; and,
+   * where it changes no answer, so, unless what it says is trouble, which is
+   * said alone, as the canvas says it, being what to mend first.
+   */
+  private shownOf(step: Step, number: number, dials: ReadonlyMap<string, Dial>, figures: Parameters<typeof stepSaidOf>[5], quiet: boolean): StepShown {
     const { work, kit } = this;
     const said = stepSaidOf(step, work.now, kit, work.evaluation, this.setting.files.read, figures);
+    const quietSaid = quiet && !said.trouble ? { quiet: this.said.quiet } : {};
     const node = work.now.nodes.find((each) => each.id === step.node);
     const kind = node && kit.kinds.get(node.kind);
     const controls = new Map<string, InputShown>();
     // Why the reader was taken here, said where they are, as long as the line over the board says it: a screen and more away on a phone.
     const { taken } = this;
     const told = taken?.node === step.node && work.notice === taken.said ? { told: taken.said } : {};
-    if (!node || !kind) return { number, controls, ...said, ...told };
+    if (!node || !kind) return { number, controls, ...said, ...quietSaid, ...told };
     const around = {
       ...(node.title && { name: node.title }),
       ...(work.followable(node.id) && { add: { label: this.said.add, about: this.said.addAbout(number, this.nameOf(node.id)) } }),
       more: this.said.more(number),
-      ...this.appliesOf(node.id),
+      ...this.appliesOf(node.id, quiet),
     };
     const editors = work.editorsOf(node);
     // What it settled on, as its last run did while it waits for a file: the column a trend runs along does not flicker to auto and back as a station's data comes.
@@ -281,16 +295,17 @@ export class StepCards {
         });
       }
     }
-    return { number, controls, ...said, ...told, ...around };
+    return { number, controls, ...said, ...quietSaid, ...told, ...around };
   }
 
   /**
    * What a step the reader put in applies to: each step that reads what it
    * hands on, by the name the reader knows it by, with a ✕ that takes it off
    * where it can be, that one reading again what the step reads, as one
-   * edit. Said of no step the page wrote, which would say it of every one.
+   * edit. Said of no step the page wrote, which would say it of every one;
+   * nor of one nothing reads that changes no answer, which says that.
    */
-  private appliesOf(id: string): Pick<StepShown, "applies"> {
+  private appliesOf(id: string, quiet: boolean): Pick<StepShown, "applies"> {
     const { work, kit } = this;
     const node = work.now.nodes.find((each) => each.id === id);
     if (!node || kit.kinds.get(node.kind)?.role !== "step" || work.original.nodes.some((each) => each.id === id && each.kind === node.kind)) return {};
@@ -299,6 +314,7 @@ export class StepCards {
       const { off } = reader;
       return { name: reader.name, ...(off && { off: { about: this.said.offAbout(reader.name, from), act: () => this.takeOff(id, off, this.said.readsAgain(reader.name, from)) } }) };
     });
+    if (to.length === 0 && quiet) return {};
     return { applies: { said: to.length > 0 ? this.said.applies : this.said.appliesNone, to } };
   }
 

@@ -178,6 +178,16 @@ describe("a step of a blueprint, read as a sentence", () => {
     expect(line?.hidden).toBe(true);
   });
 
+  it("says, of a step that changes no answer, so, right under what it gave, and stands dashed, as the canvas draws one; and no longer once it changes one", () => {
+    const card = new StepCard("mean");
+    const quiet = "Changes no answer: what it gives goes to no picture on the board.";
+    card.show(shown(FILTER(""), new Map(), { gave: "Mean 5 of 22.", quiet }));
+    const line = card.element.querySelector<HTMLElement>(".st-quiet-said");
+    expect([line?.hidden, line?.textContent, card.element.querySelector(".st-gave")?.nextElementSibling === line, card.element.classList.contains("st-quiet")]).toEqual([false, quiet, true, true]);
+    card.show(shown(FILTER(""), new Map(), { gave: "Mean 5 of 22." }));
+    expect([line?.hidden, card.element.classList.contains("st-quiet")]).toEqual([true, false]);
+  });
+
   it("offers at its foot a button that opens what can be put in after it, and beside it one for what else can be done with it, each handing the step to what opens them; neither where none is offered", () => {
     const opened: string[] = [];
     const card = new StepCard("years", { add: (step) => opened.push(`add after ${step.node}`), more: (step) => opened.push(`more of ${step.node}`) });

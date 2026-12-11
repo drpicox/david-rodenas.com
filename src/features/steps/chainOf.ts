@@ -20,10 +20,12 @@ const ENDS = 3;
  * and the three that end in the answer standing, so that a long blueprint,
  * where a correlation stands on nine steps, is not read whole to read one
  * answer.
+ *
+ * @param besides steps read with the answer's own, each in its place in the flow, though the answer does not stand on them: those that stand on its steps and make no answer (`looseEndsOf`), where its steps are the only place a step is read
  */
-export function chainOf(blueprint: Blueprint, kit: Kit, answer: string): readonly Link[] {
+export function chainOf(blueprint: Blueprint, kit: Kit, answer: string, besides: ReadonlySet<string> = new Set()): readonly Link[] {
   const lineage = lineageOf(blueprint, answer);
-  const steps = stepsOf(blueprint, kit).filter((step) => lineage.has(step.node));
+  const steps = stepsOf(blueprint, kit).filter((step) => lineage.has(step.node) || besides.has(step.node));
   if (steps.length <= MOST) return steps;
   return [...steps.slice(0, ENDS), { folded: steps.slice(ENDS, -ENDS) }, ...steps.slice(-ENDS)];
 }

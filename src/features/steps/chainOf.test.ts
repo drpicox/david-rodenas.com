@@ -44,6 +44,17 @@ describe("the steps one answer is made of", () => {
     expect(said(chain(long(5), "readout"))).toEqual(["n", "k1", "k2", "k3", "k4", "k5", "fit"]);
   });
 
+  it("take in, where asked, the steps given besides, each in its place in the flow: a summary of the nights put in after them, under Each decade, though it stands on none of its steps", () => {
+    const lines = [...NIGHTS, "mean = summary table: n"];
+    expect(said(chainOf(parseBlueprint(lines.join("\n"), aKit).blueprint, aKit, "readout", new Set(["mean"])))).toEqual(["n", "whole", "fit", "mean"]);
+    expect(said(chain(lines, "readout")), "none besides, where none are given").toEqual(["n", "whole", "fit"]);
+  });
+
+  it("fold the steps given besides with the rest, where there are more than seven", () => {
+    const lines = [...long(6), "mean = summary table: n"];
+    expect(said(chainOf(parseBlueprint(lines.join("\n"), aKit).blueprint, aKit, "readout", new Set(["mean"])))).toEqual(["n", "k1", "k2", ["k3", "k4", "k5"], "k6", "fit", "mean"]);
+  });
+
   it("are none for a node that is not there", () => {
     expect(chain(NIGHTS, "gone")).toEqual([]);
   });

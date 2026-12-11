@@ -915,6 +915,20 @@ describe("a step put in where it reads the steps: One season, year by year", () 
     expect([element.querySelector(`.st-step[data-node="${kept}"] .st-told`)?.textContent, chartOf(element)]).toEqual(["Keep rows put after A year a row: Each decade now reads it.", "19 years, 2007 to 2025"]);
   });
 
+  it("says of a filter handed on to neither step that reads the years that it changes no answer, where it would say nothing reads it, drawn dashed; the answers as they were", async () => {
+    const element = await seasonWithAChooser();
+    // Each unticked as a hand does, one after the other: the offers are drawn again as each is.
+    const ticked = () => element.querySelector<HTMLInputElement>(".st-chooser-uses input:checked");
+    for (let box = ticked(); box !== null; box = ticked()) box.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent === "Keep some years…")?.click();
+    value(element, "2015")?.click();
+    const kept = keptBy(element);
+    const step = element.querySelector<HTMLElement>(`.st-step[data-node="${kept}"]`);
+    await until(() => (step?.querySelector(".st-gave")?.textContent ?? "").startsWith("Keeps "));
+    expect([step?.classList.contains("st-quiet"), step?.querySelector(".st-quiet-said")?.textContent, step?.querySelector<HTMLElement>(".st-applies")?.hidden]).toEqual([true, "Changes no answer: what it gives goes to no picture on the board.", true]);
+    expect([decadeOf(element), chartOf(element)]).toEqual(["+1.12", "19 years, 2007 to 2025"]);
+  });
+
   it("puts the keyboard back on the step a chip was taken off, where the chip was", async () => {
     const element = await keptFrom("2015");
     const kept = keptBy(element);

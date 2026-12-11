@@ -934,7 +934,10 @@ not, wherever a hand writes every blank in it, its words standing back
 while it is not said; and a yes or no is a box to tick with its words beside
 it. Under each, what it gave, or why not, as its foot says it
 (`stepSaidOf`), and under a trend its dots and its line, its room kept
-before it first answers and its last picture kept faint while it waits.
+before it first answers and its last picture kept faint while it waits; a
+step on the way to no picture says it changes no answer, drawn dashed, as
+the canvas draws its node (`noAnswerOf`, handed by the bench, which knows
+what it draws).
 How is this worked out? under a picture lights the steps it stands on
 (`chainOf`), the rest standing back, and puts the keyboard on the step that
 works it out, brought into view clear of the prompt and the strip and
@@ -1003,8 +1006,10 @@ which no trial draws either: the answers first (`AnswersBench`). The board
 alone leads, in the order the page wrote it, and under every picture and
 number How is this made? unfolds, in a place the board leaves to the bench
 under that answer (`BoardView.unfoldedIn`, marked `data-own`, whose insides
-`morphInto` leaves as they are), the steps that make it (`chainOf`), one
-answer at a time, as one list (`HowPanel`): the cards the list of steps
+`morphInto` leaves as they are), the steps that make it (`chainOf`), and
+after them those that stand on its steps and make no answer, which would
+otherwise stand nowhere here (`looseEndsOf`), one answer at a time, as one
+list (`HowPanel`): the cards the list of steps
 draws, each changed where it stands, with what can come after it and its
 menu (`StepCards`, which both benches draw), numbered along the chain, the
 middle of more than seven folded behind one press that says how many steps

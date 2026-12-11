@@ -86,6 +86,27 @@ unfolds right there the steps that make it. The decisions in it:
   answer unfolded does not read, left out of what it applies to, unfolds
   the first answer that does, in its place: a reader who put a step in
   wants to see what it does.
+- **A step that makes no answer stands under the answers whose steps it
+  reads** (`looseEndsOf`), after them, in the order the data flows, and
+  numbered with them: a summary put in after the days counted, a filter
+  handed on to none of what read them, and whatever comes after either.
+  The review of the bench found such a step drawn nowhere: put in, it went
+  from sight, though Undo named it, and only Undo could take it out. The
+  other way the review offered, offering under an answer only what ends on
+  the board, would have made the chooser another than the list's, which a
+  trial of the two is not to measure, and taken away what a reader builds
+  on: a summary is shown on the board by a step put in after it. Over the
+  steps, the head says how many make the answer, and how many more change
+  none.
+- **A step that changes no answer says so, at both benches**: Changes no
+  answer: what it gives goes to no picture on the board, under what it
+  gave, the step drawn dashed, as the canvas draws its node and the display
+  rings its module (`noAnswerOf`). Of one a reader put in that nothing
+  reads, it is said in place of Nothing after it uses what it gives, which
+  said less: what a reader needs to know is that the answers will not move.
+  What is wrong with a step is said alone, as at the canvas, being what to
+  mend first. None of the page's blueprints has such a step as it is
+  written.
 - **A table of the reader's own stands on the board where a dial would**: a
   box to paste into, with what it gave under it, one value in two places
   with the step that reads it. In Your own, the answers are made from it,

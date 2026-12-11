@@ -1,3 +1,4 @@
+import { noAnswerOf } from "../../../platform/blueprint/noAnswerOf";
 import { workedOutBy } from "../../../platform/blueprint/workedOutBy";
 import { withTitle } from "../../../platform/blueprint/withTitle";
 import { el } from "../../../platform/browser/el";
@@ -49,6 +50,7 @@ function ownSaid({ node, wire, dial, canvas, board }: WorkbenchSaid["words"]) {
           ["Undo, or Ctrl+Z,", "takes back the last change, and Redo, or Ctrl+Shift+Z, does it again. Reset goes back to the blueprint as the page wrote it; beside it is whose the one open is."],
           ["+ Add a step here", "under a step opens what can come after it, in two groups: what changes the rows on their way, which the steps after it then use, and what only looks at them. Where a step asks for a value, each value says what it would keep, and the one under the pointer what the answers would become. Or say in words what you want."],
           ["Applies to", "under a step you put in names the steps that use what it gives: ✕ takes one off it, and that one reads what it read before."],
+          ["A step drawn dashed", `changes no answer: what it gives goes to no picture ${board.on}, so nothing done to it changes one until a step after it puts what it gives there.`],
           ["⋯", "beside a step renames it, takes it out, the steps after it reading what it was handed, or shows the rows it gave."],
           [`As ${drawn}`, "under the steps, draws the blueprint as it now is, to look at."],
           ...(instead ? [[`Work on it as ${drawn}`, `puts ${canvas.the} in this place, on the blueprint as it now is, where steps are added and taken out by hand. The steps are a flag away: flags steps on.`] as const] : []),
@@ -234,7 +236,8 @@ export class StepsBench {
     this.steps = stepsOf(work.now, kit);
     const lit = this.traced ? new Set(chainOf(work.now, kit, this.traced.picture).flatMap((link) => ("folded" in link ? link.folded : [link]).map((step) => step.node))) : null;
     this.head.textContent = this.said.head(this.steps.length);
-    const drawn = this.cards.draw(this.steps, cards);
+    // A step a reader put in beside the rest, or after one such, changes no answer: said so, as every place that draws a step marks it.
+    const drawn = this.cards.draw(this.steps, cards, noAnswerOf(work.now, kit));
     drawn.forEach((element, at) => element.classList.toggle("st-dim", lit !== null && !lit.has(this.steps[at]?.node ?? "")));
     // Moved only where the order changed: a step moved would lose the keyboard a hand has in it.
     if (drawn.length !== this.list.children.length || drawn.some((element, at) => this.list.children[at] !== element)) this.list.replaceChildren(...drawn);
