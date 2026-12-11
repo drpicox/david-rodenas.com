@@ -81,16 +81,29 @@ brings no flag and no bench yet. The decisions in it:
   rows on their way and pictures and figures that only look at them, so a
   reader knows which a choice is before making it (`chooserOf`). What the
   canvas offers comes first, its columns chosen; then every other kind that
-  takes what the step gives, blank, by the words its sentence opens with,
-  Sort the rows by…, since a list of steps is a list of sentences. A kind
-  offered with its columns chosen is not offered blank too: its words are
-  changed on the step. Never what a step after it already does: one of the
-  same kind, reading it into the same input, about no other column, a
-  filter of the same column whatever it keeps of it; such a kind is offered
-  blank again only where it can be made about another column, as a filter
-  can and a number showing the same figure cannot. A kind that needs a
-  second table is offered only with one beside it, as a join with it, or
-  when the words typed ask for it.
+  takes what the step gives as what it works on, blank, by the first part
+  of its sentence, since a list of steps is a list of sentences: what is
+  still to be chosen said as …, up to the first comma or colon after the
+  first of it, which says how rather than what, Measure how nearly … and …
+  go up and down together, Sort the rows by…; cut at its first blank, it
+  stopped before what the step does, Measure how nearly…. A choice the
+  words go on past is said as the step put in starts it, Keep the rows with
+  the most…, since said as … what it holds would be lost in the … after
+  it; a sentence that opens with what is to be chosen, Show …, gives way to
+  the kind's title, Number…. A kind offered with its columns chosen is not
+  offered blank too: its words are changed on the step. Never what a step
+  after it already does: one of the same kind, reading it into the same
+  input, about no other column, a filter of the same column whatever it
+  keeps of it; such a kind is offered blank again only where it can be made
+  about another column, as a filter can and a number showing the same
+  figure cannot, whether or not the canvas, which offers eight things at
+  most, offered it: the figures of the network are nine. Never a program
+  after a figure: its inputs are the settings it runs with, each starting
+  at a value of its own, and a trend's change each decade made the
+  acceleration of a rocket is no way to look at that change; after a figure
+  only a number is offered, to show it. A kind that needs a second table is
+  offered only with one beside it, as a join with it, or when the words
+  typed ask for it.
 - **Under a step is what it gave, in its table's grain** (`resultOf`,
   `rowsCalled`), as the data stood on 11 December 2026: 19 years, 2007 to
   2025; keeps 20 of 22 years, leaving out 2005 and 2026, as the board names

@@ -229,6 +229,20 @@ describe("the page of blueprints read as lists of steps", () => {
     expect(look.map((offer) => offer.label)).toContain("Trend of days");
   });
 
+  /** A figure is there to be shown, as a number; never to be handed to a program as a setting it runs with, a rocket's acceleration made of a trend's change each decade; and never shown twice. */
+  it("offers after every figure of every example only a number to show it, where none shows it yet", () => {
+    let figures = 0;
+    for (const each of examples)
+      for (const step of stepsOf(each.blueprint, kit))
+        for (const pin of (kindOf(each, step.node)?.outputs ?? []).filter((output) => output.type === "number")) {
+          const { change, look } = chooserOf(each.blueprint, kit, each.evaluation, { node: step.node, pin: pin.name });
+          const shown = each.blueprint.wires.some((wire) => wire.from.node === step.node && wire.from.pin === pin.name && kindOf(each, wire.to.node)?.name === "readout" && wire.to.pin === "value");
+          expect([...change, ...look].map((offer) => offer.kind), `${each.title}: after ${step.node}.${pin.name}`).toEqual(shown ? [] : ["readout"]);
+          figures += 1;
+        }
+    expect(figures).toBeGreaterThanOrEqual(60);
+  });
+
   /** The plain words call the parts of a blueprint box, setting and answer: what a list of steps says is said in neither words, so it is plain in both. */
   it("says what each step of every example gave, and what can come after it, without a word of the canvas's", () => {
     for (const each of examples)
