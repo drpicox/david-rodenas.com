@@ -341,6 +341,16 @@ describe("a blueprint written in a page, once the script is there", () => {
     expect([chosen.length, told.length], "asked again by the bench it replaced").toEqual([1, 3]);
   });
 
+  it("leaves the keyboard where it was as it puts the canvas in the place of another bench, where it was not at the place: the page's prompt keeps it", () => {
+    const handed: BenchSetting[] = [];
+    const host = place(MANY);
+    mountWorkbench(aKit, undefined, () => another([], handed), undefined, { choose: () => {} })(host);
+    const prompt = document.body.appendChild(document.createElement("input"));
+    prompt.focus();
+    handed[0]?.instead?.();
+    expect([host.querySelector(".wb-canvas") !== null, document.activeElement === prompt]).toEqual([true, true]);
+  });
+
   it("carries to the canvas asked for instead the version a link carried, while it is the one open and the reader has changed nothing", () => {
     const link = `/?blueprint=${linkCodeOf("x = nights @ 0 0\nbars table: x @ 400 0")}`;
     const instead = (changed: (setting: BenchSetting) => void, named = "") => {

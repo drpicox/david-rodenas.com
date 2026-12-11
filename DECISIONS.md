@@ -174,12 +174,15 @@ A bench a flag asked for can give its place back to the canvas, as the list
 benches are to offer under their steps: the place switches the flag off as
 the reader's own choice, which takes them out of the trial for good, and
 fills itself again with the canvas, on the blueprint the bench had open, as
-the reader left it there, without a reload. It is counted, `canvas`, where
-it happens, whichever bench asked; and the rest of that visit is still
-counted under the side the reader was drawn, so that a side whose readers
-leave it is not made to look better by losing them. The LCARS display does
-not offer it: it is a flag a reader chooses, and no trial, and `flags lcars
-off` gives the canvas back.
+the reader left it there, without a reload. An address that switched the
+flag on, `?name=on`, asks for it no longer (`chooseFlag`), since it would
+switch it on again at the next load, over the reader's choice; the rest of
+the address, and the page's place in the history, stay as they were. It is
+counted, `canvas`, where it happens, whichever bench asked; and the rest of
+that visit is still counted under the side the reader was drawn, so that a
+side whose readers leave it is not made to look better by losing them. The
+LCARS display does not offer it: it is a flag a reader chooses, and no
+trial, and `flags lcars off` gives the canvas back.
 
 ### An output wired by two presses (11 December 2026)
 Marta, on a phone, could not drag from a dot 2.8 pixels across to another,

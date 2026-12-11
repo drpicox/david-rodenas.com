@@ -797,7 +797,8 @@ each time it is done, `benchPromises.test.ts` holds of every bench. A bench
 a flag asked for can give its place back to the canvas
 (`BenchSetting.instead`), as a reader in its trial may ask: the place
 switches the flag off as the reader's own choice, which takes them out of
-the trial for good, counts it, and fills itself again with the canvas, on
+the trial for good, and out of the address that asked for it
+(`chooseFlag`), counts it, and fills itself again with the canvas, on
 the blueprint the bench had open as the reader left it there — what the
 reader changed is kept, and so is what a link carried, while nothing has
 changed it — without a reload; the visit is still counted under the side
