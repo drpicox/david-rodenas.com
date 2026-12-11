@@ -24,7 +24,9 @@ export function codeOf(node: PlacedNode, kit: Kit, result: NodeResult | undefine
   if (result?.state === "missing") return "---";
   if (result?.state !== "done") return "···";
   if (kind.role === "dial") {
-    const set = String(node.values["value"] ?? "");
+    const value = node.values["value"];
+    // Yes or no, as the line under the pad says it, and the board, and the text.
+    const set = typeof value === "boolean" ? (value ? "yes" : "no") : String(value ?? "");
     return set !== "" && set.length <= ROOM ? set : FOR.dial;
   }
   const given = kind.outputs.flatMap((pin) => (pin.name in result.outputs ? [kit.types.get(pin.type)?.describe(result.outputs[pin.name]) ?? ""] : []));

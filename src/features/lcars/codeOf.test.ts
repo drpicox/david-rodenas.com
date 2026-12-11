@@ -23,6 +23,11 @@ describe("the figure a module's pad carries, which on this display is a real one
     expect(codes("place = dial value: X4\nfrom = dial value: 2010\nlong = dial value: torrid-nights\nn = nights place: place from: from")).toMatchObject({ place: "X4", from: "2010", long: "DIAL" });
   });
 
+  /** Set to yes by its text, a dial wired into a fitted line said TRUE on its pad, over the line that said it was set to yes. */
+  it("is yes or no, for a dial set to yes or no, as the rest of the display says it", () => {
+    expect(codes("n = nights\na = dial value: 1\nb = dial value: no\nscatter table: n fit: a\nscatter table: n fit: b")).toMatchObject({ a: "yes", b: "no" });
+  });
+
   it("is what the module is for, where there is nothing to count", () => {
     expect(codes('note text: "Only words."').note).toBe("NOTE");
   });

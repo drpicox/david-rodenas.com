@@ -38,6 +38,11 @@ describe("what flows along the wires every blueprint has", () => {
     expect(["yes", "1", 1, true, "no", 0, false, "maybe"].map(type("flag").describe)).toEqual(["yes", "yes", "yes", "yes", "no", "no", "no", "no"]);
   });
 
+  /** Pointed at, the wire from a dial set to yes said it carried a dial's value: true, read here as yes or no. */
+  it("says a dial's value as what it holds: a number as it would be read, words as they are, and yes or no", () => {
+    expect([2010, -0.4213, "X4", true, false].map(type("value").describe)).toEqual(["2010", "−0.421", "X4", "yes", "no"]);
+  });
+
   it("lets a dial's value go into a number, some words, or yes and no, made into each", () => {
     const into = type("value").becomes!;
     expect(into["number"]?.("12.5")).toBe(12.5);
