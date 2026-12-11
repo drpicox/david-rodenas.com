@@ -100,7 +100,12 @@ to twenty, and numbered at the display where ◀ ▶ leaf through them,
 after the page's, whose numbers do not move. Each is renamed where it
 stands, by its pen, and thrown away for good once asked again, which
 takes everything the browser kept of it; the one open is left for the
-page's first. On a phone, where New made the canvas's buttons on the
+page's first. The pen and Throw away pressed while a name is being
+written do what they do, the name typed kept first: the field stays
+where it stands until the press is over, since the review found the
+first press lost, the buttons built anew as the field was left, and at
+the display its name drawn back, a line taller than the field, moved
+Throw away from under the finger. On a phone, where New made the canvas's buttons on the
 whole window a row taller, ← Back to the page says ← Back there; the
 display's keys stand in a column, where it has room to say it whole.
 Examples says, by its title and by the name of its panel, that it opens

@@ -51,6 +51,19 @@ export function openExamples(
     closed();
   };
   close.addEventListener("click", shut);
+  /** What waits for a press on the panel to be over, and for the click it makes: drawn sooner, it could move what was pressed from under it. */
+  const waiting: (() => void)[] = [];
+  let pressed = false;
+  const released = () => {
+    pressed = false;
+    for (const run of waiting.splice(0)) setTimeout(run);
+  };
+  panel.addEventListener("pointerdown", () => {
+    pressed = true;
+    // Let go of wherever it is let go of, on the panel or off it.
+    for (const ends of ["pointerup", "pointercancel"]) host.ownerDocument.addEventListener(ends, released, { capture: true, once: true });
+  });
+  const afterAnyPress = (run: () => void) => (pressed ? waiting.push(run) : setTimeout(run));
   panel.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     event.stopPropagation();
@@ -81,44 +94,58 @@ export function openExamples(
 
   /** One the reader began: its name, which opens it, written over in place by the pen, and thrown away once asked again. */
   function theirsOf(example: Example, yours: OwnBlueprints): HTMLElement {
-    const row = el("li", {});
+    // The same two each time, where they stand: a press that leaves the field a name is being written in lands on the button pressed, which is still there.
+    const rename = el("button", { type: "button", class: "wb-yours-rename", title: "Give it another name" }, "✎");
+    const ask = el("button", { type: "button", class: "wb-throw", title: "Throw it away for good, once asked again" }, "Throw away");
+    rename.addEventListener("click", renaming);
+    ask.addEventListener("click", asking);
+    /** The two named for the name it has now. */
+    const named = () => {
+      rename.setAttribute("aria-label", `Rename ${example.title}`);
+      ask.setAttribute("aria-label", `Throw away ${example.title}`);
+    };
     const tools = el("span", { class: "wb-yours-tools" });
     const withTools = () => {
-      const rename = el("button", { type: "button", class: "wb-yours-rename", title: "Give it another name", "aria-label": `Rename ${example.title}` }, "✎");
-      const ask = el("button", { type: "button", class: "wb-throw", title: "Throw it away for good, once asked again", "aria-label": `Throw away ${example.title}` }, "Throw away");
-      rename.addEventListener("click", renaming);
-      ask.addEventListener("click", asking);
+      named();
       tools.replaceChildren(rename, ask);
       return ask;
     };
-    const drawn = () => {
-      row.replaceChildren(choice(example, false), tools);
-      withTools();
-    };
+    const row = el("li", {}, choice(example, false), tools);
+    withTools();
+    /** Ends the name being written, if one is, keeping what was typed: before the pen or Throw away, pressed while it is, do what they do. */
+    let writing: (() => void) | null = null;
     /** Its name written over where it stands, chosen whole: Enter, or leaving it, keeps what was typed; Escape, which the list does not hear, leaves it. */
     function renaming(): void {
+      writing?.();
       const field = el("input", { type: "text", class: "wb-name", value: example.title, "aria-label": `A new name for ${example.title}` });
       let ended = false;
-      const end = (keep: boolean) => {
+      /** @param back whether the keyboard goes back to its name: not where the field was left for something else, which has the keyboard now */
+      const end = (keep: boolean, back: boolean) => {
         if (ended) return;
         ended = true;
+        writing = null;
         if (keep) yours.rename(example, field.value);
-        drawn();
-        row.querySelector("button")?.focus();
+        const name = choice(example, false);
+        field.replaceWith(name);
+        named();
+        if (back) name.focus();
       };
+      writing = () => end(true, false);
       field.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== "Escape") return;
         event.preventDefault();
         event.stopPropagation();
-        end(event.key === "Enter");
+        end(event.key === "Enter", true);
       });
-      field.addEventListener("blur", () => end(true));
+      // Left, perhaps for the pen or Throw away beside it, which its name drawn back, taller or shorter than the field, would move from under the press.
+      field.addEventListener("blur", () => afterAnyPress(() => end(true, false)));
       row.firstElementChild?.replaceWith(field);
       field.focus();
       field.select();
     }
     /** Asked again, since nothing brings it back: the keyboard on keeping it. */
     function asking(): void {
+      writing?.();
       const yes = el("button", { type: "button", class: "wb-throw-yes" }, "Throw it away");
       const no = el("button", { type: "button", class: "wb-keep" }, "Keep it");
       yes.addEventListener("click", () => {
@@ -138,7 +165,6 @@ export function openExamples(
       tools.replaceChildren(el("span", { class: "wb-ask" }, `Throw ${example.title} away for good?`), yes, no);
       no.focus();
     }
-    drawn();
     return row;
   }
 

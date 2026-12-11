@@ -98,7 +98,7 @@ describe("the page's blueprints, to open one", () => {
       expect(host.querySelector(".wb-yours"), "none of their own").toBeNull();
     });
 
-    it("renames one in place, its name chosen whole to type over: Enter, or leaving it, keeps what was typed; Escape leaves it as it was, and the list open", () => {
+    it("renames one in place, its name chosen whole to type over: Enter, or leaving it, keeps what was typed; Escape leaves it as it was, and the list open", async () => {
       const host = document.createElement("div");
       document.body.append(host);
       const mine = example("My nights");
@@ -108,7 +108,10 @@ describe("the page's blueprints, to open one", () => {
       const field = () => host.querySelector<HTMLInputElement>(".wb-yours input");
       expect([field()?.value, field()?.getAttribute("aria-label"), document.activeElement === field(), field()?.selectionStart, field()?.selectionEnd]).toEqual(["My nights", "A new name for My nights", true, 0, 9]);
       field()!.value = "Torrid nights";
-      keyed(field(), "Escape");
+      const left = field()!;
+      keyed(left, "Escape");
+      // The field leaves the page as Escape ends it, and a browser then says it was left.
+      left.dispatchEvent(new FocusEvent("blur"));
       expect([done, field(), rowOf(host, "My nights")?.querySelector("button")?.className, host.querySelector(".wb-examples") !== null], "left as it was").toEqual([[], null, "current", true]);
       rowOf(host, "My nights")?.querySelector<HTMLButtonElement>(".wb-yours-rename")?.click();
       field()!.value = "Torrid nights";
@@ -118,7 +121,39 @@ describe("the page's blueprints, to open one", () => {
       rowOf(host, "Torrid nights")?.querySelector<HTMLButtonElement>(".wb-yours-rename")?.click();
       field()!.value = "Hot nights";
       field()!.dispatchEvent(new FocusEvent("blur"));
+      await new Promise((resolve) => setTimeout(resolve));
       expect(done.at(-1), "left").toBe("Torrid nights renamed Hot nights");
+    });
+
+    it("takes a press on the pen or on Throw away while a name is being written, which leaves the field: the field stays where it is until the press is over, so that nothing pressed moves from under it, and what was pressed does what it does, the name typed kept first", async () => {
+      const host = document.createElement("div");
+      document.body.append(host);
+      const mine = example("My nights");
+      const { yours, done } = owning([mine]);
+      openExamples(host, [example("Nights"), mine], mine, () => {}, () => {}, () => false, yours);
+      const row = rowOf(host, "My nights")!;
+      const tool = (selector: string) => row.querySelector<HTMLButtonElement>(selector)!;
+      const field = () => row.querySelector<HTMLInputElement>("input");
+      const press = async (button: HTMLButtonElement) => {
+        const left = field();
+        // A pointer pressed on it, which takes the keyboard there and leaves the field, then let go of, and the click it makes.
+        button.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+        button.focus();
+        const during = [field() === left, button.isConnected, done.length];
+        document.dispatchEvent(new Event("pointerup"));
+        button.click();
+        await new Promise((resolve) => setTimeout(resolve));
+        return during;
+      };
+      tool(".wb-yours-rename").click();
+      field()!.value = "Torrid nights";
+      expect(await press(tool(".wb-throw")), "while pressed: the field where it was, the button pressed there, nothing renamed yet").toEqual([true, true, 0]);
+      expect([done, row.className, host.querySelector(".wb-ask")?.textContent], "asked, of its new name").toEqual([["My nights renamed Torrid nights"], "asking", "Throw Torrid nights away for good?"]);
+      host.querySelector<HTMLButtonElement>(".wb-keep")?.click();
+      tool(".wb-yours-rename").click();
+      field()!.value = "Hot nights";
+      await press(tool(".wb-yours-rename"));
+      expect([done.at(-1), field()?.value, document.activeElement === field()], "the pen, pressed while its own field was open: the name kept, and written over again").toEqual(["Torrid nights renamed Hot nights", "Hot nights", true]);
     });
 
     it("throws one away only once asked again, for good: Keep it leaves it; Throw it away hands it over and takes it off the list, and the list too once none is left", () => {
