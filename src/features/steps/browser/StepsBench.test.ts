@@ -756,7 +756,7 @@ describe("a step put in where it reads the steps: One season, year by year", () 
     await until(() => decadeOf(element) === "+1.12");
     expect(keptBy(element)).toBe("");
     expect(chartOf(element)).toBe("19 years, 2007 to 2025");
-    expect(element.querySelector(".st-status")?.textContent).toBe("Keep rows taken out: The season's mean night, year by year and Trend now read A year a row. Undo brings it back.");
+    expect(element.querySelector(".st-status")?.textContent, "the trend by the name its chip and the chooser give it").toBe("Keep rows taken out: The season's mean night, year by year and Each decade now read A year a row. Undo brings it back.");
     element.querySelector<HTMLButtonElement>("button.st-key-undo")?.click();
     await until(() => decadeOf(element) === "+1.01");
     expect([keptBy(element) !== "", chartOf(element)], "one Undo brings it back, and the years it kept").toEqual([true, "11 years, 2015 to 2025"]);
@@ -774,6 +774,18 @@ describe("a step put in where it reads the steps: One season, year by year", () 
     expect([document.activeElement, there?.querySelector(".st-told")?.textContent], "said at the step that stands where it stood, the keyboard on it: on a phone the line over the steps is screens away").toEqual([there, said]);
     element.querySelector<HTMLButtonElement>("button.st-key-undo")?.click();
     await until(() => element.querySelector('.st-step[data-node="whole"]') !== null && decadeOf(element) === "+1.12");
+  });
+
+  it("names a step the same wherever it is named: the trend by the figure it works out, where what comes after it opens and in its menu, its own title in the field that renames it", async () => {
+    const element = opened(SEASON);
+    await until(() => decadeOf(element) === "+1.12");
+    expect(element.querySelector('.st-step[data-node="trend"] .st-add')?.getAttribute("title")).toBe("Add a step here, after step 5: Each decade");
+    pressOn(element, "trend", ".st-add");
+    expect(element.querySelector(".st-chooser-at")?.textContent).toMatch(/^After step 5, Each decade — /);
+    pressOn(element, "trend", ".st-more");
+    expect(element.querySelector(".st-menu")?.getAttribute("aria-label")).toBe("Step 5, Each decade");
+    element.querySelector<HTMLButtonElement>(".st-menu .st-menu-rename")?.click();
+    expect(element.querySelector<HTMLInputElement>(".st-menu-name input")?.value).toBe("Trend");
   });
 
   it("takes the last step out, the keyboard on the one then last, said there", async () => {

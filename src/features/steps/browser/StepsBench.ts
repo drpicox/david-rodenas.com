@@ -15,6 +15,7 @@ import { type WorkbenchSaid, workbenchSaid } from "../../../platform/workbench/w
 import { chainOf } from "../chainOf";
 import { choosingAfter } from "../choosingAfter";
 import { handsOnTo } from "../handsOnTo";
+import { knownAs } from "../knownAs";
 import { rowsShownOf } from "../rowsShownOf";
 import { stepSaidOf } from "../stepSaidOf";
 import { type Step, stepsOf } from "../stepsOf";
@@ -356,7 +357,7 @@ export class StepsBench {
     if (!node || !kind) return { number, controls, ...said, ...told };
     const around = {
       ...(node.title && { name: node.title }),
-      ...(work.followable(node.id) && { add: { label: this.said.add, about: this.said.addAbout(number, this.titleOf(node.id)) } }),
+      ...(work.followable(node.id) && { add: { label: this.said.add, about: this.said.addAbout(number, this.nameOf(node.id)) } }),
       more: this.said.more(number),
       ...this.appliesOf(node.id),
     };
@@ -407,7 +408,7 @@ export class StepsBench {
     const { work, kit } = this;
     const node = work.now.nodes.find((each) => each.id === id);
     if (!node || kit.kinds.get(node.kind)?.role !== "step" || work.original.nodes.some((each) => each.id === id && each.kind === node.kind)) return {};
-    const from = this.titleOf(work.now.wires.find((wire) => wire.to.node === id && kit.kinds.get(work.now.nodes.find((each) => each.id === wire.from.node)?.kind ?? "")?.role !== "dial")?.from.node ?? "");
+    const from = this.nameOf(work.now.wires.find((wire) => wire.to.node === id && kit.kinds.get(work.now.nodes.find((each) => each.id === wire.from.node)?.kind ?? "")?.role !== "dial")?.from.node ?? "");
     const to = handsOnTo(work.now, kit, id).map((reader) => {
       const { off } = reader;
       return { name: reader.name, ...(off && { off: { about: this.said.offAbout(reader.name, from), act: () => this.takeOff(id, off, this.said.readsAgain(reader.name, from)) } }) };
@@ -421,10 +422,15 @@ export class StepsBench {
     this.cards.get(step)?.element.focus({ preventScroll: true });
   }
 
-  /** A node by the title a reader sees it by. */
+  /** A node by its own title, or its kind's: what a picture is drawn under, and what renaming a step writes over. */
   private titleOf(id: string): string {
     const node = this.work.now.nodes.find((each) => each.id === id);
     return node?.title ?? this.kit.kinds.get(node?.kind ?? "")?.title ?? id;
+  }
+
+  /** A step by the name a reader knows it by (`knownAs`), the one its chips and what can come after a step call it: a trend by the figures it works out. */
+  private nameOf(id: string): string {
+    return knownAs(this.work.now, this.kit, id);
   }
 
   /** The step a node is read in: its own, or, for a number that only shows a figure, the step that works it out; none for a dial, which the board turns. */
@@ -519,7 +525,7 @@ export class StepsBench {
     const said = (offer: Offer): Offer => (offer.kind === "readout" ? { ...offer, label: this.phrases.next.shown(outputs.find((output) => output.name === offer.from)?.label ?? offer.from) } : offer);
     const number = this.steps.findIndex((step) => step.node === node) + 1;
     return {
-      at: this.said.at(number, this.titleOf(node), this.gaveOf.get(node) ?? ""),
+      at: this.said.at(number, this.nameOf(node), this.gaveOf.get(node) ?? ""),
       readers: choosing.readers,
       offers: (words) => {
         const { change, look } = choosing.offers(words);
@@ -549,7 +555,7 @@ export class StepsBench {
     this.closeOpen();
     const what = this.kit.kinds.get(offer.kind)?.title ?? offer.kind;
     const reads = choosing.readers.filter((reader) => made.blueprint.wires.some((wire) => wire.from.node === made.node && wire.to.node === reader.node)).map((reader) => reader.name);
-    const said = reads.length > 0 ? this.phrases.putAfter(what, this.titleOf(after), reads) : this.phrases.added(what, [this.titleOf(after)]);
+    const said = reads.length > 0 ? this.phrases.putAfter(what, this.nameOf(after), reads) : this.phrases.added(what, [this.nameOf(after)]);
     this.work.edit(made.blueprint);
     this.landed = { node: made.node, said };
     this.work.tell(said);
@@ -581,7 +587,7 @@ export class StepsBench {
         },
         closed: () => this.closeOpen(),
       },
-      this.said.menu(number, this.titleOf(node), gives ? this.rowsShown.has(node) : undefined),
+      this.said.menu(number, this.nameOf(node), gives ? this.rowsShown.has(node) : undefined),
     );
     this.opened = { node, menu, blueprint: this.work.now, evaluation: this.work.evaluation };
     card.more.setAttribute("aria-expanded", "true");
@@ -608,7 +614,7 @@ export class StepsBench {
   private takeOut(node: string): void {
     this.closeOpen();
     const at = this.steps.findIndex((step) => step.node === node);
-    const names = new Map(this.work.now.nodes.map((each) => [each.id, this.titleOf(each.id)]));
+    const names = new Map(this.work.now.nodes.map((each) => [each.id, this.nameOf(each.id)]));
     const named = (id: string) => names.get(id) ?? id;
     const { joined, dials } = this.work.takeOut([node]);
     const said =
