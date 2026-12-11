@@ -53,9 +53,9 @@ describe("the line along the top of the canvas", () => {
     expect(rewritten(), "drawn again, and pointed at").toBe(false);
     line.show(undone, 3);
     expect([rewritten(), said.textContent?.trim()], "said a third time").toEqual([true, what]);
-    line.show({ ...undone, guide: workbenchSaid.choosing }, 3);
+    line.show({ ...undone, guide: workbenchSaid.choosing.hand }, 3);
     rewritten();
-    line.show({ ...undone, guide: workbenchSaid.choosing }, 4);
+    line.show({ ...undone, guide: workbenchSaid.choosing.hand }, 4);
     expect(rewritten(), "said under a menu open").toBe(false);
     line.show(nothing, 4);
     rewritten();

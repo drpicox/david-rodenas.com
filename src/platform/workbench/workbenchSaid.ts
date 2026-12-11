@@ -201,10 +201,26 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
 
     // ---- what a hand is in the middle of, said while it is
 
-    choosing: `Choose ${node.a}, typing to narrow it; Escape closes the menu.`,
+    /**
+     * The menu of kinds open: to a hand, whose keyboard is in its search;
+     * and to fingers, for whom the menu holds the keyboard, since a phone
+     * raises its own over whatever a search is opened on, and which have no
+     * Escape: a tap on the search, and a tap anywhere else, are theirs.
+     */
+    choosing: {
+      hand: `Choose ${node.a}, typing to narrow it; Escape closes the menu.`,
+      fingers: `Choose ${node.a}, tapping the search to narrow it; a tap elsewhere closes the menu.`,
+    },
     /** The menu ＋ Node opens with one node chosen, or a ＋ on a wire out of it, which puts what it adds in after it. */
-    choosingAfter: (title: string) => `Choose what comes after ${title}, typing to narrow it; Escape closes the menu.`,
-    choosingNext: `Choose what comes next, typing to narrow it; Escape lets the ${wire.one} go.`,
+    choosingAfter: {
+      hand: (title: string) => `Choose what comes after ${title}, typing to narrow it; Escape closes the menu.`,
+      fingers: (title: string) => `Choose what comes after ${title}, tapping the search to narrow it; a tap elsewhere closes the menu.`,
+    },
+    /** The menu a wire let go in empty space opens, which lets the wire go as it closes, taking nothing. */
+    choosingNext: {
+      hand: `Choose what comes next, typing to narrow it; Escape lets the ${wire.one} go.`,
+      fingers: `Choose what comes next, tapping the search to narrow it; a tap elsewhere lets the ${wire.one} go.`,
+    },
     wireChosen: `${first(wire.a)} chosen: ＋ on it puts ${node.a} in after what it carries; Delete takes it away; or drag its end off the ${input.one} it goes into.`,
     /** A wire chosen out of a dial, which a hand wires into what it turns: no ＋ stands on it, so none is spoken of. */
     dialWireChosen: `${first(wire.a)} chosen: Delete takes it away; or drag its end off the ${input.one} it goes into.`,

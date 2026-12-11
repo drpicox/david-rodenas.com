@@ -659,12 +659,16 @@ export class LcarsConsole implements Bench {
     const box = this.body.getBoundingClientRect();
     const about = fed ? null : this.chosen;
     const after = about !== null && this.work.followable(about) ? about : null;
+    // Said as the hands at it choose: under fingers the menu holds the keyboard, which a phone shows none of until its
+    // search is tapped, and a phone has no Escape; a tap anywhere else closes it.
+    const fingers = this.element.ownerDocument.defaultView?.matchMedia?.("(pointer: coarse)").matches ?? false;
+    const [narrow, away] = fingers ? ["tapping the search to narrow it", "a tap elsewhere"] : ["typing to narrow it", "Escape"];
     this.say(
       fed
-        ? "Choose what it feeds, typing to narrow it; Escape lets the conduit go."
+        ? `Choose what it feeds, ${narrow}; ${away} lets the conduit go.`
         : after !== null
-          ? `Choose what comes after ${this.titleOf(after)}, typing to narrow it; Escape closes the menu. It goes in after it, as Next puts what it offers.`
-          : "Choose what to add, typing to narrow it; Escape closes the menu. What it needs is run to it once it is there.",
+          ? `Choose what comes after ${this.titleOf(after)}, ${narrow}; ${away} closes the menu. It goes in after it, as Next puts what it offers.`
+          : `Choose what to add, ${narrow}; ${away} closes the menu. What it needs is run to it once it is there.`,
     );
     this.closeMenu = openKindMenu(
       this.body,

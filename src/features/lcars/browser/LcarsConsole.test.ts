@@ -1149,6 +1149,36 @@ describe("a conduit run by hand on the display of a starship", () => {
     module("show-table")?.click();
     expect(keys(element)).toEqual(before);
   });
+
+  /**
+   * Under fingers the menu holds the keyboard, which a phone shows none of
+   * until its search is tapped, and a phone has no Escape: the review found
+   * the display still saying to type, and to press Escape.
+   */
+  it("says, of the menu of kinds open under fingers, to tap its search to narrow it, and that a tap elsewhere closes it, or lets the conduit go: no typing, and no Escape", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
+    const { element, module, key, status } = display("n = nights\nbars table: n");
+    await settle();
+    const said: string[] = [];
+    /** What the display says while the menu is open, the menu then closed by a tap elsewhere. */
+    const heard = () => {
+      said.push(status());
+      document.body.dispatchEvent(new Pointer("pointerdown", { bubbles: true, pointerType: "touch" } as PointerEventInit));
+      expect(element.querySelector(".wb-menu"), "closed by a tap elsewhere").toBeNull();
+    };
+    key("add").click();
+    heard();
+    module("n")?.click();
+    key("add").click();
+    heard();
+    drag(out(module("n")), element.querySelector(".lc-schematic")!, 900, 900);
+    heard();
+    expect(said).toEqual([
+      "Choose what to add, tapping the search to narrow it; a tap elsewhere closes the menu. What it needs is run to it once it is there.",
+      "Choose what comes after Nights, tapping the search to narrow it; a tap elsewhere closes the menu. It goes in after it, as Next puts what it offers.",
+      "Choose what it feeds, tapping the search to narrow it; a tap elsewhere lets the conduit go.",
+    ]);
+  });
 });
 
 describe("a module moved by hand on the display of a starship", () => {

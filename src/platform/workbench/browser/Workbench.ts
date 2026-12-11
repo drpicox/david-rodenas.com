@@ -954,7 +954,9 @@ export class Workbench implements Bench {
     // Asked for by ＋ Node, or the space bar, with one node chosen, or by a ＋ on a wire: what is taken is put in after it, as what comes next is, where something can come after it; a note, about it, beside it.
     const [chosen] = on ? [on.node] : !dragged && this.selection.size === 1 ? [...this.selection] : [];
     const after = chosen !== undefined && (on !== undefined || this.work.followable(chosen)) ? chosen : undefined;
-    this.menuSaid = after ? this.phrases.choosingAfter(this.scene.title(after)) : dragged ? this.phrases.choosingNext : this.phrases.choosing;
+    // Said as the hands at it choose: under fingers the menu, not its search, holds the keyboard, as it opens, below.
+    const hands = this.touching() ? "fingers" : "hand";
+    this.menuSaid = after ? this.phrases.choosingAfter[hands](this.scene.title(after)) : dragged ? this.phrases.choosingNext[hands] : this.phrases.choosing[hands];
     this.showSigns();
     this.closeMenu = openKindMenu(
       this.canvas,

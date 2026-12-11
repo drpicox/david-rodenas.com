@@ -374,6 +374,42 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-status")?.textContent).toBe("Bars added, wired from Nights.");
   });
 
+  /**
+   * Under fingers the menu holds the keyboard, which a phone shows none of
+   * until its search is tapped, and a phone has no Escape: the review of the
+   * step that left the keyboard with the menu found the line along the top
+   * still telling Marta's thumbs to type, and to press Escape.
+   */
+  it("says, of the menu of kinds open under fingers, to tap its search to narrow it, and that a tap elsewhere closes it, or lets the wire go: no typing, and no Escape", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
+    const { element } = bench("n = nights @ 0 0");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    const said: string[] = [];
+    /** What the line says while the menu is open, the menu then closed by a tap elsewhere. */
+    const heard = () => {
+      said.push(status(element) ?? "");
+      document.body.dispatchEvent(new Pointer("pointerdown", { bubbles: true, pointerType: "touch" } as PointerEventInit));
+      expect(element.querySelector(".wb-menu"), "closed by a tap elsewhere").toBeNull();
+    };
+    (element.querySelector(".wb-add") as HTMLButtonElement).click();
+    heard();
+    element.querySelector<HTMLButtonElement>(".wb-work-on")!.click();
+    (element.querySelector(".wb-add") as HTMLButtonElement).click();
+    heard();
+    chooseNode(element, "n");
+    (element.querySelector(".wb-add") as HTMLButtonElement).click();
+    heard();
+    press(element.querySelector(".wb-pin[data-side=output]")!, pinPoint(element, "n", "table", "outputs"));
+    release(canvas, { clientX: 520, clientY: 300 });
+    heard();
+    expect(said).toEqual([
+      "Choose a node, tapping the search to narrow it; a tap elsewhere closes the menu.",
+      "Choose a node, tapping the search to narrow it; a tap elsewhere closes the menu.",
+      "Choose what comes after Nights, tapping the search to narrow it; a tap elsewhere closes the menu.",
+      "Choose what comes next, tapping the search to narrow it; a tap elsewhere lets the wire go.",
+    ]);
+  });
+
   it("offers, for a wire dropped in empty space, what it could go into, and stands the chosen node there, wired", () => {
     const { element } = bench("n = nights @ 0 0");
     const canvas = element.querySelector(".wb-canvas")!;
@@ -1594,7 +1630,7 @@ describe("the whole window, to work on it", () => {
       return element.classList.contains("full");
     };
     expect(await leftAfter(() => element.querySelector<HTMLButtonElement>(".wb-add")?.click()), "left").toBe(false);
-    expect([element.querySelector(".wb-menu"), element.querySelector(".wb-status")?.textContent === workbenchSaid.choosing], "the menu").toEqual([null, false]);
+    expect([element.querySelector(".wb-menu"), element.querySelector(".wb-status")?.textContent === workbenchSaid.choosing.hand], "the menu").toEqual([null, false]);
     await leftAfter(() => element.querySelector<HTMLButtonElement>('.wb-node[data-node="n"] .wb-peek')?.click());
     expect(element.querySelector(".wb-peek-panel"), "a look at an output").toBeNull();
     await leftAfter(() => element.querySelector<HTMLButtonElement>(".wb-help-button")?.click());

@@ -41,7 +41,10 @@ phone's rose over the canvas: under a pointer as coarse as a finger, the
 menu holds the keyboard instead, answering its arrows, Enter and Escape,
 until a finger taps the search, or a letter typed, on a tablet's keyboard,
 asks for it. At the LCARS display, which opens the same menu, so does its
-search.
+search. What the line along the top says while the menu is open says so
+too: under fingers, to tap the search to narrow it, and that a tap
+elsewhere closes the menu, where it went on telling a phone to type, and to
+press Escape, which a phone has none of; and so does the display.
 
 ### A double-click comes nearer; the menu opens from ＋ Node (11 December 2026)
 On her phone, on the whole window, Marta tapped twice on the canvas to see

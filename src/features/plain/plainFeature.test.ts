@@ -35,7 +35,8 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
     ["Group rows", "Nights", ["Bar chart"]],
     ["Combine two tables", "Nights", ["Bar chart", "Straight-line trend"], ["Hours"]],
   ],
-  choosingAfter: [["Nights"]],
+  "choosingAfter.hand": [["Nights"]],
+  "choosingAfter.fingers": [["Nights"]],
   dialled: [["place"]],
   wired: [["table of Nights", "table of Bar chart"]],
   notWired: [["a table cannot go into place, which takes some words"]],
@@ -341,7 +342,7 @@ async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [stri
   return heard;
 }
 
-/** What the workbench says to fingers, which scroll the page over a canvas in it: on the page, on an empty canvas, and on the whole window. */
+/** What the workbench says to fingers, which scroll the page over a canvas in it: on the page, on an empty canvas, and on the whole window, and there of the menu of kinds, which holds the keyboard. */
 async function heardUnderFingers(isOn: (flag: string) => boolean): Promise<(readonly [string, string])[]> {
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
   const { bench, heard, listen } = mounted(isOn);
@@ -349,6 +350,9 @@ async function heardUnderFingers(isOn: (flag: string) => boolean): Promise<(read
   await settle();
   bench.querySelector<HTMLElement>(".wb-work-on")!.click();
   listen("worked on with fingers, on the whole window");
+  bench.querySelector<HTMLElement>(".wb-add")!.click();
+  listen("the menu, under fingers");
+  document.body.dispatchEvent(new Pointer("pointerdown", { bubbles: true, pointerType: "touch" } as PointerEventInit));
   return heard;
 }
 
@@ -397,6 +401,7 @@ const REACHED: readonly { readonly at: string; readonly plain: string; readonly 
   { at: "another opened, which paints nothing", plain: "The pictures a blueprint paints come here. Add a box from the shelf called Paint — Bar chart, Line chart, Scatter chart — and connect a table to it.", canvas: "The pictures a blueprint paints come here. Add a node from the shelf called Paint — Bars, Lines, Scatter — and wire a table into it." },
   { at: "opened under fingers", plain: "An empty blueprint. Tap ＋ Box to add a box.", canvas: "An empty blueprint. Tap ＋ Node to add a node." },
   { at: "worked on with fingers, on the whole window", plain: "Drag a dot to connect it, or into empty space for what comes next. Tap ＋ Box to add a box.", canvas: "Drag a pin to wire it, or into empty space for what comes next. Tap ＋ Node to add a node." },
+  { at: "the menu, under fingers", plain: "Choose a box, tapping the search to narrow it; a tap elsewhere closes the menu.", canvas: "Choose a node, tapping the search to narrow it; a tap elsewhere closes the menu." },
 ];
 
 afterEach(() => {

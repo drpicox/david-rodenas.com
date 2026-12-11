@@ -14,7 +14,7 @@ describe("what the line along the top of the canvas says", () => {
 
   it("is, under fingers on a canvas in the page, how to work on it first, whatever else there is to say after it: a finger there scrolls the page, and never presses away what was said; on the whole window, what was said alone", () => {
     expect(statusOf({ ...NOTHING, fingers: true, told: workbenchSaid.opened("Nights") })).toEqual({ said: `${workbenchSaid.begin.fingers} ${workbenchSaid.opened("Nights")}`, resting: false, pointed: "" });
-    expect(statusOf({ ...NOTHING, fingers: true, guide: workbenchSaid.choosing }).said, "a menu open, with the one way to put it away").toBe(workbenchSaid.choosing);
+    expect(statusOf({ ...NOTHING, fingers: true, guide: workbenchSaid.choosing.fingers }).said, "a menu open, with the one way to put it away").toBe(workbenchSaid.choosing.fingers);
     expect(statusOf({ ...NOTHING, fingers: true, focused: true, told: workbenchSaid.opened("Nights") }).said).toBe(workbenchSaid.opened("Nights"));
   });
 
@@ -26,13 +26,13 @@ describe("what the line along the top of the canvas says", () => {
 
   it("is what a hand is in the middle of, a menu open, over what was done before, which comes back once it is over", () => {
     const told = workbenchSaid.added("Bars", ["Days of a kind"]);
-    expect(statusOf({ ...NOTHING, told, guide: workbenchSaid.choosing }).said).toBe(workbenchSaid.choosing);
+    expect(statusOf({ ...NOTHING, told, guide: workbenchSaid.choosing.hand }).said).toBe(workbenchSaid.choosing.hand);
     expect(statusOf({ ...NOTHING, told, guide: null }).said).toBe(told);
   });
 
   it("is what can be done with a wire chosen while nothing has been done since it was chosen; whatever is done next is said over it", () => {
     expect(statusOf({ ...NOTHING, chosen: workbenchSaid.wireChosen })).toEqual({ said: workbenchSaid.wireChosen, resting: false, pointed: "" });
     expect(statusOf({ ...NOTHING, chosen: workbenchSaid.wireChosen, told: workbenchSaid.linkCopied }).said).toBe(workbenchSaid.linkCopied);
-    expect(statusOf({ ...NOTHING, chosen: workbenchSaid.wireChosen, guide: workbenchSaid.choosing }).said).toBe(workbenchSaid.choosing);
+    expect(statusOf({ ...NOTHING, chosen: workbenchSaid.wireChosen, guide: workbenchSaid.choosing.hand }).said).toBe(workbenchSaid.choosing.hand);
   });
 });
