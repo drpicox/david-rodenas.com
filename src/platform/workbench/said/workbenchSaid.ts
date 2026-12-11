@@ -475,14 +475,16 @@ const own = saidIn(CANVAS);
 /**
  * The workbench's phrasebook: what was just done, what a hand is in the
  * middle of, how to begin, what is under the pointer, what could come next,
- * its own parts, and the help. It holds what the workbench says in more
- * than one place — a pin's title on the canvas and the line along its top,
- * the line and the help — said here once, so the two cannot drift apart,
- * and what it says of the parts of a blueprint, so that each is said in the
- * words a reader is told; and a test can read it as a reader would. It
- * takes plain facts, names and words, and needs nothing of what a blueprint
- * is. What a button is called, said once and of no part — Undo, Undo
- * (Ctrl+Z) — is written where the button is made.
+ * its own parts, and the help. Many of its sentences are said in more than
+ * one place — a pin's title on the canvas and the line along its top, the
+ * line and the help, Undo's and Redo's titles at every bench — and are said
+ * here once, so that the places cannot drift apart, and a test can read
+ * them as a reader would. It takes plain facts, names and words, and
+ * needs nothing of what a blueprint is. It is not all a bench says: a
+ * bench writes what its buttons are called, and their titles, where it
+ * makes them, and the help names the same buttons again; of those, only
+ * Undo's and Redo's titles are said here, at every bench, and at the
+ * canvas ＋ Node and Tidy's title, which name the nodes in a reader's words.
  *
  * Every word it says for a part of a blueprint — node, input, output, pin,
  * wire, dial, canvas, board — comes from one vocabulary: the canvas's own,

@@ -58,12 +58,10 @@ something done with them: `text/`, `edits/`, `run/`, `answers/`, `layout/`,
 - **The workbench the same way, in a commit of its own.** Its root held 57
   entries; it holds what every bench shares, beside `canvas/`, where
   everything stands on the canvas, and `said/`, its phrasebook and the
-  sentences made with it, while what a button is called, said once and of
-  no part of a blueprint, is written where the button is made. Its
-  `browser/` is left as it stands: `Workbench.ts` is 1789 of its
-  4414 lines of code, and the files it would be divided into are what that
-  folder's groups would be made of, so grouping it first would be done
-  twice.
+  sentences made with it. Its `browser/` is left as it stands:
+  `Workbench.ts` is 1789 of its 4414 lines of code, and the files it would
+  be divided into are what that folder's groups would be made of, so
+  grouping it first would be done twice.
 - **The list of steps the same way, in a commit of its own.** The root of
   the feature that brings it and the answers first held 49 entries; it
   holds the feature and the list itself, beside `chooser/`, what can be put
