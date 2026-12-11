@@ -1041,9 +1041,18 @@ search. What the line along the top says while the menu is open says so
 too: under fingers, to tap the search to narrow it, and that a tap
 elsewhere closes the menu, where it went on telling a phone to type, and to
 press Escape, which a phone has none of; and so does the display. The
-display opens it at the top of its decks inside the part of them seen, as
-the canvas does, where on a phone it ran under the prompt, and out of
-sight once the decks were scrolled past the window's top; and at either,
+display opens it inside the part of its decks seen, as the canvas does,
+where on a phone it ran under the prompt, and out of sight once the decks
+were scrolled past the window's top; and since a step of its own, where
+the reader is, under the module chosen, where a conduit was let go, or a
+quarter of the way down the part seen, below the line held at the top of
+the decks, which says how to choose from it and stays over the menu's
+shade, where it opened at the top of the part seen, over the line, and,
+on the whole window, at the top of the decks however far they were
+scrolled; and it puts away the panel open there, the text keeping what
+was typed in it, as a panel puts away the menu, one thing open at a time,
+where it opened under a panel, out of sight and holding the keyboard; and
+at either,
 the menu is never wider than what it opens on, less 4 pixels each side,
 where it was 18rem across, wider than the canvas on a phone 320 pixels
 wide and than the display's decks on any phone, and ran off the window.

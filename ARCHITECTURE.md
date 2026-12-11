@@ -736,7 +736,8 @@ stands, inside the part of the canvas a reader sees (`menuPlacement`),
 which only the browser can measure, clear of the window's edges, of what
 the whole window's main part has scrolled it under, of the line held over
 its top and of the site's prompt over its foot (`seenRoomOf`), at either bench, the LCARS
-display's decks measured as the canvas is. What was just done is told to
+display's decks measured as the canvas is, below the line held at their top, which stays
+over the menu's shade. What was just done is told to
 the blueprint open (`OpenBlueprint.tell`), by either bench, and kept until
 the next edit, so a run that ends a moment later does not wipe it. What the
 last edit did is the blueprint open's to say too (`OpenBlueprint.report`):

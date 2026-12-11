@@ -242,6 +242,42 @@ describe("the display's look, and the frame it restyles", () => {
       expect([of(panel)["position"], of(panel)["overflow-y"], of(panel)["max-height"]], panel).toEqual(["absolute", "auto", expect.stringMatching(/^min\(calc\(100% - 1rem\), calc\(100s?vh - 6rem\)\)$/)]);
   });
 
+  /**
+   * What the review of the display's menu found: the menu of kinds, and a
+   * question, dimmed everything under them, the line held at the top of the
+   * decks among it, which says how to choose from them; a panel, the one
+   * thing open while it is, is all there is to read.
+   */
+  it("keeps the line at the top of the decks over the shade of the menu of kinds and of a question, which it says how to answer, and under a panel", async () => {
+    const sheet = document.createElement("style");
+    sheet.textContent = touched;
+    document.head.append(sheet);
+    try {
+      const page = document.createElement("div");
+      page.className = "app";
+      const bench = new LcarsConsole({ kit, files: new FilesInBrowser(async () => ""), examples: [{ title: "Join", slug: "join", about: "", text: "a = nights\njoin" }], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+      benches.push(bench);
+      page.append(bench.element);
+      document.body.replaceChildren(page);
+      bench.wake();
+      await settle();
+      const height = (selector: string) => Number(getComputedStyle(bench.element.querySelector(selector)!).zIndex);
+      bench.element.querySelector<HTMLElement>(".lc-key-add")!.click();
+      const menu = height(".wb-menu");
+      bench.element.querySelector<HTMLElement>(".lc-key-add")!.click();
+      bench.element.querySelector<HTMLElement>('.lc-module[data-node="a"]')!.click();
+      bench.element.querySelector<HTMLElement>('.lc-give[data-pin="table"] .lc-feed')!.click();
+      bench.element.querySelector<HTMLElement>('.lc-module[data-node="join"]')!.click();
+      const question = height(".lc-choice");
+      bench.element.querySelector<HTMLElement>(".lc-key-help")!.click();
+      const panel = height(".lc-help");
+      const line = height(".lc-status");
+      expect([line > menu, line > question, panel > line], "over the menu, over a question, under a panel").toEqual([true, true, true]);
+    } finally {
+      sheet.remove();
+    }
+  });
+
   it("cuts the line at the top of the work after its last whole line, at any size: what it clips shows in its padding, and a phone saw the top half of a fourth line under the third", () => {
     const line = ".app .lcars .lc-status";
     expect([of(line)["overflow"], sets(line, "-webkit-line-clamp")]).toEqual(["hidden", true]);

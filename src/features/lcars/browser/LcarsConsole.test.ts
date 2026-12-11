@@ -345,6 +345,62 @@ describe("a blueprint on the display of a starship", () => {
     }
   });
 
+  /**
+   * What the review of the display's menu found: it opened at the top of
+   * what was seen of the decks, over the line held there, which says how to
+   * choose from it; on the whole window, at the top of the decks however far
+   * they were scrolled, out of sight; and far from the module it was asked
+   * to put something after, and from where a conduit was let go.
+   */
+  it("opens the menu of kinds below the line held at the top of the decks, which says how to choose from it, and where the reader is: under the module chosen, where a conduit was let go on nothing, or a quarter of the way down what is seen of the decks, however far they are scrolled", async () => {
+    vi.stubGlobal("innerHeight", 1000);
+    const { element, key, module } = display("n = nights\nbars table: n");
+    await settle();
+    const decks = element.querySelector<HTMLElement>(".lc-body")!;
+    let top = 100;
+    const was = Element.prototype.getBoundingClientRect;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this === decks) return new DOMRect(200, top, 1000, 2000);
+      // Held at the top of the window, as a line held sticky is, once the decks run past it.
+      if (this.matches(".lc-status")) return new DOMRect(220, Math.max(top + 20, 0), 900, 40);
+      if (this.matches('.lc-module[data-node="n"]')) return new DOMRect(260, top + 200, 200, 60);
+      return was.call(this);
+    });
+    document.elementFromPoint = () => decks;
+    /** Where the menu stands on the window, its top and its left, and whether it stands whole below the line and above the window's foot. */
+    const menu = () => {
+      const open = element.querySelector<HTMLElement>(".wb-menu")!;
+      const at = { x: 200 + Number.parseFloat(open.style.left) - decks.scrollLeft, y: top + Number.parseFloat(open.style.top) - decks.scrollTop };
+      const line = element.querySelector(".lc-status")!.getBoundingClientRect().bottom;
+      return { ...at, clear: at.y > line && at.y + Number.parseFloat(open.style.maxHeight) <= 1000 };
+    };
+    try {
+      key("add").click();
+      expect(menu(), "nothing chosen: a quarter of the way down what is seen below the line").toEqual({ x: 208, y: 160 + (1000 - 160) / 4, clear: true });
+      key("add").click();
+      module("n")?.click();
+      key("add").click();
+      expect(menu(), "under the module chosen").toEqual({ x: 260, y: 366, clear: true });
+      key("add").click();
+      drag(module("n")!.querySelector(".lc-outs .lc-tab")!, element.querySelector(".lc-schematic")!, 500, 520);
+      expect(menu(), "where the conduit was let go").toEqual({ x: 500, y: 520, clear: true });
+      // The menu let go of, then the module chosen.
+      press(element, "Escape");
+      press(element, "Escape");
+      top = -600;
+      key("add").click();
+      expect(menu(), "the decks run past the window's top, the line held at it").toEqual({ x: 208, y: 40 + (1000 - 40) / 4, clear: true });
+      key("add").click();
+      key("full").click();
+      top = 60;
+      decks.scrollTop = 800;
+      key("add").click();
+      expect(menu(), "on the whole window, the decks scrolled down inside themselves").toEqual({ x: 208, y: 120 + (1000 - 120) / 4, clear: true });
+    } finally {
+      Reflect.deleteProperty(document, "elementFromPoint");
+    }
+  });
+
   it("takes the module chosen away, with Remove or with Delete, and brings it back with Undo", async () => {
     const { element, module, modules, key } = display(NIGHTS);
     await settle();

@@ -468,12 +468,14 @@
  * pointer rests, or once the line is pressed, which a finger can do. The
  * black above and below it is a border, not padding: what the lines cut off
  * is still drawn, and padding showed it, the top half of a fourth line under
- * the third.
+ * the third. It stands over the shade of the menu of kinds and of a
+ * question, which dims everything else, since it says how to answer them;
+ * under a panel's, which is all there is to read while it is open.
  */
 .app .lcars .lc-status {
   position: sticky;
   top: 0;
-  z-index: 4;
+  z-index: 6;
   display: -webkit-box;
   height: calc(2 * 1.3em + 0.6rem);
   margin: 0 0 0.6rem;

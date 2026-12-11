@@ -1,7 +1,7 @@
-/* The question the display asks where a hand left it one: which input, of those that could take the conduit. */
+/* The question the display asks where a hand left it one: which input, of those that could take the conduit. Under the line at the top of the decks, which says how to answer it, as the menu of kinds is. */
 .app .lc-choice {
   position: absolute;
-  z-index: 6;
+  z-index: 5;
   box-sizing: border-box;
   width: min(16rem, calc(100% - 1rem));
   padding: 0.55rem 0 0.7rem 0.7rem;

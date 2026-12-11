@@ -556,7 +556,7 @@ export class LcarsConsole implements Bench {
 
   /** A module brought into view, the schematic and the page moved no more than they have to. */
   private inView(id: string): void {
-    [...this.schematic.querySelectorAll<HTMLElement>("[data-node]")].find((module) => module.dataset["node"] === id)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    this.padOf(id)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }
 
   /**
@@ -686,19 +686,16 @@ export class LcarsConsole implements Bench {
    * so that the board has it beside it; and chosen: where it stands is the
    * schematic's to say.
    */
-  private offer(fed?: { readonly node: string; readonly pin: string; readonly type: string }): void {
+  private offer(fed?: { readonly node: string; readonly pin: string; readonly type: string }, at?: { readonly x: number; readonly y: number }): void {
     const { kit } = this.setting;
-    const box = this.body.getBoundingClientRect();
-    // At the top of the decks, inside the part of them a reader sees, as the canvas places it: at the decks' own top, a
-    // phone ran it under the site's prompt, and past the window's top once they were scrolled up past it. Where too little
-    // of them is seen to open it in, they are brought into view first, as little as they must be.
-    let where = menuPlacement({ left: 8, top: 8 }, box.width, seenRoomOf(this.body));
-    if (where.cramped && box.height > 0) {
-      this.body.scrollIntoView?.({ block: "nearest", behavior: "instant" });
-      where = menuPlacement({ left: 8, top: 8 }, box.width, seenRoomOf(this.body));
-    }
     const about = fed ? null : this.chosen;
     const after = about !== null && this.work.followable(about) ? about : null;
+    // Where too little of the decks is seen to open it in, they are brought into view first, as little as they must be.
+    let where = this.menuAt(at, about);
+    if (where.cramped && where.box.height > 0) {
+      this.body.scrollIntoView?.({ block: "nearest", behavior: "instant" });
+      where = this.menuAt(at, about);
+    }
     // Said as the hands at it choose: under fingers the menu holds the keyboard, which a phone shows none of until its
     // search is tapped, and a phone has no Escape; a tap anywhere else closes it.
     const fingers = this.element.ownerDocument.defaultView?.matchMedia?.("(pointer: coarse)").matches ?? false;
@@ -714,7 +711,8 @@ export class LcarsConsole implements Bench {
       openKindMenu(
         this.body,
         { kinds: new Map([...kit.kinds].filter(([, kind]) => this.work.offers(kind))), types: kit.types },
-        { left: where.left, top: where.top, ...(box.height > 0 && { height: where.height }), side: where.side },
+        // In the decks' own pixels, which on the whole window scroll inside them.
+        { left: where.left + this.body.scrollLeft, top: where.top + this.body.scrollTop, ...(where.box.height > 0 && { height: where.height }), side: where.side },
         fed && { type: fed.type, side: "output" },
         ({ kind, pin }) => {
           if (after !== null) {
@@ -735,6 +733,36 @@ export class LcarsConsole implements Bench {
         () => this.setting.told?.("search-none"),
       ),
     );
+  }
+
+  /**
+   * Where the menu of kinds opens, as the decks stand on the window: where
+   * the reader is — where a conduit was let go, under the module chosen, or
+   * a quarter of the way down what is seen of the decks, as the canvas puts
+   * its own — inside what is seen of them, below the line held at their
+   * top. It opened at the top of what was seen, over the line, which says
+   * how to choose from it; on the whole window, at the decks' own top,
+   * however far they were scrolled; and at the decks' own top before that,
+   * where a phone ran it under the site's prompt.
+   */
+  private menuAt(at: { readonly x: number; readonly y: number } | undefined, about: string | null): ReturnType<typeof menuPlacement> & { readonly box: DOMRect } {
+    const box = this.body.getBoundingClientRect();
+    const seen = this.seenOfDecks();
+    const pad = about === null ? undefined : this.padOf(about)?.getBoundingClientRect();
+    const asked = at ? { left: at.x - box.left, top: at.y - box.top } : pad ? { left: pad.left - box.left, top: pad.bottom - box.top + 6 } : { left: 8, top: seen.top + (seen.bottom - seen.top) / 4 };
+    return { ...menuPlacement(asked, box.width, seen), box };
+  }
+
+  /** What a reader sees of the decks, from their top down, as they stand on the window, below the line held at their top: what opens over them leaves it to be read. */
+  private seenOfDecks(): { readonly top: number; readonly bottom: number } {
+    const seen = seenRoomOf(this.body);
+    const line = this.status.getBoundingClientRect().bottom - this.body.getBoundingClientRect().top;
+    return { top: Math.min(Math.max(seen.top, line), seen.bottom), bottom: seen.bottom };
+  }
+
+  /** The pad a module stands as in the schematic. */
+  private padOf(id: string): HTMLElement | undefined {
+    return [...this.schematic.querySelectorAll<HTMLElement>("[data-node]")].find((module) => module.dataset["node"] === id);
   }
 
   /** The menu of kinds, or, open, put away. */
@@ -971,7 +999,7 @@ export class LcarsConsole implements Bench {
     if (!target) {
       this.render();
       const out = this.kindOf(running.from.node)?.outputs.find((pin) => pin.name === running.from.port);
-      if (running.held && out) this.offer({ node: running.from.node, pin: out.name, type: out.type });
+      if (running.held && out) this.offer({ node: running.from.node, pin: out.name, type: out.type }, where);
       return;
     }
     const joins = joinsOf(base, this.setting.kit, running.from, target);
