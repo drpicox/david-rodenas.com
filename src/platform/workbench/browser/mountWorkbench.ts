@@ -95,10 +95,26 @@ export function mountWorkbench(
     const kept = new KeptBlueprints(() => window.localStorage);
     // The blueprints the reader began here are the place's: a page that held two places would not open one at both.
     const yoursKey = `yours:${window.location.pathname}#${host.id}`;
-    let yours = yoursOf(kept.get(yoursKey));
+    /** Each of the reader's own this place has handed out, by its address, to be handed out again as the same one to whatever holds it. */
+    const handedOut = new Map<string, Yours>();
+    /** The reader's own as last told, where their browser would not keep them — a private window, a blocked site, one full — which this place keeps while it stands on the page. */
+    let unkept: Yours[] | null = null;
+    /** The reader's own as their browser keeps them now, read again each time, since another tab of the page may have begun, renamed or thrown one away: one still there is the one handed out before, under the name it is kept by now; one begun anew under the same address is another. */
+    const yours = (): Yours[] =>
+      unkept
+        ? [...unkept]
+        : yoursOf(kept.get(yoursKey)).map((read) => {
+            const known = handedOut.get(read.slug);
+            if (!known || known.text !== read.text || known.about !== read.about) {
+              handedOut.set(read.slug, read);
+              return read;
+            }
+            known.title = read.title;
+            return known;
+          });
     /** Where the address names one: one the page wrote by its slug, one the reader began by its slug at the place; nowhere, one of another place, or with no title. */
-    const addressOf = (example: Example) => (mine.includes(example) ? example.slug : yours.includes(example) ? `${host.id}-${example.slug}` : "");
-    const named = () => [...mine, ...yours].find((example) => addressOf(example) !== "" && `#${addressOf(example)}` === decodeURIComponent(window.location.hash));
+    const addressOf = (example: Example) => (mine.includes(example) ? example.slug : yours().includes(example as Yours) ? `${host.id}-${example.slug}` : "");
+    const named = () => [...mine, ...yours()].find((example) => addressOf(example) !== "" && `#${addressOf(example)}` === decodeURIComponent(window.location.hash));
     const asked = named();
     const query = new URLSearchParams(window.location.search);
     const code = window.location.hash === `#${host.id}` || asked ? query.get("blueprint") : null;
@@ -117,11 +133,13 @@ export function mountWorkbench(
       ...(still && { stillBoard: still }),
       own: { get: (example) => kept.get(keyOf(example)), set: (example, text) => (text === null ? kept.forget(keyOf(example)) : kept.set(keyOf(example), text)) },
       yours: {
-        get: () => yours,
+        get: yours,
         set: (list) => {
-          yours = [...list];
-          if (yours.length > 0) kept.set(yoursKey, JSON.stringify(yours));
+          for (const one of list) handedOut.set(one.slug, one);
+          const text = list.length > 0 ? JSON.stringify(list) : null;
+          if (text !== null) kept.set(yoursKey, text);
           else kept.forget(yoursKey);
+          unkept = kept.get(yoursKey) === text ? null : [...list];
         },
       },
       // Kept as the reader's own version is, so that following a link of the page and coming back loses nothing typed.
@@ -133,7 +151,7 @@ export function mountWorkbench(
       },
       // One of the reader's own is none of the page's: its link carries its name, for whoever follows it to keep it under.
       linkTo: (example, text) =>
-        `${window.location.origin}${window.location.pathname}?blueprint=${linkCodeOf(text)}${yours.includes(example) ? `&name=${encodeURIComponent(example.title)}` : ""}#${(mine.includes(example) && example.slug) || host.id}`,
+        `${window.location.origin}${window.location.pathname}?blueprint=${linkCodeOf(text)}${yours().includes(example as Yours) ? `&name=${encodeURIComponent(example.title)}` : ""}#${(mine.includes(example) && example.slug) || host.id}`,
       copy: (text) => navigator.clipboard.writeText(text),
       isOn,
     });

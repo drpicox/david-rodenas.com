@@ -573,7 +573,7 @@ describe("what the page counts on of a bench, whichever it is", () => {
   for (const [name, make] of Object.entries(BENCHES))
     it(`${name} offers New only on the whole window: asked where the data comes from, it begins a blueprint of the reader's own from the source chosen, with a picture of it on the board, the source chosen so that what comes next is offered; Examples lists it among the reader's own, and Reset has nothing to go back to`, async () => {
       const kept: (readonly Yours[])[] = [];
-      const { bench } = onAPage(make, [NIGHTS], { yours: { get: () => [], set: (list) => void kept.push(list) } });
+      const { bench } = onAPage(make, [NIGHTS], { yours: { get: () => kept.at(-1) ?? [], set: (list) => void kept.push(list) } });
       bench.wake();
       await settle();
       const button = (title: string) => bench.element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`);

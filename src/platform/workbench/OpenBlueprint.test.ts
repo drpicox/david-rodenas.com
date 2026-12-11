@@ -887,10 +887,17 @@ describe("a blueprint open at a bench", () => {
   });
 });
 
-/** Where the reader's own blueprints are kept, as a page keeps them: the list as it was last written, each time. */
+/** Where the reader's own blueprints are kept, as a page keeps them: read, the list as it was last written; and the names in it, each time it is written. */
 function keptList(held: Yours[] = []) {
   const written: (readonly string[])[] = [];
-  const yours = { get: () => held, set: (list: readonly Yours[]) => void written.push(list.map((one) => one.title)) };
+  let now: readonly Yours[] = held;
+  const yours = {
+    get: () => now,
+    set: (list: readonly Yours[]) => {
+      now = [...list];
+      written.push(list.map((one) => one.title));
+    },
+  };
   return { yours, written };
 }
 
@@ -1056,12 +1063,36 @@ describe("a blueprint of the reader's own, begun at a bench", () => {
     const { open, told, shown } = opened(MANY, { yours, drafts });
     const one = open.begin("nights");
     const two = open.begin("nights");
+    // What beginning them let go of, which was nothing of theirs.
+    dropped.length = 0;
     open.throwAway(one);
     expect([open.examples, open.example, written.at(-1), told.at(-1), dropped]).toEqual([[...MANY, two], two, ["Nights 2"], null, ["yours-1"]]);
     open.throwAway(two);
     expect([open.examples, open.example, shown.at(-1), written.at(-1), open.notice]).toEqual([MANY, MANY[0], MANY[0], [], workbenchSaid.yours.thrownAway("Nights 2")]);
     open.throwAway(MANY[1]!);
     expect([open.examples, written.length]).toEqual([MANY, 4]);
+  });
+
+  it("is begun under an address none of the reader's own has as the page keeps them now, another tab of the page having begun one since this one read them, which is kept with it; and is given nothing kept under that address before", () => {
+    const { kept, texts, own, yours } = keptHere();
+    const drafts = new Map<string, unknown>();
+    const { open } = opened(MANY, { yours, own, drafts: { get: () => null, set: (one, draft) => void (draft === null ? drafts.delete(one.slug) : drafts.set(one.slug, draft)) } });
+    kept.held = [{ title: "Days", slug: "yours-1", about: "Yours, begun from Days.", text: "d = nights" }];
+    texts.set("yours-2", "old = nights\nbars table: old");
+    drafts.set("yours-2", { typed: "old", over: "old" });
+    const begun = open.begin("nights");
+    expect([begun.slug, kept.held.map((one) => one.title), ids(open), texts.has("yours-2"), drafts.has("yours-2")]).toEqual(["yours-2", ["Days", "Nights"], ["nights"], false, false]);
+  });
+
+  it("is renamed, and thrown away, over the reader's own as the page keeps them now: one another tab of the page began meanwhile is kept", () => {
+    const { kept, own, yours } = keptHere();
+    const { open } = opened(MANY, { yours, own });
+    const begun = open.begin("nights");
+    kept.held = [...kept.held, { title: "Days", slug: "yours-2", about: "Yours, begun from Days.", text: "d = nights" }];
+    open.rename(begun, "My nights");
+    expect(kept.held.map((one) => one.title), "renamed").toEqual(["My nights", "Days"]);
+    open.throwAway(begun);
+    expect(kept.held.map((one) => one.title), "thrown away").toEqual(["Days"]);
   });
 
   it("is opened with the page's blueprints as the reader's browser keeps it, its text as they left it, and said to be theirs, and the next begun is called what none of them is", () => {

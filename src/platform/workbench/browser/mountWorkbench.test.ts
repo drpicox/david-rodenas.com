@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../blueprint/aKit";
 import { kitOf } from "../../blueprint/kitOf";
 import type { NodeKind } from "../../blueprint/NodeKind";
@@ -217,15 +217,55 @@ describe("a blueprint written in a page, once the script is there", () => {
     again.stop();
   });
 
+  it("reads the blueprints the reader began again each time it is asked, as another tab of the page may have begun, renamed or thrown one away since: one still there is the same one, under the name it is kept by now; one begun anew under the same address is another", () => {
+    const handed: BenchSetting[] = [];
+    const host = place(MANY);
+    mountWorkbench(aKit, undefined, () => another([], handed))(host);
+    const setting = handed.at(-1)!;
+    const mine: Yours = { title: "Nights", slug: "yours-1", about: "Yours, begun from Nights.", text: "nights" };
+    setting.yours?.set([mine]);
+    const elsewhere = (list: readonly Yours[]) => window.localStorage.setItem("blueprint:yours:/#blueprint-1", JSON.stringify(list));
+    elsewhere([{ ...mine, title: "My nights" }, { title: "Days", slug: "yours-2", about: "Yours, begun from Days.", text: "d = nights" }]);
+    const now = setting.yours?.get() ?? [];
+    expect([now.map((one) => one.title), now[0] === mine, setting.linkTo(now[1]!, "d = nights")], "renamed there, and another begun").toEqual([["My nights", "Days"], true, `${window.location.origin}/?blueprint=${linkCodeOf("d = nights")}&name=Days#blueprint-1`]);
+    elsewhere([{ title: "Rain", slug: "yours-1", about: "Yours, begun from Rain.", text: "r = nights" }]);
+    expect([setting.yours?.get().map((one) => one.title), setting.yours?.get()[0] === mine], "thrown away there, and another begun under its address").toEqual([["Rain"], false]);
+  });
+
+  it("keeps the blueprints the reader began while it stands on the page where their browser keeps none — a private window, a blocked site — or no more, being full", () => {
+    const found: unknown[] = [];
+    for (const refuse of [
+      () => vi.spyOn(window, "localStorage", "get").mockImplementation(() => { throw new DOMException("Not in this window.", "SecurityError"); }),
+      () => vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("Full.", "QuotaExceededError"); }),
+    ]) {
+      const refused = refuse();
+      const handed: BenchSetting[] = [];
+      const host = place(MANY);
+      mountWorkbench(aKit, undefined, () => another([], handed))(host);
+      const setting = handed.at(-1)!;
+      const mine: Yours = { title: "Nights", slug: "yours-1", about: "Yours, begun from Nights.", text: "nights" };
+      setting.yours?.set([mine]);
+      const kept = setting.yours?.get() ?? [];
+      found.push([kept.length, kept[0] === mine, setting.linkTo(mine, "nights").includes("&name=Nights")]);
+      setting.yours?.set([]);
+      found.push(setting.yours?.get().length);
+      refused.mockRestore();
+      host.remove();
+    }
+    expect(found, "refused, then full").toEqual([[1, true, true], 0, [1, true, true], 0]);
+  });
+
   it("finds none the reader began where what its browser holds is not what it keeps — written by another version of the site, or by hand", () => {
     const handed: BenchSetting[] = [];
+    const found: string[][] = [];
     for (const held of ["not a list", '[{"title": 1}]', '{"title": "Nights"}', '[{"title": "Nights", "slug": "yours-1", "about": "", "text": "nights"}, null]']) {
       window.localStorage.setItem("blueprint:yours:/#blueprint-1", held);
       const host = place(MANY);
       mountWorkbench(aKit, undefined, () => another([], handed))(host)();
+      found.push(handed.at(-1)?.yours?.get().map((one) => one.title) ?? []);
       host.remove();
     }
-    expect(handed.map((setting) => setting.yours?.get().map((one) => one.title))).toEqual([[], [], [], ["Nights"]]);
+    expect(found).toEqual([[], [], [], ["Nights"]]);
   });
 
   it("opens the blueprint at another bench where one is asked for, handed what the workbench is and told what it is told", () => {

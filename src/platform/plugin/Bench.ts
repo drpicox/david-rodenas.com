@@ -41,9 +41,11 @@ export interface BenchSetting {
   readonly own: { get(example: Example): string | null; set(example: Example, text: string | null): void };
   /**
    * The blueprints the reader began here, which no page wrote, in the order
-   * begun, where the page keeps them: told the whole list again whenever one
-   * is begun, renamed or thrown away. Where it is not handed one, a bench
-   * keeps them while it stands on the page.
+   * begun, where the page keeps them: read again before one is begun,
+   * renamed or thrown away, since another tab of the page may have changed
+   * them — one still there handed back as the same one — and told the whole
+   * list again once it is. Where it is not handed one, a bench keeps them
+   * while it stands on the page.
    */
   readonly yours?: { get(): readonly Yours[]; set(yours: readonly Yours[]): void };
   /**

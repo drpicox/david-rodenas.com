@@ -431,24 +431,38 @@ export class OpenBlueprint {
     if (known) return known;
     const taken = this.added(name, this.phrases.yours.linked, text);
     this.setting.own.set(taken, text);
-    // What was typed over another one, called as this one is now, is not this one's.
-    this.drafts.set(taken, null);
     return taken;
   }
 
-  /** A blueprint of the reader's own, after the others: called what it is, numbered where a blueprint is called so already, under an address none of theirs has, and kept with them. */
+  /**
+   * A blueprint of the reader's own, after the others as the page keeps them
+   * now: called what it is, numbered where a blueprint is called so already,
+   * under an address none of theirs has, given nothing kept under that
+   * address before — by one thrown away in another tab of the page, say — and
+   * kept with them.
+   */
   private added(called: string, about: string, text: string): Yours {
+    this.refreshed();
     const title = uniqueName(called, new Set(this.examples.map((example) => example.title)), " ");
     let number = 1;
     while (this.yours.some((one) => one.slug === `${YOURS}${number}`)) number += 1;
     const one: Yours = { title, slug: `${YOURS}${number}`, about, text };
+    this.setting.own.set(one, null);
+    this.drafts.set(one, null);
     this.yours.push(one);
     this.keepYours();
     return one;
   }
 
+  /** The reader's own read again where the page keeps them, before they are written over: another tab of the page may have begun, renamed or thrown one away since this bench read them. */
+  private refreshed(): void {
+    const now = this.setting.yours?.get();
+    if (now) this.yours.splice(0, this.yours.length, ...now);
+  }
+
   /** A blueprint of the reader's own called something else, kept so: what was typed, without the spaces round it. A name of nothing, or a blueprint of the page's, is left as it is. */
   rename(example: Example, title: string): void {
+    this.refreshed();
     const named = title.trim();
     const yours = this.yours.find((one) => one === example);
     if (!yours || !named || named === yours.title) return;
@@ -464,6 +478,7 @@ export class OpenBlueprint {
    * of the page's is never thrown away.
    */
   throwAway(example: Example): void {
+    this.refreshed();
     if (!this.isYours(example)) return;
     if (example === this.example) this.open(this.setting.examples[0] ?? NONE);
     this.yours.splice(this.yours.indexOf(example as Yours), 1);

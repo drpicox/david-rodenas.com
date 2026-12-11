@@ -141,7 +141,14 @@ written do what they do, the name typed kept first: the field stays
 where it stands until the press is over, since the review found the
 first press lost, the buttons built anew as the field was left, and at
 the display its name drawn back, a line taller than the field, moved
-Throw away from under the finger. On a phone, where New made the canvas's buttons on the
+Throw away from under the finger. The list is read again from the
+browser before one is begun, renamed or thrown away, and written over
+as it stands then: two tabs of the page each wrote its own list over the
+other's, and one begun in the second under an address the first had just
+given opened with the first one's text. One begun is given nothing kept
+under its address before. Where the browser keeps nothing, or is full, the
+list is kept on the page while it stands, as it was before it was read
+again. On a phone, where New made the canvas's buttons on the
 whole window a row taller, ← Back to the page says ← Back there; the
 display's keys stand in a column, where it has room to say it whole.
 Examples says, by its title and by the name of its panel, that it opens
