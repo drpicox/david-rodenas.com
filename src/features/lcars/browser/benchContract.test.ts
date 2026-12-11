@@ -394,8 +394,8 @@ describe("what the page counts on of a bench, whichever it is", () => {
       expect(marked(), "none changed").toEqual([["Nights", null], ["Bars", null]]);
       bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]')!.click();
       const help = new Map([...bench.element.querySelectorAll("[role=dialog] li")].map((line) => [line.querySelector("strong")?.textContent, line.textContent?.slice((line.querySelector("strong")?.textContent?.length ?? 0) + 1)]));
-      // The canvas says its keys apart, last; the display beside what each does.
-      expect(help.get("Undo, or Ctrl+Z,") ?? help.get("Undo"), "its help").toMatch(/^takes back the last thing done, which it names, pointed at, and the line says once it has\b/);
+      // Each says its keys apart, last: Undo is the pad, and Ctrl+Z among the keys.
+      expect([help.get("Undo"), help.get("Ctrl+Z")], "its help").toEqual([expect.stringMatching(/^takes back the last thing done, which it names, pointed at, and the line says once it has\b/), expect.stringMatching(/^undoes, as Undo does, in a field too\b/)]);
       expect(help.get("Reset")).toBe("goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples.");
       bench.stop();
     });

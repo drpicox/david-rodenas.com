@@ -540,8 +540,8 @@ screens down, and the help began with wiring, its keys among its first
 lines, to a reader who came to read a picture and turn a dial. The bullets
 have moved into the help, which says only where the hands are, and the page
 says in one sentence where it is: in the editor's own help, which on the
-canvas is under ?, since the LCARS display has its own, under Help, in an
-order of its own; the first example now begins five
+canvas is under ?, since the LCARS display has its own, under Help; the first
+example now begins five
 screens down on a phone, and what still stands before it is David's own
 prose, which is his to shorten. The help says first how a blueprint is read
 and changed — a dial turned and what it changed, how a picture is worked
@@ -560,8 +560,12 @@ past it, whose ends it covered; and the keys are under a heading, which a
 screen reader goes to, some thousands of pixels down: what the review of
 this step found, with a setting set, which the plain words said first, now
 a setting changed.
-The LCARS display keeps its own help, in its own order, which a step of its
-own can rewrite.
+The LCARS display's help, in its own words, is in the same order since a
+step of its own: a dial turned and what it changed, how a picture is worked
+out, a module pressed and what comes after it, Add, Undo, New, then the
+rest, and its keys last, under their name, where it began with what the
+line at the top is and how a port is dragged, and said each key beside what
+it does, Remove, or Delete, and Undo, or Ctrl+Z.
 
 ### A panel goes as anything opened over a page goes (11 December 2026)
 The study of the blueprints, in the going-over that is to make them trivial

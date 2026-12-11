@@ -500,6 +500,15 @@
   font-weight: inherit;
 }
 
+/* The keys, last, under their name, as where a new blueprint's data comes from is under its shelf's. */
+.app .lc-help .wb-help-keys {
+  margin: 0.9rem 0 0.4rem;
+  color: var(--lc-orange);
+  font: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+}
+
 .app .lcars .wb-menu {
   border: 0;
   border-left: 0.8rem solid var(--lc-peach);

@@ -57,28 +57,43 @@ const NOWHERE: ReadonlyMap<string, number> = new Map();
 /** The panels opened over the display from its pads, one at a time, each by a pad of its own, which says whether it is open. */
 const PANELS = ["examples", "new", "text", "help"] as const;
 type PanelKind = (typeof PANELS)[number];
-/** What pressing does, said where the pads are: a pad, or what a hand does, then what it does. */
+/**
+ * What pressing does, said where the pads are: a pad, or what a hand does,
+ * then what it does. First how a blueprint is read and changed, which is what
+ * a reader comes for — a dial turned, how a picture is worked out, a module
+ * pressed and what comes after it, Undo, New — then the rest of what a hand
+ * does, and no key, which are said apart, last, as the canvas says its own.
+ */
 const HELP: readonly (readonly [string, string])[] = [
+  [
+    "Turn a dial on the board",
+    "and the pictures are drawn again with the value chosen. Under the dials is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. A light marks each module and each picture whose answer it changed, and a figure it changed says under it what it was. ↶ Undo there takes it back, and Redo, there in its place, does it again.",
+  ],
+  ["How is this worked out?", "under a picture of the board chooses the module that works it out, and lights the conduits the picture stands on, while the rest stand back, for as long as that module is the one chosen."],
   ["Press a module", "to ask what it does, what it takes and what it gives: its inputs are written there, and a table is chosen from a list of what could feed it, which says what does."],
+  ["Next", "offers what could come after the module chosen: a press puts it in after it, fed and written. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the flow: whatever read the module reads it, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, is fed beside it."],
+  ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives, unless that is a picture or a dial; Remove takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it; Undo brings it back."],
+  ["Undo", "takes back the last thing done, which it names, pointed at, and the line says once it has. All that was typed into a field at once is one thing, taken back whole; in a box of several lines, each line typed is one, and each paste. Redo does it again."],
+  ["New", "on the whole window, begins a blueprint of your own: choose where its data comes from, and it opens with a picture of it on the board. This browser keeps it, and Examples lists it among yours, to rename or throw away."],
+  ["Reset", "goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples."],
   ["The line at the top", "says what was just done, or what to do next. Pressed where it is cut short, it shows the whole of it."],
+  ["Feed", "beside an output runs a conduit from it pad by pad: the module pressed next is fed. Cut, beside an input, takes its conduit out."],
   ["Drag the port at a module's end", "onto the module it should feed: the display finds the input that takes it, and asks where several could. Let go where nothing stands, it offers what could take it."],
   ["Drag the port a conduit arrives at", "to lift it: onto another module, or off into nothing, which takes it out."],
-  ["How is this worked out?", "under a picture of the board chooses the module that works it out, and lights the conduits the picture stands on, while the rest stand back, for as long as that module is the one chosen."],
-  ["Drag a module", "up or down its column to stand it on another row; with Alt, the arrows do it for the one chosen. Its column is the flow's to say. Tidy hands the layout back to the display."],
-  ["Feed", "beside an output does the same pad by pad: the module pressed next is fed. Cut, beside an input, takes its conduit out."],
-  ["Next", "offers what could come after the module chosen: a press puts it in after it, fed and written. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the flow: whatever read the module reads it, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, is fed beside it."],
+  ["Drag a module", "up or down its column to stand it on another row. Its column is the flow's to say. Tidy hands the layout back to the display."],
   ["Dial", "beside a value puts it on the board; a dial is turned there, or where it is chosen."],
   ["Words of your own", "go under a picture in its caption, written where its module is asked, and in a note, added by Add: type note. Both are said on the board as you write them, a note among the pictures, where the blueprint has it: right after the picture chosen as you add it, if one is, and the keyboard in its box; its module shows the first of its words."],
   ["A module ringed in dashes", "changes no answer: what it gives goes to no picture on the board, so nothing done to it changes one until a conduit takes it on the way to one."],
-  ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives, unless that is a picture or a dial; Remove, or Delete, takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it; Undo, or Ctrl+Z, brings it back."],
-  ["Undo, or Ctrl+Z,", "takes back the last thing done, which it names, pointed at, and the line says once it has; Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Redo, or Ctrl+Shift+Z, does it again."],
-  ["Under the dials", "is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. A light marks each module and each picture whose answer it changed, and a figure it changed says under it what it was. ↶ Undo there takes it back, and Redo, there in its place, does it again."],
-  ["Reset", "goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples."],
-  ["New", "on the whole window, begins a blueprint of your own: choose where its data comes from, and it opens with a picture of it on the board. This browser keeps it, and Examples lists it among yours, to rename or throw away."],
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
-  ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
-  ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field of the module asked, then the module chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first."],
+  ["Full display", "gives it the whole window; ← Back to the page, or the browser's Back, gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
   ["Text", "is the blueprint as it is written, for whatever the pads do not reach, opened at the line of the module chosen: what is typed there is kept, not applied, when it is put away, until Apply writes it or Throw away lets it go. Apply writes nothing while a line cannot be read, and says which; it leaves every module on the row it stood on, and finds a place for what is new. The workbench is a flag away: flags lcars off."],
+];
+/** The keys, said apart and last, under their name: a reader who came to read a picture and turn a dial needs none of them first. */
+const KEYS: readonly (readonly [string, string])[] = [
+  ["Delete, or Backspace,", "takes the module chosen out, as Remove does: whatever read it reads what fed it, and a dial that turned nothing else goes with it."],
+  ["Ctrl+Z", "undoes, as Undo does, in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Ctrl+Shift+Z, or Ctrl+Y, redoes; on a Mac, ⌘ does what Ctrl does."],
+  ["Alt and ↓, or ↑,", "puts the module chosen a row down, or up, as dragging it does."],
+  ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field of the module asked, then the module chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first."],
 ];
 
 /** A wire of the blueprint open, and one end of one, called so without this display having to know the blueprint's own files. */
@@ -1153,7 +1168,7 @@ export class LcarsConsole implements Bench {
 
   /** What pressing does, said where the pads are; pressed again, put away. */
   private toggleHelp(): void {
-    this.toggle("help", (closed) => openHelp(this.body, { label: "How this display is worked", lines: HELP, className: "lc-help" }, closed));
+    this.toggle("help", (closed) => openHelp(this.body, { label: "How this display is worked", lines: HELP, keys: KEYS, className: "lc-help" }, closed));
   }
 
   /** The flow along the conduits, let go on or put to rest: whatever moves all the while has a pad that stops it. */

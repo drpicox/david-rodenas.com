@@ -403,7 +403,8 @@ describe("a blueprint on the display of a starship", () => {
     expect(status(), "a module that stood in no flow, taken away with its conduits").toBe("Taken out, with its conduits. Undo brings it back.");
     expect(kept.at(-1)).toBe('keep = keep\nbars "Nights a year" table: keep\ntrend table: keep y: nights');
     key("help").click();
-    expect(element.querySelector(".lc-help")?.textContent, "and the help says so").toContain("Remove, or Delete, takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it;");
+    expect(element.querySelector(".lc-help ul")?.textContent, "and the help says so").toContain("Remove takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it;");
+    expect(element.querySelector(".lc-help .wb-help-keys + ul")?.textContent, "and Delete among the keys").toContain("Delete, or Backspace, takes the module chosen out, as Remove does");
   });
 
   /** What the review of Delete found at the display as on the canvas: the filter of the season taken out, SEASON stayed on the board, turning nothing. */
@@ -949,13 +950,27 @@ describe("a blueprint on the display of a starship", () => {
     expect([...console.element.querySelectorAll(".lc-lights i")].map((light) => light.className)).toEqual(["done", "done", "done"]);
   });
 
-  it("says how it is worked, where the pads are, and how the whole window is taken and given back; and puts it away when asked again", () => {
+  it("says how it is worked, where the pads are, and how the whole window is taken and given back, and, among the keys, that Escape gives it back last; and puts it away when asked again", () => {
     const { element, key } = display("n = nights");
     key("help").click();
     expect(element.querySelector(".lc-help")?.textContent).toContain("Press a module");
-    expect(element.querySelector(".lc-help")?.textContent).toMatch(/Full display.*← Back to the page, Escape or the browser's Back/);
+    expect(element.querySelector(".lc-help ul")?.textContent).toMatch(/Full display.*← Back to the page, or the browser's Back, gives the page back, where you were/);
+    expect(element.querySelector(".lc-help .wb-help-keys + ul")?.textContent).toMatch(/Escape.*then the browser's full screen ⤢ took, and last the whole window/);
     key("help").click();
     expect(element.querySelector(".lc-help")).toBeNull();
+  });
+
+  /** What the study of the blueprints found of the canvas's help, which the display's kept after the canvas's was put in order: its first lines taught the keys, to a reader who came to read a picture and turn a dial. */
+  it("says in its help first how a blueprint is read and changed — a dial turned, how a picture is worked out, a module pressed, what comes next, Add, Undo, New — and the keys last, apart, under their name, which no line before them names", () => {
+    const { element, key } = display("n = nights");
+    key("help").click();
+    const help = element.querySelector(".lc-help")!;
+    const [lines, keys] = [...help.querySelectorAll("ul")];
+    const pressed = (list: Element | undefined) => [...(list?.querySelectorAll("li") ?? [])].map((line) => line.querySelector("strong")?.textContent);
+    expect(pressed(lines).slice(0, 7)).toEqual(["Turn a dial on the board", "How is this worked out?", "Press a module", "Next", "Add", "Undo", "New"]);
+    const naming = /Ctrl|⌘|Shift|\bAlt\b|space bar|Escape|Delete|Backspace|\bTab\b|\barrows?\b|[↑↓]/i;
+    expect([...(lines?.querySelectorAll("li") ?? [])].filter((line) => naming.test(line.textContent ?? "")).map((line) => line.querySelector("strong")?.textContent), "a line before the keys that names one").toEqual([]);
+    expect([help.querySelector(".wb-help-keys")?.textContent, pressed(keys)]).toEqual(["Keys", ["Delete, or Backspace,", "Ctrl+Z", "Alt and ↓, or ↑,", "Escape"]]);
   });
 
   it("says on the pad of each panel whether it is open, puts the panel away at a press elsewhere, but for the text, and at its own pad pressed again, a press and its click", () => {
