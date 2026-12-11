@@ -64,7 +64,10 @@ picture.
   which gives nothing, or a dial, which you wire by hand into what it is to
   turn, what you choose stands on its own.
 - **Drag a node by its title** to move it, and the canvas to move about;
-  **Ctrl and the wheel** zoom. Shift and a drag choose several. **Delete**
+  **Ctrl and the wheel** zoom. **Fit** looks from no further than titles
+  can be read, in the page as on the whole window, at a big blueprint from
+  where its data comes in, the rest dragged into view, so that a browser
+  zoomed in draws it bigger. Shift and a drag choose several. **Delete**
   takes what is chosen out and joins again the chain it stood in: whatever
   read a filter reads what fed it, so the picture after it is drawn as it
   was before the filter, and the line along the top says which reads what.
@@ -114,8 +117,7 @@ picture.
   cannot be read, and says which.
 - **Full screen** gives the editor the whole window, and the tab its name:
   the canvas as wide as the window and as tall as it leaves room for, and
-  the board under it. **Fit** there looks from no further than titles can
-  be read, at a big blueprint from where its data comes in. On a phone,
+  the board under it. On a phone,
   where a finger on a canvas in the page scrolls the page, **Work on it**
   does, over the canvas. There, **New** begins a blueprint of your own: it
   asks where its data comes from, and opens with a picture of it; this

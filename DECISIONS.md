@@ -7,6 +7,26 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### The canvas is never fitted smaller than it can be read (11 December 2026)
+In the study of the blueprints, which David asked to make trivial for
+anyone, a box's title on the canvas in the page stood on a line 3.4 pixels
+tall on Marta's phone; and Pere, who reads at 150 %, found that his
+browser's zoom made nothing bigger there. It made the canvas narrower in its
+pixels, and Fit, which looked at the whole blueprint, looked at it from
+further: a title stood on 11.8 pixels of his screen at 100 % and on 11.5 at
+150 %. Fit now looks from no further than a title stands on a line 11
+pixels tall (`LEGIBLE`, four fifths of as near as it is written), as it was
+read on a desk: in the page as on the whole window, when the page is
+opened, when Fit or F is pressed, when another example is opened and as the
+canvas changes size. A blueprint too big to be seen whole from there is
+seen from where its data comes in, or around what is chosen, and the rest
+is dragged into view; a browser zoomed in draws it bigger. The study
+measured titles by the line they stand on and asked for 11 pixels; the
+floor focus mode had, seven tenths, gave 9.7, and only on the whole window.
+The cost is on a desk, where a few examples that were seen whole, their
+titles eight or nine pixels tall, are now seen from where their data comes
+in.
+
 ### New, a blueprint of the reader's own (11 December 2026)
 David asked for a New button in the full editor, in the going-over that is
 to make the blueprints trivial for anyone. It stands among the buttons of

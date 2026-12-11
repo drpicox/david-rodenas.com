@@ -613,7 +613,8 @@ that node, which it is about, and right after it in the blueprint's order
 other (`freeSpot`); and how far the view moves to bring it in
 sight, no further than it has to (`Camera`), and, for a node the board takes
 a reader to, how near it comes for its title to be read, never further than
-`LEGIBLE` (`Camera.lookAt`). What was just done is told to
+`LEGIBLE` (`Camera.lookAt`), which is as far as Fit looks from too, in the
+page as on the whole window (`Camera.fit`). What was just done is told to
 the blueprint open (`OpenBlueprint.tell`), by either bench, and kept until
 the next edit, so a run that ends a moment later does not wipe it. A value
 written by hand is written through it too (`OpenBlueprint.write`), with

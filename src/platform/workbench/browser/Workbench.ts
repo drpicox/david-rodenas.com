@@ -63,8 +63,8 @@ type Gesture =
 const SVG = "http://www.w3.org/2000/svg";
 /** How wide the menu is with its words beside its list, and how wide a canvas has to be to have room for it. */
 const MENU = { narrow: 280, side: 580 };
-/** What Fit does, said where it is: the whole blueprint in the page; on the whole window, no further than its titles can be read, so the whole of a big one is not seen there. */
-const FIT = { page: "Fit the whole blueprint into view (F)", focused: "Fit as much of the blueprint into view as can be read (F)" };
+/** What Fit does: no further than its titles can be read, so the whole of a big blueprint is not seen. */
+const FIT = "Fit as much of the blueprint into view as can be read (F)";
 /** How long the wheel rests, in milliseconds, before its next turn is a train of its own: a hand's turns, and the glide after them, come far closer. */
 const WHEEL_TRAIN = 200;
 /** How long, in milliseconds, the ＋ on a wire the pointer has left stays there: long enough for a hand to reach it across the canvas, from wherever along the wire it was. */
@@ -203,7 +203,7 @@ export class Workbench implements Bench {
       undo: button("Undo", "Undo (Ctrl+Z)", () => this.step("undo")),
       redo: button("Redo", "Redo (Ctrl+Shift+Z)", () => this.step("redo")),
       reset: button("Reset", "Reset the blueprint to what the page wrote", () => this.reset()),
-      fit: button("Fit", FIT.page, () => this.fit()),
+      fit: button("Fit", FIT, () => this.fit()),
       full: button("Full screen", "Full screen: work on it on the whole window (Esc gives the page back)", () => this.focus.enter(this.buttons.full), "wb-full-button"),
       // On a phone it says only ← Back, where the words after it would take the bar a row more, the canvas's room, on the window it gives back.
       back: button("← Back", "Back to the page (Esc)", () => this.focus.leave(), "wb-back"),
@@ -690,11 +690,17 @@ export class Workbench implements Bench {
     this.applyCamera();
   }
 
-  /** What Fit looks at: the whole blueprint — on the whole window, from no further than its titles can be read — and what is chosen in it, where the whole cannot be seen so near. */
+  /**
+   * What Fit looks at: the whole blueprint, from no further than its titles
+   * can be read, and what is chosen in it, where the whole cannot be seen so
+   * near. In the page too, where a canvas fitted whole on a phone drew its
+   * titles three pixels tall, and a browser zoomed in, which makes the canvas
+   * narrower in its pixels, only made the fit look from further.
+   */
   private fitting(): Fitting | null {
     const { bounds } = sceneOf(this.work.now, this.setting.kit);
     if (!bounds) return null;
-    return { bounds, ...(this.focus.open && { least: LEGIBLE }), chosen: this.scene.around(this.selection) };
+    return { bounds, least: LEGIBLE, chosen: this.scene.around(this.selection) };
   }
 
   /** The canvas another size: the view fits again if it looked as Fit left it, or keeps what was in its middle there. A canvas with no size, out of sight, changes nothing. */
@@ -714,9 +720,6 @@ export class Workbench implements Bench {
     const { open } = this.focus;
     if (!open) this.putAway();
     this.drawPluses();
-    const fit = open ? FIT.focused : FIT.page;
-    this.buttons.fit.title = fit;
-    this.buttons.fit.setAttribute("aria-label", fit);
     this.buttons.back.hidden = !open;
     this.buttons.new.hidden = !open;
     this.buttons.full.hidden = open;

@@ -13,7 +13,7 @@ describe("what a key means on the canvas", () => {
     }
   });
 
-  it("opens the menu of kinds on the space bar or on A, and brings the whole blueprint into view on F", () => {
+  it("opens the menu of kinds on the space bar or on A, and fits the blueprint into view on F", () => {
     expect(keyCommandOf(pressed(" "), "canvas")).toBe("add");
     expect(keyCommandOf(pressed("a"), "canvas")).toBe("add");
     expect(keyCommandOf(pressed("A", { shiftKey: true }), "canvas")).toBe("add");

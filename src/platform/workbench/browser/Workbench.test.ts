@@ -850,13 +850,15 @@ describe("a blueprint worked on in the page", () => {
    * step that holds one back, is to be read there: on a phone a blueprint in
    * the page, or on the whole window, was fitted so far off that a node's
    * title was 3 pixels tall, and Marta's third task ended on a node she
-   * could not read.
+   * could not read. Fit looks from no further than a title can be read
+   * now, but a reader may still look from further to see more.
    */
   describe("where the board takes a reader", () => {
     const fitted = (element: HTMLElement) => {
       sized(element, 300, 200);
       (element.querySelector('button[title^="Fit "]') as HTMLButtonElement).click();
-      expect(looking(element).zoom, "fitted as a phone fits it").toBeLessThan(LEGIBLE);
+      element.querySelector(".wb-canvas")!.dispatchEvent(new WheelEvent("wheel", { deltaY: 400, ctrlKey: true, clientX: 150, clientY: 100, bubbles: true, cancelable: true }));
+      expect(looking(element).zoom, "looked at from further than that, to see more").toBeLessThan(LEGIBLE);
     };
     /** Where a node stands in the view: its middle, to a pixel, and how near it is looked at from. */
     const standing = (element: HTMLElement, id: string, kind: string) => {
@@ -1570,27 +1572,49 @@ describe("the whole window, to work on it", () => {
     }
   });
 
-  it("says what Fit does where it is: the whole blueprint in the page, and on the whole window as much of it as can be read", async () => {
+  it("says what Fit does, the same in the page as on the whole window: as much of the blueprint as can be read", async () => {
     const { element } = bench([NIGHTS]);
-    const fit = [...element.querySelectorAll<HTMLButtonElement>(".wb-bar button")].find((button) => button.textContent === "Fit")!;
+    const fit = element.querySelector<HTMLButtonElement>('button[title^="Fit "]')!;
     const said = () => [fit.title, fit.getAttribute("aria-label")];
-    expect(said(), "in the page").toEqual(["Fit the whole blueprint into view (F)", "Fit the whole blueprint into view (F)"]);
+    const asMuch = "Fit as much of the blueprint into view as can be read (F)";
+    expect(said(), "in the page").toEqual([asMuch, asMuch]);
     element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
-    expect(said(), "on the whole window").toEqual(["Fit as much of the blueprint into view as can be read (F)", "Fit as much of the blueprint into view as can be read (F)"]);
+    expect(said(), "on the whole window").toEqual([asMuch, asMuch]);
     const back = travelled();
     element.querySelector<HTMLButtonElement>(".wb-back")?.click();
     await back;
-    expect(fit.title, "in the page again").toBe("Fit the whole blueprint into view (F)");
+    expect(said(), "in the page again").toEqual([asMuch, asMuch]);
   });
 
-  it("fits no further than its titles can be read there: a blueprint too wide to be seen whole from there is seen from where its data comes in; in the page, it is seen whole", () => {
+  it("fits no further than its titles can be read, in the page as on the whole window: a blueprint too wide to be seen whole from there is seen from where its data comes in", () => {
     const { workbench, element } = bench("a = nights @ 0 0\nb = nights @ 3000 0");
     sized(element, 900, 600);
     workbench.placed();
-    expect(looking(element).zoom, "in the page").toBeLessThan(0.3);
+    expect([looking(element).zoom, looking(element).x], "in the page, put there").toEqual([LEGIBLE, 32]);
     element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
     key(element.querySelector(".wb-canvas")!, "f");
-    expect([looking(element).zoom, looking(element).x]).toEqual([LEGIBLE, 32]);
+    expect([looking(element).zoom, looking(element).x], "on the whole window, by F").toEqual([LEGIBLE, 32]);
+  });
+
+  /**
+   * Pere reads the page at 150 %, and his browser's zoom made the canvas
+   * narrower in its pixels, which the fit then looked at from further: a
+   * box's title stood on a line of 11.8 pixels of his screen at 100 % and of
+   * 11.5 at 150 %, half the size of the words around it.
+   */
+  it("is drawn bigger by a browser zoomed in, which makes the canvas narrower in its pixels: put on a page so zoomed, or another example opened there, it is looked at from no further than at 100 %, what no longer fits moved to", () => {
+    const blueprint = "a = nights @ 0 0\nb = nights @ 1264 0";
+    /** How big a pixel of the blueprint is on the reader's screen, the canvas as wide as a window of 1400 pixels leaves it at this zoom. */
+    const drawnAt = (zoomed: number, opened: boolean) => {
+      const wide = anExample(blueprint, "Wide");
+      const { workbench, element } = bench(opened ? [anExample("n = nights @ 0 0", "Small"), wide] : [wide]);
+      sized(element, 1347 / zoomed, 493);
+      workbench.placed();
+      if (opened) workbench.open(wide);
+      return looking(element).zoom * zoomed;
+    };
+    expect(drawnAt(1.5, false), "put on the page").toBeGreaterThan(drawnAt(1, false));
+    expect(drawnAt(1.5, true), "another example opened").toBeGreaterThan(drawnAt(1, true));
   });
 
   it("fits again as the room it is worked in changes, while it looks as Fit left it; moved by a hand, it keeps what was in the middle in the middle", () => {
