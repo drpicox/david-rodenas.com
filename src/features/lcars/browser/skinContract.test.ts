@@ -135,6 +135,17 @@ const BARS: Example = { title: "Bars", slug: "bars", about: "", text: "m = night
 
 /** What a test has shown, to stop once it is done: a display keeps working, and listening to the window, until it is stopped. */
 const benches: LcarsConsole[] = [];
+/**
+ * The time a walk of the display through every look it has is given: half a
+ * second alone, and up to three and a half when three checks run at once, as
+ * they do when agents commit together, the first walk of a run paying besides
+ * for all the display's code compiled on the way: near enough the five a test
+ * is given by default to refuse commits for being slow rather than wrong.
+ * What is left is the display's own drawing, which the walk only asks for,
+ * and every look is to be shown for every rule to meet something: none can be
+ * left out.
+ */
+const WALK = 30_000;
 /** The display with a blueprint on it, opened as a reader opens it, and every rule of the frame's it met and property written on anything it showed on the way. */
 async function shown(): Promise<{ met: Set<string>; properties: Set<string> }> {
   const files = new FilesInBrowser((path) => (path.includes("never") ? new Promise<string>(() => {}) : Promise.resolve("")));
@@ -219,7 +230,7 @@ describe("the display's look, and the frame it restyles", () => {
     vi.restoreAllMocks();
   });
 
-  it("restyles only what the frame shows: each of its rules that names the frame's markup meets something on its board, in the menu of kinds, the page's blueprints and the reader's own, where a new one's data comes from, the text, the help, or a look at what a module gives", async () => {
+  it("restyles only what the frame shows: each of its rules that names the frame's markup meets something on its board, in the menu of kinds, the page's blueprints and the reader's own, where a new one's data comes from, the text, the help, or a look at what a module gives", { timeout: WALK }, async () => {
     const { met } = await shown();
     expect(FRAME_RULES.filter((rule) => !met.has(rule)), "a rule of the display's restyles what the frame no longer writes: follow the frame's new name, or show here what writes it").toEqual([]);
     expect(FRAME_RULES).toEqual(expect.arrayContaining([".wb-examples li > button.current", ".wb-new .wb-shelf", ".wb-yours li.asking .wb-yours-tools", ".bp-plot .legend text", ".bp-card.waiting .bp-problem", ".bp-card.changed figcaption", ".bp-was"]));
@@ -408,7 +419,7 @@ describe("the display's look, and the frame it restyles", () => {
     expect(given.size).toBeGreaterThan(10);
   });
 
-  it("reads no property of its own that nothing sets, and none set twice: its stylesheets set its colours and its spacing, the console each size of SCHEMATIC, the schematic where the flow has come on each conduit", async () => {
+  it("reads no property of its own that nothing sets, and none set twice: its stylesheets set its colours and its spacing, the console each size of SCHEMATIC, the schematic where the flow has come on each conduit", { timeout: WALK }, async () => {
     const { properties } = await shown();
     const wanted = readIn(display, "--lc-");
     const bySheets = setIn(display, "--lc-");

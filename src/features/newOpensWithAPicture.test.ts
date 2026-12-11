@@ -32,5 +32,5 @@ describe("a blueprint begun with New from any source of the site", () => {
       open.stop();
     }
     expect(sources.map((source) => source.title), "Barcelona since 1780 among them").toContain("Barcelona since 1780");
-  }, 60_000);
+  });
 });

@@ -770,6 +770,14 @@ describe("a step put in where it reads the steps: One season, year by year", () 
     expect(element.querySelector(".st-chooser-none:not([hidden])")?.textContent).toBe("“Take from each value the mean of its…” cannot come here: by: the table has no column month — it has year, tn, rows.");
   });
 
+  /**
+   * The time the test below is given: every offer after every step of One
+   * season, each put in, run and drawn by the list, and taken back by Undo,
+   * two seconds alone, and eight when three checks run at once, as they do
+   * when agents commit together. What it holds is that none of them holds an
+   * answer back, so none can be left out.
+   */
+  const EVERY_OFFER = 60_000;
   it("puts in at once, after any step of One season, nothing that would hold back a step that answers now with nothing said", async () => {
     const element = opened(SEASON);
     await until(() => decadeOf(element) === "+1.12");
@@ -797,7 +805,7 @@ describe("a step put in where it reads the steps: One season, year by year", () 
       }
     }
     expect(held).toEqual([]);
-  }, 60_000);
+  }, EVERY_OFFER);
 
   it("offers + Add a step here under A year a row, which opens in place, between it and the step after it, in two groups that say what a choice does, and asks which of the two steps that read the years a filter is to hand them on to", async () => {
     const element = await seasonWithAChooser();

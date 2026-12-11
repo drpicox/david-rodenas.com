@@ -22,6 +22,19 @@ const STARTS_CHROME = /--headless|--remote-debugging|--user-data-dir|Google Chro
 /** What only a program that drives Chrome names: a method of its DevTools protocol. */
 const DRIVES_CHROME = /["'`](?:Browser|Emulation|Input|Page|Runtime|Target)\.[a-z]\w*["'`]/;
 
+/**
+ * The time a test is given that runs a tool as a person runs it, a program of
+ * its own: node started, and what the tool loads and starts, Vite and the
+ * compiler for the mutation tool, a Chrome of the test's own for the tools
+ * that drive one, a copy of a working tree; some of it waited for on
+ * purpose, a Chrome slow to start, a tool watched for five seconds to see
+ * that it ends. Up to four seconds alone, and up to thirteen when three
+ * checks run at once, as they do when agents commit together, where every
+ * program waits its turn to start. A tool is what it does run as a program:
+ * none of it can be left out.
+ */
+const PROGRAMS = 30_000;
+
 /** The environment with none of git's own variables: these tests run inside git's hook before a commit, and a git started under them would act on the commit being made. */
 const withoutGit = (): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
 
@@ -317,7 +330,7 @@ describe("the tools", () => {
       chrome.stopAll();
       rmSync(dir, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, PROGRAMS);
 
   it("close Chrome by asking it when they are stopped, even while it is still starting, and go no further", async () => {
     const dir = mkdtempSync(join(tmpdir(), "tools-chrome-"));
@@ -344,7 +357,7 @@ describe("the tools", () => {
       chrome.stopAll();
       rmSync(dir, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, PROGRAMS);
 
   it("tell Chrome to stop, and take its profile away, when it cannot be asked: its socket out of reach, or the process ended while it is open", async () => {
     const dir = mkdtempSync(join(tmpdir(), "tools-chrome-"));
@@ -359,7 +372,7 @@ describe("the tools", () => {
       chrome.stopAll();
       rmSync(dir, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, PROGRAMS);
 
   // A page that never answers, or a promise in it that never settles, would otherwise hold the tool, and Chrome with it, for ever.
   it("refuse a command Chrome does not answer in time, and close it by asking all the same", async () => {
@@ -372,7 +385,7 @@ describe("the tools", () => {
       chrome.stopAll();
       rmSync(dir, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, PROGRAMS);
 
   // Chrome's crash handler has been seen to outlive it by minutes, holding on to the pipe Chrome said things on, and the tool with it.
   it("end once Chrome has gone, though a helper of Chrome's still holds on to what it said", async () => {
@@ -386,7 +399,7 @@ describe("the tools", () => {
       chrome.stopAll();
       rmSync(dir, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, PROGRAMS);
 
   it("go on, and close Chrome by asking it, when what they say is no longer read", async () => {
     const dir = mkdtempSync(join(tmpdir(), "tools-chrome-"));
@@ -404,7 +417,7 @@ describe("the tools", () => {
       chrome.stopAll();
       rmSync(dir, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, PROGRAMS);
 
   it("photograph the projects on a light screen unless told dark, not on whichever screen Chrome would have", async () => {
     const dir = mkdtempSync(join(tmpdir(), "tools-chrome-"));
@@ -422,7 +435,7 @@ describe("the tools", () => {
       chrome.stopAll();
       rmSync(dir, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, PROGRAMS);
 
   it("copy the working tree as git add -A would commit it, outside the checkout and with its node_modules, and take the copy away after, leaving the checkout as it was", async () => {
     const dir = mkdtempSync(join(tmpdir(), "tools-copy-"));
@@ -463,7 +476,7 @@ describe("the tools", () => {
     const wrong = running([join(TOOLS, "mutate.mjs"), "--most", "lots"], withoutGit(), ROOT);
     expect(await wrong.ended).toBe(2);
     expect({ said: wrong.heard.said, complained: wrong.heard.complained.split("\n")[0] }).toEqual({ said: "", complained: "--most needs a whole number of changes, one or more, not lots." });
-  }, 30_000);
+  }, PROGRAMS);
 
   // A word that is no commit was taken for one all the same, and the last commit's lines broken in place of those asked for: --only a.ts b.ts broke neither, and said nothing of it.
   it("refuse a word that names no commit, at once, rather than break the last commit's lines, and say how files to break are named", async () => {
@@ -492,7 +505,7 @@ describe("the tools", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, PROGRAMS);
 
   // No test ran the tool past its command line, so what it hands the plan and the report, and what it makes of their answers, could part from them unseen: a name changed in the plan alone ended the tool on an error.
   it("break the lines asked for one small change at a time, in a copy, and say in markdown which no test caught, leaving the checkout as it was", async () => {
@@ -548,7 +561,7 @@ describe("the tools", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, PROGRAMS);
 
   // A run of the mutation tool stopped halfway could leave, in the source, a change made on purpose that no test catches: node, stopped by a signal, runs nothing on its way out.
   it("take the copy of the working tree away when they end, by exiting or stopped by SIGINT, SIGTERM or SIGHUP", async () => {

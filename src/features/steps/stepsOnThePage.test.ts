@@ -32,6 +32,7 @@ interface Example {
 
 /** The page's twenty examples, each read and run with the site's own kinds and data, once. */
 let examples: readonly Example[] = [];
+// Running every blueprint of the page is the build's own work: half a second alone, up to three and a half when three checks run at once, as they do when agents commit together, and longer again under the coverage the deploy counts, on a machine slower than a desk, where the thirty seconds it gives each test are not given a hook.
 beforeAll(() => {
   const page = readFileSync(join(ROOT, "content/projects/blueprints.md"), "utf8");
   examples = examplesOf(/^```::blueprint\n([\s\S]*?)^```/m.exec(page)?.[1] ?? "").map((example) => {

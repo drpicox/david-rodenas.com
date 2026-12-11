@@ -446,22 +446,25 @@ async function heardUnderFingers(isOn: (flag: string) => boolean): Promise<(read
 }
 
 /**
- * Where the hands reach the workbench's sentences that name a part of a
- * blueprint, and what is heard there, in plain words and in the canvas's:
- * the walk is known to reach each, so that one said there in the canvas's
- * words under the flag is heard.
- */
-/**
- * The time a walk of every hand on the workbench is given: two seconds
- * alone, and more than the five a test is given by default when every file
- * runs at once on a machine busy with other work, which refused commits for
- * being slow rather than wrong.
+ * The time a walk of every hand on the workbench is given: a second alone,
+ * and up to four and a half when three checks run at once, as they do when
+ * agents commit together, the first walk of a run paying besides for all the
+ * workbench's code compiled on the way: near enough the five a test is given
+ * by default to refuse commits for being slow rather than wrong. What is left
+ * is the workbench's own work, which the walk only asks for: every hand is to
+ * go where it goes for every sentence to be heard.
  */
 const WALK = 30_000;
 
 /** A text with a line of every sort that cannot be read where what is wrong names the parts of a blueprint: a wire from nothing, no kind, a name that cannot be one, an @ out of place, and a word that is no input. */
 const UNREADABLE = "n = nights\nb = bars table: nowhere\n42\nx.y = nights\nm = nights @ 1\no = nights D5";
 
+/**
+ * Where the hands reach the workbench's sentences that name a part of a
+ * blueprint, and what is heard there, in plain words and in the canvas's:
+ * the walk is known to reach each, so that one said there in the canvas's
+ * words under the flag is heard.
+ */
 const REACHED: readonly { readonly at: string; readonly plain: string; readonly canvas: string }[] = [
   { at: "a text that cannot be read typed", plain: "line 2: table takes a table, connected to a box: nowhere names none", canvas: "line 2: table takes a table, wired from a node: nowhere names none" },
   { at: "opened", plain: "Drag a dot to connect it; drop a connection in empty space to add what comes next. ＋ Box, or the space bar, adds a box.", canvas: "Drag a pin to wire it; drop a wire in empty space to add what comes next. ＋ Node, or the space bar, adds a node." },

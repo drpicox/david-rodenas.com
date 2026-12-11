@@ -10,6 +10,16 @@ const HOOKS = join(ROOT, ".claude/hooks");
 const GIT_HOOKS = join(ROOT, ".githooks");
 /** Git's own hooks that check: before a commit, before a merge makes its commit — `git merge` runs no hook before a commit — and before a push. */
 const GIT_HOOKS_RUN = ["pre-commit", "pre-merge-commit", "pre-push"];
+/**
+ * The time a test is given that makes commits as an agent makes them, git
+ * and the hooks it runs each a program of its own, some sixty of them: a
+ * second and a half alone, and two and a half when three checks run at once,
+ * as they do when agents commit together, where every one of them waits its
+ * turn to start, which a test that starts none never does. Nothing in it can
+ * be left out: what it holds is what git hands the hook, each way a commit
+ * is asked for.
+ */
+const COMMITTING = 30_000;
 
 /** Each file the hooks load from the source, as they name it: from the hook, `.ts` and all. */
 function loadedByTheHooks(): string[] {
@@ -211,7 +221,7 @@ describe("the agent's harness", () => {
   });
 
   // The check is only as right as what it reads: the index git hands its hook, and HEAD's parent for an amend, which git does not tell it of.
-  it("reads, before a commit, the tree git then commits and the commit git makes it on, whichever way the commit is asked for", () => {
+  it("reads, before a commit, the tree git then commits and the commit git makes it on, whichever way the commit is asked for", { timeout: COMMITTING }, () => {
     const dir = mkdtempSync(join(tmpdir(), "harness-commit-"));
     try {
       const { git, write, lastRead, made } = repositoryReadingCommits(dir);

@@ -7,6 +7,56 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A test slow on a busy machine is made cheaper before it is given a time of its own (11 December 2026)
+The check before a commit runs every test with the five seconds vitest gives
+each, and when agents commit together three checks run at once on one
+machine: there the walk over the workbench in plain words and the walk over
+the LCARS display ran out of their time, and the list of steps said nothing
+of a value hovered, refusing commits for being slow rather than wrong. The
+harness is the third thing David asked to be looked at and improved, in the
+going-over that is to make the blueprints trivial for anyone. Every test was
+timed, alone and with three suites at once, and each one over two seconds
+looked at. The decisions:
+
+- **The five seconds stay the default.** A slow test is to be seen; the
+  thirty the deploy gives each test are for counting coverage on a slower
+  machine, and are the deploy's.
+- **A test over two seconds is first made cheaper, its claim no weaker.**
+  What the test itself spent is spent once: the display's walk asks the page
+  once for every rule not met yet, where it asked once a rule after each look
+  (`skinContract.test.ts`); the walk in plain words listens in one pass over
+  the page, and looks up what it was to hear among what it heard, where it
+  searched some fifty thousand words fifty times (`plainFeature.test.ts`);
+  the stylesheets a file imports are read from the graph's own reading of
+  it, where every file was read again (`architecture.test.ts`); and a dial
+  played is moved on by the test's own timers, where it waited a second and
+  a third (`controlFor.test.ts`). Each was broken where it holds, and went
+  red.
+- **What is still over two seconds, being the work of the code it asks for,
+  has a time of its own, named and written beside it with why**: the walks
+  (`WALK`), a step put in after every node of every blueprint of the page
+  (`EVERYWHERE`), every offer after every step of One season
+  (`EVERY_OFFER`), the tools run as programs (`PROGRAMS`), commits made as an
+  agent makes them (`COMMITTING`); and the hook that runs every blueprint of
+  the page before the tests of the steps says why it has its sixty seconds.
+  Two that had one and need none lose it, the tangle and New from every
+  source, so that either, grown slower, is seen.
+- **A budget of time the code keeps is not read from a busy machine's clock
+  in a test of something else.** The tests of the list of steps stand time
+  still for its budgets, and each budget is held where it is kept, by a test
+  with a clock of its own (`StepChooser.test.ts`, `choosingAfter.test.ts`,
+  `choicePreview.test.ts`).
+
+Measured with three suites at once, as when agents commit together: the
+walks in plain words took 7.8 to 11.8 seconds before and 2.3 to 4.6 after;
+the display's, 3.7 to 7.1 before, out of their time in five runs of six, and
+0.9 to 3.6 after; the stylesheets', 2.1 to 3.2 before, and the dial's 1.3,
+and a few milliseconds each after. The tests' time summed fell by about an
+eighth in each round run side by side, and ten tests failed in six runs of
+the tree before, none in three after. Alone, the walks in plain words took
+2.9 seconds before and 1.1 and 0.9 after, the display's 1.4 and 1.5 before
+and 0.6 and 0.5 after.
+
 ### The answers first, a flag (11 December 2026)
 The second of the two ways to be tried of making the blueprints trivial for
 anyone, as David asked, is now a bench a reader can choose (`?answers=on`,

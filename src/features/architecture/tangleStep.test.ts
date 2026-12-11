@@ -39,7 +39,7 @@ describe("the tangle: files with no boxes, only the pull of what they need", () 
   });
 
   // As crowded as this site's — its files to the area of the picture — in half the picture, so it runs quickly wherever the tests do.
-  it("settles a code base as crowded as this site's, cooling as the scene cools it, and never flings a file across the picture", { timeout: 20_000 }, () => {
+  it("settles a code base as crowded as this site's, cooling as the scene cools it, and never flings a file across the picture", () => {
     const random = randomOf(7);
     const bodies = Array.from({ length: 320 }, () => at(390 + (random() - 0.5) * 60, 270 + (random() - 0.5) * 60));
     const links = Array.from({ length: 660 }, () => [Math.floor(random() ** 3 * 320), Math.floor(random() * 320)] as [number, number]);

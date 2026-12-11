@@ -47,6 +47,18 @@ function tried(open: OpenBlueprint, put: () => Put | null): { readonly readers: 
   return { readers: done.readers, ...(after && { after }), board: shown };
 }
 
+/**
+ * The time a test is given that puts in a step after every node of all
+ * twenty of the page's blueprints, every step it offers there or every kind
+ * of step there is, some hundreds and some thousands, each run as the bench
+ * runs it, the source of this site grouped and laid out again among them:
+ * three seconds alone, and up to seventeen when three checks run at once, as
+ * they do when agents commit together. What it holds is that no step put in
+ * anywhere moves an answer, so none can be left out; the cost is the kit's
+ * own running, which the test only asks for.
+ */
+const EVERYWHERE = 60_000;
+
 /** Whether an output of a blueprint is read by anything: a step put in after it has something to go before. */
 const isRead = (blueprint: Blueprint, output: PinRef | undefined) => blueprint.wires.some((wire) => wire.from.node === output?.node && wire.from.pin === output?.pin);
 
@@ -74,7 +86,7 @@ describe("what comes next, put in after any node of any of the page's blueprints
         }
       open.stop();
     }
-  }, 60_000);
+  }, EVERYWHERE);
 
   it("changes nothing the board shows where a step of any kind is put in after a node by ＋ Node, with that node chosen; a filter, which keeps every row until a value is chosen on it, goes into the chain after a table, or a graph, wherever that is read further on", async () => {
     const steps = [...kit.kinds.values()].filter((kind) => kind.role === "step" && kind.flag === undefined);
@@ -92,5 +104,5 @@ describe("what comes next, put in after any node of any of the page's blueprints
         }
       open.stop();
     }
-  }, 60_000);
+  }, EVERYWHERE);
 });
