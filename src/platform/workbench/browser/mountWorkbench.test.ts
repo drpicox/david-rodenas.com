@@ -230,6 +230,9 @@ describe("a blueprint written in a page, once the script is there", () => {
     expect([now.map((one) => one.title), now[0] === mine, setting.linkTo(now[1]!, "d = nights")], "renamed there, and another begun").toEqual([["My nights", "Days"], true, `${window.location.origin}/?blueprint=${linkCodeOf("d = nights")}&name=Days#blueprint-1`]);
     elsewhere([{ title: "Rain", slug: "yours-1", about: "Yours, begun from Rain.", text: "r = nights" }]);
     expect([setting.yours?.get().map((one) => one.title), setting.yours?.get()[0] === mine], "thrown away there, and another begun under its address").toEqual([["Rain"], false]);
+    const rain = setting.yours?.get()[0];
+    elsewhere([{ title: "Rain", slug: "yours-1", about: "Yours, from a link.", text: "r = nights" }]);
+    expect([setting.yours?.get()[0] === rain, setting.yours?.get()[0]?.about], "thrown away there too, and a link of the same text taken in under its address: another, from a link").toEqual([false, "Yours, from a link."]);
   });
 
   it("keeps the blueprints the reader began while it stands on the page where their browser keeps none — a private window, a blocked site — or no more, being full", () => {

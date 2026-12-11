@@ -1091,8 +1091,9 @@ describe("a blueprint of the reader's own, begun at a bench", () => {
     kept.held = [...kept.held, { title: "Days", slug: "yours-2", about: "Yours, begun from Days.", text: "d = nights" }];
     open.rename(begun, "My nights");
     expect(kept.held.map((one) => one.title), "renamed").toEqual(["My nights", "Days"]);
+    kept.held = [...kept.held, { title: "Rain", slug: "yours-3", about: "Yours, begun from Rain.", text: "r = nights" }];
     open.throwAway(begun);
-    expect(kept.held.map((one) => one.title), "thrown away").toEqual(["Days"]);
+    expect(kept.held.map((one) => one.title), "thrown away").toEqual(["Days", "Rain"]);
   });
 
   it("is opened with the page's blueprints as the reader's browser keeps it, its text as they left it, and said to be theirs, and the next begun is called what none of them is", () => {
