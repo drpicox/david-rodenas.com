@@ -16,6 +16,11 @@ const BOXES: Vocabulary = {
 };
 
 describe("what the workbench says", () => {
+  it("says which words it speaks for the parts of a blueprint, for a bench that says more of its own in them: the canvas's, or those it is told", () => {
+    expect([workbenchSaid.words.node.many, workbenchSaid.words.wire.many, workbenchSaid.words.board.on]).toEqual(["nodes", "wires", "on the board"]);
+    expect(workbenchSaid.in(BOXES).words).toBe(BOXES);
+  });
+
   it("of a pin: its name, what flows along it and what flows now, and what dragging it does", () => {
     expect(workbenchSaid.pin({ name: "table", type: "a table", flowing: "5 rows · year, nights", side: "output" })).toBe("table, a table: 5 rows · year, nights. Drag it to an input, or into empty space for what comes next; or press it, then a node.");
     expect(workbenchSaid.pin({ name: "from", type: "a number", side: "input", hint: "the first year counted" })).toBe("from, a number. Drag a wire into it, or out of it for what could feed it. The first year counted.");

@@ -85,7 +85,7 @@ graph LR
     writings["<b>writings</b><br/>the essays and talks the pages list,<br/>as a tool for an agent"]
     recipes["<b>recipes</b><br/>a flag: bigger nodes for the blueprints,<br/>two sources crossed in one"]
     lcars["<b>lcars</b><br/>a flag: the blueprints as a starship's<br/>display, worked by pressing pads"]
-    steps["<b>steps</b><br/>the blueprints as numbered steps:<br/>so far, what such a list is<br/>worked out from, in node"]
+    steps["<b>steps</b><br/>a flag: the blueprints as numbered steps,<br/>sentences whose words are changed,<br/>beside the board"]
     plain["<b>plain</b><br/>a flag: the blueprints in plain words,<br/>box, setting and answer"]
     search["<b>search</b><br/>a page by what it says: the command,<br/>and the header that types it"]
   end
@@ -743,9 +743,12 @@ of its own beside it. Where a sentence comes from the blueprint itself, the
 bench says the parts of it that name a part of a blueprint in its own
 words (`footSaid`, `refusedSaid`); a test of the feature walks every
 sentence of the phrasebook, every kind of the site's kit and every hand on
-the workbench, and finds none of the canvas's words. A feature's own bench
-keeps its own. A feature can bring another bench behind a flag
-(`Feature.benches`, chosen by `benchOf` each time a place is filled):
+the workbench, and finds none of the canvas's words. A bench a feature
+brings is handed them (`BenchSetting.words`), to say them or keep its own:
+the LCARS display keeps its own, and the list of steps says them, its
+kinds called as the canvas calls them. A feature can bring another bench
+behind a flag (`Feature.benches`, chosen by `benchOf` each time a place is
+filled):
 `lcars` lays the same blueprint out as a schematic on a grid (`schematicOf`:
 the tidying's columns, a row for every module and for every conduit that
 only passes a column — the row a hand put it on, for a module it moved —
@@ -781,14 +784,17 @@ counts on of any bench — the keys pressed on it its own, the keyboard never
 left nowhere, nothing of one blueprint left over the next — is held of
 every bench the site has, the canvas and each a feature brings, beside the
 list of features (`benchPromises.test.ts`), each check shown a bench that
-breaks it; what these two do alike besides, `benchContract.test.ts` holds
-of both. So is what a reader does at any of them told, to be counted, by
-what it is alone, from one closed list (`BENCH_EVENTS`, `BenchSetting.told`):
-what every bench does alike — a dial turned, as it is let go, an input
-written, a step added or taken out, an answer moved or a picture in
-trouble after the reader's own edit, and a step added by which one moved an
-answer, Undo, Reset, another blueprint opened — by the blueprint open
-(`OpenBlueprint`, the board read by `runToldOf`, the step by `movedBy`);
+breaks it, and a part a bench does not offer yet — the list of steps adds
+nothing yet, so has no menu to add from — named there, held to be lacking,
+and every other part held of it; what the canvas and the display do alike
+besides, `benchContract.test.ts` holds of both. So is what a reader does at
+any of them told, to be counted, by what it is alone, from one closed list
+(`BENCH_EVENTS`, `BenchSetting.told`): what every bench does alike — a dial
+turned, as it is let go, an input written, a step added or taken out, an
+answer moved or a picture in trouble after the reader's own edit, and a step
+added by which one moved an answer, Undo, Reset, another blueprint opened —
+by the blueprint open (`OpenBlueprint`, the board read by `runToldOf`, the
+step by `movedBy`);
 what only a bench knows — the text opened, the whole window taken
 (`FocusMode`'s way in), a search of what to add that found nothing
 (`openKindMenu`), how an answer is worked out asked — by the bench; and
@@ -818,9 +824,10 @@ saying whether it is open (`aria-expanded`), and closes by Escape, by its
 ✕, by its button again, or as anything opened over a page does, at a press
 anywhere else and at an Escape nothing else answered, wherever the keyboard
 is (`dismissible`) — but for the text, which a press elsewhere leaves open,
-since it is written in while what it says is looked at. On the canvas it
-opens right after the bar, where its last row ends, so that none covers a
-button of it however many rows the bar takes on a phone; the text, closed,
+since it is written in while what it says is looked at. On the canvas,
+and at the list of steps, it opens right after the bar, where its last row
+ends, so that none covers a button of it however many rows the bar takes on
+a phone; the text, closed,
 keeps what was typed into it, which the blueprint open keeps for each example where
 the page keeps the reader's own version of it, in their browser
 (`BenchSetting.drafts`), and says so when it is found there again, until it
@@ -851,10 +858,31 @@ agent wrote, finds nothing of the last left over it: whatever a hand held
 there — what was chosen, a drag, a conduit asked for, a panel open — is let
 go of first.
 
-`steps` is to bring a bench of its own, behind a flag: the blueprint as a
-list of numbered steps, each a sentence whose words can be changed, with
-what it gave under it, beside the board. So far it brings, in plain node,
-what that list is worked out from, each piece taking at most three of a
+`steps` brings a bench of its own, behind a flag (`?steps=on`), which no
+trial draws yet: the blueprint as a list of numbered steps, each a sentence
+whose words can be changed, with what it gave under it, beside the board
+(`StepsBench`), one column under 64rem, the board first. It stands on the
+same blueprint open as every bench, with no place for a node to stand
+(`OpenBlueprint`, kept without positions, as the display keeps it), and
+draws the frame's board, its report under the dials and its panels. Each
+step is its kind's sentence, each blank filled with what it holds once the
+blueprint has run (`holdsOf`: a station by its name, a stretch's two ends,
+a table by the step it comes from) and read as a reader reads it
+(`sentenceText`, which the tests of the sentences read with too), a box in
+place of each blank a hand writes (`StepCard`): the step's own input,
+written as the canvas writes it (`InputRow`), or the dial it reads, which is
+one value in two places, turned in either; a blank a sentence says twice is
+written where it is said first. Under each, what it gave, or why not, as
+its foot says it (`stepSaidOf`), and under a trend its dots and its line.
+How is this worked out? under a picture lights the steps it stands on
+(`chainOf`), the rest standing back, and puts the keyboard on the step that
+works it out; the blueprint as boxes and wires is folded under the steps
+and the board, as wide as both, drawn as the still draws it, of the version
+open, only while unfolded (`MapView`); and the canvas is a press away
+(`BenchSetting.instead`). While the board is out of view, its figures stand
+in a strip stuck to the top of the window, drawn over what scrolls under it
+(`AnswersStrip`, the frame's, for the canvas to take up too). What that list
+is worked out from is in plain node, each piece taking at most three of a
 blueprint, a kit, a kind and a run, and plain facts for the rest, so that
 the deepest core of the source stays as deep: the steps in the order the
 data flows (`flowOrderOf`, the text's own wherever it already is, a picture

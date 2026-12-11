@@ -1,0 +1,182 @@
+/*
+ * The blueprints as a list of numbered steps, beside the board, behind the
+ * flag steps. The bar, the board and the panels are the frame's, drawn as
+ * they are at the canvas; what is here is the list, and where it stands.
+ * Every size is in the page's type, so that a browser's zoom makes all of
+ * it bigger at once.
+ */
+.app .st-bench {
+  position: relative;
+}
+
+/* Its line kept whether anything is said or not, so that what is said moves neither the steps nor the board: a hand that asked how an answer is worked out finds the answer where it pressed. */
+.app .st-status {
+  min-height: 1lh;
+  margin: 0 0 0.3em;
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+
+/* One column under 64rem, the board first — what the steps work out, then how — and the steps beside it on a window wide enough for both. */
+.app .st-main {
+  display: grid;
+  gap: 1.2em 1.6em;
+  align-items: start;
+}
+
+.app .st-answers {
+  order: -1;
+  min-width: 0;
+}
+
+.app .st-steps {
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .app .st-main {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .app .st-answers {
+    order: 0;
+  }
+}
+
+/* The keyboard is put on the list, and on a step, by the list itself, not by Tab: no ring round the whole of it. */
+.app .st-steps:focus {
+  outline: none;
+}
+
+.app .st-head {
+  margin: 0 0 0.6em;
+  font-weight: 600;
+}
+
+.app .st-chain {
+  margin: 0 0 0.7em;
+  font-size: 0.85rem;
+}
+
+.app .st-chain .st-all {
+  margin-left: 0.3em;
+}
+
+.app .st-list {
+  display: grid;
+  gap: 0.8em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app .st-step {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr);
+  gap: 0 0.5em;
+  padding: 0.6em 0.75em;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  transition: opacity 0.15s ease-out;
+}
+
+.app .st-number {
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.9;
+}
+
+.app .st-body {
+  min-width: 0;
+}
+
+/* A sentence with boxes in it: room between the lines for a box as tall as a finger needs. */
+.app .st-sentence {
+  margin: 0;
+  line-height: 1.9;
+}
+
+.app .st-blank select,
+.app .st-blank input {
+  max-width: 100%;
+  font: inherit;
+  font-size: 0.92em;
+}
+
+.app .st-gave {
+  margin: 0.25em 0 0;
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+
+.app .st-gave.trouble {
+  color: var(--warn);
+}
+
+.app .st-picture {
+  max-width: 26rem;
+  margin: 0.5em 0 0;
+}
+
+.app .st-picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A picture under a step is drawn under half its size, as the board draws one on a phone: its words are drawn as big as the board draws them there, to make up for it. */
+.app .st-picture .bp-plot text,
+.app .st-picture .bp-plot .axis-name {
+  font-size: 15px;
+}
+
+/* Asked how an answer is worked out: the steps it does not stand on stand back, and the one that works it out is marked, as what a hand points at on the board is. */
+.app .st-step.st-dim {
+  opacity: 0.35;
+}
+
+.app .st-step.st-landed {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.app .st-step.st-pointed {
+  border-color: var(--accent);
+}
+
+.app .st-step:focus {
+  outline: none;
+}
+
+.app .st-step:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app .st-map {
+  margin: 1em 0 0;
+}
+
+.app .st-map summary {
+  color: var(--accent);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.app .st-map-drawing {
+  margin: 0.6em 0 0;
+  overflow-x: auto;
+}
+
+/* The way to the canvas stands at the bar's right end, as the way to the whole window does at the canvas. */
+.app .st-key-instead {
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .st-step {
+    transition: none;
+  }
+}

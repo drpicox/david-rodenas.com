@@ -1,6 +1,7 @@
 import type { Example } from "../blueprint/examplesOf";
 import type { Kit } from "../blueprint/kitOf";
 import type { BenchEvent } from "./BENCH_EVENTS";
+import type { Vocabulary } from "./Vocabulary";
 
 /**
  * The files the site serves, as a bench in the browser reads them: at once
@@ -70,6 +71,13 @@ export interface BenchSetting {
    * by the bench.
    */
   told?(what: BenchEvent): void;
+  /**
+   * The words the reader asked the parts of a blueprint to be called by, a
+   * feature's behind a flag, for a bench to say them where it names them,
+   * as the canvas does, or to keep its own: the canvas's own, where none
+   * were asked for.
+   */
+  readonly words?: Vocabulary;
   /**
    * The reader asks for the canvas in place of this bench: as their own
    * choice, the flag that asked for this bench is switched off for them,

@@ -5,7 +5,9 @@ import { kitOf } from "../../blueprint/kitOf";
 import type { NodeKind } from "../../blueprint/NodeKind";
 import { askProgram } from "../../browser/askProgram";
 import type { Bench, BenchSetting, Yours } from "../../plugin/Bench";
+import type { Feature } from "../../plugin/Feature";
 import type { Vocabulary } from "../../plugin/Vocabulary";
+import { wordsOf } from "../../plugin/wordsOf";
 import { hashOf } from "../hashOf";
 import { linkCodeOf } from "../linkCodeOf";
 import { mountWorkbench } from "./mountWorkbench";
@@ -401,14 +403,28 @@ describe("a blueprint written in a page, once the script is there", () => {
     expect(host.querySelector('.wb-node[data-node="n"] .wb-title')?.textContent).toBe("Nights of each year");
   });
 
-  it("hands another bench the kit as it is, and none of the words: it keeps its own", () => {
+  it("hands another bench the kit as it is, and the words asked for, to say them or to keep its own; none, where none are asked for", () => {
     const handed: BenchSetting[] = [];
     mountWorkbench(plainly, undefined, () => another([], handed), () => BOXES)(place("n = nights @ 0 0"));
     expect(handed[0]?.kit).toBe(plainly);
+    expect(handed[0]?.words).toBe(BOXES);
+    mountWorkbench(plainly, undefined, () => another([], handed))(place("n = nights @ 0 0"));
+    expect(handed[1]).not.toHaveProperty("words");
     const own = place("n = nights @ 0 0");
     mountWorkbench(plainly)(own);
     expect(own.querySelector(".wb-add")?.textContent).toBe("＋ Node");
     expect(own.querySelector('.wb-node[data-node="n"] .wb-title')?.textContent).toBe("Nights");
+  });
+
+  it("hands the words a feature brings for its flag, as the composition reads them, to the bench a blueprint opens at while the flag is on", () => {
+    const boxes: Feature = { name: "boxes", flags: [{ name: "boxes", description: "the parts of a blueprint in other words" }], words: { boxes: BOXES } };
+    const handed: BenchSetting[] = [];
+    let on = true;
+    const mount = mountWorkbench(plainly, undefined, () => another([], handed), () => wordsOf([boxes], (flag) => on && flag === "boxes"));
+    mount(place("n = nights @ 0 0"));
+    on = false;
+    mount(place("n = nights @ 0 0"));
+    expect(handed.map((setting) => setting.words)).toEqual([BOXES, undefined]);
   });
 
   it("asks which bench each time a blueprint is put on a page: a flag switched between two pages is heeded on the second", () => {

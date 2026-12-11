@@ -72,7 +72,8 @@ export interface Feature {
   /**
    * Other words for the parts of a blueprint, by the flag that asks for them:
    * while that flag is on, the frame's own workbench says them where it says
-   * node, pin and wire. A bench a feature brings keeps its own.
+   * node, pin and wire. A bench a feature brings is handed them
+   * (`BenchSetting.words`), to say them or to keep its own.
    */
   readonly words?: Readonly<Record<string, Vocabulary>>;
   /** Programs it offers, by the name the markdown calls them. */

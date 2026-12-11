@@ -33,6 +33,24 @@ const BENCHES: Readonly<Record<string, BenchMaker>> = {
   ...Object.fromEntries(allFeatures.flatMap((feature) => Object.entries(feature.benches ?? {})).map(([flag, make]) => [`the bench of ${flag}`, make])),
 };
 
+/** A part of a bench a promise is checked through, which a bench may not offer yet: the menu of what to add, opened by its button. */
+type Part = "the menu";
+/** What each part is pressed by. */
+const PRESSED_BY: Readonly<Record<Part, string>> = { "the menu": 'button[title^="Add a"]' };
+
+/**
+ * The parts a bench does not offer yet, by the bench, each with why: every
+ * other part of each promise is held of it, and every part of every promise
+ * of every bench not named here, so that a bench that lacks one is held to
+ * no less than the rest. Each is held to be lacking, too: a bench that
+ * offers it once is held to the whole promise from then on, as this list
+ * is told by the test that finds it.
+ */
+const LACKING: Readonly<Record<string, readonly Part[]>> = {
+  // A list of steps adds a step where it reads the steps, the next of its own steps; until then nothing is added to it.
+  "the bench of steps": ["the menu"],
+};
+
 /** The page the build writes, its prompt wired as the composition root wires it, and a bench on it with the page's blueprints. */
 function onAPage(make: BenchMaker, examples: readonly Example[] = [NIGHTS], more: Partial<BenchSetting> = {}): { bench: Bench; prompt: HTMLInputElement } {
   const home = site.at("/");
@@ -78,7 +96,7 @@ function keysReachingThePrompt(make: BenchMaker): string[] {
 }
 
 /** The keyboard given back to the bench when what held it closes — the menu, the examples once one is chosen, the text, the help — and never left nowhere, where the prompt takes what is typed. Where it was left. */
-function keyboardLeftNowhere(make: BenchMaker): string[] {
+function keyboardLeftNowhere(make: BenchMaker, lacking: readonly Part[] = []): string[] {
   const { bench } = onAPage(make, [NIGHTS, BARS]);
   const broken: string[] = [];
   const press = (selector: string) => {
@@ -90,10 +108,12 @@ function keyboardLeftNowhere(make: BenchMaker): string[] {
   const onTheBench = (after: string) => {
     if (!bench.element.contains(document.activeElement)) broken.push(`off the bench ${after}`);
   };
-  press('button[title^="Add a"]');
-  holding(".wb-menu", "the menu");
-  key("Escape");
-  onTheBench("after Escape in the menu");
+  if (!lacking.includes("the menu")) {
+    press(PRESSED_BY["the menu"]);
+    holding(".wb-menu", "the menu");
+    key("Escape");
+    onTheBench("after Escape in the menu");
+  }
   press('button[title^="Open another"]');
   holding("[role=dialog]", "the examples");
   (document.activeElement as HTMLElement | null)?.click();
@@ -197,7 +217,7 @@ function leftOverTheNext(make: BenchMaker): string[] {
  * offers New, nor the page's first, opened in the place of one of theirs
  * thrown away while it was open. What was told otherwise.
  */
-async function toldOtherwise(make: BenchMaker): Promise<string[]> {
+async function toldOtherwise(make: BenchMaker, lacking: readonly Part[] = []): Promise<string[]> {
   const told: string[] = [];
   const { bench } = onAPage(make, [NIGHTS, BARS], { told: (what) => told.push(what) });
   bench.placed();
@@ -213,14 +233,16 @@ async function toldOtherwise(make: BenchMaker): Promise<string[]> {
   heard("the text opened", ["text"]);
   pressed(bench, 'button[title^="The blueprint as text"]');
   heard("the text put away", []);
-  pressed(bench, 'button[title^="Add a"]');
-  const search = bench.element.querySelector<HTMLInputElement>(".wb-menu input[type=search]");
-  for (const words of ["qqxzq", "qqxzqq"]) {
-    if (search) search.value = words;
-    search?.dispatchEvent(new Event("input", { bubbles: true }));
+  if (!lacking.includes("the menu")) {
+    pressed(bench, PRESSED_BY["the menu"]);
+    const search = bench.element.querySelector<HTMLInputElement>(".wb-menu input[type=search]");
+    for (const words of ["qqxzq", "qqxzqq"]) {
+      if (search) search.value = words;
+      search?.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    heard("words that find nothing to add typed, and more", ["search-none"]);
+    key("Escape");
   }
-  heard("words that find nothing to add typed, and more", ["search-none"]);
-  key("Escape");
   bench.element.querySelector<HTMLButtonElement>(".wb-how[data-trace]")?.click();
   heard("how an answer is worked out asked", ["traced"]);
   const dial = bench.element.querySelector<HTMLSelectElement>(".wb-dial select");
@@ -257,7 +279,7 @@ async function toldOtherwise(make: BenchMaker): Promise<string[]> {
 const canvasThat = (breaks: (bench: Bench) => Bench): BenchMaker => (setting) => breaks(new Workbench(setting));
 
 /** What every bench promises the page; and benches that break it, each how, and what the check names of it. */
-const PROMISES: readonly { readonly said: string; readonly broken: (make: BenchMaker) => string[] | Promise<string[]>; readonly breakers: readonly { readonly as: string; readonly names: string; readonly make: BenchMaker }[] }[] = [
+const PROMISES: readonly { readonly said: string; readonly broken: (make: BenchMaker, lacking?: readonly Part[]) => string[] | Promise<string[]>; readonly breakers: readonly { readonly as: string; readonly names: string; readonly make: BenchMaker }[] }[] = [
   {
     said: "keeps the keys pressed on it, answered or not, from the prompt that takes a letter typed anywhere",
     broken: keysReachingThePrompt,
@@ -382,8 +404,16 @@ describe("what the page counts on of every bench the site has", () => {
   for (const [name, make] of Object.entries(BENCHES))
     for (const promise of PROMISES)
       it(`${name} ${promise.said}`, async () => {
-        expect(await promise.broken(make)).toEqual([]);
+        expect(await promise.broken(make, LACKING[name])).toEqual([]);
       });
+
+  for (const [name, parts] of Object.entries(LACKING))
+    it(`${name} offers none of what it is held to lack, ${parts.join(", ")}: once it does, take it out of what it lacks, and the whole promise is held of it`, () => {
+      expect(Object.keys(BENCHES)).toContain(name);
+      const { bench } = onAPage(BENCHES[name] ?? ((setting) => new Workbench(setting)));
+      expect(parts.filter((part) => bench.element.querySelector(PRESSED_BY[part]) !== null)).toEqual([]);
+      bench.stop();
+    });
 });
 
 describe("each promise every bench is held to", () => {

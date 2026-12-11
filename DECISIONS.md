@@ -7,6 +7,56 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### The list of steps reads a blueprint beside its board, a flag (11 December 2026)
+The first of the two ways to be tried of making the blueprints trivial for
+anyone, as David asked, is now a bench a reader can choose (`?steps=on`,
+`flags steps on`), which no trial draws yet: the blueprint as numbered
+steps, each its kind's sentence, beside the same board. The decisions in it:
+
+- **Everything but how the blueprint is read is the canvas's**: the same
+  blueprint open, the same board, the same report under the dials with its
+  Undo, the same panels, the same events counted. What a trial of it
+  measures is then the list, and nothing besides.
+- **Every bench is handed the words a reader asked for**
+  (`BenchSetting.words`), where a bench a feature brought kept its own: a
+  reader in plain words who chose the list would otherwise read node and
+  wire beside it, and the trial would measure the words as well. The list
+  says them in its own sentences and its board's, and calls the kinds by
+  their plain titles where the words say so, as the canvas does; the LCARS
+  display, whose words are its look, keeps its own. So the way to the
+  canvas is Work on it as nodes and wires, or as boxes and connections,
+  never the boxes and wires the plan wrote, which are neither's.
+- **A dial's word in a step is the dial**: one value in two places, turned
+  in either, and told as a dial turned wherever it is turned.
+- **A blank a sentence says twice is written where it is said first**, and
+  read as what it holds after: a bar for each year, where they stand one
+  year after another, has one list of the columns, not two.
+- **A list shows what a step reads**, as its sentence says it: the column a
+  trend runs along, which it settled on itself, where the canvas writes
+  auto, which no sentence reads as.
+- **How is this worked out? lights every step an answer stands on** and
+  puts the keyboard on the one that works it out; a long chain's folded
+  middle is lit with the rest, since the list shows every step anyway.
+  Show all, Escape, or another blueprint brings every step back.
+- **No whole window.** A list needs no room it does not already have.
+- **The drawing as boxes and wires is folded under both columns**, as wide
+  as the bench: under the steps alone, half the width, the words of Nights
+  that do not cool came out under five pixels tall at a desktop's width,
+  too small to read; as wide as the bench, they are nine.
+- **The canvas asked for instead opens on the version as the list left
+  it**, as the reader's own version is kept; what Undo could take back
+  there is not carried, and the canvas says that the changes are kept.
+- **The board's figures stand in a strip at the top while the board is out
+  of view** (`AnswersStrip`), the frame's, so that the canvas can take it up.
+  It takes no room in the page, drawn over what scrolls under it: taking
+  its own, it pushed the step being read down by its height as it came,
+  wherever a browser does not keep what is read in place as the page above
+  it grows (measured with Chrome's keeping switched off).
+- **It adds nothing yet**: no step put in or taken out, no chooser, no menu
+  of a step, no table of the reader's own begun. The contract every bench
+  is held to names the one part it lacks, the menu of what to add, and
+  holds that it lacks it, so that the day it has one it is held to all of it.
+
 ### What the bench brings into view, it brings into the part a reader sees (11 December 2026)
 The going-over that is to make the blueprints trivial for anyone, as David
 asked, found a step put in after another — by what could come next, by a ＋

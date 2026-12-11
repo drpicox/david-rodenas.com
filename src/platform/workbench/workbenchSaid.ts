@@ -22,7 +22,8 @@ const CANVAS: Vocabulary = {
 };
 
 /** Everything the workbench says, in the words it is given for the parts of a blueprint. */
-function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabulary) {
+function saidIn(words: Vocabulary) {
+  const { node, input, output, pin, wire, dial, canvas, board } = words;
   const add = `＋ ${first(node.one)}`;
   /**
    * What the hands do, said where the hands are: first how a blueprint is
@@ -437,6 +438,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
 
     help,
     keys,
+    /** The words it says for the parts of a blueprint, for a bench that says more of its own in them. */
+    words,
   };
 }
 

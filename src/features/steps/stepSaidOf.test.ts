@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { aKit } from "../../platform/blueprint/aKit";
+import { evaluateBlueprint } from "../../platform/blueprint/evaluateBlueprint";
+import type { Evaluation, NodeResult } from "../../platform/blueprint/Evaluation";
+import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
+import { sentenceText } from "../../platform/blueprint/sentenceText";
+import { stepSaidOf } from "./stepSaidOf";
+import { stepsOf } from "./stepsOf";
+
+/** A blueprint run with the made-up nights, which hand five years, 2000 to 2004, and one of its steps said as a list says it. */
+function said(lines: readonly string[], id: string, run: (results: Evaluation) => Evaluation = (results) => results, pictures = new Map<string, { title: string; said?: string }>()) {
+  const { blueprint } = parseBlueprint(lines.join("\n"), aKit);
+  const results = run(evaluateBlueprint(blueprint, aKit, { read: () => "" }));
+  const step = stepsOf(blueprint, aKit).find((each) => each.node === id) ?? { node: id, shown: [] };
+  const { parts, ...rest } = stepSaidOf(step, blueprint, aKit, results, () => "", pictures);
+  return { sentence: sentenceText(parts), ...rest };
+}
+
+describe("one step of a list, said", () => {
+  it("is its kind's sentence, filled with what it holds, and under it what it gave, as a line says it", () => {
+    expect(said(["n = nights", "k = keep table: n column: year is: at-least value: 2002"], "k")).toEqual({
+      sentence: "Keep the rows where year is at least 2002",
+      gave: "Keeps 3 of 5 years, leaving out 2000 and 2001.",
+      trouble: false,
+    });
+  });
+
+  it("says a figure it works out with the number of the board that shows it, as that number says it, and draws a trend's dots with its line", () => {
+    const lines = ["n = nights", "fit = trend table: n y: nights", 'decade = readout "Each decade" value: fit.per-ten'];
+    const { gave, trouble, picture } = said(lines, "fit", undefined, new Map([["decade", { title: "Each decade", said: "+20 nights" }]]));
+    expect([gave, trouble]).toEqual(["+20 nights a decade, shown as Each decade.", false]);
+    expect(picture).toMatch(/^<svg[\s\S]*<\/svg>$/);
+    expect(said(lines, "n").picture, "a picture only of a trend").toBeUndefined();
+  });
+
+  it("says why it gave nothing, as its foot says it: what to choose, a step that holds it back by the name a reader sees it by, a file on its way", () => {
+    expect(said(["k = keep column: year is: at-least value: 2002"], "k")).toMatchObject({ gave: "Choose where it reads its table from.", trouble: true });
+    const held = said(['n = nights "Hot ones"', "k = keep table: n column: year is: at-least value: 2002"], "k", (results) => new Map<string, NodeResult>([...results, ["k", { state: "blocked", by: "n" }]]));
+    expect(held).toMatchObject({ gave: "Held back by Hot ones.", trouble: false });
+    expect(said(["n = nights"], "n", () => new Map<string, NodeResult>([["n", { state: "waiting", path: "/data/x.json" }]]))).toMatchObject({ gave: "Fetching its data…", trouble: false });
+  });
+
+  it("says a step of a kind there is none of by what it is written as, and that there is none", () => {
+    expect(said(["n = nowhere"], "n")).toEqual({ sentence: "nowhere", gave: "There is no kind of node called nowhere.", trouble: true });
+  });
+});

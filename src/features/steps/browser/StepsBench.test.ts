@@ -1,0 +1,297 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { aKit } from "../../../platform/blueprint/aKit";
+import { type Example, examplesOf } from "../../../platform/blueprint/examplesOf";
+import type { BenchSetting } from "../../../platform/plugin/Bench";
+import { blueprintKitOf } from "../../../platform/plugin/blueprintKitOf";
+import { wordsOf } from "../../../platform/plugin/wordsOf";
+import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
+import { mountWorkbench } from "../../../platform/workbench/browser/mountWorkbench";
+import { allFeatures } from "../../allFeatures";
+import { StepsBench } from "./StepsBench";
+
+// Not from import.meta.url: in a page made by jsdom, Vite makes new URL(…, import.meta.url) an address on the page, which node's files refuse.
+const ROOT = join(__dirname, "../../../..");
+const kit = blueprintKitOf(allFeatures);
+/** The blueprints the page of blueprints writes, as a reader opens them. */
+const PAGE = examplesOf(/^```::blueprint\n([\s\S]*?)^```/m.exec(readFileSync(join(ROOT, "content/projects/blueprints.md"), "utf8"))?.[1] ?? "");
+const NIGHTS = "Nights that do not cool";
+const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+const made: StepsBench[] = [];
+
+/** Waited on until it holds: a file on its way arrives when it does. */
+async function until(holds: () => boolean): Promise<void> {
+  for (let tries = 0; tries < 400 && !holds(); tries += 1) await settle();
+  if (!holds()) throw new Error("it never came to hold");
+}
+
+/** One of the page's blueprints at the list, on a page, run on the files the site serves. */
+function opened(title: string, more: Partial<BenchSetting> = {}): HTMLElement {
+  const example = PAGE.find((each) => each.title === title);
+  if (!example) throw new Error(`the page of blueprints writes none called ${title}`);
+  const bench = new StepsBench({
+    kit,
+    files: new FilesInBrowser(async (path) => readFileSync(join(ROOT, "public", path), "utf8")),
+    examples: [example],
+    own: { get: () => null, set: () => {} },
+    linkTo: () => "",
+    copy: async () => {},
+    ...more,
+  });
+  document.body.replaceChildren(bench.element);
+  bench.placed();
+  bench.wake();
+  made.push(bench);
+  return bench.element;
+}
+
+/** What a blank shows: the name of the choice made in its list, or what is written in its field. */
+const shownIn = (blank: Element) => {
+  const select = blank.querySelector("select");
+  return select ? (select.selectedOptions[0]?.textContent ?? "") : (blank.querySelector("input")?.value ?? "");
+};
+/** Each step as a reader reads it: its words, and in each box what it shows. */
+const stepsOf = (element: HTMLElement) =>
+  [...element.querySelectorAll(".st-step .st-sentence")].map((sentence) => [...sentence.childNodes].map((child) => (child.nodeType === 3 ? child.textContent : shownIn(child as Element))).join(""));
+/** A picture of the board, by its title. */
+const card = (element: HTMLElement, title: string) => [...element.querySelectorAll<HTMLElement>(".wb-board .bp-card")].find((each) => each.querySelector("figcaption")?.textContent === title);
+/** What the board says the nights grew by each decade. */
+const decadeOf = (element: HTMLElement) => card(element, "Each decade")?.querySelector(".bp-readout .value")?.textContent ?? "";
+/** The list a blank of a step is chosen from, by the step and what the list is called. */
+const blankOf = (element: HTMLElement, node: string, label: string) => element.querySelector<HTMLSelectElement>(`.st-step[data-node="${node}"] .st-blank select[aria-label="${label}"]`);
+/** A dial of the board, by its name. */
+const dialOf = (element: HTMLElement, label: string) => element.querySelector<HTMLSelectElement>(`.wb-board .wb-dial select[aria-label="${label}"]`);
+const choose = (select: HTMLSelectElement | null, value: string) => {
+  if (!select) throw new Error("no list to choose from");
+  select.value = value;
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+};
+const ranWhole = (element: HTMLElement) => decadeOf(element) !== "" && element.querySelectorAll(".st-step .st-gave:not([hidden])").length === 4;
+
+beforeEach(() => {
+  // jsdom lays nothing out, so it has nowhere to scroll to.
+  Element.prototype.scrollIntoView ??= () => {};
+});
+
+afterEach(() => {
+  for (const bench of made.splice(0)) bench.stop();
+  document.body.replaceChildren();
+  window.localStorage.clear();
+  window.history.replaceState(null, "", "/");
+  vi.unstubAllGlobals();
+});
+
+/**
+ * The fifth check of the going-over that is to make the blueprints trivial
+ * for anyone: the list of steps, read. Said of whatever years the site
+ * holds, so that a year that ends whole, or the year still running, which
+ * some copies hold, changes no claim: the figures are the data's, the words
+ * around them the list's.
+ */
+describe("Nights that do not cool, read as a list of steps beside its board", () => {
+  it("is its four steps, in the order the data flows, each a sentence filled with what it holds, beside the board", async () => {
+    const element = opened(NIGHTS);
+    await until(() => ranWhole(element));
+    expect(element.querySelector(".st-head")?.textContent).toBe("How it is made, in 4 steps");
+    expect([...element.querySelectorAll(".st-step .st-number")].map((number) => number.textContent)).toEqual(["1", "2", "3", "4"]);
+    expect(stepsOf(element)).toEqual([
+      "Count the torrid nights each year at Badalona - Museu",
+      "Keep the rows where whole equals yes",
+      "Fit a straight line through days along year",
+      "Draw a bar for each year, as tall as days, faint unless whole, with the fitted line from Trend where they stand one year after another",
+    ]);
+    const gave = [...element.querySelectorAll(".st-step .st-gave")].map((line) => line.textContent);
+    expect(gave[2]).toBe(`${decadeOf(element)} days a decade, shown as Each decade.`);
+    expect(gave[0]).toMatch(/^\d+ years, \d{4} to \d{4}\.$/);
+    expect(element.querySelector(".st-step[data-node='trend'] .st-picture svg"), "the trend's dots and its line, under it").not.toBeNull();
+    expect(element.querySelector(".st-main > .st-steps + .st-answers .wb-board"), "the steps, then the board beside them").not.toBeNull();
+  });
+
+  it("writes a word a dial turns with the dial: chosen in the step, the dial on the board shows it, and turned on the board, the step does", async () => {
+    const element = opened(NIGHTS);
+    await until(() => ranWhole(element));
+    choose(blankOf(element, "days", "Station"), "X4");
+    expect(dialOf(element, "Station")?.value).toBe("X4");
+    expect(stepsOf(element)[0]).toBe("Count the torrid nights each year at Barcelona - el Raval");
+    choose(dialOf(element, "Station"), "WU");
+    expect(blankOf(element, "days", "Station")?.value).toBe("WU");
+    expect(stepsOf(element)[0]).toBe("Count the torrid nights each year at Badalona - Museu");
+  });
+
+  it("says under the dials what the change did — the station chosen, and the change each decade, as it is now and as it was — and takes it back from there", async () => {
+    const element = opened(NIGHTS);
+    await until(() => ranWhole(element));
+    const before = decadeOf(element);
+    choose(blankOf(element, "days", "Station"), "X4");
+    await until(() => decadeOf(element) !== before && ranWhole(element));
+    const after = decadeOf(element);
+    expect(element.querySelector(".wb-report-done")?.textContent).toBe("Station set to Barcelona - el Raval.");
+    expect(element.querySelector(".wb-report-answers")?.textContent).toContain(`Each decade: ${after} days a decade, was ${before}.`);
+    const back = element.querySelector<HTMLButtonElement>(".wb-report-back");
+    expect([back?.hidden, back?.textContent]).toEqual([false, "↶ Undo"]);
+    back?.click();
+    await until(() => decadeOf(element) === before);
+    expect([blankOf(element, "days", "Station")?.value, dialOf(element, "Station")?.value]).toEqual(["WU", "WU"]);
+  });
+
+  it("asked how the change each decade is worked out, lights the steps it stands on, the bars standing back, and takes the reader to the trend; Show all brings every step back", async () => {
+    const told: string[] = [];
+    const element = opened(NIGHTS, { told: (what) => told.push(what) });
+    await until(() => ranWhole(element));
+    card(element, "Each decade")?.querySelector<HTMLButtonElement>(".wb-how[data-trace]")?.click();
+    const marked = (name: string) => [...element.querySelectorAll(`.st-step.${name}`)].map((step) => step.getAttribute("data-node"));
+    expect(marked("st-dim")).toEqual(["bars"]);
+    expect(marked("st-landed")).toEqual(["trend"]);
+    expect(document.activeElement?.getAttribute("data-node"), "the keyboard on the trend").toBe("trend");
+    expect(element.querySelector(".st-chain")?.textContent).toBe("Each decade stands on the 3 steps lit; the rest stand back. Show all");
+    expect(element.querySelector(".st-status")?.textContent).toBe("Each decade is worked out in step 3, lit with the steps it stands on.");
+    expect(told).toContain("traced");
+    element.querySelector<HTMLButtonElement>(".st-chain .st-all")?.click();
+    expect([marked("st-dim"), marked("st-landed"), element.querySelector<HTMLElement>(".st-chain")?.hidden]).toEqual([[], [], true]);
+    expect(element.querySelector(".st-status")?.textContent).toBe("");
+    expect(element.contains(document.activeElement), "the keyboard still on the list").toBe(true);
+  });
+
+  it("lets Escape bring every step back, as it lets go of anything", async () => {
+    const element = opened(NIGHTS);
+    await until(() => ranWhole(element));
+    card(element, "Days a year")?.querySelector<HTMLButtonElement>(".wb-how[data-trace]")?.click();
+    expect(element.querySelector(".st-step.st-landed")?.getAttribute("data-node"), "a picture drawn by its own step").toBe("bars");
+    document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect(element.querySelectorAll(".st-step.st-dim, .st-step.st-landed")).toHaveLength(0);
+  });
+
+  it("draws, unfolded, the blueprint as boxes and wires as it now is: the station chosen in a step is the one drawn", async () => {
+    const element = opened(NIGHTS);
+    await until(() => ranWhole(element));
+    const map = element.querySelector<HTMLDetailsElement>("details.st-map");
+    expect(map?.querySelector("summary")?.textContent).toBe("As nodes and wires");
+    expect(map?.querySelector("svg"), "nothing drawn while it is folded").toBeNull();
+    if (map) map.open = true;
+    map?.dispatchEvent(new Event("toggle"));
+    const drawing = () => map?.querySelector("svg.bp-diagram");
+    expect([drawing()?.textContent?.includes("WU"), drawing()?.textContent?.includes("X4")]).toEqual([true, false]);
+    expect(drawing()?.getAttribute("aria-label")).toBe("The blueprint as it now is: 7 nodes and 7 wires");
+    const before = decadeOf(element);
+    choose(blankOf(element, "days", "Station"), "X4");
+    await until(() => decadeOf(element) !== before && ranWhole(element));
+    expect([drawing()?.textContent?.includes("WU"), drawing()?.textContent?.includes("X4")], "the station the step chose, where the page's stood").toEqual([false, true]);
+  });
+
+  /** The words a reader who has never wired anything does not know, which plain words are for. */
+  const JARGON = /\b(?:un|re)?(?:nodes?|pins?|wir(?:e|es|ed|ing)|canvas(?:es)?|dials?|dialled|boards?|readouts?|outputs?|inputs?)\b/i;
+  /** Everything an element says to a reader — its words, and what it is called where they are not seen — but what the blueprint open says of itself, which is the page's, as its text is. */
+  const heard = (root: Element) =>
+    [...[root, ...root.querySelectorAll("*")].flatMap((each) => ["title", "aria-label", "placeholder"].map((name) => each.getAttribute(name) ?? "")), ...[...root.querySelectorAll("*:not(textarea, .st-about, .st-about *)")].flatMap((each) => [...each.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent ?? ""))]
+      .map((words) => words.trim())
+      .filter(Boolean);
+
+  it("says what it says, and the board beside it, in the words a reader asked for: in plain words, never node, pin, wire, canvas, dial, board, readout, output or input", async () => {
+    const element = opened(NIGHTS, { words: wordsOf(allFeatures, (flag) => flag === "plain"), instead: () => {} });
+    await until(() => ranWhole(element));
+    const said = new Set<string>();
+    const listen = () => {
+      for (const words of heard(element)) said.add(words);
+    };
+    listen();
+    choose(blankOf(element, "days", "Station"), "X4");
+    await until(() => element.querySelector(".wb-report-answers")?.textContent !== "");
+    listen();
+    card(element, "Each decade")?.querySelector<HTMLButtonElement>(".wb-how[data-trace]")?.click();
+    listen();
+    const map = element.querySelector<HTMLDetailsElement>("details.st-map");
+    if (map) map.open = true;
+    map?.dispatchEvent(new Event("toggle"));
+    listen();
+    for (const title of ["Help", "The blueprint as text"]) {
+      element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)?.click();
+      listen();
+    }
+    expect([...said].filter((words) => JARGON.test(words))).toEqual([]);
+    expect(said).toContain("Work on it as boxes and connections");
+    expect(said).toContain("As boxes and connections");
+  });
+});
+
+describe("the keys pressed on the list", () => {
+  /** A key pressed on what is given, as a browser sends it; says whether the list took it, which leaves it to nothing else. */
+  const press = (on: Element | null, key: string, more: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...more });
+    on?.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+
+  it("take back the last change at Ctrl+Z, wherever the keyboard is on the list, a box among it, and do it again at Ctrl+Shift+Z; any other key is left to what it was pressed on", async () => {
+    const element = opened(NIGHTS);
+    await until(() => ranWhole(element));
+    choose(blankOf(element, "days", "Station"), "X4");
+    const column = element.querySelector(".st-steps");
+    expect(press(column, "z", { ctrlKey: true }), "taken").toBe(true);
+    await until(() => blankOf(element, "days", "Station")?.value === "WU");
+    expect(press(blankOf(element, "days", "Station"), "z", { ctrlKey: true, shiftKey: true }), "taken").toBe(true);
+    await until(() => blankOf(element, "days", "Station")?.value === "X4");
+    expect([" ", "a", "f", "Delete"].map((key) => press(element.querySelector('.st-step[data-node="trend"]'), key)), "a space scrolls the page, and a letter is the page's prompt's").toEqual([false, false, false, false]);
+    expect(blankOf(element, "days", "Station")?.value, "nothing done again").toBe("X4");
+  });
+});
+
+describe("what the list keeps", () => {
+  it("keeps the reader's own version saying nowhere a node stands: a list places none, and the canvas, asked for it, lays them out itself", () => {
+    const example: Example = { title: "Nights", slug: "nights", about: "", text: 'place = dial "Station" value: X4 @ 0 0\nn = nights place: place @ 240 0' };
+    const kept: (string | null)[] = [];
+    const bench = new StepsBench({ kit: aKit, files: new FilesInBrowser(async () => ""), examples: [example], own: { get: () => null, set: (_, text) => kept.push(text) }, linkTo: String, copy: async () => {} });
+    made.push(bench);
+    document.body.replaceChildren(bench.element);
+    choose(bench.element.querySelector<HTMLSelectElement>('.st-step[data-node="n"] .st-blank select[aria-label="Station"]'), "WU");
+    expect(kept.at(-1)).toBe('place = dial "Station" value: WU\nn = nights place: place');
+  });
+});
+
+describe("the panels of the list", () => {
+  it("open right after the bar, where its last row ends, however many it takes on a phone, and where they are read next, as the canvas's do", () => {
+    const element = opened(NIGHTS);
+    const bar = element.querySelector(".wb-bar");
+    const panels = ["Open another blueprint here", "The blueprint as text", "Help"].map((title) => {
+      element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)?.click();
+      const panel = element.querySelector(".wb-examples, .wb-text, .wb-help");
+      return [panel?.className, panel !== null && panel?.parentElement === bar?.nextElementSibling];
+    });
+    expect(panels).toEqual([
+      ["wb-examples", true],
+      ["wb-text", true],
+      ["wb-help", true],
+    ]);
+  });
+});
+
+describe("the list, asked to be the canvas instead", () => {
+  const SOURCE = '## Nights\nplace = dial "Station" value: X4\nn = nights place: place\nbars "Nights a year" table: n';
+
+  it("puts the canvas in its place on the blueprint as the list left it, the reader's own choice of the flag, switched off", () => {
+    const host = document.createElement("div");
+    host.className = "app";
+    host.dataset["app"] = "blueprint";
+    host.dataset["source"] = SOURCE;
+    document.body.append(host);
+    const chosen: [string, boolean][] = [];
+    const told: string[] = [];
+    mountWorkbench(aKit, (flag) => flag === "steps", () => ({ flag: "steps", make: (setting) => new StepsBench(setting) }), undefined, { choose: (flag, on) => chosen.push([flag, on]), told: (what) => told.push(what) })(host);
+    choose(host.querySelector<HTMLSelectElement>('.st-step[data-node="n"] .st-blank select[aria-label="Station"]'), "WU");
+    const instead = host.querySelector<HTMLButtonElement>("button.st-key-instead");
+    expect(instead?.textContent).toBe("Work on it as nodes and wires");
+    instead?.click();
+    expect(host.querySelector(".st-bench")).toBeNull();
+    expect(host.querySelector<HTMLSelectElement>('.workbench .wb-node[data-node="place"] select')?.value, "the station the list chose").toBe("WU");
+    expect(chosen).toEqual([["steps", false]]);
+    expect(told).toContain("canvas");
+  });
+
+  it("offers no way to the canvas where whoever put it on the page gave none", () => {
+    const example: Example = { title: "Nights", slug: "nights", about: "", text: "n = nights" };
+    const bench = new StepsBench({ kit: aKit, files: new FilesInBrowser(async () => ""), examples: [example], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+    made.push(bench);
+    expect(bench.element.querySelector("button.st-key-instead")).toBeNull();
+  });
+});

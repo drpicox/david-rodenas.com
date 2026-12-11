@@ -76,13 +76,13 @@ const fetched = (path: string) => fetch(path).then((response) => (response.ok ? 
  * asked each time a place is filled, since a flag can be switched between
  * two pages. Where other words are asked for, the frame's own workbench says
  * them for the parts of a blueprint, and calls the kinds of node by their
- * plain titles if the words say to; another bench keeps its own. What the
- * reader does at whichever bench is told, to be counted (`hands.told`), and
- * so is the bench, as it wakes near the screen: by the flag that asked for
- * it, or as the canvas. Another bench can ask for the canvas in its place
- * (`BenchSetting.instead`): the reader's own choice of its flag, switched
- * off for them (`hands.choose`), and the canvas on the blueprint open there,
- * as it is.
+ * plain titles if the words say to; another bench is handed them, to say
+ * them or to keep its own. What the reader does at whichever bench is told,
+ * to be counted (`hands.told`), and so is the bench, as it wakes near the
+ * screen: by the flag that asked for it, or as the canvas. Another bench can
+ * ask for the canvas in its place (`BenchSetting.instead`): the reader's own
+ * choice of its flag, switched off for them (`hands.choose`), and the canvas
+ * on the blueprint open there, as it is.
  */
 export function mountWorkbench(
   kit: Kit,
@@ -140,7 +140,7 @@ export function mountWorkbench(
     /** The blueprint open at the place, as the bench last said; and the text a link carried, while that one shows it, changed in nothing: where the canvas asked for instead opens. */
     let shown = asked ?? held.flat()[0];
     let carried = linked && !name ? { example: shown, text: linked } : null;
-    const settingFor = (start: BenchSetting["start"], instead?: () => void): BenchSetting => ({
+    const settingFor = (start: BenchSetting["start"], instead?: () => void, vocabulary = words()): BenchSetting => ({
       kit,
       files: read,
       examples: held.flat(),
@@ -178,6 +178,7 @@ export function mountWorkbench(
       copy: (text) => navigator.clipboard.writeText(text),
       isOn,
       told,
+      ...(vocabulary && { words: vocabulary }),
       ...(instead && { instead }),
     });
     /** The flag that asked for the bench shown, none once it is the canvas. */

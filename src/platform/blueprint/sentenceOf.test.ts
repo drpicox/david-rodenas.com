@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type SentencePart, sentenceOf } from "./sentenceOf";
-
-/** A sentence as it reads: its words, what each blank holds, and the parts in brackets that are said. */
-const read = (parts: readonly SentencePart[]): string =>
-  parts.map((part) => ("words" in part ? part.words : "blank" in part ? part.holds : part.said ? read(part.run) : "")).join("");
+import { sentenceOf } from "./sentenceOf";
+import { sentenceText as read } from "./sentenceText";
 
 const FILTER = "Keep the rows where {column} {is}[ {value}]";
 

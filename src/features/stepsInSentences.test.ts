@@ -5,15 +5,14 @@ import type { Blueprint, PlacedNode } from "../platform/blueprint/Blueprint";
 import { evaluateBlueprint } from "../platform/blueprint/evaluateBlueprint";
 import type { Evaluation } from "../platform/blueprint/Evaluation";
 import { examplesOf } from "../platform/blueprint/examplesOf";
-import type { InputPin } from "../platform/blueprint/NodeKind";
-import { numberSaid } from "../platform/blueprint/numberSaid";
 import { parseBlueprint } from "../platform/blueprint/parseBlueprint";
-import { resolvedEditor } from "../platform/blueprint/resolvedEditor";
 import { type SentencePart, sentenceOf } from "../platform/blueprint/sentenceOf";
 import { sentenceTemplateOf } from "../platform/blueprint/sentenceTemplateOf";
+import { sentenceText } from "../platform/blueprint/sentenceText";
 import type { Table } from "../platform/blueprint/Table";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { allFeatures } from "./allFeatures";
+import { holdsOf } from "./steps/holdsOf";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 const read = (path: string) => readFileSync(join(ROOT, "public", path), "utf8");
@@ -52,42 +51,12 @@ let examples: readonly Ran[] = [];
 const TRIALS = [{ title: "Two times of a working day", text: "hours = no2-hours station: 17079003 days: workdays years: each\nparts = day-parts table: hours value: no2" }];
 let trials: readonly Ran[] = [];
 
-/** A value as a reader reads it on a step: the name of a choice, the two ends of a stretch, a number as a picture says it, a yes by its label and a no by nothing, words on one line. */
-function said(value: unknown, node: PlacedNode, pin: InputPin, results: Evaluation): string {
-  if (typeof value === "boolean") return value ? pin.label : "";
-  const editor = resolvedEditor(node, pin, kit, read, results);
-  if (editor.kind === "choice") return editor.choices.find((choice) => choice.value === String(value))?.label ?? String(value);
-  if (editor.kind === "span") return String(value).trim().split(/\s+/).join(" and ");
-  if (typeof value === "number") return editor.kind === "number" && editor.show ? editor.show(value) : numberSaid(value);
-  return String(value).replace(/\s+/g, " ").trim();
-}
-
-/**
- * What an input of a node holds once the blueprint has run, said: what it
- * was handed, written or brought, or what it settled on itself; and, where
- * a wire brings what no hand writes — a table, a line — the step it comes
- * from, by the name a reader sees it by.
- */
-function heldBy(node: PlacedNode, pin: InputPin, blueprint: Blueprint, results: Evaluation): string {
-  const wire = blueprint.wires.find((each) => each.to.node === node.id && each.to.pin === pin.name);
-  if (wire && kit.types.get(pin.type)?.writable !== true) {
-    const from = blueprint.nodes.find((each) => each.id === wire.from.node);
-    return from?.title ?? kit.kinds.get(from?.kind ?? "")?.title ?? wire.from.node;
-  }
-  const result = results.get(node.id);
-  const value = result?.state === "done" ? (result.inputs[pin.name] ?? result.settled[pin.name]) : undefined;
-  return value === undefined ? "" : said(value, node, pin, results);
-}
-
 /** The parts of a node's sentence, each blank filled with what its input holds. */
 function partsOf(node: PlacedNode, blueprint: Blueprint, results: Evaluation): SentencePart[] {
   const kind = kit.kinds.get(node.kind);
   if (!kind) throw new Error(`no kind ${node.kind}`);
-  return sentenceOf(sentenceTemplateOf(kind, kit.types), Object.fromEntries(kind.inputs.map((pin) => [pin.name, heldBy(node, pin, blueprint, results)])));
+  return sentenceOf(sentenceTemplateOf(kind, kit.types), holdsOf(node, blueprint, kit, results, read));
 }
-
-/** A sentence as it reads: its words, what each blank holds, and the parts in brackets that are said. */
-const textOf = (parts: readonly SentencePart[]): string => parts.map((part) => ("words" in part ? part.words : "blank" in part ? part.holds : part.said ? textOf(part.run) : "")).join("");
 
 /** The blanks a sentence says, in its brackets too where they are said. */
 const saidBlanksOf = (parts: readonly SentencePart[]): Extract<SentencePart, { blank: string }>[] =>
@@ -97,7 +66,7 @@ const saidBlanksOf = (parts: readonly SentencePart[]): Extract<SentencePart, { b
 function stepsOf(title: string): Record<string, string> {
   const example = examples.find((each) => each.title === title);
   if (!example) throw new Error(`no page writes a blueprint called ${title}`);
-  return Object.fromEntries(example.blueprint.nodes.map((node) => [node.id, textOf(partsOf(node, example.blueprint, example.results))]));
+  return Object.fromEntries(example.blueprint.nodes.map((node) => [node.id, sentenceText(partsOf(node, example.blueprint, example.results))]));
 }
 
 /**
@@ -118,7 +87,7 @@ describe("the steps of every blueprint a page writes, each said in its kind's se
     const unread = examples.flatMap(({ title, blueprint, results }) =>
       blueprint.nodes.flatMap((node) => {
         const parts = partsOf(node, blueprint, results);
-        const text = textOf(parts);
+        const text = sentenceText(parts);
         const blank = saidBlanksOf(parts).some((part) => part.holds.trim() === "");
         return /^\p{Lu}/u.test(text) && !/[{}[\]]|\s\s|\s[,.;:]|\s$/.test(text) && !blank ? [] : [`${title}, ${node.id}: ${text}`];
       }),

@@ -76,6 +76,8 @@
 @import "./platform/blueprint/board.css";
 @import "./platform/blueprint/still.css";
 @import "./platform/workbench/browser/workbench.css";
+@import "./platform/workbench/browser/AnswersStrip.css"; /* the board's figures, stuck to the top while the board is out of view */
 @import "./features/plain/plain.css";
 @import "./features/lcars/lcars.css";
+@import "./features/steps/steps.css";
 @import "./features/search/search.css";
