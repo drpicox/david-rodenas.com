@@ -36,8 +36,8 @@ export class InputRow {
   constructor(readonly element: HTMLElement) {}
 
   show({ editor, value, options, beside }: InputShown): void {
-    // What the node settled on is said in a list, or a field's grey; and a dial's name names its control, which another name would leave misnamed.
-    const signature = JSON.stringify([editor, options.settled ?? null, options.label]);
+    // What the node settled on is said in a list, or a field's grey, as is what a list calls nothing; and a dial's name names its control, which another name would leave misnamed.
+    const signature = JSON.stringify([editor, options.settled ?? null, options.nothing ?? null, options.label]);
     const page = this.element.ownerDocument;
     const held = page.activeElement instanceof HTMLElement && this.element.contains(page.activeElement) ? page.activeElement : null;
     // A field the keyboard is in is where a hand types, whose caret is lost with it.

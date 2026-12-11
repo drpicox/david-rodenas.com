@@ -19,6 +19,13 @@ export interface ControlOptions {
   readonly optional?: boolean;
   /** What the node chose, or would start with, where nothing is written. */
   readonly settled?: string;
+  /**
+   * What a list calls the choice of nothing, where the node does without
+   * what it would be told rather than choosing it for itself, and auto would
+   * say it chooses: in a sentence, nothing at all, the part it ends read as
+   * not said.
+   */
+  readonly nothing?: string;
   readonly label: string;
   /** Told every value set, and whether the hand that set it is done: a slider still being dragged is not. */
   changed(value: Literal | undefined, done: boolean): void;
@@ -159,7 +166,7 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
   const { changed, label } = options;
   if (editor.kind === "span") return spanFor(editor, value, options);
   if (editor.kind === "choice") {
-    const auto = options.optional ? [el("option", { value: "" }, options.settled ? `auto: ${options.settled}` : "auto")] : [];
+    const auto = options.optional ? [el("option", { value: "" }, options.nothing ?? (options.settled ? `auto: ${options.settled}` : "auto"))] : [];
     const select = el("select", { "aria-label": label }, ...auto, ...editor.choices.map((choice) => el("option", { value: choice.value }, choice.label)));
     select.addEventListener("change", () => changed(select.value === "" ? undefined : select.value, true));
     const show = (shown: Literal | undefined) => {

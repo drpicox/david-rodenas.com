@@ -287,23 +287,33 @@ export class StepsBench {
     const controls = new Map<string, InputShown>();
     if (!node || !kind) return { number, controls, ...said };
     const editors = work.editorsOf(node);
+    // What it settled on, as its last run did while it waits for a file: the column a trend runs along does not flicker to auto and back as a station's data comes.
     const result = work.evaluation.get(node.id);
-    const settled = result?.state === "done" ? result.settled : {};
+    const ran = result?.state === "done" ? result : result && "was" in result ? result.was : undefined;
+    const settled = ran?.settled ?? {};
+    // A blank the sentence says nowhere but in a part said once it holds something, the only place a box for it stands: with nothing chosen, the step does without it, and the part is not said.
+    const onlyInPart = (name: string) => !said.parts.some((part) => "blank" in part && part.blank === name);
     for (const pin of kind.inputs) {
       const dial = dials.get(`${node.id}\u0000${pin.name}`);
       const editor = editors.get(pin.name);
-      if (dial) controls.set(pin.name, { editor: dial.editor, value: dial.value, options: { style: "inline", label: dial.label, changed: (value, done) => work.write(dial.node, "value", value, done) } });
-      else if (editor && !work.now.wires.some((wire) => wire.to.node === node.id && wire.to.pin === pin.name)) {
+      if (dial) {
+        // What the dial holds as it is written, nothing where a hand rubbed it out: the board says nothing as 0, which a field a hand is typing in would put under the caret.
+        const value = work.now.nodes.find((each) => each.id === dial.node)?.values["value"];
+        controls.set(pin.name, { editor: dial.editor, value, options: { style: "inline", label: dial.label, changed: (written, done) => work.write(dial.node, "value", written, done) } });
+      } else if (editor && !work.now.wires.some((wire) => wire.to.node === node.id && wire.to.pin === pin.name)) {
         // A list shows what the step reads, as its sentence says it — the column a trend runs along, which it settled on itself — where the canvas would say auto; a field is left empty, saying it in grey, so that rubbing it out goes back to it.
         const picked = editor.kind === "choice" || editor.kind === "flag";
         const shown = settled[pin.name] ?? pin.initial;
+        // Picked only where the list offers it: while a file comes, a list of the columns it will be handed has none, and a value it does not hold would leave it empty.
+        const offered = editor.kind === "flag" || (editor.kind === "choice" && editor.choices.some((choice) => choice.value === String(shown)));
         controls.set(pin.name, {
           editor,
-          value: node.values[pin.name] ?? (picked ? shown : undefined),
+          value: node.values[pin.name] ?? (offered ? shown : undefined),
           options: {
             style: "inline",
             optional: pin.optional === true || (!picked && pin.initial !== undefined),
-            ...(shown !== undefined && { settled: String(shown) }),
+            // A choice of nothing is what the step then does: chooses for itself, saying what, or does without, and is called nothing, not auto — faint unless, and no column.
+            ...(shown !== undefined ? { settled: String(shown) } : onlyInPart(pin.name) ? { nothing: "" } : {}),
             label: pin.label || pin.name,
             changed: (value, done) => work.write(node.id, pin.name, value, done),
           },

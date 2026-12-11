@@ -19,14 +19,15 @@ const FILTER = (value: string): SentencePart[] => [
   { run: [{ words: " " }, { blank: "value", holds: value }], said: value !== "" },
 ];
 const shown = (parts: readonly SentencePart[], controls: ReadonlyMap<string, InputShown>, more: Partial<StepShown> = {}): StepShown => ({ number: 2, parts, controls, gave: "", trouble: false, ...more });
+/** Words as a reader reads them, a part in brackets among them: and in each box what it shows. */
+const readOf = (node: Node): string => (node.nodeType === 3 ? (node.textContent ?? "") : (node as Element).matches(".st-blank") ? `[${(node as Element).querySelector("select")?.value}]` : [...node.childNodes].map(readOf).join(""));
 /** The step as a reader reads it: its words, and in each box what it shows. */
-const read = (card: StepCard) =>
-  [...(card.element.querySelector(".st-sentence")?.childNodes ?? [])].map((child) => (child.nodeType === 3 ? child.textContent : `[${(child as Element).querySelector("select")?.value}]`)).join("");
+const read = (card: StepCard) => [...(card.element.querySelector(".st-sentence")?.childNodes ?? [])].map(readOf).join("");
 
 afterEach(() => document.body.replaceChildren());
 
 describe("a step of a blueprint, read as a sentence", () => {
-  it("is numbered, and says its sentence with a box for each blank a hand writes and the rest as it reads; a part in brackets left unsaid says nothing", () => {
+  it("is numbered, and says its sentence with a box for each blank a hand writes and the rest as it reads; a part in brackets left unsaid, whose blank no hand writes there, says nothing", () => {
     const card = new StepCard("whole");
     card.show(shown(FILTER(""), new Map([["column", listOf("column", "whole")]])));
     expect(card.element.querySelector(".st-number")?.textContent).toBe("2");
@@ -59,17 +60,64 @@ describe("a step of a blueprint, read as a sentence", () => {
       ["column", listOf("column", "whole")],
       ["value", listOf("value", "days")],
     ]);
-    card.show(shown(FILTER(""), controls));
+    card.show(shown(FILTER("days"), controls));
     const column = card.element.querySelector<HTMLSelectElement>('[data-blank="column"] select');
     column?.focus();
-    card.show(shown(FILTER(""), controls));
+    card.show(shown(FILTER("days"), controls));
     expect(card.element.querySelector('[data-blank="column"] select'), "the same box").toBe(column);
     const focused = vi.spyOn(HTMLElement.prototype, "focus");
-    card.show(shown(FILTER("days"), controls));
-    expect(read(card)).toBe("Keep the rows where [whole] equals [days]");
+    // A test that asks for no value: the part that would say it is no longer the step's.
+    card.show(shown([...FILTER("").slice(0, 3), { blank: "is", holds: "has a value" }], controls));
+    expect(read(card)).toBe("Keep the rows where [whole] has a value");
     expect(document.activeElement?.closest("[data-blank]")?.getAttribute("data-blank")).toBe("column");
     expect(focused.mock.calls.at(-1)).toEqual([{ preventScroll: true }]);
     focused.mockRestore();
+  });
+
+  it("offers a part in brackets left unsaid, its words standing back, where a hand writes every blank in it: a blank rubbed out is written again where it was, the box the keyboard is in kept, and said once more, the part stands out again", () => {
+    const card = new StepCard("whole");
+    document.body.append(card.element);
+    const controls = new Map([
+      ["column", listOf("column", "whole")],
+      ["value", listOf("value", "")],
+    ]);
+    card.show(shown(FILTER(""), controls));
+    const value = card.element.querySelector<HTMLSelectElement>('[data-blank="value"] select');
+    const run = value?.closest(".st-run");
+    expect(read(card), "a box for the value no step has yet").toBe("Keep the rows where [whole] equals []");
+    expect(run?.classList.contains("st-unsaid"), "standing back").toBe(true);
+    value?.focus();
+    card.show(shown(FILTER("days"), new Map([...controls, ["value", listOf("value", "days")]])));
+    expect([card.element.querySelector('[data-blank="value"] select'), document.activeElement], "the same box, the keyboard in it").toEqual([value, value]);
+    expect(run?.classList.contains("st-unsaid"), "said").toBe(false);
+    card.show(shown(FILTER(""), controls));
+    expect([card.element.querySelector('[data-blank="value"] select'), document.activeElement, run?.classList.contains("st-unsaid")], "rubbed out, still there to write again").toEqual([value, value, true]);
+  });
+
+  it("leaves out a part in brackets left unsaid where it names something no hand writes there: the fitted line a trend hands on, which a wire brings", () => {
+    const card = new StepCard("bars");
+    const parts = (line: string): SentencePart[] => [{ words: "Draw a bar for each " }, { blank: "x", holds: "year" }, { run: [{ words: ", with the fitted line from " }, { blank: "line", holds: line }], said: line !== "" }];
+    const controls = new Map([["x", listOf("x", "year")]]);
+    card.show(shown(parts(""), controls));
+    expect(read(card)).toBe("Draw a bar for each [year]");
+    card.show(shown(parts("Trend"), controls));
+    expect(read(card)).toBe("Draw a bar for each [year], with the fitted line from Trend");
+  });
+
+  it("writes a yes or no as a box to tick with its words beside it, one thing to press, the words too; unticked, it stands back, still there to tick", () => {
+    const told: [string, Literal | undefined][] = [];
+    const card = new StepCard("dots");
+    document.body.append(card.element);
+    const parts = (fit: boolean): SentencePart[] => [{ words: "Draw a dot for each row" }, { run: [{ words: ", with the " }, { blank: "fit", holds: fit ? "fitted line" : "" }], said: fit }];
+    const flag = (fit: boolean): InputShown => ({ editor: { kind: "flag" }, value: fit, options: { style: "inline", label: "fitted line", changed: (written) => told.push(["fit", written]) } });
+    card.show(shown(parts(true), new Map([["fit", flag(true)]])));
+    const blank = card.element.querySelector<HTMLElement>('[data-blank="fit"]');
+    expect([blank?.tagName, blank?.textContent, blank?.querySelector<HTMLInputElement>("input[type=checkbox]")?.checked]).toEqual(["LABEL", "fitted line", true]);
+    expect(card.element.querySelector(".st-sentence")?.textContent).toBe("Draw a dot for each row, with the fitted line");
+    blank?.querySelector<HTMLElement>(".st-flag-words")?.click();
+    expect(told, "the words pressed untick it").toEqual([["fit", false]]);
+    card.show(shown(parts(false), new Map([["fit", flag(false)]])));
+    expect([card.element.querySelector('[data-blank="fit"]'), blank?.closest(".st-run")?.classList.contains("st-unsaid")]).toEqual([blank, true]);
   });
 
   it("says under it what it gave, marked where it is trouble to mend, and draws a picture of what it worked out where it has one", () => {

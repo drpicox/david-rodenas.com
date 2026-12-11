@@ -50,6 +50,15 @@ describe("the control that sets one input", () => {
     expect(told.splice(0)).toEqual([["tn", true], [undefined, true]]);
   });
 
+  it("calls a choice of nothing what whoever offers it says it is, where the node does without rather than choosing for itself: in a sentence, nothing at all", () => {
+    const select = controlFor({ kind: "choice", choices: [{ value: "whole", label: "whole" }] }, undefined, { style: "inline", optional: true, nothing: "", label: "faint unless", changed }).element as HTMLSelectElement;
+    expect([...select.options].map((option) => [option.value, option.textContent])).toEqual([
+      ["", ""],
+      ["whole", "whole"],
+    ]);
+    expect(select.value).toBe("");
+  });
+
   it("is two lists for a stretch of values, an end not written standing at the first or the last, and writes the two ends in the order the list has them", () => {
     const years = { kind: "span" as const, choices: ["2007", "2008", "2009", "2010"].map((value) => ({ value, label: value })) };
     const control = controlFor(years, "2008", { style: "inline", label: "value", changed });

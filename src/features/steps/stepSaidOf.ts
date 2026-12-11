@@ -1,4 +1,5 @@
 import { footOf } from "../../platform/blueprint/footOf";
+import { rowTestOf } from "../../platform/blueprint/rowTestOf";
 import { type SentencePart, sentenceOf } from "../../platform/blueprint/sentenceOf";
 import { sentenceTemplateOf } from "../../platform/blueprint/sentenceTemplateOf";
 import { holdsOf } from "./holdsOf";
@@ -24,6 +25,17 @@ const sentence = (words: string) => (words === "" ? "" : `${words[0]?.toUpperCas
 const isTable = (value: unknown): value is Parameters<typeof trendPreview>[0] => typeof value === "object" && value !== null && "columns" in value && "rows" in value;
 
 /**
+ * The inputs of a step its last run asked nothing of: the value of a
+ * filter whose test asks for none — has a value, is empty — which no run
+ * reads, so that a sentence neither says one written there nor offers a
+ * box to write one in.
+ */
+function unaskedOf(kind: NonNullable<ReturnType<Read[2]["kinds"]["get"]>>, result: ReturnType<Read[3]["get"]>): ReadonlySet<string> {
+  if (result?.state !== "done" && result?.state !== "failed") return new Set();
+  return new Set(kind.inputs.flatMap((pin) => (typeof pin.editor === "object" && pin.editor.kind === "values" && rowTestOf(result.inputs[pin.editor.test])?.asks === "nothing" ? [pin.name] : [])));
+}
+
+/**
  * One step of a list, said: its kind's sentence, each blank filled with what
  * it holds (`holdsOf`), and under it what it gave (`resultOf`) — with every
  * number of the board that shows a figure of it, by the picture's title and
@@ -31,7 +43,8 @@ const isTable = (value: unknown): value is Parameters<typeof trendPreview>[0] =>
  * the canvas: waiting for a file, held back by a step named as a reader
  * sees it, or what to choose. A trend draws its dots with the line it fits
  * through them (`trendPreview`), the line the words of an example promise,
- * on the very rows it was handed.
+ * on the very rows it was handed. What its run asked nothing of, the value
+ * of a filter whose test asks for none, is no part of its sentence.
  *
  * @param pictures the board's pictures as the last run left them, by node: each one's title, and the figure it shows, as it says it
  */
@@ -44,7 +57,8 @@ export function stepSaidOf(step: Step, blueprint: Read[1], kit: Read[2], results
     return named?.title ?? kit.kinds.get(named?.kind ?? "")?.title ?? id;
   };
   if (!node || !kind) return { parts: [{ words: node?.title ?? node?.kind ?? step.node }], gave: sentence(footOf(result, node?.kind ?? step.node).said), trouble: true };
-  const parts = sentenceOf(sentenceTemplateOf(kind, kit.types), holdsOf(node, blueprint, kit, results, read));
+  const unasked = unaskedOf(kind, result);
+  const parts = sentenceOf(sentenceTemplateOf(kind, kit.types), holdsOf(node, blueprint, kit, results, read)).filter((part) => !("run" in part && part.run.some((each) => "blank" in each && unasked.has(each.blank))));
   if (result?.state !== "done") {
     const foot = footOf(result, node.kind, result?.state === "blocked" ? titleOf(result.by) : undefined);
     return { parts, gave: sentence(foot.said), trouble: foot.trouble };

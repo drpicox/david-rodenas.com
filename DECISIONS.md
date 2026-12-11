@@ -7,6 +7,43 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A step offers every part of its sentence a hand can write, said or not (11 December 2026)
+The review of the list of steps, in the going-over that is to make the
+blueprints trivial for anyone, as David asked, found that a part of a
+step's sentence said only once every blank in it holds something went from
+the page as soon as a hand emptied it, and nothing offered a place to write
+it again: a formula's unit rubbed out took its box and the keyboard with
+it, a bar chart's faint unless set to nothing and a dot chart's fitted line
+unticked left no way back, and a filter turned from has a value to equals
+offered no box for the value it now asked for. The decisions:
+
+- **A part in brackets stands where it stood, said or not**, wherever a
+  hand writes every blank in it: its words stand back while it is not
+  said, its box as ready to write in as any, so that nothing moves under
+  the hand that empties it, and the keyboard stays where it was. A part
+  that names what no hand writes there, the line a wire brings, says
+  nothing until it is. The cost is more grey words in the longer steps — a
+  caption, a colour, a name — the price of every blank being there to
+  write.
+- **A yes or no is a box to tick with its words beside it**, one thing to
+  press, the words too, which are bigger to press than the box.
+- **A list's choice of nothing says what the step then does**: auto, with
+  what it chose, where it chooses for itself, the column a trend runs
+  along; and nothing at all where it does without, so that faint unless
+  reads as a part not said, not as a choice made (`ControlOptions.nothing`).
+  Which it is, the sentence says: a blank said nowhere but in a part in
+  brackets is one the step does without.
+- **The value a filter's test asks nothing of is no part of its
+  sentence**: has a value and is empty read no value, and the sentence
+  neither says one written there nor offers a box for it, which comes
+  back as soon as the test asks for one.
+- **A number a dial turns shows the dial as written**: rubbed out, it stays
+  empty, where the board's 0 was put under the caret.
+- **While a file is on its way, a list says what its step last settled
+  on**, auto: year, rather than auto, as though it had never chosen; it
+  picks it only where the list offers it, since the columns it will be
+  handed are not known until the file comes.
+
 ### The changed lines are broken where the compiler finds code, thirty times at most (11 December 2026)
 The mutation tool, which breaks the lines a push changed one small change at
 a time to see whether a test notices, found the code it breaks by reading

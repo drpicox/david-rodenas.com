@@ -18,8 +18,13 @@ function row() {
   const cell = el("span", { class: "cell" });
   document.body.append(cell);
   const input = new InputRow(cell);
-  const show = (editor: Resolved, value: Literal | undefined, more: { settled?: string; style?: "inline" | "dial"; beside?: () => HTMLElement[] } = {}) =>
-    input.show({ editor, value, options: { style: more.style ?? "inline", label: "value", changed, ...(more.settled !== undefined && { settled: more.settled }) }, ...(more.beside && { beside: more.beside }) });
+  const show = (editor: Resolved, value: Literal | undefined, more: { settled?: string; nothing?: string; optional?: boolean; style?: "inline" | "dial"; beside?: () => HTMLElement[] } = {}) =>
+    input.show({
+      editor,
+      value,
+      options: { style: more.style ?? "inline", label: "value", changed, ...(more.settled !== undefined && { settled: more.settled }), ...(more.nothing !== undefined && { nothing: more.nothing }), ...(more.optional && { optional: true }) },
+      ...(more.beside && { beside: more.beside }),
+    });
   return { cell, input, show };
 }
 
@@ -47,6 +52,13 @@ describe("an input written by hand, in a row of a bench", () => {
     expect([cell.querySelector("select"), list?.value]).toEqual([list, "2025"]);
     show(WHOLE, "yes");
     expect(cell.querySelector("select"), "written another way, with no hand in it, it is built again").not.toBe(list);
+  });
+
+  it("is built again where a choice of nothing is called otherwise: auto, where the node chooses, or nothing at all, where it does without", () => {
+    const { cell, show } = row();
+    show(WHOLE, undefined, { optional: true });
+    show(WHOLE, undefined, { optional: true, nothing: "" });
+    expect(cell.querySelector("option")?.textContent).toBe("");
   });
 
   it("keeps a field a hand is typing in, though what the node settled on, or where its numbers run, changed: built again, it would take the caret from under the hand; it is shown what the input holds, what Undo put back", () => {

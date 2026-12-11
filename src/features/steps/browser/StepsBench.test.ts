@@ -27,6 +27,33 @@ async function until(holds: () => boolean): Promise<void> {
   if (!holds()) throw new Error("it never came to hold");
 }
 
+/** A blueprint of the made-up nights at the list, on a page, run; and what the list keeps of it, each time it is changed. */
+function benchOf(text: string, more: Partial<BenchSetting> = {}): { readonly element: HTMLElement; readonly bench: StepsBench; readonly kept: (string | null)[] } {
+  const kept: (string | null)[] = [];
+  const bench = new StepsBench({
+    kit: aKit,
+    files: new FilesInBrowser(async () => ""),
+    examples: [{ title: "Nights", slug: "nights", about: "Made up, for a test.", text }],
+    own: { get: () => null, set: (_, written) => kept.push(written) },
+    linkTo: (_, written) => `/projects/blueprints/?b=${encodeURIComponent(written)}`,
+    copy: async () => {},
+    ...more,
+  });
+  document.body.replaceChildren(bench.element);
+  bench.placed();
+  bench.wake();
+  made.push(bench);
+  return { element: bench.element, bench, kept };
+}
+/** Written into a field as a hand types, and, where it lets go, left. */
+const typeInto = (field: HTMLInputElement | null, value: string, done = true) => {
+  if (!field) throw new Error("no field to type in");
+  field.focus();
+  field.value = value;
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  if (done) field.dispatchEvent(new Event("change", { bubbles: true }));
+};
+
 /** One of the page's blueprints at the list, on a page, run on the files the site serves. */
 function opened(title: string, more: Partial<BenchSetting> = {}): HTMLElement {
   const example = PAGE.find((each) => each.title === title);
@@ -47,14 +74,29 @@ function opened(title: string, more: Partial<BenchSetting> = {}): HTMLElement {
   return bench.element;
 }
 
-/** What a blank shows: the name of the choice made in its list, or what is written in its field. */
+/** What a blank shows: the name of the choice made in its list, or what is written in its field; a box to tick, its words. */
 const shownIn = (blank: Element) => {
   const select = blank.querySelector("select");
-  return select ? (select.selectedOptions[0]?.textContent ?? "") : (blank.querySelector("input")?.value ?? "");
+  if (select) return select.selectedOptions[0]?.textContent ?? "";
+  return blank.tagName === "LABEL" ? (blank.textContent ?? "") : (blank.querySelector("input")?.value ?? "");
+};
+/** Words as a reader reads them, and in each box what it shows: a part in brackets that stands back, said of nothing, is no part of what is read. */
+const readOf = (node: Node): string => {
+  if (node.nodeType === 3) return node.textContent ?? "";
+  const element = node as Element;
+  if (element.matches(".st-blank")) return shownIn(element);
+  return element.matches(".st-unsaid") ? "" : [...element.childNodes].map(readOf).join("");
 };
 /** Each step as a reader reads it: its words, and in each box what it shows. */
-const stepsOf = (element: HTMLElement) =>
-  [...element.querySelectorAll(".st-step .st-sentence")].map((sentence) => [...sentence.childNodes].map((child) => (child.nodeType === 3 ? child.textContent : shownIn(child as Element))).join(""));
+const stepsOf = (element: HTMLElement) => [...element.querySelectorAll(".st-step .st-sentence")].map(readOf);
+/** A step as a reader reads it, by its node. */
+const stepOf = (element: HTMLElement, node: string) => readOf(element.querySelector(`.st-step[data-node="${node}"] .st-sentence`) ?? document.createTextNode(""));
+/** What a step says it gave, by its node. */
+const gaveOf = (element: HTMLElement, node: string) => element.querySelector(`.st-step[data-node="${node}"] .st-gave`)?.textContent ?? "";
+/** The box a blank of a step is written in, by the step and the blank. */
+const boxOf = <T extends Element = HTMLElement>(element: HTMLElement, node: string, blank: string, what = "select, input") => element.querySelector<T>(`.st-step[data-node="${node}"] [data-blank="${blank}"] :is(${what})`);
+/** Whether the part in brackets a box stands in stands back, said of nothing. */
+const standsBack = (box: Element | null) => box?.closest(".st-run")?.classList.contains("st-unsaid");
 /** A picture of the board, by its title. */
 const card = (element: HTMLElement, title: string) => [...element.querySelectorAll<HTMLElement>(".wb-board .bp-card")].find((each) => each.querySelector("figcaption")?.textContent === title);
 /** What the board says the nights grew by each decade. */
@@ -68,7 +110,11 @@ const choose = (select: HTMLSelectElement | null, value: string) => {
   select.value = value;
   select.dispatchEvent(new Event("change", { bubbles: true }));
 };
-const ranWhole = (element: HTMLElement) => decadeOf(element) !== "" && element.querySelectorAll(".st-step .st-gave:not([hidden])").length === 4;
+/** Whether the blueprint has run through: the board's answer there, each step saying what it gave, and the trend's own picture shown, not one it keeps while it waits. */
+const ranWhole = (element: HTMLElement) =>
+  decadeOf(element) !== "" &&
+  [...element.querySelectorAll(".st-step .st-gave")].filter((gave) => gave.textContent !== "").length === 4 &&
+  element.querySelector(".st-step .st-picture:not([hidden]):not(.st-stale) svg") !== null;
 
 beforeEach(() => {
   // jsdom lays nothing out, so it has nowhere to scroll to.
@@ -188,6 +234,28 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
       .map((words) => words.trim())
       .filter(Boolean);
 
+  it("says in the trend's list, while a station's data is on its way, the column it settled on, as it says it once the data is here", async () => {
+    let arrive = () => {};
+    const coming = new Promise<void>((resolve) => {
+      arrive = resolve;
+    });
+    const element = opened(NIGHTS, {
+      files: new FilesInBrowser(async (path) => {
+        if (path.includes("X4")) await coming;
+        return readFileSync(join(ROOT, "public", path), "utf8");
+      }),
+    });
+    await until(() => ranWhole(element));
+    const along = boxOf<HTMLSelectElement>(element, "trend", "x");
+    expect([along?.value, along?.options[0]?.textContent]).toEqual(["year", "auto: year"]);
+    choose(blankOf(element, "days", "Station"), "X4");
+    await until(() => gaveOf(element, "trend") === "Waits for Days of a kind.");
+    expect(boxOf<HTMLSelectElement>(element, "trend", "x")?.selectedOptions[0]?.textContent, "not auto, as though it had not chosen").toBe("auto: year");
+    arrive();
+    await until(() => ranWhole(element));
+    expect(boxOf<HTMLSelectElement>(element, "trend", "x")?.value).toBe("year");
+  });
+
   it("says what it says, and the board beside it, in the words a reader asked for: in plain words, never node, pin, wire, canvas, dial, board, readout, output or input", async () => {
     const element = opened(NIGHTS, { words: wordsOf(allFeatures, (flag) => flag === "plain"), instead: () => {} });
     await until(() => ranWhole(element));
@@ -197,7 +265,7 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
     };
     listen();
     choose(blankOf(element, "days", "Station"), "X4");
-    await until(() => element.querySelector(".wb-report-answers")?.textContent !== "");
+    await until(() => element.querySelector(".wb-report-answers")?.textContent !== "" && ranWhole(element));
     listen();
     card(element, "Each decade")?.querySelector<HTMLButtonElement>(".wb-how[data-trace]")?.click();
     listen();
@@ -212,6 +280,74 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
     expect([...said].filter((words) => JARGON.test(words))).toEqual([]);
     expect(said).toContain("Work on it as boxes and connections");
     expect(said).toContain("As boxes and connections");
+  });
+});
+
+describe("a part of a step said only where what it names holds something", () => {
+  it("keeps the box of words rubbed out where they were, the part standing back, the keyboard in it, so that they can be written again; and says nothing of them, rather than nothing written", async () => {
+    const { element, kept } = benchOf('n = nights\nf = formula table: n name: twice formula: "nights * 2" unit: nights');
+    await until(() => gaveOf(element, "f") !== "");
+    const unit = boxOf<HTMLInputElement>(element, "f", "unit");
+    expect([stepOf(element, "f"), standsBack(unit)]).toEqual(["Add a column called twice, worked out as nights * 2, in nights", false]);
+    typeInto(unit, "");
+    await settle();
+    expect([boxOf(element, "f", "unit"), document.activeElement, standsBack(unit)], "the same box, the keyboard in it, standing back").toEqual([unit, unit, true]);
+    expect(stepOf(element, "f")).toBe("Add a column called twice, worked out as nights * 2");
+    expect(kept.at(-1), "no unit, rather than one of no letters").toBe('n = nights\nf = formula table: n name: twice formula: "nights * 2"');
+    typeInto(unit, "°C");
+    await settle();
+    expect([stepOf(element, "f"), standsBack(unit)]).toEqual(["Add a column called twice, worked out as nights * 2, in °C", false]);
+  });
+
+  it("keeps a list a choice of nothing was made in, the part standing back, the nothing said as nothing rather than auto: bars faint unless no column", async () => {
+    const { element } = benchOf("n = nights\nb = bars table: n x: year y: nights faded: year");
+    await until(() => gaveOf(element, "b") !== "");
+    const faded = boxOf<HTMLSelectElement>(element, "b", "faded");
+    expect([stepOf(element, "b"), faded?.options[0]?.textContent, faded?.options[0]?.value]).toEqual(["Draw a bar for each year, as tall as nights, faint unless year", "", ""]);
+    choose(faded, "");
+    await settle();
+    expect([boxOf(element, "b", "faded"), standsBack(faded), stepOf(element, "b")]).toEqual([faded, true, "Draw a bar for each year, as tall as nights"]);
+    choose(faded, "year");
+    await settle();
+    expect([standsBack(faded), stepOf(element, "b")]).toEqual([false, "Draw a bar for each year, as tall as nights, faint unless year"]);
+  });
+
+  it("writes a yes or no as a box to tick with its words beside it, there ticked or not: a dot for each row, with the fitted line", async () => {
+    const { element } = benchOf("n = nights\nd = scatter table: n x: year y: nights");
+    await until(() => gaveOf(element, "d") !== "");
+    expect(stepOf(element, "d")).toBe("Draw a dot for each row, nights against year, with the fitted line");
+    const words = element.querySelector<HTMLElement>('.st-step[data-node="d"] label[data-blank="fit"] .st-flag-words');
+    const box = boxOf<HTMLInputElement>(element, "d", "fit");
+    words?.click();
+    await settle();
+    expect([boxOf(element, "d", "fit"), box?.checked, standsBack(box), stepOf(element, "d")], "unticked, still there, standing back").toEqual([box, false, true, "Draw a dot for each row, nights against year"]);
+    expect(gaveOf(element, "d")).not.toMatch(/fitted|line/);
+  });
+
+  it("offers a filter's value as soon as its test asks for one, and none while it asks for none", async () => {
+    const { element } = benchOf("n = nights\nk = keep table: n column: year is: has-a-value");
+    await until(() => gaveOf(element, "k") !== "");
+    expect([stepOf(element, "k"), boxOf(element, "k", "value")]).toEqual(["Keep the rows where year has a value", null]);
+    choose(boxOf<HTMLSelectElement>(element, "k", "is"), "equals");
+    await settle();
+    const value = boxOf<HTMLSelectElement>(element, "k", "value");
+    expect([value?.value, standsBack(value), gaveOf(element, "k")], "a value to choose, none chosen, every row kept").toEqual(["", true, "All 5 years, 2000 to 2004."]);
+    choose(value, "2002");
+    await settle();
+    expect([stepOf(element, "k"), standsBack(value), gaveOf(element, "k")]).toEqual(["Keep the rows where year equals 2002", false, "Keeps 1 of 5 years, in 2002."]);
+  });
+
+  it("leaves a number a dial turns empty where a hand rubbed it out, as the dial's own value is: typed again, it is what was typed", async () => {
+    const { element } = benchOf('from = dial "From" value: 2001\nn = nights from: from');
+    await until(() => gaveOf(element, "n") !== "");
+    const from = boxOf<HTMLInputElement>(element, "n", "from");
+    expect(from?.value).toBe("2001");
+    typeInto(from, "", false);
+    await settle();
+    expect(from?.value, "nothing under the caret, where the dial would say 0").toBe("");
+    typeInto(from, "1999");
+    await settle();
+    expect([from?.value, stepOf(element, "n")]).toEqual(["1999", "Nights: from 1999, place Badalona"]);
   });
 });
 
@@ -234,6 +370,24 @@ describe("the keys pressed on the list", () => {
     await until(() => blankOf(element, "days", "Station")?.value === "X4");
     expect([" ", "a", "f", "Delete"].map((key) => press(element.querySelector('.st-step[data-node="trend"]'), key)), "a space scrolls the page, and a letter is the page's prompt's").toEqual([false, false, false, false]);
     expect(blankOf(element, "days", "Station")?.value, "nothing done again").toBe("X4");
+  });
+});
+
+describe("a choice of nothing, where the step chooses for itself", () => {
+  it("is auto in a list a part in brackets does not hold, though what the step will choose is not known before it has run", () => {
+    const bench = new StepsBench({
+      kit: aKit,
+      files: new FilesInBrowser(async () => ""),
+      examples: [{ title: "Nights", slug: "nights", about: "", text: "n = nights\nfit = trend table: n y: nights" }],
+      own: { get: () => null, set: () => {} },
+      linkTo: String,
+      copy: async () => {},
+    });
+    document.body.replaceChildren(bench.element);
+    bench.placed();
+    made.push(bench);
+    const along = boxOf<HTMLSelectElement>(bench.element, "fit", "x");
+    expect([gaveOf(bench.element, "fit"), along?.value, along?.options[0]?.textContent]).toEqual(["", "", "auto"]);
   });
 });
 

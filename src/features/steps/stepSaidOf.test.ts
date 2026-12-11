@@ -33,6 +33,15 @@ describe("one step of a list, said", () => {
     expect(said(lines, "n").picture, "a picture only of a trend").toBeUndefined();
   });
 
+  it("leaves out what a step is not asked for: the value of a filter whose test asks for none, though one is written", () => {
+    const sentence = (is: string) => said(["n = nights", `k = keep table: n column: year is: ${is} value: 2002`], "k").sentence;
+    expect([sentence("has-a-value"), sentence("is-empty"), sentence("equals")]).toEqual(["Keep the rows where year has a value", "Keep the rows where year is empty", "Keep the rows where year equals 2002"]);
+    const { blueprint } = parseBlueprint("n = nights\nk = keep table: n column: year is: has-a-value", aKit);
+    const results = evaluateBlueprint(blueprint, aKit, { read: () => "" });
+    const { parts } = stepSaidOf({ node: "k", shown: [] }, blueprint, aKit, results, () => "", new Map());
+    expect(parts.some((part) => "run" in part), "no part in brackets left to offer the value in").toBe(false);
+  });
+
   it("says why it gave nothing, as its foot says it: what to choose, a step that holds it back by the name a reader sees it by, a file on its way", () => {
     expect(said(["k = keep column: year is: at-least value: 2002"], "k")).toMatchObject({ gave: "Choose where it reads its table from.", trouble: true });
     const held = said(['n = nights "Hot ones"', "k = keep table: n column: year is: at-least value: 2002"], "k", (results) => new Map<string, NodeResult>([...results, ["k", { state: "blocked", by: "n" }]]));

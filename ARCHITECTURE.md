@@ -879,8 +879,11 @@ a table by the step it comes from) and read as a reader reads it
 place of each blank a hand writes (`StepCard`): the step's own input,
 written as the canvas writes it (`InputRow`), or the dial it reads, which is
 one value in two places, turned in either; a blank a sentence says twice is
-written where it is said first. Under each, what it gave, or why not, as
-its foot says it (`stepSaidOf`), and under a trend its dots and its line.
+written where it is said first; a part in brackets stands there said or
+not, wherever a hand writes every blank in it, its words standing back
+while it is not said; and a yes or no is a box to tick with its words beside
+it. Under each, what it gave, or why not, as its foot says it
+(`stepSaidOf`), and under a trend its dots and its line.
 How is this worked out? under a picture lights the steps it stands on
 (`chainOf`), the rest standing back, and puts the keyboard on the step that
 works it out; the blueprint as boxes and wires is folded under the steps
