@@ -544,6 +544,15 @@ describe("what the page counts on of a bench, whichever it is", () => {
     });
 
   for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} says of Examples, by its title and by the name of its panel, that it opens the reader's own blueprints too, not only the page's`, () => {
+      const { bench } = onAPage(make, [NIGHTS, { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" }]);
+      const examples = bench.element.querySelector<HTMLButtonElement>('button[title^="Open another"]')!;
+      examples.click();
+      expect([examples.title, bench.element.querySelector("[role=dialog]")?.getAttribute("aria-label")]).toEqual(["Open another blueprint here: one of the page's examples, or one of your own", "Blueprints to open here"]);
+      bench.stop();
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
     it(`${name} opens another blueprint, or one an agent wrote, with nothing of the last left over it: the last one's text, applied there, would write it back`, () => {
       const bars = { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" };
       const { bench } = onAPage(make, [NIGHTS, bars]);

@@ -1109,6 +1109,9 @@ describe("a link of a blueprint of the reader's own, followed", () => {
     const mine: Yours = { title: "Nights", slug: "yours-1", about: "Yours, begun from Nights.", text: "nights = nights" };
     const theirs = keptHere([mine]);
     expect([opened(MANY, { own: theirs.own, yours: theirs.yours, start: { text: "nights = nights", name: "Nights" } }).open.example, theirs.kept.held], "the link its own reader copied").toEqual([mine, [mine]]);
+    const raval: Yours = { title: "Hot nights in Raval", slug: "yours-1", about: "Yours, begun from Nights.", text: "x = nights" };
+    const named = keptHere([raval]);
+    expect(opened(MANY, { own: named.own, yours: named.yours, start }).open.example.title, "one whose name only begins as the link's does is another").toBe("Hot nights 2");
   });
 
   it("is taken in as a new blueprint of the reader's own, where what was kept of one called as the next is called is left from before: none of it is the link's", () => {

@@ -37,10 +37,10 @@ export function openExamples(
 ): () => void {
   const list = el("ul", {});
   const theirs = el("ul", { class: "wb-yours" });
-  const head = el("p", { class: "wb-yours-head" }, "Yours, begun with New and kept in this browser:");
+  const head = el("p", { class: "wb-yours-head" }, "Yours, kept in this browser:");
   const close = el("button", { type: "button", class: "wb-help-close", "aria-label": "Close" }, "✕");
   const lead = el("p", {}, "Open one of the page's blueprints here. Your changes to each are kept apart, and ● marks those you changed; Reset goes back to the one open.");
-  const panel = el("div", { class: "wb-examples", role: "dialog", "aria-label": "The page's blueprints" }, close, lead, list);
+  const panel = el("div", { class: "wb-examples", role: "dialog", "aria-label": "Blueprints to open here" }, close, lead, list);
   const back = keyboardBack(host.ownerDocument);
   let shown = true;
   const shut = () => {

@@ -84,8 +84,14 @@ to twenty, and numbered at the display where ◀ ▶ leaf through them,
 after the page's, whose numbers do not move. Each is renamed where it
 stands, by its pen, and thrown away for good once asked again, which
 takes everything the browser kept of it; the one open is left for the
-page's first. On a phone, where New made the buttons of the whole window
-a row taller, ← Back to the page says ← Back.
+page's first. On a phone, where New made the canvas's buttons on the
+whole window a row taller, ← Back to the page says ← Back there; the
+display's keys stand in a column, where it has room to say it whole.
+Examples says, by its title and by the name of its panel, that it opens
+a blueprint of the reader's own as well as one of the page's, and the
+reader's stand under Yours, kept in this browser, which is true of one
+begun and of one taken in from a link; the words over the page's are
+theirs, and stay.
 
 A link to a blueprint of the reader's own carries its name beside its
 text (`&name=`), and lands on the place, as one to any blueprint does

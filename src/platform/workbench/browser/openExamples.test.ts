@@ -82,7 +82,7 @@ describe("the page's blueprints, to open one", () => {
       expect([...host.querySelectorAll<HTMLButtonElement>(".wb-examples li > button")].map((button) => `${button.dataset["n"]} ${button.querySelector("strong")?.textContent}`), "numbered as leafed through").toEqual(["02 My nights", "03 Days", "01 Nights"]);
       expect([page, host.querySelector(".wb-yours-head")?.textContent, theirs]).toEqual([
         ["Nights"],
-        "Yours, begun with New and kept in this browser:",
+        "Yours, kept in this browser:",
         [
           ["My nights", "Yours, begun from Nights.", "current", null],
           ["Days", "", "", null],

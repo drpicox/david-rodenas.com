@@ -581,7 +581,7 @@ describe("a blueprint on the display of a starship", () => {
       key("text").click();
       key("help").click();
       key("help").click();
-      expect(brought).toEqual(["The page's blueprints", "The blueprint as text", "How this display is worked"]);
+      expect(brought).toEqual(["Blueprints to open here", "The blueprint as text", "How this display is worked"]);
     } finally {
       delete (Element.prototype as Partial<Element>).scrollIntoView;
     }

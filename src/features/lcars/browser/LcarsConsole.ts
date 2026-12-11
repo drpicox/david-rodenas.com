@@ -202,7 +202,7 @@ export class LcarsConsole implements Bench {
       return made;
     };
     this.keys = {
-      examples: key("examples", "Examples", "Open another of the page's examples here", () => this.toggleExamples()),
+      examples: key("examples", "Examples", "Open another blueprint here: one of the page's examples, or one of your own", () => this.toggleExamples()),
       new: key("new", "New", "New: begin a blueprint of your own, from where its data comes from", () => this.toggleNew()),
       undo: key("undo", "Undo", "Undo (Ctrl+Z)", () => this.work.undo()),
       redo: key("redo", "Redo", "Redo (Ctrl+Shift+Z)", () => this.work.redo()),

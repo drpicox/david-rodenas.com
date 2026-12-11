@@ -199,7 +199,7 @@ export class Workbench implements Bench {
     };
     this.buttons = {
       // Offered while there is another blueprint to open: the page's, or one the reader began.
-      examples: button("Examples", "Open another of the page's examples here", () => this.toggleExamples(), "wb-examples-button"),
+      examples: button("Examples", "Open another blueprint here: one of the page's examples, or one of your own", () => this.toggleExamples(), "wb-examples-button"),
       // Offered on the whole window, which is where a blueprint is made: in the page, it stands among the page's words.
       new: button("New", "New: begin a blueprint of your own, from where its data comes from", () => this.toggleNew(), "wb-new-button"),
       undo: button("Undo", "Undo (Ctrl+Z)", () => this.step("undo")),
