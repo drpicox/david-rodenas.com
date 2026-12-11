@@ -8,7 +8,6 @@ import { freshId } from "../../blueprint/edits/freshId";
 import type { Kit } from "../../blueprint/kitOf";
 import { LEGIBLE } from "../../blueprint/layout/LEGIBLE";
 import { lineageOf } from "../../blueprint/answers/lineageOf";
-import { movedBy } from "../../blueprint/edits/movedBy";
 import { NODE } from "../../blueprint/layout/NODE";
 import type { Literal } from "../../blueprint/NodeKind";
 import { noAnswerOf } from "../../blueprint/answers/noAnswerOf";
@@ -42,6 +41,8 @@ import { plusesOf } from "../canvas/plusesOf";
 import { refusedSaid } from "../said/refusedSaid";
 import { type Scene, sceneOf } from "../canvas/sceneOf";
 import { type Placing, spotFor } from "../canvas/spotFor";
+import type { Done, Hand, Tool } from "../canvas/Tool";
+import { toolFor } from "../canvas/toolFor";
 import { type WorkbenchSaid, workbenchSaid } from "../said/workbenchSaid";
 import { BoardView } from "./BoardView";
 import { FocusMode } from "./FocusMode";
@@ -61,8 +62,8 @@ import { SignLineView } from "./SignLineView";
 export type WorkbenchSetting = BenchSetting;
 
 type Gesture =
-  | { readonly kind: "pan"; readonly x: number; readonly y: number; readonly from: { x: number; y: number }; moved: boolean }
-  | { readonly kind: "move"; readonly ids: readonly string[]; readonly from: { x: number; y: number }; readonly before: Blueprint; moved: boolean }
+  /** The view moved about, nodes dragged, a rectangle drawn: what each move and letting go do is the tool's to decide. */
+  | { readonly kind: "tool"; readonly tool: Tool }
   | {
       readonly kind: "wire";
       readonly end: PinFound;
@@ -77,8 +78,7 @@ type Gesture =
       moved: boolean;
     }
   /** A press while a dot is held: on a box, which then reads it, or anywhere else, which lets it go; or, once it moves, the canvas moved about, the dot still held. */
-  | { readonly kind: "aim"; readonly x: number; readonly y: number; readonly from: { x: number; y: number }; moved: boolean; readonly on: string | null }
-  | { readonly kind: "marquee"; readonly from: { x: number; y: number }; at: { x: number; y: number }; readonly base: ReadonlySet<string> };
+  | { readonly kind: "aim"; readonly x: number; readonly y: number; readonly from: { x: number; y: number }; moved: boolean; readonly on: string | null };
 
 const SVG = "http://www.w3.org/2000/svg";
 /** The panels opened over the bench from its bar, one at a time, each by a button of its own, which says whether it is open. */
@@ -404,7 +404,7 @@ export class Workbench implements Bench {
   private stopGesture(): void {
     const { gesture } = this;
     this.dropGesture();
-    if (gesture?.kind === "marquee") this.selection = new Set(gesture.base);
+    if (gesture?.kind === "tool") this.apply(gesture.tool.stopped());
     this.render();
   }
 
@@ -1409,27 +1409,20 @@ export class Workbench implements Bench {
     // output's, which a tap holds: a box's inputs stand a row apart along its edge, and its rows are the box's to drag and to choose by.
     const reached = event.pointerType === "touch" ? pinAt(this.scene, at, FINGERTIP / this.camera.zoom, (pin) => pin.side === "output") : null;
     const pin = target.closest<HTMLElement>(".wb-pin");
-    const nodeElement = target.closest<HTMLElement>(".wb-node");
-    const hit = target.closest<SVGElement>(".wb-wire-hit");
+    const node = target.closest<HTMLElement>(".wb-node")?.dataset["node"];
+    const hit = target.closest<SVGElement>(".wb-wire-hit")?.dataset["to"];
     this.chosenWire = null;
     if (reached) {
       this.grabPin(event, reached, at);
-    } else if (pin && nodeElement?.dataset["node"]) {
-      this.grabPin(event, { node: nodeElement.dataset["node"], pin: pin.dataset["pin"] ?? "", side: pin.dataset["side"] === "input" ? "input" : "output" }, at);
-    } else if (nodeElement?.dataset["node"]) {
-      const id = nodeElement.dataset["node"];
-      if (event.shiftKey && this.selection.has(id)) this.selection.delete(id);
-      else if (event.shiftKey) this.selection.add(id);
-      else if (!this.selection.has(id)) this.selection = new Set([id]);
-      this.gesture = { kind: "move", ids: [...this.selection], from: at, before: this.work.now, moved: false };
-    } else if (hit?.dataset["to"]) {
-      const [node = "", pinName = ""] = hit.dataset["to"].split("\u0000");
-      this.chosenWire = this.work.now.wires.find((wire) => wire.to.node === node && wire.to.pin === pinName) ?? null;
-      this.selection.clear();
-    } else if (event.shiftKey) {
-      this.gesture = { kind: "marquee", from: at, at, base: new Set(this.selection) };
+    } else if (pin && node) {
+      this.grabPin(event, { node, pin: pin.dataset["pin"] ?? "", side: pin.dataset["side"] === "input" ? "input" : "output" }, at);
     } else {
-      this.gesture = { kind: "pan", x: event.clientX, y: event.clientY, from: { x: this.camera.x, y: this.camera.y }, moved: false };
+      const [into = "", name = ""] = hit?.split("\u0000") ?? [];
+      const on = node ? { node } : hit ? { wire: { node: into, pin: name } } : null;
+      const begun = toolFor({ on, shift: event.shiftKey, screen: { x: event.clientX, y: event.clientY }, world: at, look: { x: this.camera.x, y: this.camera.y } }, { blueprint: this.work.now, scene: this.scene, chosen: this.selection });
+      this.selection = new Set(begun.chosen);
+      this.chosenWire = begun.wire;
+      this.gesture = begun.tool && { kind: "tool", tool: begun.tool };
     }
     this.canvas.setPointerCapture?.(event.pointerId);
     this.canvas.focus({ preventScroll: true });
@@ -1492,18 +1485,16 @@ export class Workbench implements Bench {
     const gesture = this.gesture;
     if (!gesture) return;
     const at = this.pointOf(event);
-    if (gesture.kind === "pan" || gesture.kind === "aim") {
-      gesture.moved ||= Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > (gesture.kind === "aim" ? this.stillOf(event) : 3);
+    if (gesture.kind === "tool") {
+      const done = gesture.tool.moved(this.handOf(event));
+      this.apply(done);
+      // The view moved needs nothing drawn again: the camera carries what it shows.
+      if (done.shown !== undefined || done.chosen) this.render();
+    } else if (gesture.kind === "aim") {
+      gesture.moved ||= Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > this.stillOf(event);
       this.camera.moveTo(gesture.from.x + event.clientX - gesture.x, gesture.from.y + event.clientY - gesture.y);
       this.applyCamera();
-    } else if (gesture.kind === "move") {
-      const [dx, dy] = [Math.round(at.x - gesture.from.x), Math.round(at.y - gesture.from.y)];
-      gesture.moved ||= Math.abs(dx) + Math.abs(dy) > 2;
-      if (gesture.moved) {
-        this.preview = movedBy(gesture.before, gesture.ids, dx, dy);
-        this.render();
-      }
-    } else if (gesture.kind === "wire") {
+    } else {
       gesture.at = at;
       gesture.moved ||= Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > this.stillOf(event);
       const target = pinAt(this.scene, at, this.reachOf(event));
@@ -1511,15 +1502,32 @@ export class Workbench implements Bench {
       const refused = wire && refusedSaid(this.blueprint, this.setting.kit, wire, this.phrases);
       this.signs.point(!wire ? this.phrases.letGo : refused ? this.phrases.notHere(refused) : this.phrases.letGoInto(this.pinSaid(wire.to.node, wire.to.pin, "input")));
       this.drawWires();
-    } else {
-      gesture.at = at;
-      const [left, top] = [Math.min(gesture.from.x, at.x), Math.min(gesture.from.y, at.y)];
-      const [right, bottom] = [Math.max(gesture.from.x, at.x), Math.max(gesture.from.y, at.y)];
-      this.selection = new Set([...gesture.base, ...this.scene.within({ x: left, y: top, width: right - left, height: bottom - top })]);
-      Object.assign(this.marquee.style, { left: `${left * this.camera.zoom + this.camera.x}px`, top: `${top * this.camera.zoom + this.camera.y}px`, width: `${(right - left) * this.camera.zoom}px`, height: `${(bottom - top) * this.camera.zoom}px` });
-      this.marquee.hidden = false;
-      this.render();
     }
+  }
+
+  /** Where a hand is, as a gesture reads it: on the screen, on the blueprint, and how far from a pin it still finds it there. */
+  private handOf(event: PointerEvent): Hand {
+    return { screen: { x: event.clientX, y: event.clientY }, world: this.pointOf(event), reach: this.reachOf(event) };
+  }
+
+  /** What a hand's gesture asks, done: the view moved, the blueprint shown as the hand holds it, or kept as it left it, the nodes chosen, the rectangle drawn where the hand has it. */
+  private apply(done: Done): void {
+    if (done.look) {
+      this.camera.moveTo(done.look.x, done.look.y);
+      this.applyCamera();
+    }
+    if (done.chosen) this.selection = new Set(done.chosen);
+    if (done.rectangle !== undefined) this.showRectangle(done.rectangle);
+    if (done.shown !== undefined) this.preview = done.shown;
+    if (done.edit) this.edit(done.edit);
+  }
+
+  /** The rectangle a hand drags, drawn where it has it, through the camera, over the canvas; none, to draw none. */
+  private showRectangle(box: { readonly x: number; readonly y: number; readonly width: number; readonly height: number } | null): void {
+    this.marquee.hidden = box === null;
+    if (!box) return;
+    const { x, y, zoom } = this.camera;
+    Object.assign(this.marquee.style, { left: `${box.x * zoom + x}px`, top: `${box.y * zoom + y}px`, width: `${box.width * zoom}px`, height: `${box.height * zoom}px` });
   }
 
   /** The wire two pins would make, the output's end first; none between two pins of one side. */
@@ -1537,23 +1545,25 @@ export class Workbench implements Bench {
     // What can read a dot held stays lit while it is held.
     if (!this.held) this.clearFits();
     if (!gesture) return;
+    if (gesture.kind === "tool") {
+      const done = gesture.tool.released(this.handOf(event));
+      this.apply(done);
+      // An edit draws what it did.
+      if (!done.edit) this.render();
+      return;
+    }
     // Let go where it came down, however it moved on the way: a click, or a tap.
-    const still = gesture.kind !== "pan" && gesture.kind !== "move" && gesture.kind !== "marquee" && !gesture.moved && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) <= this.stillOf(event);
+    const still = !gesture.moved && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) <= this.stillOf(event);
     if (gesture.kind === "aim") {
       if (!still) this.render();
       else if (gesture.on === null || gesture.on === this.held?.from.node) this.letGo();
       else this.land(gesture.on);
-    } else if (gesture.kind === "wire" && still) {
+    } else if (still) {
       // A dot pressed, not dragged: an output's is held, for the box pressed next to read; an input's changes nothing.
       this.preview = null;
       if (gesture.pressed.side === "output") this.hold(gesture.pressed);
       else this.render();
-    } else if (gesture.kind === "pan" && !gesture.moved) {
-      this.selection.clear();
-      this.render();
-    } else if (gesture.kind === "move" && gesture.moved) {
-      this.edit(movedBy(gesture.before, gesture.ids, Math.round(this.pointOf(event).x - gesture.from.x), Math.round(this.pointOf(event).y - gesture.from.y)));
-    } else if (gesture.kind === "wire") {
+    } else {
       // Where the wire would go is said no longer: the hand has let go of it.
       this.signs.point(null);
       const at = this.pointOf(event);
@@ -1573,7 +1583,7 @@ export class Workbench implements Bench {
         this.preview = null;
         this.render();
       } else this.openMenu(at, { type: gesture.type, side: gesture.end.side }, gesture.end, gesture.detached);
-    } else this.render();
+    }
   }
 
   /** Whether a pin is drawn as a dot: a dial's input is not, which nothing is wired into, though it has a row, as its stylesheet says. */
