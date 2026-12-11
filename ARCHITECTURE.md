@@ -348,14 +348,15 @@ knowing the other.
 ```mermaid
 graph LR
   text["a fenced ```::blueprint<br/>in a page's markdown"]
-  parse["parseBlueprint<br/><i>one node a line; a name<br/>that fits an input is a wire</i>"]
+  lines["statementsOf<br/><i>one node a line,<br/>knowing no kind</i>"]
+  parse["parseBlueprint<br/><i>with the kinds: a name<br/>that fits an input is a wire</i>"]
   run["evaluateBlueprint<br/><i>in the order the wires need;<br/>what did not change is kept;<br/>a file on its way is waited for</i>"]
   still["blueprintStill<br/><i>node, at build time:<br/>the board, the blueprint drawn,<br/>its text</i>"]
   open["workbench/OpenBlueprint<br/><i>the one open: its history, its runs,<br/>the reader's own version, kept</i>"]
   bench["workbench/browser<br/><i>the canvas and the board:<br/>wires dragged by hand</i>"]
   other["a feature's bench<br/><i>behind a flag: lcars, a schematic<br/>laid out by the display, pads,<br/>conduits run and modules moved by hand</i>"]
 
-  text --> parse --> run
+  text --> lines --> parse --> run
   run --> still
   run --> open
   open --> bench

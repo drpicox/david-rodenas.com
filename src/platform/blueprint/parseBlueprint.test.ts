@@ -61,6 +61,19 @@ describe("a blueprint read from its text", () => {
     ]);
   });
 
+  /** A node wired into itself would wait for what it gives before it could give it. */
+  it("wires no node into itself, though what it gives could go into what it takes: the value is read as what the input takes, and said where it cannot be", () => {
+    const { blueprint, problems } = parseBlueprint("both = join left: both", kit);
+    expect([blueprint.wires, problems.map((problem) => problem.line)]).toEqual([[], [1]]);
+  });
+
+  /** What a kind there is none of gives is not known here: its wire comes out of what it gives, called value, the name the text writes the wire back with. */
+  it("wires from a node of a kind there is none of out of its value, as one written so is wired", () => {
+    const bare = parseBlueprint("x = teleport\nfit = trend table: x", kit).blueprint;
+    expect(bare.wires).toEqual([{ from: { node: "x", pin: "value" }, to: { node: "fit", pin: "table" } }]);
+    expect(parseBlueprint("x = teleport\nfit = trend table: x.value", kit).blueprint).toEqual(bare);
+  });
+
   it("names a node it was not told to name after its kind, apart from every other name", () => {
     const { blueprint } = parseBlueprint(["readout value: 1", "readout = weather-months", "readout value: 2"].join("\n"), kit);
     expect(blueprint.nodes.map((node) => node.id)).toEqual(["readout-2", "readout", "readout-3"]);
@@ -79,6 +92,13 @@ describe("a blueprint read from its text", () => {
   it("reads a dial's value as whatever it is wired into takes it", () => {
     const { blueprint } = parseBlueprint(["where = dial value: 08019058", "level = dial value: 25", "no2-months station: where", "readout value: level"].join("\n"), kit);
     expect(blueprint.nodes.slice(0, 2).map((node) => node.values["value"])).toEqual(["08019058", 25]);
+  });
+
+  /** As its board turns it: the way the first input it is wired into is written. */
+  it("reads a dial wired into several inputs as the first of them takes it", () => {
+    const first = (lines: readonly string[]) => parseBlueprint(lines.join("\n"), kit).blueprint.nodes[0]?.values["value"];
+    expect(first(["level = dial value: 1", "readout value: level", "no2-months station: 08019058 weekends: level"])).toBe(1);
+    expect(first(["level = dial value: 1", "no2-months station: 08019058 weekends: level", "readout value: level"])).toBe(true);
   });
 
   it("puts a node where its line says, and says whether every node was put", () => {

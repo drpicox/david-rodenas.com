@@ -199,6 +199,15 @@ describe("joining two tables", () => {
     expect(table.columns.filter((column) => column.joined).map((column) => column.name)).toEqual(["no2", "tx2"]);
   });
 
+  it("names a column it brings beside one of the same name apart from every other, those it brings too: a tx beside a tx, and a tx2 it brings, is tx3", () => {
+    const air2: Table = { ...air, columns: [air.columns[0]!, air.columns[1]!, { name: "tx2", kind: "number" }, { name: "tx", kind: "number" }], rows: air.rows.map((row) => ({ ...row, tx2: 100 + Number(row["tx"]) })) };
+    const table = out(joinNode, { left: heat, right: air2 });
+    expect([table.columns.map((column) => column.name), table.rows[0]]).toEqual([
+      ["year", "month", "tx", "tn", "tx2", "tx3"],
+      { year: 2023, month: 1, tx: 14, tn: 6, tx2: 101, tx3: 1 },
+    ]);
+  });
+
   it("owes the credits of both", () => {
     expect(creditLines(out(joinNode, { left: heat, right: air }))).toEqual(["Meteocat. Brought up to date 2026-10-02.", "XVPCA."]);
     expect(mergedCredits(heat, heat)).toEqual(heat.credits);

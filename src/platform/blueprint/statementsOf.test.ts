@@ -25,6 +25,14 @@ describe("the lines of a blueprint's text, read as the nodes they write", () => 
     ]);
   });
 
+  /** A word runs on to a space, or to a quote, which begins another: written against its input, a quoted value is still one. */
+  it("reads a quoted value written against its input as one written after it, words and all", () => {
+    expect(statementsOf('readout about:"two words" label:"fit"').statements[0]?.args).toEqual([
+      { name: "about", value: { text: "two words" } },
+      { name: "label", value: { text: "fit" } },
+    ]);
+  });
+
   /** Whether it is one is for whoever knows the nodes, what each gives and what each input takes: a name may be words too, as a column is. */
   it("says which node a value would name, and which of its outputs after a dot, where it is written as a name is, and unquoted", () => {
     const [statement] = statementsOf('readout value: fit.per-ten digits: 2 label: "fit" unit: per-ten.').statements;
