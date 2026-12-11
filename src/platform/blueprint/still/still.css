@@ -1,4 +1,4 @@
-/* The blueprint drawn, under its board, before any script: a picture of the canvas, wider than the column if it has to be. */
+/* The blueprint drawn, to look at and not to work on: under its board before any script, and after it where a bench shows one so, as the list of steps' map does; a picture of the canvas, wider than the column if it has to be. */
 .app .bp-drawn {
   margin: 1.2em 0 0;
   padding: 0.6em;

@@ -20,11 +20,12 @@ const cut = (text: string, room: number) => (text.length > room ? `${text.slice(
 const colourOf = (kit: Kit, type: string) => `var(${kit.types.get(type)?.colour ?? "--dim"})`;
 
 /**
- * A blueprint drawn as the canvas draws it, for the page before any script:
- * every node with its title, its outputs and its inputs, what is written on
- * each input, and the line at its foot; every wire in the colour of what
- * flows along it. Read off the HTML, it says what the program on the board
- * is made of.
+ * A blueprint drawn as the canvas draws it, to look at and not to work on:
+ * for the page before any script, and after it for a bench that shows one
+ * so, as the list of steps' map does. Every node with its title, its
+ * outputs and its inputs, what is written on each input, and the line at
+ * its foot; every wire in the colour of what flows along it. Read off the
+ * HTML, it says what the program on the board is made of.
  */
 export function renderBlueprintSvg(blueprint: Blueprint, kit: Kit, evaluation: Evaluation, read: (path: string) => string): string {
   const shapes = new Map(blueprint.nodes.map((node) => [node.id, nodeShapeOf(kit.kinds.get(node.kind))]));
