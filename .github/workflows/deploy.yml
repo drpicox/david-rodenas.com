@@ -150,5 +150,6 @@ jobs:
       - name: Break the changed lines on purpose
         continue-on-error: true
         # Each run of the tests has its own limit; this is the limit of them all, so that the reports are never held for hours, as the deploy once was.
+        # The tool is given five minutes less, so that it begins no change whose run could end past them, and its report, written at the end, is written.
         timeout-minutes: 45
-        run: node tools/mutate.mjs "${{ github.event.before }}" >> "$GITHUB_STEP_SUMMARY"
+        run: node tools/mutate.mjs "${{ github.event.before }}" --within 40 >> "$GITHUB_STEP_SUMMARY"

@@ -14,14 +14,23 @@ const run = (file: string, line: number, from: string, to: string, ended: { stat
 });
 const caught = (file: string, line = 1) => run(file, line, "===", "!==");
 const passed = (file: string, line: number, from: string, to: string) => run(file, line, from, to, { status: 0 });
-/** What a run reports, given what it was asked, what the lines offered, and its runs. */
-const report = (runs: readonly ReturnType<typeof run>[], asked: { range?: string; notInClone?: string; only?: readonly string[] } = {}, plan: { changes?: number; files?: number; unnamed?: readonly string[] } = {}) =>
-  mutationReportOf({
+/** The changes to be made, file by file, as a plan has them: those of the runs, and so many more in the last file. */
+const triedOf = (runs: readonly ReturnType<typeof run>[], unmade: number) => {
+  const files = new Map<string, unknown[]>();
+  for (const one of runs) files.set(one.file, [...(files.get(one.file) ?? []), one]);
+  if (unmade > 0) files.set("src/last.ts", Array.from({ length: unmade }, () => "unmade"));
+  return [...files].map(([file, changes]) => ({ file, changes }));
+};
+/** What a run reports, given what it was asked, what the lines offered and which of their changes were to be made, and its runs. */
+const report = (runs: readonly ReturnType<typeof run>[], asked: { range?: string; notInClone?: string; only?: readonly string[] } = {}, plan: { changes?: number; files?: number; unnamed?: readonly string[]; unmade?: number } = {}) => {
+  const tried = triedOf(runs, plan.unmade ?? 0);
+  return mutationReportOf({
     asked: { range: asked.range ?? "6e84775..HEAD", only: asked.only ?? [], ...(asked.notInClone ? { notInClone: asked.notInClone } : {}) },
-    plan: { offered: { changes: plan.changes ?? runs.length, files: plan.files ?? new Set(runs.map(({ file }) => file)).size }, unnamed: plan.unnamed ?? [] },
+    plan: { tried, offered: { changes: plan.changes ?? runs.length + (plan.unmade ?? 0), files: plan.files ?? tried.length }, unnamed: plan.unnamed ?? [] },
     runs,
     hang: HANG,
   }).split("\n");
+};
 
 describe("what a run of the mutation tool says, in markdown", () => {
   it("names the lines it broke, and how many of the small changes made to them a test caught", () => {
@@ -95,6 +104,28 @@ describe("what a run of the mutation tool says, in markdown", () => {
       "",
     ]);
     expect(report([]).slice(2)).toEqual(["Nothing on those lines to break.", ""]);
+  });
+
+  /** The deploy gives the tool three quarters of an hour and then cuts it off, and the report, written once every change is made, was lost with it: none is begun now that could end past the minutes it is given. */
+  it("says how many of the changes to be made were left unmade for want of time, and how many of those made a test caught", () => {
+    expect(report([caught("src/a.ts")], {}, { unmade: 2 })).toEqual([
+      "### Broken on purpose: the lines 6e84775..HEAD changed",
+      "",
+      "2 of the 3 small changes to be made were left unmade, for want of time: what `--within` gave left too little for another run of the tests, which may take 3 minutes.",
+      "",
+      "1 of 1 small change to those lines made a test fail.",
+      "",
+    ]);
+    expect(report([caught("src/a.ts")], {}, { unmade: 1, changes: 10, files: 2 }).slice(2, 5)).toEqual([
+      "Those lines offer 10 small changes in 2 files; 2 were to be made, shared out among them, and `--most 10` makes every one.",
+      "",
+      "1 of the 2 small changes to be made was left unmade, for want of time: what `--within` gave left too little for another run of the tests, which may take 3 minutes.",
+    ]);
+    expect(report([], {}, { unmade: 2 }).slice(2), "none made").toEqual([
+      "2 of the 2 small changes to be made were left unmade, for want of time: what `--within` gave left too little for another run of the tests, which may take 3 minutes.",
+      "",
+    ]);
+    expect(report([], {}, { unmade: 1 })[2]).toBe("1 of the 1 small change to be made was left unmade, for want of time: what `--within` gave left too little for another run of the tests, which may take 3 minutes.");
   });
 
   /** The deploy hands the tool the commit its push started from, which a clone does not hold where the push wrote over the history. */

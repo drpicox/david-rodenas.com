@@ -391,4 +391,12 @@ describe("the agent's harness", () => {
     expect(reports[0]).toMatch(/^ {6}cancel-in-progress: true$/m);
     for (const report of ["shape-report", "unrun"]) expect(reports[0]).toContain(`tools/${report}.mjs`);
   });
+
+  // The mutation tool writes its report once every change is made, and a step cut off by its limit writes nothing: the deploy's summary lost it whole.
+  it("gives the mutation tool fewer minutes than its step has, so that it begins no change that could end past them, and its report is written", () => {
+    const reports = Object.values(jobsOf(readFileSync(join(ROOT, ".github/workflows/deploy.yml"), "utf8"))).find((job) => job.includes("tools/mutate.mjs")) ?? "";
+    const step = /^ {8}timeout-minutes: (\d+)\n {8}run: node tools\/mutate\.mjs [^\n]*--within (\d+)/m.exec(reports);
+    expect(step, "the step that runs the tool, with a limit of its own and the minutes it gives the tool").not.toBeNull();
+    expect(Number(step?.[2])).toBeLessThan(Number(step?.[1]));
+  });
 });

@@ -123,6 +123,17 @@ been looked at. A test runs the whole tool besides, in a repository of its
 own with a vitest of its own, so that what the tool hands the plan and
 the report cannot part from them unseen.
 
+The report is written once every change is made, and the deploy cuts the
+step off after three quarters of an hour, when a step cut off writes
+nothing: thirty changes whose tests each ran on until they were stopped,
+at three minutes each, would have lost the report whole, and with it what
+the push left unchecked. The deploy now gives the tool forty minutes with
+`--within 40`, and it begins no change whose run could end past them, the
+report saying how many were left unmade; a test holds the forty below the
+step's own limit. Given no minutes, as a step runs it by hand, the tool
+takes as long as its changes do, since a run of three hundred is often
+what was asked.
+
 ### A picture with no rows to draw says which step left it none (11 December 2026)
 The going-over that is to make the blueprints trivial for anyone, as David
 asked, found a picture that ran with no rows drawing empty axes and saying

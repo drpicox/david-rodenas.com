@@ -53,6 +53,12 @@ describe("what a command line of the mutation tool asks for", () => {
     expect(mutationAskedOf(["--most=5", "--only=a.ts,b.ts"], 30, GIT)).toEqual({ range: "HEAD~1..HEAD", only: ["a.ts", "b.ts"], most: 5 });
   });
 
+  /** The deploy gives the tool three quarters of an hour and then cuts it off, and the report, written once every change is made, was lost with it. */
+  it("makes changes only for as many minutes as it is given, where it is given any", () => {
+    expect(mutationAskedOf(["--within", "40"], 30, GIT)).toEqual({ range: "HEAD~1..HEAD", only: [], most: 30, within: 40 });
+    expect(mutationAskedOf(["6e84775", "--within=40"], 30, GIT)).toEqual({ range: "6e84775..HEAD", only: [], most: 30, within: 40 });
+  });
+
   /** The commit is the first word that is not a flag, so `--help` was taken for one, and the help was a run of minutes over the last commit. */
   it("gives its help wherever it is asked, before anything is run or asked of git", () => {
     expect(mutationAskedOf(["--help"], 30, UNASKED)).toEqual({ help: true });
@@ -72,6 +78,9 @@ describe("what a command line of the mutation tool asks for", () => {
     expect(wrong("--most", "--only", "a.ts")).toBe("--most needs a whole number of changes, one or more, as --most 100.");
     expect(wrong("--only")).toBe("--only needs the files to break, as --only parseBlueprint.ts,platform/workbench.");
     expect(wrong("--only", ", /")).toBe("--only needs the files to break, as --only parseBlueprint.ts,platform/workbench.");
+    expect(wrong("--within", "soon")).toBe("--within needs a whole number of minutes, one or more, not soon.");
+    expect(wrong("--within", "0")).toBe("--within needs a whole number of minutes, one or more, not 0.");
+    expect(wrong("--within")).toBe("--within needs a whole number of minutes, one or more, as --within 40.");
     expect(wrong("--ONLY", "a.ts")).toBe("There is no flag --ONLY.");
     expect(wrong("HEAD~1", "HEAD~2")).toBe("The changes are counted from one commit, not from both HEAD~1 and HEAD~2.");
     expect(wrong("a.ts", "--most", "lots"), "a line that cannot be read, said before git is asked of its words").toBe("--most needs a whole number of changes, one or more, not lots.");

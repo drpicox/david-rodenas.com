@@ -14,7 +14,7 @@ import { inACopyOfTheWorkingTree } from "./inACopyOfTheWorkingTree.mjs";
  * It prints, in markdown, what no test caught, for the summary of the deploy's
  * run; it is there to be read, not to pass.
  *
- *   node tools/mutate.mjs [sha before] [--only <files>] [--most <n>]
+ *   node tools/mutate.mjs [sha before] [--only <files>] [--most <n>] [--within <minutes>]
  *
  * From the commit given; without one, what is not committed yet, new files
  * whole, or else the last commit. A word that names no commit is said, and
@@ -37,13 +37,17 @@ import { inACopyOfTheWorkingTree } from "./inACopyOfTheWorkingTree.mjs";
  * the deploy itself for hours, until the runner gave up on it.
  * So each run has as long as a whole run of the tests could take, and one
  * that takes longer is stopped, its workers with it, and counted as caught:
- * the tests did not pass.
+ * the tests did not pass. Thirty such runs would take longer than the deploy
+ * gives the tool, which then cuts it off before its report, written once
+ * every change is made, is written at all: given `--within`, as the deploy
+ * gives it, no change is begun whose run could end past those minutes, and
+ * the report says how many were left unmade.
  */
 /** How many small changes a run makes in all, unless asked for more or fewer: as many as the deploy's reports have time for, however many files a push changed. One for each file at least, as it once made, had no bound past thirty files. */
 const MOST = 30;
 const HANG = 180_000;
 const USAGE = `Usage:
-  node tools/mutate.mjs [sha] [--only <files>] [--most <n>]
+  node tools/mutate.mjs [sha] [--only <files>] [--most <n>] [--within <minutes>]
 
 Breaks the lines changed since a commit one small change at a time, in a copy
 of the working tree, runs the tests that import each file, and says in markdown
@@ -58,6 +62,9 @@ which changes no test caught. It takes minutes: run it in the background.
   --most <n>      make at most n small changes in all (${MOST}), shared out one at a
                   time to each file in turn, so that a file with few leaves the
                   rest to those with more; it says when there were more to make
+  --within <m>    begin no change whose run could end past m minutes from the
+                  start, so that the report is written in them; it says how
+                  many were left unmade
   --help          this`;
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 26 });
 
@@ -140,6 +147,7 @@ function relatedRun(copy, file) {
 
 /** Breaks what was asked for, in a copy of the working tree, and says in markdown which changes no test caught. */
 async function broken(asked, { mutationPlanOf, mutantsOf, mutationReportOf }) {
+  const started = Date.now();
   const { range } = asked;
   const { plan, runs } = await inACopyOfTheWorkingTree(process.cwd(), async (copy) => {
     const files = [...changedLines(range), ...(range === "HEAD" ? untracked() : [])].filter(([file]) => file.endsWith(".ts") && !/\.(test|d)\.ts$/.test(file) && existsSync(join(copy, file)));
@@ -148,9 +156,12 @@ async function broken(asked, { mutationPlanOf, mutantsOf, mutationReportOf }) {
       asked,
     );
     const runs = [];
+    // A change is made only where its run, however long it takes, ends within the minutes given, so that the report is written in them.
+    const hasTime = () => !asked.within || Date.now() + HANG <= started + asked.within * 60_000;
     for (const { file, changes } of plan.tried) {
       const original = readFileSync(join(copy, file), "utf8");
       for (const mutant of changes) {
+        if (!hasTime()) break;
         writeFileSync(join(copy, file), mutant.text);
         let run;
         try {

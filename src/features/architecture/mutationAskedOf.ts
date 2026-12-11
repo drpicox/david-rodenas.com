@@ -11,6 +11,8 @@ export type MutationAsked =
       readonly only: readonly string[];
       /** How many small changes to make, at most, in all. */
       readonly most: number;
+      /** How many minutes the changes may take in all, where a limit is given: none is begun that could end after them, so that the report is written in time. */
+      readonly within?: number;
     };
 
 /** What git says of the checkout the tool is run in. */
@@ -21,7 +23,11 @@ export interface MutationGit {
   uncommitted(): boolean;
 }
 
-const MOST_NEEDS = "--most needs a whole number of changes, one or more";
+/** The flags that take a whole number, one or more: what they count, and how one is written. */
+const WHOLE_NUMBERS: ReadonlyMap<string, { readonly of: string; readonly as: string }> = new Map([
+  ["--most", { of: "changes", as: "--most 100" }],
+  ["--within", { of: "minutes", as: "--within 40" }],
+]);
 const ONLY_NEEDS = "--only needs the files to break, as --only parseBlueprint.ts,platform/workbench.";
 /** A commit's whole name, as a push hands it to the deploy: forty hexadecimal digits, or sixty-four where git names them longer. */
 const WHOLE_NAME = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -55,8 +61,9 @@ function linesOf(before: string, git: MutationGit): { readonly range: string; re
 
 /**
  * What a command line of tools/mutate.mjs asks for, before anything is
- * started: the lines to break, the files to break alone, and how many small
- * changes to make at most, `most` unless it says otherwise; or its help,
+ * started: the lines to break, the files to break alone, how many small
+ * changes to make at most, `most` unless it says otherwise, and for how many
+ * minutes, if it says; or its help,
  * wherever it is asked; or what is wrong with the line, which is said rather
  * than a run of minutes made of what was not asked. A flag's value comes
  * after it, or after an equals sign; the commit is the one word that is no
@@ -65,7 +72,7 @@ function linesOf(before: string, git: MutationGit): { readonly range: string; re
 export function mutationAskedOf(args: readonly string[], most: number, git: MutationGit): MutationAsked {
   if (args.includes("--help") || args.includes("-h")) return { help: true };
   let before = "";
-  let atMost = most;
+  const numbers = new Map<string, number>();
   const only: string[] = [];
   for (let at = 0; at < args.length; at += 1) {
     const arg = args[at] ?? "";
@@ -79,21 +86,24 @@ export function mutationAskedOf(args: readonly string[], most: number, git: Muta
       at += 1;
       return next;
     };
+    const whole = WHOLE_NUMBERS.get(flag);
     if (flag === "--only") {
       const names = namesIn(value() ?? "");
       if (names.length === 0) return { problem: ONLY_NEEDS };
       only.push(...names);
-    } else if (flag === "--most") {
+    } else if (whole) {
       const given = value();
-      if (!given) return { problem: `${MOST_NEEDS}, as --most 100.` };
-      if (!/^\d+$/.test(given) || Number(given) < 1) return { problem: `${MOST_NEEDS}, not ${given}.` };
-      atMost = Number(given);
+      const needs = `${flag} needs a whole number of ${whole.of}, one or more`;
+      if (!given) return { problem: `${needs}, as ${whole.as}.` };
+      if (!/^\d+$/.test(given) || Number(given) < 1) return { problem: `${needs}, not ${given}.` };
+      numbers.set(flag, Number(given));
     } else if (flag.startsWith("-")) return { problem: `There is no flag ${flag}.` };
     else if (before) return { problem: `The changes are counted from one commit, not from both ${before} and ${arg}.` };
     else before = arg;
   }
   const lines = linesOf(before, git);
-  if (lines) return { ...lines, only, most: atMost };
+  const within = numbers.get("--within");
+  if (lines) return { ...lines, only, most: numbers.get("--most") ?? most, ...(within ? { within } : {}) };
   // A file is written with a dot or a slash, and one meant for --only may be written as a second word after it.
   const meantForOnly = only.length > 0 || /[./]/.test(before);
   const named = meantForOnly ? `: to break files alone, name them after --only, comma-separated, as --only ${[...only, before].join(",")}` : "";

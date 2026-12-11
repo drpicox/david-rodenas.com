@@ -459,7 +459,7 @@ describe("the tools", () => {
   it("answer the mutation tool's help, or what is wrong with its command line, at once, breaking nothing", async () => {
     const help = running([join(TOOLS, "mutate.mjs"), "--help"], withoutGit(), ROOT);
     expect(await help.ended).toBe(0);
-    expect(help.heard.said).toMatch(/^Usage:\n {2}node tools\/mutate\.mjs \[sha\] \[--only <files>\] \[--most <n>\]\n/);
+    expect(help.heard.said).toMatch(/^Usage:\n {2}node tools\/mutate\.mjs \[sha\] \[--only <files>\] \[--most <n>\] \[--within <minutes>\]\n/);
     const wrong = running([join(TOOLS, "mutate.mjs"), "--most", "lots"], withoutGit(), ROOT);
     expect(await wrong.ended).toBe(2);
     expect({ said: wrong.heard.said, complained: wrong.heard.complained.split("\n")[0] }).toEqual({ said: "", complained: "--most needs a whole number of changes, one or more, not lots." });
@@ -526,7 +526,23 @@ describe("the tools", () => {
         "",
       ]);
       // One change at a time, the file broken before it put back as it was.
-      expect(readFileSync(seen, "utf8")).toBe(`src/kept.ts\n${kept.replace("===", "!==")}${added}src/new.ts\n${kept}${added.replace("true", "false")}`);
+      const handed = `src/kept.ts\n${kept.replace("===", "!==")}${added}src/new.ts\n${kept}${added.replace("true", "false")}`;
+      expect(readFileSync(seen, "utf8")).toBe(handed);
+      // Given fewer minutes than a run of the tests may take, it begins none, and its report says so.
+      const hurried = running([join(TOOLS, "mutate.mjs"), "--only", "kept.ts,new.ts", "--most", "2", "--within", "1"], withoutGit(), repo);
+      expect({ ended: await hurried.ended, complained: hurried.heard.complained }).toEqual({ ended: 0, complained: "" });
+      expect(hurried.heard.said.split("\n")).toEqual([
+        "### Broken on purpose: the lines not committed yet changed in `kept.ts` and `new.ts`",
+        "",
+        "Those lines offer 4 small changes in 2 files; 2 were to be made, shared out among them, and `--most 4` makes every one.",
+        "",
+        "2 of the 2 small changes to be made were left unmade, for want of time: what `--within` gave left too little for another run of the tests, which may take 3 minutes.",
+        "",
+      ]);
+      expect(readFileSync(seen, "utf8"), "the tests, never started").toBe(handed);
+      // Given more minutes than a run may take, it makes them all, as it does given none.
+      const timely = running([join(TOOLS, "mutate.mjs"), "--only", "kept.ts,new.ts,nothing.ts", "--most", "2", "--within", "4"], withoutGit(), repo);
+      expect({ ended: await timely.ended, said: timely.heard.said, seen: readFileSync(seen, "utf8") }).toEqual({ ended: 0, said: run.heard.said, seen: `${handed}${handed}` });
       expect(readFileSync(join(repo, "src/kept.ts"), "utf8")).toBe(kept);
       expect(git("status", "--porcelain")).toBe(status);
     } finally {
