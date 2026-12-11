@@ -2,6 +2,7 @@ import { el } from "../../browser/el";
 import type { Literal } from "../../blueprint/NodeKind";
 import { numberSaid } from "../../blueprint/numberSaid";
 import type { Resolved } from "../../blueprint/resolvedEditor";
+import { saidBy } from "../../blueprint/saidBy";
 
 /** A control for one value, and how to show it a value it did not set itself. */
 export interface Control {
@@ -251,7 +252,8 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
   const field = lines > 1 ? el("textarea", { rows: lines, spellcheck: false, "aria-label": label }) : el("input", { type: "text", spellcheck: false, placeholder: options.settled ?? "", "aria-label": label });
   hear(field, lines > 1, (done) => changed(field.value === "" && options.optional ? undefined : field.value, done));
   const show = (shown: Literal | undefined) => {
-    const written = shown === undefined ? "" : String(shown);
+    // In a field of one line, words written on several are shown on one, as the board says them: a browser runs the words either side of a line break together, and a hand writing there would keep them so.
+    const written = shown === undefined ? "" : saidBy(editor, shown);
     // Written again under a hand typing, the same words would put the caret at their end; other words are what Undo brought back.
     if (field.value !== written) field.value = written;
   };

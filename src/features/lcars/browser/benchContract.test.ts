@@ -149,6 +149,26 @@ describe("what the page counts on of a bench, whichever it is", () => {
       bench.stop();
     });
 
+  /** The review of the captions found a caption of two lines, from a link, shown glued into one in its field of one line, and glued so for good by a word typed there. */
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} shows a caption written on two lines, in the text or a link, in its field of one line as the board says it, so that a word added there joins none`, async () => {
+      const twoLines: Example = { ...NIGHTS, text: NIGHTS.text.replace("table: n", 'table: n caption: "Faint: not measured whole.\\nThe line: the whole years."') };
+      const { bench } = onAPage(make, [twoLines]);
+      bench.wake();
+      await settle();
+      bench.element.querySelector<HTMLElement>('.lc-module[data-node="bars"]')?.click();
+      const field = () => bench.element.querySelector<HTMLInputElement>('.wb-node[data-node="bars"] input[aria-label="caption"], .lc-take[data-pin="caption"] input[aria-label="caption"]');
+      const words = () => bench.element.querySelector('.bp-card[data-key="card:bars"] .bp-words')?.textContent ?? null;
+      expect([field()?.value, words()]).toEqual(["Faint: not measured whole. The line: the whole years.", "Faint: not measured whole. The line: the whole years."]);
+      field()?.focus();
+      field()!.value = `${field()!.value} Mine.`;
+      field()!.dispatchEvent(new Event("input", { bubbles: true }));
+      field()!.dispatchEvent(new Event("change", { bubbles: true }));
+      await settle();
+      expect([field()?.value, words()], "a word added, and nothing glued").toEqual(["Faint: not measured whole. The line: the whole years. Mine.", "Faint: not measured whole. The line: the whole years. Mine."]);
+      bench.stop();
+    });
+
   /** What David asked of the blueprints: words on the blueprint being made, which the board shows where its answers are. */
   for (const [name, make] of Object.entries(BENCHES))
     it(`${name} lets a reader add a note by its name and write words in it, which the board shows among the pictures as they were written, kept as theirs; one Undo takes the words back, and the note off the board`, async () => {

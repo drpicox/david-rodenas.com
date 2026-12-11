@@ -61,10 +61,11 @@ describe("an edit in words, as Undo names what it would take back", () => {
     expect(said(NIGHTS, NIGHTS.replace("n = nights place: place", "n = nights place: place from: 2010").replace('dial "Station" value: WU', 'dial "Station" value: X4')), "on two nodes at once").toBe("Station set to el Raval; Nights: from 2010");
   });
 
-  it("says a value too long to read at a glance by how many lines it has, or by its first words", () => {
-    const as = (value: string) => editSaid(blueprintOf("n = nights @ 0 0"), { nodes: [{ id: "n", kind: "nights", x: 0, y: 0, values: { note: value } }], wires: [] }, naming, workbenchSaid.edit);
-    expect(as("year, value\n2021, 3\n2022, 5\n")).toBe("Nights: note of 3 lines");
-    expect(as("the change along the straight line fitted through the whole years")).toBe("Nights: note the change along the straight line…");
+  it("says a value too long to read at a glance: in a box of several lines, by how many lines it has; in a field of one, by its first words, on one line, as the field shows them", () => {
+    const as = (value: string, editor: Resolved) => editSaid(blueprintOf("n = nights @ 0 0"), { nodes: [{ id: "n", kind: "nights", x: 0, y: 0, values: { note: value } }], wires: [] }, { ...naming, input: () => ({ label: "note", editor }) }, workbenchSaid.edit);
+    expect(as("year, value\n2021, 3\n2022, 5\n", { kind: "text", lines: 5, pasted: true })).toBe("Nights: note of 3 lines");
+    expect(as("the change along the straight line fitted through the whole years", { kind: "text" })).toBe("Nights: note the change along the straight line…");
+    expect(as("Faint: not measured whole.\nThe line.", { kind: "text" }), "written on two lines, in the text, where its field holds one").toBe("Nights: note Faint: not measured whole. The line.");
   });
 
   it("says a node added by its title, and what it is wired from or into; one put into a chain, after what it follows, whatever read that reading it", () => {

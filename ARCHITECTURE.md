@@ -482,10 +482,12 @@ out where it gave back some of the very rows it was handed, which
 `rowsLeftOut` works out of one step for whatever says it): 2005 and 2026
 left out by Only the whole years, under a change each decade worked out
 without them. Straight under the picture, before all that, they say the
-words a reader wrote in its caption, as they were written, line by line
+words a reader wrote in its caption, on the one line its field holds
 (`CAPTION`: the last input of every picture of the site, the frame's, each
 feature's and each program's, which none asks for, carried as
-`Painting.words`).
+`Painting.words`; written on several lines, in the text, they are said
+with a space where each ended, by `oneLine`, which `saidBy` says every
+field of one line with, so that the field shows what the board says).
 A node held back is held back by the first node back along its wires that
 is not held back itself (`evaluateBlueprint`), and its foot names that one
 by the title a reader knows it by, never the name the text gives it: it

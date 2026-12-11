@@ -78,14 +78,21 @@ value is, on the node at the canvas and in the module asked at the
 display, and so they are kept in the blueprint's text, in a link and in
 the reader's own version, and one Undo takes back all that was typed into
 the field at once. They are said straight under the picture, on the board
-of either bench and in the still the page has before any script, as they
-were written, in ink, before the words the picture says of itself, which
-are dim: what whoever wrote the blueprint would have a reader see in it
-comes before what it is drawn from. Those words of its own stay, since
-they are what a reader who cannot see the picture is told, and nothing
-else would tell it. The caption is the last input so that no wire already
-drawn finds another pin, and it is written in a field of one line, since
-a caption is a sentence or two. A number wired into it is said as words.
+of either bench and in the still the page has before any script, in ink,
+before the words the picture says of itself, which are dim: what whoever
+wrote the blueprint would have a reader see in it comes before what it is
+drawn from. Those words of its own stay, since they are what a reader who
+cannot see the picture is told, and nothing else would tell it. A caption
+is written in a field of one line, since it is a sentence or two, and it
+is said on one line wherever it is said, the board as the field (`oneLine`,
+through `saidBy` for every field of one line): written on several, in the
+text or in a link, its lines are joined by a space. A browser given a line
+break in a field of one line runs the words either side of it together,
+and a word typed there kept them so: the review of the captions found two
+sentences glued for good. Words of several lines are a note's. The caption
+is the last input of a picture so that its first is still the one a step
+put in after a table is wired into (`withStepAfter`), and so that it
+stands under what the picture is drawn from, on the node and in the text.
 The pages' examples write none: the words about each stand above its
 board already, in David's own, and said twice they would be said once
 too many.

@@ -1,11 +1,12 @@
 import type { NodeKind } from "../NodeKind";
-import { CAPTION } from "./CAPTION";
 
 /**
  * Words standing on the canvas, for whoever reads the blueprint next: what
  * it is for, what to try. Nothing flows through it; its words, put under no
  * picture, are what the board shows of it, where the blueprint has it among
- * the pictures, as David asked, words on the blueprint being made.
+ * the pictures, as David asked, words on the blueprint being made — line by
+ * line, as its box of several lines holds them, without the room around
+ * them, which says nothing; a note of no words paints nothing.
  */
 export const noteNode: NodeKind = {
   name: "note",
@@ -18,7 +19,7 @@ export const noteNode: NodeKind = {
   inputs: [{ name: "text", label: "", type: "text", initial: "", editor: { kind: "text", lines: 4 } }],
   outputs: [],
   run: (inputs) => {
-    const painting = CAPTION.under({ html: "" }, inputs["text"]);
-    return painting.words === undefined ? { said: "" } : { said: "", painting };
+    const words = String(inputs["text"] ?? "").trim();
+    return words === "" ? { said: "" } : { said: "", painting: { html: "", words } };
   },
 };

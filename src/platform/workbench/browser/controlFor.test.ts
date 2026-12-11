@@ -181,6 +181,20 @@ describe("the control that sets one input", () => {
     ]);
   });
 
+  /** A browser runs the lines of words given to a field of one line together, and a hand writing there wrote them so for good: the review of a caption found two sentences glued into one. */
+  it("shows, in a field of one line, words written on several on one, a space where each line ended, so that what a hand writes there joins none of them; a box of several lines keeps them", () => {
+    const one = controlFor({ kind: "text" }, "Faint: not measured whole.\nThe line: the whole years.", { style: "inline", label: "caption", changed });
+    const field = one.element as HTMLInputElement;
+    expect(field.value).toBe("Faint: not measured whole. The line: the whole years.");
+    put(field, `${field.value} Mine.`, "insertText");
+    field.dispatchEvent(new Event("change"));
+    expect(told.splice(0).at(-1)).toEqual(["Faint: not measured whole. The line: the whole years. Mine.", true]);
+    one.show("Two.\nLines.");
+    expect(field.value, "shown again").toBe("Two. Lines.");
+    const many = controlFor({ kind: "text", lines: 4 }, "Two.\nLines.", { style: "inline", label: "text", changed });
+    expect((many.element as HTMLTextAreaElement).value).toBe("Two.\nLines.");
+  });
+
   it("is a field for words, or a box of several lines when its editor asks for them", () => {
     const one = controlFor({ kind: "text" }, "year month", { style: "inline", label: "on", changed });
     expect((one.element as HTMLInputElement).value).toBe("year month");
