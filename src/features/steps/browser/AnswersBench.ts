@@ -23,11 +23,21 @@ type BenchSetting = ConstructorParameters<typeof OpenBlueprint>[0];
 type Example = BenchSetting["examples"][number];
 type Kit = BenchSetting["kit"];
 type Card = ReturnType<OpenBlueprint["cards"]>[number];
+/** Where a node stands after a run, or nothing, before its first. */
+type Result = ReturnType<OpenBlueprint["evaluation"]["get"]>;
 type Link = ReturnType<typeof chainOf>[number];
 type Step = Exclude<Link, { readonly folded: unknown }>;
 
 /** Some words, written as a sentence starts. */
 const first = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
+
+/**
+ * Whether a step the reader is taken to has said what it gave, or why it gave
+ * nothing: not before its first run, nor while what it is worked out from
+ * waits for a file. None is a source, which would wait itself: the bench takes
+ * a reader to a step that works an answer out, or to one put in after another.
+ */
+const answered = (result: Result) => result !== undefined && !(result.state === "blocked" && result.fetching !== undefined);
 
 /** What the bench says of itself, in the words a reader is told for the parts of a blueprint: the canvas's, or plainer ones a flag asks for. */
 function ownSaid({ node, wire, dial, canvas, board }: WorkbenchSaid["words"]) {
@@ -119,6 +129,13 @@ export class AnswersBench {
   private chain: readonly Step[] = [];
   /** What is pointed at on the board, whose steps are marked while it is. */
   private pointed: string | null = null;
+  /**
+   * A step the reader was just taken to that has not said what it gave yet:
+   * what a run then says under it makes it taller, and the picture of one
+   * that draws a new answer, drawn over it, pushes it down. It is brought
+   * into view again once it has said it.
+   */
+  private settling: string | null = null;
 
   constructor(private readonly setting: BenchSetting) {
     this.phrases = workbenchSaid.in(setting.words);
@@ -214,6 +231,7 @@ export class AnswersBench {
     if (work.ran || !work.still) this.board.show(work.dials(), cards, this.unfolded?.picture ?? null, work.report);
     this.drawTables();
     this.drawHow(cards);
+    this.settle();
     this.bar.show();
     this.status.textContent = work.notice;
     if (keyboard) keyboardKept(this.element, this.answers);
@@ -362,6 +380,16 @@ export class AnswersBench {
     const step = this.cards.element(node);
     step?.scrollIntoView?.({ block: "nearest" });
     step?.focus({ preventScroll: true });
+    this.settling = step && !answered(this.work.evaluation.get(node)) ? node : null;
+  }
+
+  /** The step a reader was just taken to brought into view again once it has said what it gave, which it had not as they were taken there: if the keyboard is still on it, since a reader who went elsewhere meanwhile is left where they went. */
+  private settle(): void {
+    const node = this.settling;
+    if (node === null || !answered(this.work.evaluation.get(node))) return;
+    this.settling = null;
+    const step = this.cards.element(node);
+    if (step?.contains(document.activeElement)) step.scrollIntoView?.({ block: "nearest" });
   }
 
   /** The first answer of the board a step makes, unfolded in place of the one that was: what was said of the step it is unfolded for, said on. */
@@ -382,17 +410,25 @@ export class AnswersBench {
     open.whole = true;
     this.render();
     const at = folded && "folded" in folded ? folded.folded[0]?.node : undefined;
-    if (at) this.cards.element(at)?.focus({ preventScroll: true });
+    if (at) this.bring(at);
   }
 
-  /** The answer unfolded folded again: the keyboard, if it was in its steps, on the button that unfolded them. */
+  /**
+   * The answer unfolded folded again. Where the keyboard was among its
+   * steps, which may have stood screens under it, the reader is taken back
+   * to the answer, all of it brought into view, no further than it has to,
+   * and the keyboard put on the button that unfolded them; where it was on
+   * that button, pressed again, the page is left where it is.
+   */
   private fold(): void {
     const open = this.unfolded;
     if (!open) return;
     const back = this.panel.element.contains(document.activeElement);
     this.forgetUnfolded();
     this.render();
-    if (back) [...this.board.element.querySelectorAll<HTMLElement>(".wb-how[data-trace]")].find((how) => how.dataset["trace"] === open.picture)?.focus({ preventScroll: true });
+    if (!back) return;
+    this.board.reveal(open.picture);
+    [...this.board.element.querySelectorAll<HTMLElement>(".wb-how[data-trace]")].find((how) => how.dataset["trace"] === open.picture)?.focus({ preventScroll: true });
   }
 
   /** Nothing unfolded any more, and nothing said of it: what was open under a step closed, the step a reader was taken to let go of, the strip watching it gone. */

@@ -96,15 +96,24 @@ unfolds right there the steps that make it. The decisions in it:
 - **One answer's steps unfolded at a time**, numbered from one along its
   chain; the middle of more than seven folded behind one press that says
   how many steps it folds, and which, the keyboard on the first of them
-  once they are shown.
+  once they are shown, brought into view no further than it has to.
 - **The reader is taken to the step that works the answer out**, as the
   list takes them, brought into view clear of the prompt and the strip and
   saying there why. How is this made? pressed again, or Escape, folds them,
-  the keyboard back on the button wherever it was among the steps.
+  the keyboard back on the button wherever it was among the steps: at
+  Escape, the answer is brought back into view whole, no further than it
+  has to, since it may stand screens above the step the reader was on;
+  pressed again, the button is where the reader is, and the page stays.
 - **A step put in stands where it was put**, the keyboard on it; one the
   answer unfolded does not read, left out of what it applies to, unfolds
   the first answer that does, in its place: a reader who put a step in
-  wants to see what it does.
+  wants to see what it does. It is brought into view before it has run,
+  and the run after moves it: what it gave, said under it, makes it taller,
+  and one that draws a picture of its own makes an answer whose picture is
+  drawn over its steps, pushing it down, under the prompt on a desktop. So
+  once it has said what it gave, or why it gave nothing, it is brought into
+  view again, if the keyboard is still on it: a reader who went elsewhere
+  meanwhile is left where they went.
 - **A step that makes no answer stands under the answers whose steps it
   reads** (`looseEndsOf`), after them, in the order the data flows, and
   numbered with them: a summary put in after the days counted, a filter

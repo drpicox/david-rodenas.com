@@ -95,6 +95,35 @@ const typeInto = (field: HTMLInputElement | HTMLTextAreaElement | null, value: s
 };
 const escape = () => document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
 
+/**
+ * Where the page is moved to, and where the keyboard is put, as the bench
+ * asks, in order: each by what it is — a step by its node, a button by what
+ * it is called, a picture by its place on the board — and how; the keyboard
+ * put there as asked. jsdom lays nothing out, so where things end up is not
+ * known here: what is asked, and when, is.
+ */
+function watchMoves(): { readonly scrolled: [string, unknown][]; readonly focused: [string, unknown][]; restore(): void } {
+  const scrolled: [string, unknown][] = [];
+  const focused: [string, unknown][] = [];
+  const named = (element: Element) => element.getAttribute("data-node") ?? element.getAttribute("aria-label") ?? element.getAttribute("data-key") ?? element.className;
+  const focusing = HTMLElement.prototype.focus;
+  const scroll = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element, how) {
+    scrolled.push([named(this), how]);
+  });
+  const focus = vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, how) {
+    focused.push([named(this), how]);
+    focusing.call(this, how);
+  });
+  return {
+    scrolled,
+    focused,
+    restore: () => {
+      scroll.mockRestore();
+      focus.mockRestore();
+    },
+  };
+}
+
 beforeEach(() => {
   // jsdom lays nothing out, so it has nowhere to scroll to.
   Element.prototype.scrollIntoView ??= () => {};
@@ -507,6 +536,206 @@ describe("the strip of the board's figures over the steps unfolded", () => {
     [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-value")].find((button) => button.dataset["value"] === "2015")?.click();
     await until(() => unfoldedUnder(element, "The season's mean night, year by year").length > 0);
     expect(strips(element).map((strip) => strip.closest(".bp-card") === card(element, "The season's mean night, year by year"))).toEqual([true]);
+  });
+});
+
+describe("where the reader is taken, kept in view", () => {
+  it("brings a step put in that draws a new picture into view again once the run has drawn the picture over it, the keyboard still on it", async () => {
+    const element = opened(NIGHTS);
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    element.querySelector<HTMLButtonElement>('.wb-unfolded .st-step[data-node="days"] .st-add')?.click();
+    const moves = watchMoves();
+    /** The picture put in: the one the page did not write. */
+    const fresh = () => [...element.querySelectorAll<HTMLElement>(".wb-board .bp-card")].find((each) => !["card:bars", "card:readout"].includes(each.dataset["key"] ?? ""));
+    let put = "";
+    try {
+      [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent?.startsWith("Draw a bar for each"))?.click();
+      put = fresh()?.dataset["key"]?.slice("card:".length) ?? "";
+      expect([put, fresh()?.querySelector("svg") ?? null, moves.scrolled.at(-1)], "brought into view as it is put in, before its picture is drawn").toEqual([expect.stringMatching(/^bars/), null, [put, { block: "nearest" }]]);
+      moves.scrolled.splice(0);
+      await until(() => fresh()?.querySelector("svg") !== null && fresh()?.querySelector("svg") !== undefined);
+      await settle();
+    } finally {
+      moves.restore();
+    }
+    expect([moves.scrolled, document.activeElement?.getAttribute("data-node")]).toEqual([[[put, { block: "nearest" }]], put]);
+  });
+
+  it("brings a step put in into view again once the run has said what it gave, which makes it taller, though the answer it stands under was drawn already", async () => {
+    const element = opened(NIGHTS);
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    element.querySelector<HTMLButtonElement>('.wb-unfolded .st-step[data-node="days"] .st-add')?.click();
+    const moves = watchMoves();
+    const gave = () => element.querySelector(".wb-unfolded .st-step.st-quiet .st-gave")?.textContent ?? "";
+    let put = "";
+    try {
+      [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent?.startsWith("Summary of days"))?.click();
+      put = element.querySelector<HTMLElement>(".wb-unfolded .st-step.st-quiet")?.dataset["node"] ?? "";
+      expect([put, gave(), moves.scrolled.at(-1)], "brought into view as it is put in, before it has said what it gave").toEqual([expect.stringMatching(/^summary/), "", [put, { block: "nearest" }]]);
+      moves.scrolled.splice(0);
+      await until(() => gave() !== "");
+      await settle();
+    } finally {
+      moves.restore();
+    }
+    expect([gave().startsWith("Mean "), moves.scrolled, document.activeElement?.getAttribute("data-node")]).toEqual([true, [[put, { block: "nearest" }]], put]);
+  });
+
+  it("waits, to bring the step put in into view again, for its picture, where the data it is drawn from is still on its way after the run that put it in", async () => {
+    let come = () => {};
+    const coming = new Promise<void>((resolve) => {
+      come = resolve;
+    });
+    const files = new FilesInBrowser(async (path) => {
+      if (path.includes("X4")) await coming;
+      return readFileSync(join(ROOT, "public", path), "utf8");
+    });
+    const element = opened(NIGHTS, { files });
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    choose(element.querySelector<HTMLSelectElement>('.wb-unfolded .st-step[data-node="days"] .st-blank select[aria-label="Station"]'), "X4");
+    element.querySelector<HTMLButtonElement>('.wb-unfolded .st-step[data-node="days"] .st-add')?.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent?.startsWith("Draw a bar for each"))?.click();
+    const fresh = () => [...element.querySelectorAll<HTMLElement>(".wb-board .bp-card")].find((each) => !["card:bars", "card:readout"].includes(each.dataset["key"] ?? ""));
+    const put = fresh()?.dataset["key"]?.slice("card:".length) ?? "";
+    const moves = watchMoves();
+    try {
+      for (let runs = 0; runs < 5; runs += 1) await settle();
+      expect([moves.scrolled, fresh()?.querySelector("svg") ?? null], "nothing while the picture's data is on its way").toEqual([[], null]);
+      come();
+      await until(() => fresh()?.querySelector("svg") !== null && fresh()?.querySelector("svg") !== undefined);
+      await settle();
+    } finally {
+      moves.restore();
+    }
+    expect([moves.scrolled, document.activeElement?.getAttribute("data-node")]).toEqual([[[put, { block: "nearest" }]], put]);
+  });
+
+  it("waits, to bring the step put in into view again, for what it gave, where the data it is worked out from is still on its way, though the answer it stands under shows what it was", async () => {
+    let come = () => {};
+    const coming = new Promise<void>((resolve) => {
+      come = resolve;
+    });
+    const files = new FilesInBrowser(async (path) => {
+      if (path.includes("X4")) await coming;
+      return readFileSync(join(ROOT, "public", path), "utf8");
+    });
+    const element = opened(NIGHTS, { files });
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    choose(element.querySelector<HTMLSelectElement>('.wb-unfolded .st-step[data-node="days"] .st-blank select[aria-label="Station"]'), "X4");
+    element.querySelector<HTMLButtonElement>('.wb-unfolded .st-step[data-node="days"] .st-add')?.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent?.startsWith("Summary of days"))?.click();
+    const put = document.activeElement?.getAttribute("data-node") ?? "";
+    const gave = () => element.querySelector(`.wb-unfolded .st-step[data-node="${put}"] .st-gave`)?.textContent ?? "";
+    const moves = watchMoves();
+    try {
+      for (let runs = 0; runs < 5; runs += 1) await settle();
+      expect([put, moves.scrolled, gave(), figureOf(element, "Each decade") !== ""], "nothing while the data is on its way, the answer showing what it was").toEqual([expect.stringMatching(/^summary/), [], "Waits for Days of a kind.", true]);
+      come();
+      await until(() => gave().startsWith("Mean "));
+      await settle();
+    } finally {
+      moves.restore();
+    }
+    expect([moves.scrolled, document.activeElement?.getAttribute("data-node")]).toEqual([[[put, { block: "nearest" }]], put]);
+  });
+
+  it("leaves a reader who went elsewhere before the picture of the step they put in was drawn where they went", async () => {
+    const element = opened(NIGHTS);
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    element.querySelector<HTMLButtonElement>('.wb-unfolded .st-step[data-node="days"] .st-add')?.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent?.startsWith("Draw a bar for each"))?.click();
+    const fresh = () => [...element.querySelectorAll<HTMLElement>(".wb-board .bp-card")].find((each) => !["card:bars", "card:readout"].includes(each.dataset["key"] ?? ""));
+    element.querySelector<HTMLElement>('.wb-unfolded .st-step[data-node="days"]')?.focus();
+    const moves = watchMoves();
+    try {
+      await until(() => fresh()?.querySelector("svg") !== null && fresh()?.querySelector("svg") !== undefined);
+      await settle();
+    } finally {
+      moves.restore();
+    }
+    expect([moves.scrolled, document.activeElement?.getAttribute("data-node")]).toEqual([[], "days"]);
+  });
+
+  it("leaves where a step it was taken to stands once it runs again, where it was taken there held back by a step before it, which it said", async () => {
+    const element = opened(NIGHTS);
+    await until(() => figureOf(element, "Each decade") !== "");
+    const text = PAGE.find((each) => each.title === NIGHTS)?.text ?? "";
+    made[0]?.ask(text.replace("column: whole is:", "column: nowhere is:"));
+    await until(() => card(element, "Each decade")?.querySelector(".wb-held") !== null);
+    how(element, "Each decade");
+    const said = () => element.querySelector('.wb-unfolded .st-step[data-node="trend"] .st-gave')?.textContent ?? "";
+    expect([document.activeElement?.getAttribute("data-node"), said()]).toEqual(["trend", expect.stringContaining("Only the whole years")]);
+    const moves = watchMoves();
+    try {
+      choose(element.querySelector<HTMLSelectElement>('.wb-unfolded .st-step[data-node="whole"] .st-blank select[aria-label="column"], .wb-unfolded .st-step[data-node="whole"] .st-blank select'), "whole");
+      await until(() => figureOf(element, "Each decade") !== "");
+      await settle();
+    } finally {
+      moves.restore();
+    }
+    expect([moves.scrolled, document.activeElement?.getAttribute("data-node")]).toEqual([[], "trend"]);
+  });
+
+  it("leaves where a step it was taken to stands once the blueprint runs again, where no picture was to be drawn over it", async () => {
+    const element = opened(NIGHTS);
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    const moves = watchMoves();
+    try {
+      const before = figureOf(element, "Each decade");
+      choose(element.querySelector<HTMLSelectElement>('.wb-unfolded .st-step[data-node="days"] .st-blank select[aria-label="Station"]'), "X4");
+      await until(() => ![before, ""].includes(figureOf(element, "Each decade")));
+      await settle();
+    } finally {
+      moves.restore();
+    }
+    expect([moves.scrolled, document.activeElement?.getAttribute("data-node")]).toEqual([[], "trend"]);
+  });
+
+  it("brings the answer whose steps Escape folds back into view, from among them, and puts the keyboard on its button without moving the page again", async () => {
+    const element = opened(NIGHTS);
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    const moves = watchMoves();
+    try {
+      escape();
+    } finally {
+      moves.restore();
+    }
+    expect([moves.scrolled, moves.focused.at(-1), unfoldedUnder(element, "Each decade")]).toEqual([[["card:readout", { block: "nearest" }]], ["Each decade: how is this made?", { preventScroll: true }], []]);
+  });
+
+  it("leaves the page where it is as the button that unfolded the steps folds them, the keyboard on it already", async () => {
+    const element = opened(NIGHTS);
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    const moves = watchMoves();
+    try {
+      how(element, "Each decade");
+    } finally {
+      moves.restore();
+    }
+    expect([moves.scrolled, unfoldedUnder(element, "Each decade")]).toEqual([[], []]);
+  });
+
+  it("brings the first of the steps folded in the middle of a long chain into view as they are shown, no further than it has to, and puts the keyboard on it without moving the page again", async () => {
+    const element = opened("Does the NO2 rise as the evening cools?");
+    const title = "Colder nights, the season and the years out";
+    await until(() => figureOf(element, title) !== "");
+    how(element, title);
+    const moves = watchMoves();
+    try {
+      element.querySelector<HTMLButtonElement>(".wb-unfolded .an-fold")?.click();
+    } finally {
+      moves.restore();
+    }
+    const fourth = [...element.querySelectorAll<HTMLElement>(".wb-unfolded .st-step")].find((step) => step.querySelector(".st-number")?.textContent === "4")?.dataset["node"];
+    expect([moves.scrolled.at(-1), moves.focused.at(-1), document.activeElement?.getAttribute("data-node")]).toEqual([[fourth, { block: "nearest" }], [fourth, { preventScroll: true }], fourth]);
   });
 });
 
