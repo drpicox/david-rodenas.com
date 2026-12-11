@@ -1,10 +1,9 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import type { Table } from "../../../platform/blueprint/Table";
 import { boxOf } from "../boxOf";
-import type { CodeGraph } from "./CodeGraph";
 
 /** A graph as the table of its arrows: what needs what, between which boxes, and whether all it needs is a type. */
-export const arrowsNode: NodeKind = {
+export const arrowsNode = defineNode({
   name: "arrows",
   title: "Its arrows",
   role: "step",
@@ -14,7 +13,7 @@ export const arrowsNode: NodeKind = {
   inputs: [{ name: "graph", label: "graph", type: "graph" }],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs) => {
-    const graph = inputs["graph"] as CodeGraph;
+    const { graph } = inputs;
     const pathOf = new Map(graph.snapshot.modules.map((module) => [module.id, module.path]));
     const boxIn = (path: string) => (graph.of === "boxes" ? path : boxOf(path));
     const rows = graph.snapshot.dependencies.map(({ from, to, typeOnly }) => {
@@ -34,4 +33,4 @@ export const arrowsNode: NodeKind = {
     };
     return { outputs: { table } };
   },
-};
+});

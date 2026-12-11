@@ -1,10 +1,9 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import { numberSaid } from "../../../platform/blueprint/numberSaid";
 import type { Table } from "../../../platform/blueprint/Table";
 import { modularityOf } from "../modularityOf";
 import { measuresOf } from "../measuresOf";
 import { networkOf } from "../networkOf";
-import type { CodeGraph } from "./CodeGraph";
 
 const FIGURES = [
   ["files", "files", "the files that ship"],
@@ -19,7 +18,7 @@ const FIGURES = [
 ] as const;
 
 /** The graph as network science reads any network, in figures: each a number to wire on, and all of them as a table. */
-export const networkNode: NodeKind = {
+export const networkNode = defineNode({
   name: "network",
   title: "Network figures",
   role: "statistic",
@@ -27,9 +26,9 @@ export const networkNode: NodeKind = {
   summary: "The graph in the figures network science reads any network by: files, arrows, density, clustering, mean path, small-world-ness, core, stack, modularity.",
   sentence: "Measure the whole graph in the figures network science reads any network by",
   inputs: [{ name: "graph", label: "graph", type: "graph" }],
-  outputs: [...FIGURES.map(([name, label]) => ({ name, label, type: "number" })), { name: "table", label: "as a table", type: "table" }],
+  outputs: [...FIGURES.map(([name, label]) => ({ name, label, type: "number" as const })), { name: "table", label: "as a table", type: "table" }],
   run: (inputs) => {
-    const { snapshot } = inputs["graph"] as CodeGraph;
+    const { snapshot } = inputs.graph;
     const network = networkOf(snapshot);
     const figures: Record<(typeof FIGURES)[number][0], number> = {
       files: network.files,
@@ -48,4 +47,4 @@ export const networkNode: NodeKind = {
     };
     return { outputs: { ...figures, table }, said: `${network.files} files · small world ${numberSaid(network.smallWorld)}` };
   },
-};
+});

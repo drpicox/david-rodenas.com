@@ -1,4 +1,4 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import type { Table } from "../../../platform/blueprint/Table";
 import { metricsOf } from "../metricsOf";
 import { historyIn } from "./historyIn";
@@ -15,7 +15,7 @@ const subjectOf = (text: string) => {
  * afterwards — files, tests, lines, arrows, the arrows across boxes, the
  * files a test reaches.
  */
-export const commitsNode: NodeKind = {
+export const commitsNode = defineNode({
   name: "commits",
   title: "Commits",
   role: "source",
@@ -59,4 +59,4 @@ export const commitsNode: NodeKind = {
     };
     return { outputs: { table } };
   },
-};
+});

@@ -1,4 +1,4 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import { dayOf } from "../dayOf";
 import type { CodeGraph } from "./CodeGraph";
 import { historyIn } from "./historyIn";
@@ -11,7 +11,7 @@ const NOTHING = { modules: [], dependencies: [] };
  * at every commit that changed the source. The tests are left out unless
  * asked for: they are what reaches the files, not files of the design.
  */
-export const sourceNode: NodeKind = {
+export const sourceNode = defineNode({
   name: "source",
   title: "The source",
   role: "source",
@@ -39,13 +39,13 @@ export const sourceNode: NodeKind = {
   run: (inputs, { read }) => {
     const history = historyIn(read);
     const last = history.snapshots.length - 1;
-    const at = inputs["commit"] === undefined ? last : Math.round(Number(inputs["commit"]));
+    const at = inputs.commit === undefined ? last : Math.round(inputs.commit);
     if (at < 0 || at > last) throw new Error(`commit: the history runs from 0 to ${last}`);
     const whole = history.snapshots[at] ?? NOTHING;
-    const kept = new Set(whole.modules.filter((module) => inputs["tests"] === true || !module.test).map((module) => module.id));
+    const kept = new Set(whole.modules.filter((module) => inputs.tests || !module.test).map((module) => module.id));
     const snapshot = { modules: whole.modules.filter((module) => kept.has(module.id)), dependencies: whole.dependencies.filter(({ from, to }) => kept.has(from) && kept.has(to)) };
     const graph: CodeGraph = { snapshot, of: "files", measured: [], read: history, at };
     const commit = history.history.commits[at];
     return { outputs: { graph }, settled: { commit: at }, said: `${snapshot.modules.length} files · ${snapshot.dependencies.length} arrows${commit ? ` · ${dayOf(commit)}` : ""}` };
   },
-};
+});

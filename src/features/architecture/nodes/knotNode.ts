@@ -1,6 +1,5 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import { measuresOf } from "../measuresOf";
-import type { CodeGraph } from "./CodeGraph";
 import { subgraphOf } from "./subgraphOf";
 
 /**
@@ -8,7 +7,7 @@ import { subgraphOf } from "./subgraphOf";
  * when every file with fewer neighbours is taken away, again and again — or,
  * left to it, of the deepest core there is: the files that hold each other up.
  */
-export const knotNode: NodeKind = {
+export const knotNode = defineNode({
   name: "knot",
   title: "The knot",
   role: "step",
@@ -21,11 +20,11 @@ export const knotNode: NodeKind = {
   ],
   outputs: [{ name: "graph", label: "graph", type: "graph" }],
   run: (inputs) => {
-    const graph = inputs["graph"] as CodeGraph;
+    const { graph } = inputs;
     const cores = measuresOf.cores(graph.snapshot);
     const deepest = Math.max(0, ...cores.values());
-    const depth = inputs["depth"] === undefined ? deepest : Math.round(Number(inputs["depth"]));
+    const depth = inputs.depth === undefined ? deepest : Math.round(inputs.depth);
     const keep = new Set([...cores].filter(([, core]) => core >= depth).map(([id]) => id));
     return { outputs: { graph: subgraphOf(graph, keep) }, said: `core ${depth} or deeper: ${keep.size} ${graph.of}; the deepest is ${deepest}`, settled: { depth } };
   },
-};
+});

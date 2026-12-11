@@ -13,7 +13,6 @@ import { Workbench } from "../../../platform/workbench/browser/Workbench";
 import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
 import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";
 import type { History } from "../History";
-import type { CodeGraph } from "../nodes/CodeGraph";
 import { graphTableOf } from "../nodes/graphTableOf";
 import { graphType } from "../nodes/graphType";
 import { keepFilesNode } from "../nodes/keepFilesNode";
@@ -50,7 +49,7 @@ const history: History = {
     }),
   ],
 };
-const graph = sourceNode.run({}, { read: (path) => (path === "/data/architecture.json" ? JSON.stringify(history) : "") }).outputs?.["graph"] as CodeGraph;
+const graph = sourceNode.run({ tests: false }, { read: (path) => (path === "/data/architecture.json" ? JSON.stringify(history) : "") }).outputs.graph;
 const theGraph: NodeKind = { name: "the-graph", title: "The graph", role: "source", shelf: "Test", summary: "a small source, made up for a test", inputs: [], outputs: [{ name: "graph", label: "graph", type: "graph" }], run: () => ({ outputs: { graph } }) };
 const kit = kitOf([...coreNodes, keepFilesNode, theGraph], [...coreTypes, graphType]);
 /** The files needed by one or more: A, by three, and B, by one. */

@@ -17,3 +17,10 @@ export const graphType: PinType = {
   },
   becomes: { table: (value) => graphTableOf(value as CodeGraph) },
 };
+
+declare module "../../../platform/blueprint/defineNode" {
+  /** Along a graph's wires flows this site's source as a graph, so that a kind that takes one is handed it as one. */
+  interface PinValues {
+    readonly graph: CodeGraph;
+  }
+}

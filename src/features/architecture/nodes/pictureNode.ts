@@ -1,10 +1,9 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import { CAPTION } from "../../../platform/blueprint/nodes/CAPTION";
 import { creditLines } from "../../../platform/blueprint/nodes/creditLines";
 import { pickColumn } from "../../../platform/blueprint/pickColumn";
 import { layoutArchitecture } from "../layoutArchitecture";
 import { renderArchitectureSvg } from "../renderArchitectureSvg";
-import type { CodeGraph } from "./CodeGraph";
 import { graphTableOf } from "./graphTableOf";
 import { renderTangleSvg } from "./renderTangleSvg";
 import { tangleLayoutOf } from "./tangleLayoutOf";
@@ -22,7 +21,7 @@ const MOST_TANGLED = 900;
  * as one column and coloured by another — deep as a number is high, or in a
  * colour a group.
  */
-export const pictureNode: NodeKind = {
+export const pictureNode = defineNode({
   name: "picture",
   title: "Picture of the source",
   role: "paint",
@@ -38,20 +37,20 @@ export const pictureNode: NodeKind = {
   ],
   outputs: [],
   run: (inputs) => {
-    const graph = inputs["graph"] as CodeGraph;
+    const { graph } = inputs;
     const table = graphTableOf(graph);
     const key = table.columns[0]?.name ?? "file";
     const idOf = new Map(graph.snapshot.modules.map((module) => [module.path, module.id]));
     const valuesOf = (name: string) => new Map(table.rows.map((row) => [idOf.get(String(row[key])) ?? -1, row[name] ?? null]));
-    const tangled = inputs["layout"] === "tangle";
+    const tangled = inputs.layout === "tangle";
     const [smallest, biggest] = SIZES[tangled ? "tangle" : "boxes"];
 
-    const size = inputs["size"] ? pickColumn(table, inputs["size"] as string, "as big as", { numeric: true }) : undefined;
+    const size = inputs.size ? pickColumn(table, inputs.size, "as big as", { numeric: true }) : undefined;
     const sizes = size ? valuesOf(size.name) : undefined;
     const most = sizes ? Math.max(1e-9, ...[...sizes.values()].map((value) => (typeof value === "number" ? value : 0))) : 1;
     const radii = sizes && new Map([...sizes].map(([id, value]) => [id, smallest + (biggest - smallest) * Math.sqrt(Math.max(0, Number(value ?? 0)) / most)]));
 
-    const colour = inputs["colour"] ? pickColumn(table, inputs["colour"] as string, "coloured by") : undefined;
+    const colour = inputs.colour ? pickColumn(table, inputs.colour, "coloured by") : undefined;
     const tones = colour ? valuesOf(colour.name) : undefined;
     const numbers = tones ? [...tones.values()].filter((value): value is number => typeof value === "number") : [];
     const [low, high] = [Math.min(...numbers), Math.max(...numbers)];
@@ -67,6 +66,6 @@ export const pictureNode: NodeKind = {
       ? renderTangleSvg(graph.snapshot, tangleLayoutOf(graph.snapshot, WIDTH, TANGLED), look, WIDTH, TANGLED)
       : renderArchitectureSvg(layoutArchitecture(graph.snapshot, { tests: true, width: WIDTH }), look);
     const said = [`${graph.snapshot.modules.length} ${graph.of}`, size && `as big as ${size.name}`, colour && `coloured by ${colour.name}`].filter(Boolean).join(", ");
-    return { painting: CAPTION.under({ html: `<div class="bp-picture">${html}</div>`, caption: said, credits: creditLines(table) }, inputs["caption"]) };
+    return { painting: CAPTION.under({ html: `<div class="bp-picture">${html}</div>`, caption: said, credits: creditLines(table) }, inputs.caption) };
   },
-};
+});

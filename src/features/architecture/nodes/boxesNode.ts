@@ -1,4 +1,4 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import { boxLinksOf } from "../boxLinksOf";
 import { boxOf } from "../boxOf";
 import type { CodeGraph, Measured } from "./CodeGraph";
@@ -9,7 +9,7 @@ import type { CodeGraph, Measured } from "./CodeGraph";
  * measured of the files is added up into their box, so a box's changes are
  * its files' changes.
  */
-export const boxesNode: NodeKind = {
+export const boxesNode = defineNode({
   name: "boxes",
   title: "Into boxes",
   role: "step",
@@ -19,7 +19,7 @@ export const boxesNode: NodeKind = {
   inputs: [{ name: "graph", label: "graph", type: "graph" }],
   outputs: [{ name: "graph", label: "graph", type: "graph" }],
   run: (inputs) => {
-    const graph = inputs["graph"] as CodeGraph;
+    const { graph } = inputs;
     if (graph.of === "boxes") return { outputs: { graph } };
     const names = [...new Set(graph.snapshot.modules.map((module) => boxOf(module.path)))].sort((a, b) => a.localeCompare(b));
     const idOf = new Map(names.map((name, at) => [name, at]));
@@ -33,4 +33,4 @@ export const boxesNode: NodeKind = {
       .map((each) => ({ column: { ...each.column, about: `its files' ${each.column.name}, added up` }, values: new Map([...members].map(([box, files]) => [box, files.reduce((sum, file) => sum + Number(each.values.get(file) ?? 0), 0)])) }));
     return { outputs: { graph: { snapshot: { modules, dependencies }, of: "boxes", members, measured, read: graph.read, at: graph.at } satisfies CodeGraph } };
   },
-};
+});

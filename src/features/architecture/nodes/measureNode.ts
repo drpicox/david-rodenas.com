@@ -1,4 +1,4 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import type { Cell, Column } from "../../../platform/blueprint/Table";
 import { changesUpTo } from "../changesUpTo";
 import { heatOf } from "../heatOf";
@@ -49,7 +49,7 @@ const MEASURES: Readonly<Record<string, Measure>> = {
  * lately, it changed. Measured on the graph as it arrives: a graph cut down
  * first is measured as the smaller graph it is.
  */
-export const measureNode: NodeKind = {
+export const measureNode = defineNode({
   name: "measure",
   title: "Measure",
   role: "statistic",
@@ -62,8 +62,7 @@ export const measureNode: NodeKind = {
   ],
   outputs: [{ name: "graph", label: "graph", type: "graph" }],
   run: (inputs) => {
-    const graph = inputs["graph"] as CodeGraph;
-    const what = String(inputs["what"]);
+    const { graph, what } = inputs;
     // Only a measure of the list's own: looked up by its name alone, toString or constructor found what every object has.
     const measure = Object.hasOwn(MEASURES, what) ? MEASURES[what] : undefined;
     if (!measure) throw new Error(`what: there is no measure ${what}: there are ${Object.keys(MEASURES).join(", ")}`);
@@ -71,4 +70,4 @@ export const measureNode: NodeKind = {
     const values = new Map(graph.snapshot.modules.map((module) => [module.id, measure.of(graph).get(module.id) ?? null]));
     return { outputs: { graph: { ...graph, measured: [...graph.measured.filter((each) => each.column.name !== what), { column, values }] } satisfies CodeGraph }, said: `+ ${measure.label}` };
   },
-};
+});

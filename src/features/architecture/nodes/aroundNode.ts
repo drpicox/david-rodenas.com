@@ -1,5 +1,4 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
-import type { CodeGraph } from "./CodeGraph";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import { subgraphOf } from "./subgraphOf";
 
 /**
@@ -7,7 +6,7 @@ import { subgraphOf } from "./subgraphOf";
  * it needs, what needs it, or both — the neighbourhood a change to it would
  * walk into first.
  */
-export const aroundNode: NodeKind = {
+export const aroundNode = defineNode({
   name: "around",
   title: "Around a file",
   role: "step",
@@ -22,11 +21,9 @@ export const aroundNode: NodeKind = {
   ],
   outputs: [{ name: "graph", label: "graph", type: "graph" }],
   run: (inputs) => {
-    const graph = inputs["graph"] as CodeGraph;
-    const words = String(inputs["file"] ?? "");
+    const { graph, file: words, way } = inputs;
     const start = graph.snapshot.modules.find((module) => module.path.endsWith(`/${words}`) || module.path === words) ?? graph.snapshot.modules.find((module) => module.path.includes(words));
     if (!start || words === "") throw new Error(`file: no ${graph.of === "boxes" ? "box" : "file"}'s path has ${words || "nothing"} in it`);
-    const way = String(inputs["way"]);
     const next = new Map<number, number[]>();
     for (const { from, to } of graph.snapshot.dependencies) {
       if (way !== "needed") next.set(from, [...(next.get(from) ?? []), to]);
@@ -34,10 +31,10 @@ export const aroundNode: NodeKind = {
     }
     const reached = new Set([start.id]);
     let edge = [start.id];
-    for (let step = 0; step < Math.round(Number(inputs["steps"])) && edge.length > 0; step += 1) {
+    for (let step = 0; step < Math.round(inputs.steps) && edge.length > 0; step += 1) {
       edge = edge.flatMap((id) => (next.get(id) ?? []).filter((other) => !reached.has(other)));
       for (const id of edge) reached.add(id);
     }
     return { outputs: { graph: subgraphOf(graph, reached) }, said: `${start.path} and ${reached.size - 1} around it`, settled: { file: start.path } };
   },
-};
+});
