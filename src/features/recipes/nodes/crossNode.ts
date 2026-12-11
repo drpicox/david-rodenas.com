@@ -1,4 +1,4 @@
-import type { NodeKind, Ran } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import { CAPTION } from "../../../platform/blueprint/nodes/CAPTION";
 import { correlationNode } from "../../../platform/blueprint/nodes/correlationNode";
 import { joinNode } from "../../../platform/blueprint/nodes/joinNode";
@@ -9,7 +9,6 @@ import { pickColumn } from "../../../platform/blueprint/pickColumn";
 import type { RowTest } from "../../../platform/blueprint/ROW_TESTS";
 import type { Table } from "../../../platform/blueprint/Table";
 
-const tableOf = (ran: Ran) => ran.outputs?.["table"] as Table;
 const keyed = (table: Table, name: string) => table.columns.some((column) => column.name === name && column.key);
 
 /**
@@ -20,7 +19,7 @@ const keyed = (table: Table, name: string) => table.columns.some((column) => col
  * their correlation, and a scatter. It runs the small nodes themselves, one
  * after another, so it says what they would.
  */
-export const crossNode: NodeKind = {
+export const crossNode = defineNode({
   name: "cross",
   title: "Cross two sources",
   role: "paint",
@@ -55,23 +54,22 @@ export const crossNode: NodeKind = {
     { name: "table", label: "what is left", type: "table" },
   ],
   run: (inputs, context) => {
-    const [left, right] = [inputs["left"] as Table, inputs["right"] as Table];
-    const x = pickColumn(left, inputs["x"] as string | undefined, "x, of the one", { numeric: true, measured: true });
-    const y = pickColumn(right, inputs["y"] as string | undefined, "y, of the other", { numeric: true, measured: true });
+    const { left, right, out } = inputs;
+    const x = pickColumn(left, inputs.x, "x, of the one", { numeric: true, measured: true });
+    const y = pickColumn(right, inputs.y, "y, of the other", { numeric: true, measured: true });
     const join = joinNode.run({ left, right }, context);
-    const joined = tableOf(join);
+    const joined = join.outputs.table;
     // The join renames a column of the other that the one has already, as it would by hand — tx beside tx is tx2 — so the other's is found where it went.
-    const on = String(join.settled?.["on"] ?? "").split(" ");
+    const on = String(join.settled?.on ?? "").split(" ");
     const theirs = right.columns.filter((column) => !on.includes(column.name)).findIndex((column) => column.name === y.name);
     const yName = joined.columns[left.columns.length + theirs]?.name ?? y.name;
-    const whole = joined.columns.some((column) => column.name === "whole") ? tableOf(keepNode.run({ table: joined, column: "whole", is: "equals" satisfies RowTest, value: "yes" }, context)) : joined;
-    const out = String(inputs["out"] ?? "both");
+    const whole = joined.columns.some((column) => column.name === "whole") ? keepNode.run({ table: joined, column: "whole", is: "equals" satisfies RowTest, value: "yes" }, context).outputs.table : joined;
     const monthly = keyed(whole, "year") && keyed(whole, "month");
-    const seasonless = monthly && out !== "nothing" ? tableOf(seasonNode.run({ table: whole, by: "month" }, context)) : whole;
-    const left2 = monthly && out === "both" ? tableOf(seasonNode.run({ table: seasonless, by: "year" }, context)) : seasonless;
+    const seasonless = monthly && out !== "nothing" ? seasonNode.run({ table: whole, by: "month" }, context).outputs.table : whole;
+    const left2 = monthly && out === "both" ? seasonNode.run({ table: seasonless, by: "year" }, context).outputs.table : seasonless;
     const pair = { table: left2, x: x.name, y: yName };
     const correlation = correlationNode.run({ ...pair, of: "values" }, context);
-    const scatter = scatterNode.run({ ...pair, ...(left2.columns.some((column) => column.name === "season") && { colour: "season" }), fit: true, caption: inputs["caption"] }, context);
-    return { outputs: { r: correlation.outputs?.["r"], table: left2 }, ...(scatter.painting && { painting: scatter.painting }), ...(correlation.said && { said: correlation.said }), settled: { x: x.name, y: y.name } };
+    const scatter = scatterNode.run({ ...pair, ...(left2.columns.some((column) => column.name === "season") && { colour: "season" }), fit: true, caption: inputs.caption }, context);
+    return { outputs: { r: correlation.outputs.r, table: left2 }, ...(scatter.painting && { painting: scatter.painting }), ...(correlation.said && { said: correlation.said }), settled: { x: x.name, y: y.name } };
   },
-};
+});

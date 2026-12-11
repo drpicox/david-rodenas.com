@@ -1,12 +1,12 @@
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import { groupedBy } from "../../../platform/blueprint/groupedBy";
 import { meansBy } from "../../../platform/blueprint/meansBy";
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import { pickColumn } from "../../../platform/blueprint/pickColumn";
-import type { Column, Row, Table } from "../../../platform/blueprint/Table";
+import type { Column, Row } from "../../../platform/blueprint/Table";
 
 /** Two hours written as one input, as 13 16: from the one to the other, both in. */
-function hoursOf(written: unknown, input: string): readonly [number, number] {
-  const [from, to] = String(written ?? "").split(/[\s,–-]+/).filter(Boolean).map(Number);
+function hoursOf(written: string, input: string): readonly [number, number] {
+  const [from, to] = written.split(/[\s,–-]+/).filter(Boolean).map(Number);
   if (from === undefined || to === undefined || !Number.isFinite(from) || !Number.isFinite(to)) throw new Error(`${input}: two hours, as 13 16`);
   return [Math.min(from, to), Math.max(from, to)];
 }
@@ -18,7 +18,7 @@ function hoursOf(written: unknown, input: string): readonly [number, number] {
  * of a year — the mean of the first hours and of the second, and how much
  * the second rose over the first.
  */
-export const dayPartsNode: NodeKind = {
+export const dayPartsNode = defineNode({
   name: "day-parts",
   title: "Two times of day",
   role: "step",
@@ -35,10 +35,10 @@ export const dayPartsNode: NodeKind = {
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs) => {
-    const table = inputs["table"] as Table;
+    const { table } = inputs;
     const hour = pickColumn(table, "hour", "hours");
-    const value = pickColumn(table, inputs["value"] as string | undefined, "of", { numeric: true, measured: true, besides: [hour.name] });
-    const [early, late] = [hoursOf(inputs["first"], "first, hours"), hoursOf(inputs["second"], "then, hours")];
+    const value = pickColumn(table, inputs.value, "of", { numeric: true, measured: true, besides: [hour.name] });
+    const [early, late] = [hoursOf(inputs.first, "first, hours"), hoursOf(inputs.second, "then, hours")];
     const keys = table.columns.filter((column) => column.key && column.name !== hour.name);
     const dayOf = (row: Row) => JSON.stringify(keys.map((column) => row[column.name] ?? null));
     const meansIn = ([from, to]: readonly [number, number]) => meansBy(table.rows, dayOf, (row) => (Number(row[hour.name]) >= from && Number(row[hour.name]) <= to ? row[value.name] : null));
@@ -56,4 +56,4 @@ export const dayPartsNode: NodeKind = {
     ];
     return { outputs: { table: { columns, rows, credits: table.credits } }, said: `${rows.length} rows: hours ${early.join("–")} against ${late.join("–")}`, settled: { value: value.name } };
   },
-};
+});
