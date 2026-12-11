@@ -623,7 +623,9 @@ module the display is asked about, as a dial of the board, is drawn by one
 row (`InputRow`), which keeps a field a hand is typing in, written the same
 way, and builds again, the keyboard handed to it, a list, a box or a
 slider once its input is written another way, where it would show nothing
-it offers. Only an input a hand writes has a control: a number, some
+it offers. A slider's ▶ plays it only while it is on screen
+(`watchOnScreen`), as whatever moves on a page, since each step runs the
+blueprint again. Only an input a hand writes has a control: a number, some
 words, yes or no, a dial's value, as its type says (`PinType.writable`); a table is read
 from what feeds it, so no bench offers to write one, and words written in
 its place, which a run handed them as a table threw at, are no table: the

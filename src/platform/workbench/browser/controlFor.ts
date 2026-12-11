@@ -1,4 +1,5 @@
 import { el } from "../../browser/el";
+import { watchOnScreen } from "../../browser/watchOnScreen";
 import { flagOf } from "../../blueprint/flagOf";
 import type { Literal } from "../../blueprint/NodeKind";
 import { numberSaid } from "../../blueprint/numberSaid";
@@ -190,9 +191,12 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
       say(next);
       changed(next, done);
     };
-    let playing: ReturnType<typeof setInterval> | null = null;
+    let playing: { readonly timer: ReturnType<typeof setInterval>; readonly watched: ReturnType<typeof watchOnScreen> } | null = null;
     const stop = () => {
-      if (playing !== null) clearInterval(playing);
+      if (playing !== null) {
+        clearInterval(playing.timer);
+        playing.watched.stop();
+      }
       playing = null;
       play.textContent = "▶";
       play.setAttribute("aria-label", `Play ${label}`);
@@ -209,7 +213,10 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
       if (Number(slider.value) >= max) set(min, false);
       play.textContent = "❚❚";
       play.setAttribute("aria-label", `Pause ${label}`);
-      playing = setInterval(() => {
+      // Only on screen, as whatever moves on a page: each step runs the blueprint again, so scrolled away it waits where it stands, and goes on once it is back.
+      const watched = watchOnScreen(slider);
+      const timer = setInterval(() => {
+        if (slider.isConnected && !watched.onScreen()) return;
         const next = Math.min(max, Number(slider.value) + step);
         if (!slider.isConnected || next >= max) {
           stop();
@@ -218,6 +225,7 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
         }
         set(next, false);
       }, Math.min(600, Math.max(80, 10000 / steps)));
+      playing = { timer, watched };
     });
     slider.addEventListener("input", () => {
       stop();

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Literal } from "../../blueprint/NodeKind";
 import { controlFor } from "./controlFor";
 
@@ -90,6 +90,51 @@ describe("the control that sets one input", () => {
       [0, true],
     ]);
     control.element.remove();
+  });
+
+  /** Each step it plays runs the blueprint again: scrolled away, that would be every node it turns run for nobody, as a planet scrolled past is still drawn. */
+  it("plays only while it is on screen: scrolled away, it waits where it stands, and goes on once it is back; and no longer watches once it is paused", () => {
+    const watching: { seen: (entries: { isIntersecting: boolean }[]) => void; over: boolean }[] = [];
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        private readonly held: (typeof watching)[number];
+        constructor(seen: (entries: { isIntersecting: boolean }[]) => void) {
+          this.held = { seen, over: false };
+          watching.push(this.held);
+        }
+        observe() {}
+        disconnect() {
+          this.held.over = true;
+        }
+      },
+    );
+    try {
+      const control = controlFor({ kind: "number", min: 0, max: 10, step: 1 }, 0, { style: "dial", label: "year", changed });
+      document.body.append(control.element);
+      const play = control.element.querySelector("button.wb-play") as HTMLButtonElement;
+      play.click();
+      vi.advanceTimersByTime(600);
+      expect(told.splice(0)).toEqual([[1, false]]);
+      watching[0]?.seen([{ isIntersecting: false }]);
+      vi.advanceTimersByTime(3000);
+      expect([told.splice(0), play.textContent], "scrolled away: nothing played, and still playing").toEqual([[], "❚❚"]);
+      watching[0]?.seen([{ isIntersecting: true }]);
+      vi.advanceTimersByTime(600);
+      expect(told.splice(0), "back in view: on from where it waited").toEqual([[2, false]]);
+      play.click();
+      expect([told.splice(0), watching.map((one) => one.over)]).toEqual([[[2, true]], [true]]);
+      // Played again, and taken off the page out of sight, as a dial taken off the board is: it stops, rather than wait for ever.
+      play.click();
+      watching[1]?.seen([{ isIntersecting: false }]);
+      control.element.remove();
+      vi.advanceTimersByTime(600);
+      expect([told.splice(0), watching.map((one) => one.over), play.textContent]).toEqual([[], [true, true], "▶"]);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 
   it("shows, in a field for a number left empty, where its numbers run, which a finger cannot point at to be told: what the node chooses, where it chooses one, comes first", () => {

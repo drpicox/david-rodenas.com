@@ -7,6 +7,18 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A dial plays only on screen (11 December 2026)
+▶ on a dial with a range plays it from where it stands to its end, about
+ten seconds, and each step runs the blueprint again. Scrolled away, it went
+on: every node the dial turns run again for nobody, and a reader who came
+back found it at its end, having seen none of it. As whatever moves on a
+page does (`mountPlayer`), it now plays only while it is on screen: out of
+sight it waits where it stands, still playing, and goes on once it is back.
+It is not stopped, which would make the step it had played one for Undo
+that the reader did not choose to end there. It still plays for a reader
+who asked for less motion, since it moves only when pressed, as the slider
+does under a hand.
+
 ### A look open at an output follows the run (11 December 2026)
 A look at what an output gives, opened by pressing its name on the canvas,
 showed what it gave when it was opened: with a dial played, a file come or

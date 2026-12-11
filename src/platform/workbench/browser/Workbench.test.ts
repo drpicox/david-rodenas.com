@@ -1525,6 +1525,18 @@ describe("a blueprint worked on in the page", () => {
     expect((node.querySelector('input[type="number"]') as HTMLInputElement).value).toBe("1999");
   });
 
+  it("takes away a look open at an output the text rewritten no longer has, though its node is still there", async () => {
+    const { element } = bench("n = nights @ 40 40");
+    await settle();
+    element.querySelector<HTMLButtonElement>('.wb-node[data-node="n"] .wb-peek')?.click();
+    expect(element.querySelector(".wb-peek-panel .bp-peek-said")?.textContent).toBe("a table: 5 rows · year, nights");
+    (element.querySelector('button[title^="The blueprint as text"]') as HTMLButtonElement).click();
+    (element.querySelector(".wb-text textarea") as HTMLTextAreaElement).value = "n = bars";
+    (element.querySelector(".wb-apply") as HTMLButtonElement).click();
+    await settle();
+    expect([element.querySelector('.wb-node[data-node="n"]') !== null, element.querySelector(".wb-peek-panel")]).toEqual([true, null]);
+  });
+
   it("starts from the reader's own version when there is one, and goes back to the page's on Reset", () => {
     const { element, kept } = bench("n = nights @ 0 0", {}, { "": "n = nights from: 2015 @ 0 0\nbars table: n @ 400 0" });
     expect(element.querySelectorAll(".wb-node").length).toBe(2);

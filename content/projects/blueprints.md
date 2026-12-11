@@ -90,7 +90,9 @@ picture.
   takes it back, and Redo, there in its place, does it again. Until then a
   dot marks each node and each picture whose answer it changed, and a
   number it changed says under it what it was.
-- **◉**, beside a value, puts it on the board as a dial. **How is this
+- **◉**, beside a value, puts it on the board as a dial; **▶** on a dial
+  with a range plays it to its end, and waits while it is scrolled out of
+  sight. **How is this
   worked out?**, under every picture on the board, chooses the node that
   works it out — the trend, for the change each decade, not the number that
   shows it — brings it into the middle of the canvas, near enough to read,
