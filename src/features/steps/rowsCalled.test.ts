@@ -31,6 +31,12 @@ describe("what a table's rows are called", () => {
     expect(rowsCalled(table([key("year")], []))).toEqual({ one: "year", many: "years" });
   });
 
+  /** A table pasted by a reader names its columns as the reader wrote them. */
+  it("is what its keys name however a reader wrote their names", () => {
+    expect(rowsCalled(table([key("Year")], [{ Year: 2024 }, { Year: 2025 }]))).toEqual({ one: "year", many: "years" });
+    expect(rowsCalled(table([key("YEAR"), key("Month")], [{ YEAR: 2024, Month: 12 }, { YEAR: 2025, Month: 1 }]))).toEqual({ one: "month", many: "months" });
+  });
+
   it("is rows where the table has no keys", () => {
     expect(rowsCalled({ columns: [{ name: "town", kind: "text" }], rows: [{ town: "Badalona" }, { town: "Girona" }] })).toEqual({ one: "row", many: "rows" });
   });

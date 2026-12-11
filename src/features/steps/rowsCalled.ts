@@ -1,14 +1,12 @@
 import { pluralOf } from "../../platform/blueprint/pluralOf";
 import type { Column, Table } from "../../platform/blueprint/Table";
+import { timesOf } from "../../platform/blueprint/timesOf";
 
 /** What one row of a table is called, and more than one. */
 export interface Called {
   readonly one: string;
   readonly many: string;
 }
-
-/** The keys that say when a row is, the finest first: an hour of a day of a month, of a season, of a year. */
-const TIMES = ["hour", "day", "month", "season", "year"];
 
 const ROWS: Called = { one: "row", many: "rows" };
 
@@ -22,14 +20,15 @@ const varies = (table: Table, column: Column) => table.rows.some((row) => row[co
  * every one is a time, the finest of them, an hour of a month, a month of a
  * year and its season. Rows, where things that are not times vary together,
  * the years of many stations, or a key has a name of a reader's own, which
- * no plural is made of.
+ * no plural is made of. A key is known by its name however a reader wrote
+ * it: Year is the year.
  */
 export function rowsCalled(table: Table): Called {
   const keys = table.columns.filter((column) => column.key);
   const varying = keys.filter((column) => varies(table, column));
   const naming = varying.length > 0 ? varying : keys;
-  const finest = TIMES.find((time) => naming.some((column) => column.name === time));
-  const one = naming.length === 1 ? naming[0]?.name : naming.every((column) => TIMES.includes(column.name)) ? finest : undefined;
+  const times = timesOf(naming);
+  const one = (naming.length === 1 ? naming[0] : times.length === naming.length ? times[0] : undefined)?.name.toLowerCase();
   const many = one === undefined ? undefined : pluralOf(one);
   return one !== undefined && many !== undefined ? { one, many } : ROWS;
 }

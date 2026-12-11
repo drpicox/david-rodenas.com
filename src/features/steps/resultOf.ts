@@ -30,10 +30,11 @@ const and = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, 
 
 const counted = (count: number, called: Called) => `${count} ${count === 1 ? called.one : called.many}`;
 
-/** The years a table holds, first to last, where a key says which year a row is. */
+/** The years a table holds, first to last, where a key says which year a row is, called year however a reader wrote it. */
 function yearsOf(table: Table): string | undefined {
-  if (!table.columns.some((column) => column.key && column.name === "year")) return undefined;
-  const years = table.rows.map((row) => row["year"]).filter((year): year is number => typeof year === "number");
+  const key = table.columns.find((column) => column.key && column.name.toLowerCase() === "year");
+  if (key === undefined) return undefined;
+  const years = table.rows.map((row) => row[key.name]).filter((year): year is number => typeof year === "number");
   if (years.length === 0) return undefined;
   const [first, last] = [Math.min(...years), Math.max(...years)];
   return first === last ? `in ${first}` : `${first} to ${last}`;

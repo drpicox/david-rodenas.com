@@ -57,6 +57,15 @@ describe("the words under a step: what it gave", () => {
     const stations = { columns: [{ name: "station", kind: "text" as const, key: true }, { name: "year", kind: "number" as const }], rows: [{ station: "WU", year: 1990 }, { station: "X4", year: 2010 }] };
     const { kind, done } = ran(["n = nights"], "n");
     expect(resultOf(kind, { ...done, outputs: { table: stations } })).toBe("2 stations");
+    const commits = { columns: [{ name: "commit", kind: "number" as const, key: true }], rows: [{ commit: 1 }, { commit: 2 }] };
+    expect(resultOf(kind, { ...done, outputs: { table: commits } }), "a key of numbers that are no years").toBe("2 commits");
+  });
+
+  /** A table pasted by a reader names its columns as the reader wrote them. */
+  it("say the years a table holds however a reader wrote the name of the key that says them", () => {
+    const pasted = { columns: [{ name: "Year", kind: "number" as const, key: true }, { name: "value", kind: "number" as const }], rows: [{ Year: 2024, value: 1 }, { Year: 2025, value: 2 }] };
+    const { kind, done } = ran(["n = nights"], "n");
+    expect(resultOf(kind, { ...done, outputs: { table: pasted } })).toBe("2 years, 2024 to 2025");
   });
 
   it("say a step that is not a picture by what shows it, not by its own title", () => {

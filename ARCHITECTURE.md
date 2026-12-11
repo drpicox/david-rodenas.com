@@ -729,8 +729,8 @@ from `suggestionsFor`, the kinds' sentences, `saidBy` and `kindsFor`), the
 steps a new one would be read by (`appliesTo`, from `withStepAfter`), what a
 step gave, in its table's grain, how many years and from which to which,
 what it kept and left out, and every figure of it a number shows beside that
-number's title (`resultOf`, `rowsCalled`, `rowsLeftOut`), what each choice
-of a list would give before it is chosen, running that one step on what it
-was handed, as a hand writes it (`literalAs`), and never fetching a file
-(`choicePreview`), and a trend's dots with the line it fits
+number's title (`resultOf`, `rowsCalled`, `timesOf`, `rowsLeftOut`), what
+each choice of a list would give before it is chosen, running that one step
+on what it was handed, as a hand writes it (`literalAs`), and never fetching
+a file (`choicePreview`), and a trend's dots with the line it fits
 (`trendPreview`).
