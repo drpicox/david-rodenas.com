@@ -1541,6 +1541,7 @@ export class Workbench implements Bench {
     this.pinches.delete(event.pointerId);
     const gesture = this.gesture;
     this.gesture = null;
+    // The canvas takes the rectangle away itself, not only its tool: one cut short by a second finger, come down to pinch, is still drawn, its tool let go unasked.
     this.marquee.hidden = true;
     // What can read a dot held stays lit while it is held.
     if (!this.held) this.clearFits();

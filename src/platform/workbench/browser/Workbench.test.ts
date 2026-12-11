@@ -3025,6 +3025,18 @@ describe("the keyboard on the canvas", () => {
     expect([n.style.left, n.style.top], "where it was").toEqual(["0px", "0px"]);
   });
 
+  it("does a key pressed while a rectangle is dragged to what is chosen by then, and draws the rectangle no more: Delete takes out what it touched, with what was chosen before it was drawn", () => {
+    const { element } = bench("a = nights @ 0 0\nb = nights @ 0 200\nc = nights @ 600 0");
+    const canvas = element.querySelector(".wb-canvas")!;
+    chooseNode(element, "c");
+    press(canvas, { clientX: -10, clientY: 190 }, { shiftKey: true });
+    move(canvas, { clientX: NODE.width + 20, clientY: 400 });
+    key(canvas, "Delete");
+    expect(element.querySelector<HTMLElement>(".wb-marquee")?.hidden, "the rectangle").toBe(true);
+    release(canvas, { clientX: NODE.width + 20, clientY: 400 });
+    expect([...element.querySelectorAll(".wb-node")].map((node) => node.getAttribute("data-node"))).toEqual(["a"]);
+  });
+
   it("stops what a hand is doing on Escape, and only that: a node dragged goes back where it was, still chosen; a rectangle dragged gives back what it took in; full screen stays", () => {
     const { element } = bench("a = nights @ 0 0\nb = nights @ 0 200");
     const canvas = element.querySelector(".wb-canvas")!;

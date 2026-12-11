@@ -38,8 +38,12 @@ export interface Done {
 /**
  * A gesture of a hand on the canvas, from the press that began it until it
  * is let go of: what each move does, what letting go does, and what
- * stopping it where it is gives back — Escape, a key pressed meanwhile,
- * another blueprint opened — which writes nothing.
+ * stopping it where it is gives back, writing nothing, which Escape does,
+ * and the whole window given back. Whatever else cuts it short lets it go
+ * without asking it: a key pressed meanwhile, done to what the hand chose
+ * by then, so that Delete takes out what a rectangle took in; another
+ * blueprint opened, where nothing of the last means anything; a second
+ * finger come down to pinch; a press the browser takes back.
  */
 export interface Tool {
   moved(hand: Hand): Done;
