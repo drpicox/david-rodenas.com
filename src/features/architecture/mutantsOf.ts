@@ -70,6 +70,7 @@ export function mutantsOf(source: string, lines: ReadonlySet<number> | null = nu
   visit(file);
   // An operator is met before what it joins is read, so the order they stand in is found again.
   found.sort((one, other) => one.at - other.at);
-  const lineOf = (at: number) => file.getLineAndCharacterOfPosition(at).line + 1;
+  // The lines asked for are git's, which ends a line only at a line feed, where the compiler ends one too at a carriage return alone and at the separators of lines and paragraphs.
+  const lineOf = (at: number) => source.slice(0, at).split("\n").length;
   return found.filter(({ at }) => !lines || lines.has(lineOf(at))).map(({ at, from, to }) => ({ line: lineOf(at), from, to, text: source.slice(0, at) + to + source.slice(at + from.length) }));
 }

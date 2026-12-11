@@ -61,6 +61,13 @@ describe("the mutants of a source: each one small change a test should catch", (
     expect(mutantsOf("const a = true;\nconst b = false;", new Set([2])).map(({ line }) => line)).toEqual([2]);
   });
 
+  /** The lines asked for are git's, which ends a line only at a line feed, where the compiler ends one too at a carriage return alone and at the separators of lines and paragraphs: a change after one was put on a line git did not change. */
+  it("counts lines as git does, by their line feeds alone", () => {
+    expect(found('const s = "a\u2028b\u2029c";\nconst t = x === y;')).toEqual(["2 ==="]);
+    expect(found("// a\rb\nconst t = x === y;")).toEqual(["2 ==="]);
+    expect(mutantsOf('const s = "a\u2028b";\nconst t = x === y;', new Set([2])).map(({ from }) => from)).toEqual(["==="]);
+  });
+
   it("leaves a shift alone, which only looks like a bound", () => {
     expect(mutantsOf("x >>= 1; y <<= 2;")).toEqual([]);
   });
