@@ -416,7 +416,8 @@ export class Workbench implements Bench {
     this.gesture = null;
     this.preview = null;
     this.marquee.hidden = true;
-    if (!this.held) this.clearFits();
+    // What a dot held lights is lit again by the drawing that follows, as long as it is held.
+    this.clearFits();
   }
 
   /** What the example open is called, and what it is about, above the canvas. */
