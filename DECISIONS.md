@@ -7,6 +7,49 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A step goes through its rows once (11 December 2026)
+In the going-over David asked for of the blueprints, to make them trivial
+for anyone, with as much of what they answer as can be in real time, a
+reading of the engine's code found four steps that copied a group of rows
+again for every row it gained: Group, Top rows, Join, and the recipes' Two
+times of a day, whose time grew with the square of a group's rows. Over the
+largest table a source of the site gives, the hours of every year at
+Sabadell's measuring point, nearly ten thousand rows, a group by season took
+16 milliseconds in node, the five highest hours of each season 16 and the
+ten highest of them all 47, each time a dial before them was turned, where a
+frame is 17. Each puts a row into its group as it comes now (`groupedBy`),
+and they take 3, 2 and 3. The mean of each key, which the season taken out,
+the heat map, Two times of a day and the sea's day by day each worked out by
+hand, is worked out in one place (`meansBy`), each number added to its key's
+sum in the order it came, as each of them did, so that nothing a page draws
+moves in its last digit: every answer of every node of every example of the
+three pages that write blueprints, at the first six values of each of their
+dials, and sixteen runs of the six steps over the largest tables, read byte
+for byte the same before and after. The sea's day by day worked out the day
+of the calendar of each number twice, and copied the numbers of that day
+again for each one it added; working it out once, and adding each number to
+its day's sum, it runs again for its point in 8 milliseconds where it took
+14, which was the slowest dial of the site.
+
+Group keeps its five ways of summing a group up in `summaryOf`, the mean
+among them, as a summary does, so that a group's mean and a summary's of the
+same rows are one figure by one rule; its median sorts each group, which is
+half of the 3 milliseconds of a mean by season, and is left so. A test holds
+that rows are grouped as they come without timing it: two hundred thousand
+rows grouped in two within the five seconds a test is given, which copying
+took twenty-five seconds over here.
+
+The page's own examples hardly change, their groups being small, a month's
+four hours or a season's three months: Does the NO2 rise as the evening
+cools?, the largest, runs again for its measuring point in 8.3 milliseconds
+in node where it took 8.7, and in headless Chrome, on a dev server, timed
+with performance marks, in 6.9 where it took 7.3; turned on the board, run
+and drawn, in 21 where it took 22. A reader's own over the hours of every
+year at Sabadell, a bar a season and its ten highest hours, runs again for
+its measuring point in 7.6 milliseconds where it took 54, and is turned on
+the board in 18 where it took 60; and for how many hours it shows, in 2.6
+where it took 38.
+
 ### One measure for every bench (11 December 2026)
 The going-over that is to make the blueprints trivial for anyone, as David
 asked, is to try other benches behind flags, a list of steps first, against

@@ -1,4 +1,5 @@
 import { cellOrder } from "../cellOrder";
+import { groupedBy } from "../groupedBy";
 import type { NodeKind } from "../NodeKind";
 import { pickColumn } from "../pickColumn";
 import { summaryOf } from "../summaryOf";
@@ -47,11 +48,7 @@ export const groupNode: NodeKind = {
     if (!counting && !sum) throw new Error(`as its: there is no ${how}: there are ${[...Object.keys(HOW), "count"].join(", ")}`);
     const keys = [by, ...(and ? [and] : [])];
     const called = String(inputs["name"] ?? "").trim() || undefined;
-    const groups = new Map<string, Row[]>();
-    for (const row of table.rows) {
-      const key = JSON.stringify(keys.map((column) => row[column.name] ?? null));
-      groups.set(key, [...(groups.get(key) ?? []), row]);
-    }
+    const groups = groupedBy(table.rows, (row) => JSON.stringify(keys.map((column) => row[column.name] ?? null)));
     const rows = [...groups.values()]
       .map((members): Row => {
         const first = members[0] ?? {};

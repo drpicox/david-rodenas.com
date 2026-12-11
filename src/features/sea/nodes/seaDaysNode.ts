@@ -1,3 +1,4 @@
+import { meansBy } from "../../../platform/blueprint/meansBy";
 import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import type { Column, Row, Table } from "../../../platform/blueprint/Table";
 import { seaPointChoice } from "./seaPointChoice";
@@ -39,17 +40,12 @@ export const seaDaysNode: NodeKind = {
     const days = point.years[String(year)];
     if (!days) throw new Error(`the year: the site holds ${held[0]} to ${held.at(-1)}, not ${year}`);
     const [from, to] = [Number(inputs["from"]), Number(inputs["to"])];
-    const normal = new Map<string, number[]>();
-    for (const [label, values] of Object.entries(point.years)) {
-      if (Number(label) < from || Number(label) > to) continue;
-      values.forEach((value, day) => {
-        if (value !== null) normal.set(dateOf(Number(label), day).slice(5), [...(normal.get(dateOf(Number(label), day).slice(5)) ?? []), value]);
-      });
-    }
+    const asked = Object.entries(point.years).flatMap(([label, values]) => (Number(label) < from || Number(label) > to ? [] : values.map((value, day) => ({ year: Number(label), day, value }))));
+    const normal = meansBy(asked, ({ year, day }) => dateOf(year, day).slice(5), ({ value }) => value);
     const rows = days.map((sst, day): Row => {
       const date = dateOf(year, day);
       const usual = normal.get(date.slice(5));
-      const mean = usual ? round(usual.reduce((a, b) => a + b, 0) / usual.length) : null;
+      const mean = usual === undefined ? null : round(usual);
       return { day: day + 1, date, sst, normal: mean, above: sst === null || mean === null ? null : round(sst - mean) };
     });
     const columns: Column[] = [

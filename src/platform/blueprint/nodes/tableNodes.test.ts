@@ -147,6 +147,12 @@ describe("sorting, and the first rows", () => {
     expect(tx(out(topNode, { table: heat, by: "tx", count: 1, end: "lowest" }))).toEqual([14]);
   });
 
+  it("leaves out a row whose column holds nothing, which has neither the most of it nor the least", () => {
+    const tn = (table: Table) => table.rows.map((row) => row["tn"]);
+    expect(tn(out(topNode, { table: heat, by: "tn", count: 4, end: "lowest" }))).toEqual([6, 8, 22]);
+    expect(tn(out(topNode, { table: heat, by: "tn", count: 4, end: "highest" }))).toEqual([22, 8, 6]);
+  });
+
   it("takes them, asked to, from each group of rows that share a column, a group after another", () => {
     const hottest = out(topNode, { table: heat, by: "tx", count: 1, end: "highest", per: "month" });
     expect(hottest.rows.map((row) => [row["month"], row["tx"]])).toEqual([

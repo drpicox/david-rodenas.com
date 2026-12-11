@@ -1,3 +1,4 @@
+import { meansBy } from "../meansBy";
 import type { NodeKind } from "../NodeKind";
 import { pickColumn } from "../pickColumn";
 import type { Row, Table } from "../Table";
@@ -29,18 +30,7 @@ export const seasonNode: NodeKind = {
     const by = pickColumn(table, inputs["by"] as string | undefined, "by");
     const named = inputs["column"] ? [pickColumn(table, inputs["column"] as string, "column", { numeric: true })] : table.columns.filter((column) => column.kind === "number" && !column.key && column.name !== by.name);
     const names = new Set(named.map((column) => column.name));
-    const means = new Map(
-      named.map((column) => {
-        const sums = new Map<unknown, { sum: number; count: number }>();
-        for (const row of table.rows) {
-          const value = row[column.name];
-          if (typeof value !== "number") continue;
-          const kept = sums.get(row[by.name]) ?? { sum: 0, count: 0 };
-          sums.set(row[by.name], { sum: kept.sum + value, count: kept.count + 1 });
-        }
-        return [column.name, new Map([...sums].map(([part, { sum, count }]) => [part, sum / count]))];
-      }),
-    );
+    const means = new Map(named.map((column) => [column.name, meansBy(table.rows, (row) => row[by.name], (row) => row[column.name])]));
     const rows = table.rows.map((row): Row => ({
       ...row,
       ...Object.fromEntries(

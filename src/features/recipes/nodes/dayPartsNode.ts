@@ -1,3 +1,5 @@
+import { groupedBy } from "../../../platform/blueprint/groupedBy";
+import { meansBy } from "../../../platform/blueprint/meansBy";
 import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import { pickColumn } from "../../../platform/blueprint/pickColumn";
 import type { Column, Row, Table } from "../../../platform/blueprint/Table";
@@ -38,18 +40,12 @@ export const dayPartsNode: NodeKind = {
     const value = pickColumn(table, inputs["value"] as string | undefined, "of", { numeric: true, measured: true, besides: [hour.name] });
     const [early, late] = [hoursOf(inputs["first"], "first, hours"), hoursOf(inputs["second"], "then, hours")];
     const keys = table.columns.filter((column) => column.key && column.name !== hour.name);
-    const days = new Map<string, Row[]>();
-    for (const row of table.rows) {
-      const day = JSON.stringify(keys.map((column) => row[column.name] ?? null));
-      days.set(day, [...(days.get(day) ?? []), row]);
-    }
-    const meanIn = (rows: readonly Row[], [from, to]: readonly [number, number]) => {
-      const values = rows.filter((row) => Number(row[hour.name]) >= from && Number(row[hour.name]) <= to).flatMap((row) => (typeof row[value.name] === "number" ? [row[value.name] as number] : []));
-      return values.length > 0 ? values.reduce((sum, each) => sum + each, 0) / values.length : null;
-    };
-    const rows = [...days.values()].map((members): Row => {
-      const [first, second] = [meanIn(members, early), meanIn(members, late)];
-      return { ...Object.fromEntries(keys.map((column) => [column.name, members[0]?.[column.name] ?? null])), early: first, late: second, rise: first === null || second === null ? null : second - first };
+    const dayOf = (row: Row) => JSON.stringify(keys.map((column) => row[column.name] ?? null));
+    const meansIn = ([from, to]: readonly [number, number]) => meansBy(table.rows, dayOf, (row) => (Number(row[hour.name]) >= from && Number(row[hour.name]) <= to ? row[value.name] : null));
+    const [earlyMeans, lateMeans] = [meansIn(early), meansIn(late)];
+    const rows = [...groupedBy(table.rows, dayOf)].map(([day, [member]]): Row => {
+      const [first, second] = [earlyMeans.get(day) ?? null, lateMeans.get(day) ?? null];
+      return { ...Object.fromEntries(keys.map((column) => [column.name, member?.[column.name] ?? null])), early: first, late: second, rise: first === null || second === null ? null : second - first };
     });
     const unit = value.unit === undefined ? {} : { unit: value.unit };
     const columns: Column[] = [

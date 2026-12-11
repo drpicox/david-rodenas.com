@@ -1,3 +1,4 @@
+import { meansBy } from "../meansBy";
 import type { NodeKind } from "../NodeKind";
 import { heatPlot } from "../paint/heatPlot";
 import { pickColumn } from "../pickColumn";
@@ -36,15 +37,7 @@ export const heatmapNode: NodeKind = {
     const value = pickColumn(table, inputs["value"] as string | undefined, "as deep as", { numeric: true, measured: true, besides: [x.name, y.name] });
     const [xs, ys] = [distinct(table, x.name), distinct(table, y.name)];
     if (xs.length * ys.length > 6000) throw new Error(`${xs.length} by ${ys.length} cells are too many to see: group the rows first`);
-    const sums = new Map<string, { sum: number; count: number }>();
-    for (const row of table.rows) {
-      const cell = row[value.name];
-      if (typeof cell !== "number") continue;
-      const key = `${xs.indexOf(row[x.name] ?? null)}:${ys.indexOf(row[y.name] ?? null)}`;
-      const kept = sums.get(key) ?? { sum: 0, count: 0 };
-      sums.set(key, { sum: kept.sum + cell, count: kept.count + 1 });
-    }
-    const values = new Map([...sums].map(([key, { sum, count }]) => [key, sum / count]));
+    const values = meansBy(table.rows, (row) => `${xs.indexOf(row[x.name] ?? null)}:${ys.indexOf(row[y.name] ?? null)}`, (row) => row[value.name]);
     const html = heatPlot({ xs: xs.map(cellLabel), ys: ys.map(cellLabel), values, x: x.name, y: y.name, ...(value.unit && { unit: value.unit }) }).html;
     return { painting: CAPTION.under({ html, caption: `${value.name} by ${x.name} and ${y.name}`, credits: creditLines(table) }, inputs["caption"]), settled: { x: x.name, y: y.name, value: value.name } };
   },

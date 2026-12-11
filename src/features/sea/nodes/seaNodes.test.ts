@@ -105,6 +105,10 @@ describe("the sea, day by day", () => {
   it("is the year still running when no year is asked", () => {
     expect(tableOf(seaDaysNode, { point: "barcelona", from: 2024, to: 2025 }).rows).toHaveLength(34);
   });
+
+  it("says the normal of a day over several years to a hundredth of a degree, as the sea is given, and how far above it", () => {
+    expect(tableOf(seaDaysNode, { point: "barcelona", from: 2024, to: 2025 }).rows[0]).toEqual({ day: 1, date: "2026-01-01", sst: 3.01, normal: 1.51, above: 1.5 });
+  });
 });
 
 describe("the sea's points", () => {

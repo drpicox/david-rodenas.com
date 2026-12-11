@@ -1,7 +1,8 @@
 import { cellOrder } from "../cellOrder";
+import { groupedBy } from "../groupedBy";
 import type { NodeKind } from "../NodeKind";
 import { pickColumn } from "../pickColumn";
-import type { Cell, Row, Table } from "../Table";
+import type { Table } from "../Table";
 
 /** The rows with the most of a column, or the least: the files most needed, the hottest months; or the hottest month of each year. */
 export const topNode: NodeKind = {
@@ -26,11 +27,7 @@ export const topNode: NodeKind = {
     const per = inputs["per"] ? pickColumn(table, inputs["per"] as string, "in each") : undefined;
     const sign = inputs["end"] === "lowest" ? 1 : -1;
     const count = Math.max(0, Math.round(Number(inputs["count"])));
-    const groups = new Map<Cell | undefined, Row[]>();
-    for (const row of table.rows.filter((each) => typeof each[by.name] === "number")) {
-      const group = per && row[per.name];
-      groups.set(group, [...(groups.get(group) ?? []), row]);
-    }
+    const groups = groupedBy(table.rows.filter((row) => typeof row[by.name] === "number"), (row) => per && row[per.name]);
     const rows = [...groups.entries()]
       .sort(([a], [b]) => cellOrder(a, b))
       .flatMap(([, members]) => [...members].sort((a, b) => sign * (Number(a[by.name]) - Number(b[by.name]))).slice(0, count));

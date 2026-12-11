@@ -460,7 +460,15 @@ only what its kind does without and the one table the step before hands it
 the sentence of every step of every blueprint the pages write, and reads
 one plain sentence from each. A
 kind on trial (`NodeKind.flag`) runs for everyone and is offered only to a
-reader with its flag on, which the composition hands the workbench. The
+reader with its flag on, which the composition hands the workbench. A step
+that sorts rows into groups — a group, the most of each, the partners of a
+join, two times of a day — puts each row into its group as it comes
+(`groupedBy`), and one that takes the mean of each key — the season taken
+out, the cells of a heat map, the sea's normal for each day — adds each
+number to its key's sum as it comes, in the order it came (`meansBy`): each
+goes through its rows once, where copying a group again for every row it
+gained made a step over the hours of every year of a measuring point take a
+frame's time, or several, whenever a dial before it was turned. The
 pictures are markup, the same at build time and in the browser, keyed so
 that the browser can change them in place and a bar that grows is seen to;
 what the keyboard is in is never moved as they are (`morphInto`), so that

@@ -1,3 +1,4 @@
+import { groupedBy } from "../groupedBy";
 import type { NodeKind } from "../NodeKind";
 import type { Column, Row, Table } from "../Table";
 import { uniqueName } from "../uniqueName";
@@ -52,8 +53,7 @@ export const joinNode: NodeKind = {
       added.push({ ...column, name, joined: true });
     }
     const keyOf = (row: Row) => JSON.stringify(on.map((name) => row[name] ?? null));
-    const partners = new Map<string, Row[]>();
-    for (const row of right.rows) partners.set(keyOf(row), [...(partners.get(keyOf(row)) ?? []), row]);
+    const partners = groupedBy(right.rows, keyOf);
     const rows = left.rows.flatMap((row) => (partners.get(keyOf(row)) ?? []).map((partner): Row => ({ ...row, ...Object.fromEntries([...renamed].map(([from, to]) => [to, partner[from] ?? null])) })));
     return {
       outputs: { table: { columns: [...left.columns, ...added], rows, credits: mergedCredits(left, right) } },
