@@ -226,6 +226,10 @@ describe("one node on the canvas", () => {
     expect(shownAs(false, false), "not chosen").toBeNull();
     expect(shownAs(true, false), "chosen with others").toBeNull();
     expect(shownAs(true, true), "chosen alone").toEqual(["Take out", "Take out Nights"]);
+    // Told only that it is chosen, it offers nothing that would take it out alone of others chosen with it.
+    shown.show({ node: { id: "n", kind: "nights", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: true });
+    expect(shown.element.querySelector<HTMLButtonElement>("button.wb-take-out")?.hidden, "told nothing of the others").toBe(true);
+    shownAs(true, true);
     shown.element.querySelector<HTMLButtonElement>("button.wb-take-out")!.click();
     expect(taken).toEqual(["n"]);
   });

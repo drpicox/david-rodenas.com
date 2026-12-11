@@ -694,6 +694,11 @@ describe("a blueprint worked on in the page", () => {
       const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
       chooseNode(element, "keep");
       const button = () => element.querySelector<HTMLButtonElement>('.wb-node[data-node="keep"] .wb-take-out')!;
+      const offered = () => [...element.querySelectorAll<HTMLButtonElement>(".wb-take-out")].filter((each) => !each.hidden).map((each) => each.closest<HTMLElement>(".wb-node")?.dataset["node"]);
+      expect(offered(), "the node chosen alone").toEqual(["keep"]);
+      key(canvas, "a", { ctrlKey: true });
+      expect(offered(), "every node chosen, which Delete takes together").toEqual([]);
+      chooseNode(element, "keep");
       const at = { clientX: 330, clientY: -10 };
       press(button(), at);
       move(canvas, { clientX: 400, clientY: 60 });
