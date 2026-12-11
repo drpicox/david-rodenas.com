@@ -28,8 +28,13 @@ export interface BenchSetting {
   readonly files: BenchFiles;
   /** The blueprints the page writes: the first is the one it opens on, any of them can be opened, and Reset goes back to the one open. */
   readonly examples: readonly Example[];
-  /** Where to start instead: another of the examples, or a version of it a link carried, and what to say about that. */
-  readonly start?: { readonly example?: Example; readonly text?: string; readonly said?: string };
+  /**
+   * Where to start instead: another of the examples, or a version of it a
+   * link carried, and what to say about that; or, where the link carried a
+   * name with its text, a blueprint of someone's own, which is none of the
+   * page's, to be taken in among the reader's own under that name.
+   */
+  readonly start?: { readonly example?: Example; readonly text?: string; readonly name?: string; readonly said?: string };
   /** The board the build wrote, shown until the blueprint has run here: the pictures do not blink out while it does. */
   readonly stillBoard?: string;
   /** The reader's own version of each example, told after every edit, and told nothing when it is the example again; of a blueprint of their own, its text as it stands, until it is thrown away. */

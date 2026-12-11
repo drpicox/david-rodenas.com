@@ -205,7 +205,8 @@ describe("a blueprint written in a page, once the script is there", () => {
     expect(kept).toEqual([mine, also]);
     expect([again.setting.start?.example, landed.at(-1)], "the one the address names, the place brought into view").toEqual([kept[1], again.host]);
     expect([again.setting.own.get(kept[0]!), again.setting.own.get(kept[1]!), again.setting.drafts?.get(kept[1]!)?.typed, again.setting.own.get(again.setting.examples[0]!)]).toEqual(["nights\nbars table: nights", "nights from: 2001", "nights from: 2002", null]);
-    expect(again.setting.linkTo(kept[1]!, "nights"), "a link to it lands on the place").toBe(`${window.location.origin}/?blueprint=${linkCodeOf("nights")}#blueprint-1`);
+    expect(again.setting.linkTo(kept[1]!, "nights"), "a link to it lands on the place, and carries its name").toBe(`${window.location.origin}/?blueprint=${linkCodeOf("nights")}&name=Torrid%20nights#blueprint-1`);
+    expect(again.setting.linkTo(again.setting.examples[1]!, "nights"), "one of the page's carries none: the page names it").toBe(`${window.location.origin}/?blueprint=${linkCodeOf("nights")}#bars`);
     window.history.pushState(null, "", "/#blueprint-1-yours-1");
     window.dispatchEvent(new HashChangeEvent("hashchange"));
     again.setting.yours?.set([kept[1]!]);
@@ -293,5 +294,23 @@ describe("a blueprint written in a page, once the script is there", () => {
     const host = place("n = nights");
     mountWorkbench(aKit)(host);
     expect([...host.querySelectorAll(".wb-node")].map((node) => node.getAttribute("data-node"))).toEqual(["x", "bars"]);
+  });
+
+  it("takes a link of a blueprint of a reader's own in among the reader's own here, under the name it carried, on the place: the address names it then, and carries the link no more, so that a reload opens it as it is kept", () => {
+    const landed: Element[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      landed.push(this);
+    };
+    window.history.replaceState(null, "", `/?blueprint=${linkCodeOf("x = nights @ 0 0\nbars table: x @ 400 0")}&name=${encodeURIComponent(" Torrid nights ")}#blueprint-1`);
+    const host = place(MANY);
+    const stop = mountWorkbench(aKit)(host);
+    expect([host.querySelector(".wb-about")?.textContent, nodes(host)]).toEqual(["Torrid nights Yours, from a link.", ["x", "bars"]]);
+    expect([window.location.search, window.location.hash, landed.at(-1)]).toEqual(["", "#blueprint-1-yours-1", host]);
+    expect(JSON.parse(window.localStorage.getItem("blueprint:yours:/#blueprint-1") ?? "[]").map((one: Yours) => one.title)).toEqual(["Torrid nights"]);
+    stop();
+    host.remove();
+    const again = place(MANY);
+    mountWorkbench(aKit)(again);
+    expect([again.querySelector(".wb-about")?.textContent, nodes(again)], "loaded again").toEqual(["Torrid nights Yours, from a link.", ["x", "bars"]]);
   });
 });

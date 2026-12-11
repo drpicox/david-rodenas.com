@@ -137,7 +137,9 @@ or *from a link*, as a link carried it until you change it, and in
 **Examples** ● marks each you changed. Open another and come back,
 and Undo still takes them back one by one, for as long as you stay on the
 page.
-**Link** copies a link that opens a blueprint as you left it.
+**Link** copies a link that opens a blueprint as you left it; one to a
+blueprint of your own carries its name, and whoever opens it finds it
+among theirs, under that name.
 
 Twenty to start from, each a working blueprint, in the editor's
 **Examples** menu or here:

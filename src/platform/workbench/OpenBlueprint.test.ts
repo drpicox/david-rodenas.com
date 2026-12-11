@@ -1074,3 +1074,48 @@ describe("a blueprint of the reader's own, begun at a bench", () => {
     expect([next.title, next.slug]).toEqual(["Nights 2", "yours-2"]);
   });
 });
+
+/** Where the reader's own blueprints and their texts are kept, as a page keeps them: each read as it was last written. */
+function keptHere(held: Yours[] = []) {
+  const texts = new Map<string, string>();
+  const kept = { held };
+  const own = { get: (one: Example) => texts.get(one.slug) ?? null, set: (one: Example, text: string | null) => void (text === null ? texts.delete(one.slug) : texts.set(one.slug, text)) };
+  const yours = { get: () => kept.held, set: (list: readonly Yours[]) => void (kept.held = [...list]) };
+  return { kept, texts, own, yours };
+}
+
+describe("a link of a blueprint of the reader's own, followed", () => {
+  const start = { text: "x = nights", name: "Hot nights" };
+
+  it("takes it in among the reader's own here: under the name it carried, numbered where one is called so already, as it came, theirs with nothing for Reset to go back to, kept, its address told, and said so; never under the name and words of the page's first", async () => {
+    const { kept, texts, own, yours } = keptHere();
+    const { open, shown } = opened(MANY, { yours, own, start });
+    const taken = kept.held[0]!;
+    expect([kept.held.length, open.example, shown, taken.title, taken.slug, taken.about]).toEqual([1, taken, [taken], "Hot nights 2", "yours-1", workbenchSaid.yours.linked]);
+    expect([ids(open), open.isYours(taken), open.whose.is, open.canReset, open.canUndo, open.notice, texts.get("yours-1")]).toEqual([["x"], true, "yours", false, false, workbenchSaid.yours.takenIn("Hot nights 2"), "x = nights"]);
+    open.wake();
+    await settle();
+    await settle();
+    expect(ids(open), "as the link carried it: a source alone, given no picture").toEqual(["x"]);
+  });
+
+  it("opens, followed again, the one it was taken in as, or the reader's own it was made from, not another; one changed since is not what the link carries, and it is taken in again", () => {
+    const { kept, own, yours } = keptHere();
+    const first = opened(MANY, { yours, own, start }).open.example;
+    const again = opened(MANY, { yours, own, start });
+    expect([again.open.example, again.shown, kept.held.length]).toEqual([first, [first], 1]);
+    again.open.ask("x = nights\nbars table: x");
+    expect([opened(MANY, { yours, own, start }).open.example.title, kept.held.map((one) => one.title)]).toEqual(["Hot nights 3", ["Hot nights 2", "Hot nights 3"]]);
+    const mine: Yours = { title: "Nights", slug: "yours-1", about: "Yours, begun from Nights.", text: "nights = nights" };
+    const theirs = keptHere([mine]);
+    expect([opened(MANY, { own: theirs.own, yours: theirs.yours, start: { text: "nights = nights", name: "Nights" } }).open.example, theirs.kept.held], "the link its own reader copied").toEqual([mine, [mine]]);
+  });
+
+  it("is taken in as a new blueprint of the reader's own, where what was kept of one called as the next is called is left from before: none of it is the link's", () => {
+    const { own, yours, texts } = keptHere();
+    texts.set("yours-1", "old = nights\nbars table: old");
+    const drafts = new Map<string, unknown>([["yours-1", { typed: "old", over: "old" }]]);
+    const { open } = opened(MANY, { yours, own, start, drafts: { get: () => null, set: (one, draft) => void (draft === null ? drafts.delete(one.slug) : drafts.set(one.slug, draft)) } });
+    expect([ids(open), texts.get("yours-1"), drafts.has("yours-1")]).toEqual([["x"], "x = nights", false]);
+  });
+});

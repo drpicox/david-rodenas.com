@@ -137,13 +137,15 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       page: { said: "the page's own", about: "As the page wrote it." },
       yours: { said: "yours", about: "Yours: changed here, and kept in this browser. Reset goes back to the page's own." },
       link: { said: "from a link", about: "As a link carried it: kept in this browser once you change it. Reset goes back to the page's own." },
-      /** A blueprint the reader began, which no page wrote: theirs from the first, with nothing for Reset to go back to. */
-      begun: { said: "yours", about: "Yours, begun here with New, and kept in this browser. Examples renames it, or throws it away." },
+      /** A blueprint of the reader's own, which no page wrote, begun here or taken in from a link: theirs from the first, with nothing for Reset to go back to. */
+      begun: { said: "yours", about: "Yours: kept in this browser, with nothing of the page's for Reset to go back to. Examples renames it, or throws it away." },
     },
-    /** A blueprint of the reader's own: what it is about, under its name; begun; and thrown away. */
+    /** A blueprint of the reader's own: what it is about, under its name, begun or from a link; begun; taken in from a link of someone's own; and thrown away. */
     yours: {
       about: (source: string) => `Yours, begun from ${source}.`,
+      linked: "Yours, from a link.",
       begun: (title: string) => `${title}: a blueprint of your own, kept in this browser. Examples lists it among yours, to rename or throw away.`,
+      takenIn: (title: string) => `${title}: as a link carried it, a blueprint of your own now, kept in this browser. Examples lists it among yours, to rename or throw away.`,
       thrownAway: (title: string) => `${title} thrown away: this browser keeps nothing of it.`,
     },
     /** A node added: what it is, and the nodes it is wired from — or the input it is wired into, for one that feeds it. */

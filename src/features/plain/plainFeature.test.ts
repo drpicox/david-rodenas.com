@@ -98,6 +98,7 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   "bench.undo": [["Station set to el Raval"], [""]],
   "yours.about": [["Nights"]],
   "yours.begun": [["Nights"]],
+  "yours.takenIn": [["Nights"]],
   "yours.thrownAway": [["Nights"]],
   "bench.redo": [["Station set to el Raval"], [""]],
 };

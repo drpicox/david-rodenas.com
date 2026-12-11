@@ -591,7 +591,9 @@ whole window brings it into view (`BoardView.reveal`). It is
 no example of the page's: the page keeps it in the reader's browser, by its
 name and its text, for the place it was begun in (`BenchSetting.yours`),
 the address names it, and Examples lists it apart, to open, rename, or
-throw away once asked again (`openExamples`). Ctrl+Z in a
+throw away once asked again (`openExamples`). A link to it carries its
+name, and whoever follows it has it taken in among their own under that
+name (`BenchSetting.start.name`), the address naming it then. Ctrl+Z in a
 field is the bench's Undo too (`keyCommandOf`), and the control a hand is
 in shows what Undo put back: every input written by hand, in a node, in the
 module the display is asked about, as a dial of the board, is drawn by one

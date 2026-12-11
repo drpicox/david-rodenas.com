@@ -87,6 +87,28 @@ takes everything the browser kept of it; the one open is left for the
 page's first. On a phone, where New made the buttons of the whole window
 a row taller, ← Back to the page says ← Back.
 
+A link to a blueprint of the reader's own carries its name beside its
+text (`&name=`), and lands on the place, as one to any blueprint does
+that the page does not name. It used to carry the text alone, and
+whoever followed it found it as a version of the page's first, under that
+blueprint's name and its words, with Reset going back to a blueprint it
+was never made from: the review found Nights that do not cool over
+somebody's own. It is taken in among their own, under the name it
+carried, numbered where they have one called so (`OpenBlueprint` handed
+`start.name`), kept as it came, with nothing for Reset to go back to, and
+the address names it then and carries the link no more, so that a reload
+opens it as it is kept. It is not opened under that name as a blueprint
+from a link, Reset greyed, which the review offered too: that would be a
+fourth whose, kept nowhere, and a reader who changed it would need
+somewhere to keep it, which is what their own are. Followed again, the
+link opens the one it was taken in as, or the one of the reader's own it
+was copied from, while that is still as the link carries it: a link
+copied and tried by its own reader adds nothing. A source alone taken in
+so is given no picture, since it came as the link carried it. A link
+that carries no name is opened as one to the page's own, as every link
+was before: one to a reader's own copied before then cannot be told from
+one to the page's first.
+
 ### A list of steps is worked out in node first (11 December 2026)
 Of the two ways to be tried first of making the blueprints trivial for
 anyone, as David asked, a list of numbered steps is built first, and what

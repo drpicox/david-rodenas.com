@@ -182,14 +182,20 @@ export class OpenBlueprint {
     private readonly pictured: (picture: string) => void = () => {},
   ) {
     this.yours = [...(setting.yours?.get() ?? [])];
-    this.example = setting.start?.example ?? setting.examples[0] ?? NONE;
     this.drafts = setting.drafts ?? heldHere();
-    this.visiting = this.visit(this.example, setting.start?.text ?? setting.own.get(this.example), Boolean(setting.start?.text));
+    const { text, name } = setting.start ?? {};
+    // A link of a blueprint of someone's own carries its name: it is none of the page's, and is taken in as one of the reader's own.
+    const taken = text !== undefined && name?.trim() ? this.takenIn(name.trim(), text) : undefined;
+    const linked = taken ? undefined : text;
+    this.example = taken ?? setting.start?.example ?? setting.examples[0] ?? NONE;
+    this.visiting = this.visit(this.example, linked ?? setting.own.get(this.example), Boolean(linked));
     this.begun = this.unpictured(this.example);
     // What the browser kept that is the page's own, as this bench writes it, is no version of the reader's to be said to be kept.
-    this.said = setting.start?.said ?? (setting.start?.text ? phrases.fromALink : this.draft ? phrases.draftKept : this.canReset ? phrases.kept : "");
+    this.said = setting.start?.said ?? (taken ? phrases.yours.takenIn(taken.title) : linked ? phrases.fromALink : this.draft ? phrases.draftKept : this.canReset ? phrases.kept : "");
     this.still = this.example === setting.examples[0] && !this.own ? setting.stillBoard : undefined;
     this.stopListening = setting.files.listen(() => this.schedule());
+    // The address says which it is, as it says any opened: a reload opens it as it is kept, and takes nothing in again.
+    if (taken) setting.opened?.(taken);
   }
 
   /** The blueprint the page wrote, of the one open, which Reset goes back to. */
@@ -400,17 +406,45 @@ export class OpenBlueprint {
   begin(kind: string): Yours {
     const { kit } = this.setting;
     const called = kit.kinds.get(kind)?.title ?? kind;
+    const source: PlacedNode = { id: kind, kind, x: 0, y: 0, values: {} };
+    const begun = this.added(called, this.phrases.yours.about(called), printBlueprint({ nodes: [source], wires: [] }, kit, { positions: false }));
+    this.open(begun);
+    this.tell(this.phrases.yours.begun(begun.title));
+    return begun;
+  }
+
+  /**
+   * A blueprint a link of someone's own carried with its name, taken in
+   * among the reader's own here, being none of the page's: under that name,
+   * numbered where a blueprint is called so already, and kept as it came,
+   * so that it is theirs as the link carried it — a source alone is given
+   * no picture, as one begun is — with nothing of the page's for Reset to
+   * go back to. Followed again, the link opens the one it was taken in as,
+   * or the one of the reader's own it was copied from, while that is as it
+   * carries it: so called, numbered or not, and written alike.
+   */
+  private takenIn(name: string, text: string): Yours {
+    const carried = this.keptOf(this.laidOut(text));
+    const calledSo = (title: string) => title === name || (title.startsWith(`${name} `) && /^\d+$/.test(title.slice(name.length + 1)));
+    const known = this.yours.find((one) => calledSo(one.title) && this.keptOf(this.laidOut(this.setting.own.get(one) ?? one.text)) === carried);
+    if (known) return known;
+    const taken = this.added(name, this.phrases.yours.linked, text);
+    this.setting.own.set(taken, text);
+    // What was typed over another one, called as this one is now, is not this one's.
+    this.drafts.set(taken, null);
+    return taken;
+  }
+
+  /** A blueprint of the reader's own, after the others: called what it is, numbered where a blueprint is called so already, under an address none of theirs has, and kept with them. */
+  private added(called: string, about: string, text: string): Yours {
     let title = called;
     for (let count = 2; this.examples.some((example) => example.title === title); count += 1) title = `${called} ${count}`;
     let number = 1;
     while (this.yours.some((one) => one.slug === `${YOURS}${number}`)) number += 1;
-    const source: PlacedNode = { id: kind, kind, x: 0, y: 0, values: {} };
-    const begun: Yours = { title, slug: `${YOURS}${number}`, about: this.phrases.yours.about(called), text: printBlueprint({ nodes: [source], wires: [] }, kit, { positions: false }) };
-    this.yours.push(begun);
+    const one: Yours = { title, slug: `${YOURS}${number}`, about, text };
+    this.yours.push(one);
     this.keepYours();
-    this.open(begun);
-    this.tell(this.phrases.yours.begun(title));
-    return begun;
+    return one;
   }
 
   /** A blueprint of the reader's own called something else, kept so: what was typed, without the spaces round it. A name of nothing, or a blueprint of the page's, is left as it is. */

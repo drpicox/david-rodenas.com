@@ -100,8 +100,11 @@ export function mountWorkbench(
     const addressOf = (example: Example) => (mine.includes(example) ? example.slug : yours.includes(example) ? `${host.id}-${example.slug}` : "");
     const named = () => [...mine, ...yours].find((example) => addressOf(example) !== "" && `#${addressOf(example)}` === decodeURIComponent(window.location.hash));
     const asked = named();
-    const code = window.location.hash === `#${host.id}` || asked ? new URLSearchParams(window.location.search).get("blueprint") : null;
+    const query = new URLSearchParams(window.location.search);
+    const code = window.location.hash === `#${host.id}` || asked ? query.get("blueprint") : null;
     const linked = code ? textOfLinkCode(code) : null;
+    // A link of a blueprint of someone's own carries its name, and lands on the place, naming none of the page's.
+    const name = linked && !asked ? query.get("name") : null;
     const page = new Set(held.flat());
     // One the page wrote is kept by its text, so that what was kept of a blueprint the page has since changed is not taken for it; one the reader began, by its address, since two begun alike are written alike.
     const keyOf = (example: Example) => `${window.location.pathname}#${page.has(example) ? hashOf(example.text) : `${host.id}:${example.slug}`}`;
@@ -110,7 +113,7 @@ export function mountWorkbench(
       kit,
       files,
       examples: held.flat(),
-      start: { ...(asked && { example: asked }), ...(linked && { text: linked }) },
+      start: { ...(asked && { example: asked }), ...(linked && { text: linked }), ...(name && { name }) },
       ...(still && { stillBoard: still }),
       own: { get: (example) => kept.get(keyOf(example)), set: (example, text) => (text === null ? kept.forget(keyOf(example)) : kept.set(keyOf(example), text)) },
       yours: {
@@ -128,7 +131,9 @@ export function mountWorkbench(
         const address = addressOf(example);
         if (address) window.history.replaceState(window.history.state, "", `${window.location.pathname}#${address}`);
       },
-      linkTo: (example, text) => `${window.location.origin}${window.location.pathname}?blueprint=${linkCodeOf(text)}#${(mine.includes(example) && example.slug) || host.id}`,
+      // One of the reader's own is none of the page's: its link carries its name, for whoever follows it to keep it under.
+      linkTo: (example, text) =>
+        `${window.location.origin}${window.location.pathname}?blueprint=${linkCodeOf(text)}${yours.includes(example) ? `&name=${encodeURIComponent(example.title)}` : ""}#${(mine.includes(example) && example.slug) || host.id}`,
       copy: (text) => navigator.clipboard.writeText(text),
       isOn,
     });
@@ -136,8 +141,8 @@ export function mountWorkbench(
     const anchors = mine.filter((example) => example.slug).map((example) => el("span", { id: example.slug, class: "wb-anchor" }));
     host.replaceChildren(...anchors, workbench.element);
     workbench.placed();
-    // The browser went where the address points before the place was drawn; drawn, the place stands elsewhere. One the reader began has no anchor of its own: it is the place's.
-    if (asked) (mine.includes(asked) ? document.getElementById(asked.slug) : host)?.scrollIntoView?.();
+    // The browser went where the address points before the place was drawn; drawn, the place stands elsewhere. One the reader began has no anchor of its own: it is the place's, as one a link of someone's own carried, which the address names now.
+    if (asked || name) (asked && mine.includes(asked) ? document.getElementById(asked.slug) : host)?.scrollIntoView?.();
     const stopWatching = wakeWhenNear(host, () => workbench.wake());
     const followed = () => {
       const example = named();
