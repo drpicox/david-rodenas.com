@@ -91,7 +91,7 @@ describe("a measuring point, year by year", () => {
 
 describe("a measuring point's day, hour by hour", () => {
   it("is a row for each month and hour, the hours numbered 1 to 24 as the network numbers them", () => {
-    const ran = no2HoursNode.run({ station: "08019004", days: "workdays", from: 2025 }, reading(files(false)));
+    const ran = no2HoursNode.run({ station: "08019004", days: "workdays", from: 2025, years: "together" }, reading(files(false)));
     const table = ran.outputs?.["table"] as Table;
     expect(table.rows.length).toBe(12 * 24);
     expect(table.rows[0]).toMatchObject({ month: 1, hour: 1, no2: 20 });
@@ -108,7 +108,7 @@ describe("a measuring point's day, hour by hour", () => {
   });
 
   it("is of one measuring point at a time", () => {
-    expect(() => no2HoursNode.run({ station: "all", days: "all" }, reading(files(false)))).toThrow("the hours are of one measuring point at a time");
+    expect(() => no2HoursNode.run({ station: "all", days: "all", years: "together" }, reading(files(false)))).toThrow("the hours are of one measuring point at a time");
   });
 
   /** Its list offered every measuring point, the dial of A working day, in NO2 with it, and choosing it was refused. */

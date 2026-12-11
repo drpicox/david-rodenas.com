@@ -1,4 +1,4 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import type { Column, Row, Table } from "../../../platform/blueprint/Table";
 import { SEASON_ORDER } from "../../../platform/data/SEASON_ORDER";
 import { seasonOf } from "../../../platform/data/seasonOf";
@@ -18,7 +18,7 @@ const ONE_STATION = { kind: "choice", choices: no2Stations.map((station) => ({ v
  * numbered 1 to 24 as the network numbers them, and the network does not say
  * by which clock.
  */
-export const no2HoursNode: NodeKind = {
+export const no2HoursNode = defineNode({
   name: "no2-hours",
   title: "NO2 by hour",
   role: "source",
@@ -35,16 +35,16 @@ export const no2HoursNode: NodeKind = {
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs, { read }) => {
-    const code = String(inputs["station"]);
+    const code = inputs.station;
     if (code === "all") throw new Error("measuring point: the hours are of one measuring point at a time");
     const { stations, credit } = no2StationsRead(read, code);
     const station = stations[0];
     if (!station) throw new Error(`station: there is no measuring point ${code}`);
     const held = Object.keys(station.years).map(Number);
-    const from = inputs["from"] === undefined ? Math.min(...held) : Number(inputs["from"]);
-    const to = inputs["to"] === undefined ? Math.max(...held) : Number(inputs["to"]);
-    const days = String(inputs["days"]) as No2Selection["days"];
-    const each = inputs["years"] === "each";
+    const from = inputs.from ?? Math.min(...held);
+    const to = inputs.to ?? Math.max(...held);
+    const days = inputs.days as No2Selection["days"];
+    const each = inputs.years === "each";
     // A year apart is a grid of its own; all together, one grid of every year asked for.
     const spans = each ? held.filter((year) => year >= from && year <= to).sort((a, b) => a - b).map((year) => [year, year] as const) : [[from, to] as const];
     const rows = spans.flatMap(([first, last]) =>
@@ -65,4 +65,4 @@ export const no2HoursNode: NodeKind = {
     const table: Table = { columns, rows, credits: [credit] };
     return { outputs: { table }, said: `${station.name}, ${from}–${to}`, settled: { from, to } };
   },
-};
+});

@@ -1,4 +1,4 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import { SEASON_ORDER } from "../../../platform/data/SEASON_ORDER";
 import { seasonOf } from "../../../platform/data/seasonOf";
 import type { Column, Row, Table } from "../../../platform/blueprint/Table";
@@ -17,7 +17,7 @@ const total = (values: readonly number[] | undefined) => (values ?? []).reduce((
  * days of the week asked for, every hour weighing what it measured, and the
  * share of the month's hours that were measured at all.
  */
-export const no2MonthsNode: NodeKind = {
+export const no2MonthsNode = defineNode({
   name: "no2-months",
   title: "NO2 by month",
   role: "source",
@@ -31,8 +31,8 @@ export const no2MonthsNode: NodeKind = {
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs, { read }) => {
-    const asked = String(inputs["station"]);
-    const days = String(inputs["days"]) as No2Selection["days"];
+    const asked = inputs.station;
+    const days = inputs.days as No2Selection["days"];
     const { stations, credit } = no2StationsRead(read, asked);
     const rows = stations.flatMap((station) =>
       Object.entries(station.years).flatMap(([label, year]) =>
@@ -57,4 +57,4 @@ export const no2MonthsNode: NodeKind = {
     ];
     return { outputs: { table: { columns, rows, credits: [credit] } satisfies Table } };
   },
-};
+});

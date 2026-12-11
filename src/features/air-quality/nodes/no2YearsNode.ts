@@ -1,4 +1,4 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import type { Column, Table } from "../../../platform/blueprint/Table";
 import { no2AnnualMeans } from "../no2AnnualMeans";
 import type { No2Selection } from "../No2Selection";
@@ -8,7 +8,7 @@ import { no2StationChoice } from "./no2StationChoice";
 import { no2StationsRead } from "./no2StationsRead";
 
 /** A measuring point year by year: the mean of every hour measured, the share of the year that was, and whether the year is over. */
-export const no2YearsNode: NodeKind = {
+export const no2YearsNode = defineNode({
   name: "no2-years",
   title: "NO2 by year",
   role: "source",
@@ -22,10 +22,10 @@ export const no2YearsNode: NodeKind = {
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs, { read }) => {
-    const asked = String(inputs["station"]);
+    const asked = inputs.station;
     const { stations, credit } = no2StationsRead(read, asked);
     const rows = stations.flatMap((station) =>
-      no2AnnualMeans(station, String(inputs["days"]) as No2Selection["days"]).map(({ year, mean, measured }) => ({
+      no2AnnualMeans(station, inputs.days as No2Selection["days"]).map(({ year, mean, measured }) => ({
         ...(asked === "all" && { station: station.code }),
         year,
         no2: mean,
@@ -42,4 +42,4 @@ export const no2YearsNode: NodeKind = {
     ];
     return { outputs: { table: { columns, rows, credits: [credit] } satisfies Table } };
   },
-};
+});

@@ -1,9 +1,9 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import type { Table } from "../../../platform/blueprint/Table";
 import { no2Stations } from "../no2Stations";
 
 /** The measuring points themselves: what the network says each measures — traffic, or the background away from it — and where. */
-export const no2StationsNode: NodeKind = {
+export const no2StationsNode = defineNode({
   name: "no2-stations",
   title: "Measuring points",
   role: "source",
@@ -25,4 +25,4 @@ export const no2StationsNode: NodeKind = {
     };
     return { outputs: { table } };
   },
-};
+});
