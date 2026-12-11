@@ -21,7 +21,7 @@ const CANVAS: Vocabulary = {
   board: { one: "board", the: "the board", on: "on the board" },
 };
 
-/** Everything the workbench says, in the words it is given for the parts of a blueprint. */
+/** The workbench's phrasebook, in the words it is given for the parts of a blueprint. */
 function saidIn(words: Vocabulary) {
   const { node, input, output, pin, wire, dial, canvas, board } = words;
   const add = `＋ ${first(node.one)}`;
@@ -467,19 +467,22 @@ function saidIn(words: Vocabulary) {
   };
 }
 
-/** Everything the workbench says, in whichever words it is told for the parts of a blueprint. */
+/** The workbench's phrasebook, in whichever words it is told for the parts of a blueprint. */
 export type WorkbenchSaid = ReturnType<typeof saidIn>;
 
 const own = saidIn(CANVAS);
 
 /**
- * Everything the workbench says, in one place: what was just done, what a
- * hand is in the middle of, how to begin, what is under the pointer, what
- * could come next, its own parts, and the help. Each sentence is said in
- * more than one place — a pin's title on the canvas and the line along its
- * top, the line and the help — and here it is said once, so the two cannot
- * drift apart, and a test can read it as a reader would. It takes plain
- * facts, names and words, and needs nothing of what a blueprint is.
+ * The workbench's phrasebook: what was just done, what a hand is in the
+ * middle of, how to begin, what is under the pointer, what could come next,
+ * its own parts, and the help. It holds what the workbench says in more
+ * than one place — a pin's title on the canvas and the line along its top,
+ * the line and the help — said here once, so the two cannot drift apart,
+ * and what it says of the parts of a blueprint, so that each is said in the
+ * words a reader is told; and a test can read it as a reader would. It
+ * takes plain facts, names and words, and needs nothing of what a blueprint
+ * is. What a button is called, said once and of no part — Undo, Undo
+ * (Ctrl+Z) — is written where the button is made.
  *
  * Every word it says for a part of a blueprint — node, input, output, pin,
  * wire, dial, canvas, board — comes from one vocabulary: the canvas's own,

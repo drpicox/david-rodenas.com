@@ -677,10 +677,13 @@ and a blueprint carried in a link, or kept under a short name for its text
 (`linkCodeOf`, `textOfLinkCode`, `hashOf`). `canvas/` holds where
 everything stands on the canvas and where what is put in goes (`Camera`,
 `sceneOf`, `pinAt`, `spotFor`, `freeSpot`, `placedAfter`, `placedAnew`,
-`plusesOf`, `menuPlacement`); `said/`, everything the workbench says, its
-phrasebook (`workbenchSaid`) and the sentences made with it (`statusOf`,
-`footSaid`, `refusedSaid`, `editSaid`, `runReportOf`); and `browser/`, what
-draws them.
+`plusesOf`, `menuPlacement`); `said/`, its phrasebook (`workbenchSaid`)
+and the sentences made with it (`statusOf`, `footSaid`, `refusedSaid`,
+`editSaid`, `runReportOf`); and `browser/`, what draws them. The
+phrasebook holds what the workbench says in more than one place, and what
+it says of the parts of a blueprint, in the words a reader is told for
+them; what a button is called, said once and of no part, is written where
+the button is made.
 
 A bench is what a page's blueprint is worked on at (`plugin/Bench`), and
 there can be more than one. What is the same at every bench is not a bench's:
