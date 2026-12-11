@@ -636,7 +636,8 @@ other (`freeSpot`); and how far the view moves to bring it in
 sight, no further than it has to (`Camera`), and, for a node the board takes
 a reader to, how near it comes for its title to be read, never further than
 `LEGIBLE` (`Camera.lookAt`), which is as far as Fit looks from too, in the
-page as on the whole window (`Camera.fit`); and where the menu of kinds
+page as on the whole window (`Camera.fit`), a whole fitted clear of +, −
+and Fit over the canvas's right edge (`Fitting.aside`); and where the menu of kinds
 stands, inside the part of the canvas a reader sees (`menuPlacement`),
 which only the browser can measure, clear of the window's edges and of the
 site's prompt over its foot (`seenRoomOf`). What was just done is told to

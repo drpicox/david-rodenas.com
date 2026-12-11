@@ -76,7 +76,11 @@ Work on it in the middle of the foot. + and − come nearer and go further
 by half again about the middle of the view, and − goes further than Fit
 looks from, down to the furthest the canvas goes, since a reader who asks
 to see more may. They are not in the bar, so that it is no longer; and no
-key is added for them: a keyboard has F, and Ctrl with the wheel.
+key is added for them: a keyboard has F, and Ctrl with the wheel. Fit
+leaves room for them: a blueprint seen whole stands a little clear of
+them, where at a desk the first example's last box stood under them, its
+caption and its foot covered; the first example is fitted at 0.84, where
+it was at 0.86, and no example that was seen whole is seen in part for it.
 
 ### The canvas is never fitted smaller than it can be read (11 December 2026)
 In the study of the blueprints, which David asked to make trivial for
@@ -94,9 +98,10 @@ seen from where its data comes in, or around what is chosen, and the rest
 is dragged into view; a browser zoomed in draws it bigger. The study
 measured titles by the line they stand on and asked for 11 pixels; the
 floor focus mode had, seven tenths, gave 9.7, and only on the whole window.
-The cost is on a desk, where a few examples that were seen whole, their
-titles eight or nine pixels tall, are now seen from where their data comes
-in.
+The cost is on a desk: at 1400 by 1000, eight of the page's twenty
+examples, which were seen whole with their titles on a line 4.4 to 10.5
+pixels tall, are now seen from where their data comes in, the rest dragged
+into view.
 
 ### New, a blueprint of the reader's own (11 December 2026)
 David asked for a New button in the full editor, in the going-over that is

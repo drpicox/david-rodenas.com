@@ -143,6 +143,8 @@ export class Workbench implements Bench {
   /** The panel open over the bench, if one is — the page's examples, the text, the help — one at a time. */
   /** The examples, the text or the help, one at a time. */
   private readonly panels = new PanelSlot();
+  /** +, − and Fit, over the canvas's right edge, which Fit leaves room for. */
+  private readonly zoomGroup: HTMLElement;
   private pinches = new Map<number, { x: number; y: number }>();
   /** The examples each kind of node is found in, worked out the first time the menu asks. */
   private seen: Map<string, string[]> | null = null;
@@ -221,6 +223,7 @@ export class Workbench implements Bench {
     // Over the canvas, at its foot, where a map keeps them and a thumb finds them: a reader who cannot pinch, or turn a
     // wheel with Ctrl held, still comes nearer and goes further, and Fit stands by what it fits.
     const zoom = el("div", { class: "wb-zoom", role: "group", "aria-label": "Zoom" }, button("+", "Zoom in", () => this.zoomBy(STEP)), button("−", "Zoom out", () => this.zoomBy(1 / STEP)), this.buttons.fit);
+    this.zoomGroup = zoom;
     const bar = el(
       "div",
       { class: "wb-bar", role: "toolbar", "aria-label": "Blueprint" },
@@ -715,7 +718,10 @@ export class Workbench implements Bench {
   private fitting(): Fitting | null {
     const { bounds } = sceneOf(this.work.now, this.setting.kit);
     if (!bounds) return null;
-    return { bounds, least: LEGIBLE, chosen: this.scene.around(this.selection) };
+    // +, − and Fit stand over the canvas's right edge, where a blueprint fitted whole would stand under them, caption and foot.
+    const zoom = this.zoomGroup.getBoundingClientRect();
+    const aside = zoom.width > 0 ? Math.max(0, this.canvas.getBoundingClientRect().right - zoom.left) : 0;
+    return { bounds, least: LEGIBLE, chosen: this.scene.around(this.selection), aside };
   }
 
   /** The canvas another size: the view fits again if it looked as Fit left it, or keeps what was in its middle there. A canvas with no size, out of sight, changes nothing. */

@@ -62,6 +62,20 @@ describe("where the canvas looks", () => {
       expect(seenAt(camera, 450, 350)).toEqual({ x: 2118, y: 160 });
     });
 
+    /**
+     * +, − and Fit stand over the canvas at its right edge, and the review of
+     * the step that put them there found the box Fit left at that edge under
+     * them, its caption and its foot covered.
+     */
+    it("fits the whole clear of what stands over the view's right edge, by a little, centred in the rest; what stands less far in than its margin changes nothing", () => {
+      const camera = new Camera();
+      camera.fit({ bounds: { x: 0, y: 0, width: 1000, height: 200 }, least: LEGIBLE, aside: 52 }, { width: 1092, height: 400 });
+      expect([camera.zoom, seenAt(camera, 32, 200), seenAt(camera, 1092 - 52 - 8, 200)]).toEqual([1, { x: 0, y: 100 }, { x: 1000, y: 100 }]);
+      const near = new Camera();
+      near.fit({ bounds: { x: 0, y: 0, width: 1000, height: 200 }, aside: 20 }, { width: 1064, height: 400 });
+      expect([near.zoom, seenAt(near, 32, 200)]).toEqual([1, { x: 0, y: 100 }]);
+    });
+
     it("fits the whole, centred, when it stands whole in the view that near or nearer", () => {
       const camera = new Camera();
       camera.fit({ bounds: { x: 0, y: 0, width: 1000, height: 400 }, least: LEGIBLE, chosen: { x: 0, y: 0, width: 236, height: 120 } }, view);

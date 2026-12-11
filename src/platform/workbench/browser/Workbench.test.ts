@@ -1793,6 +1793,17 @@ describe("the whole window, to work on it", () => {
     expect(looking(element)).toEqual(fitted);
   });
 
+  /** The review of the step that put +, − and Fit over the canvas found the node Fit left at the canvas's right edge under them, at a desk, its caption and its foot covered. */
+  it("fits a blueprint seen whole clear of +, − and Fit, which stand over the canvas's right edge", () => {
+    const { element } = bench("n = nights @ 0 0\nm = nights @ 700 0");
+    sized(element, 900, 600);
+    // Where they stand, in from the canvas's right edge, as a desk draws them: jsdom lays nothing out.
+    vi.spyOn(element.querySelector(".wb-zoom")!, "getBoundingClientRect").mockReturnValue(new DOMRect(848, 470, 42, 120));
+    element.querySelector<HTMLButtonElement>('button[title^="Fit "]')!.click();
+    const { x, zoom } = looking(element);
+    expect([zoom >= LEGIBLE, Math.round(x + (700 + NODE.width) * zoom)], "seen whole, its right edge a little clear of them").toEqual([true, 848 - 8]);
+  });
+
   it("fits no further than its titles can be read, in the page as on the whole window: a blueprint too wide to be seen whole from there is seen from where its data comes in", () => {
     const { workbench, element } = bench("a = nights @ 0 0\nb = nights @ 3000 0");
     sized(element, 900, 600);

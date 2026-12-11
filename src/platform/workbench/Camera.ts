@@ -17,10 +17,14 @@ export interface Fitting {
   /** The least it zooms to: LEAST, unless it is asked to stay nearer. */
   readonly least?: number;
   readonly chosen?: Box | null;
+  /** How far in from the view's right edge something stands over it, +, − and Fit: the whole is fitted clear of it. */
+  readonly aside?: number;
 }
 
 const LEAST = 0.25;
 const MOST = 2;
+/** How far clear of what stands over the view a whole fitted beside it stands: less than a margin, being clear of something drawn, not of the edge of the view. */
+const CLEAR = 8;
 
 /** The least a view moves along one way for a span of it — from `start` to `end`, in its pixels — to stand a margin inside a view `size` long: towards its start first, so a span longer than the view shows where it begins. */
 function shiftFor(start: number, end: number, size: number, margin: number): number {
@@ -81,16 +85,18 @@ export class Camera {
    * left to right — its left edge a margin inside the view's, its height in
    * the middle, or its top where it is taller than the view — or else around
    * what is chosen in it, in the middle of the view: a whole too small to read
-   * is only a shape.
+   * is only a shape. A whole is fitted clear of what stands over the view's
+   * right edge, where something does, as well as a margin inside its edges.
    */
-  fit({ bounds, least = LEAST, chosen }: Fitting, view: View, margin = 32): void {
+  fit({ bounds, least = LEAST, chosen, aside = 0 }: Fitting, view: View, margin = 32): void {
     if (bounds.width <= 0 || view.width <= 0 || view.height <= 0) return;
-    const whole = Math.min((view.width - margin * 2) / bounds.width, (view.height - margin * 2) / bounds.height);
+    const room = view.width - margin - Math.max(margin, aside + CLEAR);
+    const whole = Math.min(room / bounds.width, (view.height - margin * 2) / bounds.height);
     const zoom = Math.min(1, Math.max(least, whole));
     this.zoom = zoom;
     this.fitted = true;
     if (zoom <= whole) {
-      this.x = (view.width - bounds.width * zoom) / 2 - bounds.x * zoom;
+      this.x = margin + (room - bounds.width * zoom) / 2 - bounds.x * zoom;
       this.y = (view.height - bounds.height * zoom) / 2 - bounds.y * zoom;
     } else if (chosen) {
       this.x = view.width / 2 - (chosen.x + chosen.width / 2) * zoom;
