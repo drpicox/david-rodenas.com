@@ -153,6 +153,38 @@ describe("the control that sets one input", () => {
   });
 
   /**
+   * A reader who scrolls from the board to the canvas watches the dial's own
+   * node there take each step it plays: waiting while the dial alone was out
+   * of sight, it froze the blueprint under their eyes, with nothing on
+   * screen to say why. Out of sight is the whole bench out of sight.
+   */
+  it("plays while any of the bench it stands on is on screen, its canvas as much as its board; standing on none, while it is itself", () => {
+    const watching = watchedOnScreen();
+    try {
+      const board = document.createElement("aside");
+      const bench = document.createElement("div");
+      bench.dataset["bench"] = "workbench";
+      bench.append(document.createElement("div"), board);
+      document.body.append(bench);
+      const control = controlFor({ kind: "number", min: 0, max: 10, step: 1 }, 0, { style: "dial", label: "year", changed });
+      board.append(control.element);
+      control.element.querySelector<HTMLButtonElement>("button.wb-play")?.click();
+      expect(watching[0]?.element, "the bench, board and canvas").toBe(bench);
+      const alone = controlFor({ kind: "number", min: 0, max: 10, step: 1 }, 0, { style: "dial", label: "year", changed });
+      document.body.append(alone.element);
+      alone.element.querySelector<HTMLButtonElement>("button.wb-play")?.click();
+      expect(watching[1]?.element, "the dial").toBe(alone.element.querySelector("input"));
+      bench.remove();
+      alone.element.remove();
+      vi.advanceTimersByTime(600);
+      told.length = 0;
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  /**
    * Set otherwise while it plays — typed into the dial's own node on the
    * canvas, taken back by Undo, Reset — the dial holds what the reader chose
    * last, which playing on wrote over: at once where it was seen, and where

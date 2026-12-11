@@ -40,8 +40,12 @@ nothing would read it yet, so it is left for whatever first does.
 ten seconds, and each step runs the blueprint again. Scrolled away, it went
 on: every node the dial turns run again for nobody, and a reader who came
 back found it at its end, having seen none of it. As whatever moves on a
-page does (`mountPlayer`), it now plays only while it is on screen: out of
-sight it waits where it stands, still playing, and goes on once it is back.
+page does (`mountPlayer`), it now plays only while its bench is on screen,
+the board it stands on or the canvas: with both out of sight it waits where
+it stands, still playing, and goes on once one is back. Waiting while the
+dial alone was out of sight, as it first did, it froze the blueprint under
+the eyes of a reader who had scrolled from the board to the canvas, where
+the dial's own node shows each step, with nothing on screen to say why.
 It is not stopped, which would make the step it had played one for Undo
 that the reader did not choose to end there. It still plays for a reader
 who asked for less motion, since it moves only when pressed, as the slider

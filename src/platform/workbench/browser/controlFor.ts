@@ -216,8 +216,8 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
       if (Number(slider.value) >= max) set(min, false);
       play.textContent = "❚❚";
       play.setAttribute("aria-label", `Pause ${label}`);
-      // Only on screen, as whatever moves on a page: each step runs the blueprint again, so scrolled away it waits where it stands, and goes on once it is back.
-      const watched = watchOnScreen(slider);
+      // Only on screen, as whatever moves on a page: each step runs the blueprint again, so with all of its bench scrolled away it waits where it stands, and goes on once it is back. The bench, not the dial: a reader scrolled from the board to the canvas watches the dial's own node there take each step.
+      const watched = watchOnScreen(slider.closest("[data-bench]") ?? slider);
       const timer = setInterval(() => {
         if (slider.isConnected && !watched.onScreen()) return;
         const next = Math.min(max, Number(slider.value) + step);
