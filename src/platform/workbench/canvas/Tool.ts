@@ -7,13 +7,11 @@ type At = { readonly x: number; readonly y: number };
 /**
  * Where a hand is as it moves, or as it lets go: on the screen, in its
  * pixels, where how far it wandered is measured, as a hand feels it; and on
- * the blueprint, in its own units, where what it holds would go, and how far
- * from a pin it still finds it there: a fingertip is wider than a pointer.
+ * the blueprint, in its own units, where what it holds would go.
  */
 export interface Hand {
   readonly screen: At;
   readonly world: At;
-  readonly reach: number;
 }
 
 /**

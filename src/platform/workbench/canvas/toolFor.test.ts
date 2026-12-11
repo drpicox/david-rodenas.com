@@ -19,7 +19,7 @@ const scene = sceneOf(BLUEPRINT, aKit);
 /** A press at a point of the blueprint and of the screen, 10, 10 unless it says, the view looking from where it starts. */
 const press = (on: Press["on"], shift = false, at = { x: 10, y: 10 }): Press => ({ on, shift, screen: at, world: at, look: { x: 0, y: 0 } });
 const standing = (...chosen: string[]) => ({ blueprint: BLUEPRINT, scene, chosen: new Set(chosen) });
-const hand = (x: number, y: number) => ({ screen: { x, y }, world: { x, y }, reach: 14 });
+const hand = (x: number, y: number) => ({ screen: { x, y }, world: { x, y } });
 /** Where the nodes stand once the hand that pressed has moved 100 along. */
 const dragged = (begun: ReturnType<typeof toolFor>) => begun.tool?.moved(hand(110, 10)).shown?.nodes.filter((node) => node.x !== BLUEPRINT.nodes.find((each) => each.id === node.id)?.x).map((node) => node.id);
 

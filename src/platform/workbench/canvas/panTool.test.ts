@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { panTool } from "./panTool";
 
 /** A hand at a point of the screen: where it is on the blueprint is no matter to the view it moves. */
-const at = (x: number, y: number) => ({ screen: { x, y }, world: { x: 0, y: 0 }, reach: 14 });
+const at = (x: number, y: number) => ({ screen: { x, y }, world: { x: 0, y: 0 } });
 
 describe("a hand dragging the empty space of the canvas", () => {
   it("moves the view with it, from where the view looked as the press came down", () => {

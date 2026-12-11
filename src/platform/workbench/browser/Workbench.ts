@@ -1505,9 +1505,9 @@ export class Workbench implements Bench {
     }
   }
 
-  /** Where a hand is, as a gesture reads it: on the screen, on the blueprint, and how far from a pin it still finds it there. */
+  /** Where a hand is, as a gesture reads it: on the screen, and on the blueprint. */
   private handOf(event: PointerEvent): Hand {
-    return { screen: { x: event.clientX, y: event.clientY }, world: this.pointOf(event), reach: this.reachOf(event) };
+    return { screen: { x: event.clientX, y: event.clientY }, world: this.pointOf(event) };
   }
 
   /** What a hand's gesture asks, done: the view moved, the blueprint shown as the hand holds it, or kept as it left it, the nodes chosen, the rectangle drawn where the hand has it. */

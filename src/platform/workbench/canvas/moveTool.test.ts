@@ -11,7 +11,7 @@ const BLUEPRINT: Blueprint = {
   wires: [{ from: { node: "n", pin: "table" }, to: { node: "bars", pin: "table" } }],
 };
 /** A hand at a point of the blueprint, where the press on a node was at 10, 10. */
-const at = (x: number, y: number) => ({ screen: { x, y }, world: { x, y }, reach: 14 });
+const at = (x: number, y: number) => ({ screen: { x, y }, world: { x, y } });
 const places = (blueprint: Blueprint | null | undefined) => blueprint?.nodes.map(({ id, x, y }) => [id, x, y]);
 
 describe("a hand dragging the nodes chosen", () => {

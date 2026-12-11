@@ -15,7 +15,7 @@ const BLUEPRINT: Blueprint = {
   wires: [],
 };
 const scene = sceneOf(BLUEPRINT, aKit);
-const at = (x: number, y: number) => ({ screen: { x, y }, world: { x, y }, reach: 14 });
+const at = (x: number, y: number) => ({ screen: { x, y }, world: { x, y } });
 
 describe("a rectangle a hand drags with Shift held", () => {
   it("takes in what it touches, with what was chosen before it was drawn, and is drawn where the hand has it, whichever way it was dragged", () => {
