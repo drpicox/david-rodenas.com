@@ -151,21 +151,36 @@ function leftOpen(make: BenchMaker): string[] {
   return broken;
 }
 
-/** Another blueprint opened, or one an agent wrote, with nothing of the last left over it: the last one's text, applied there, would write it back. What was left. */
+/**
+ * Another blueprint opened, or one an agent wrote, with nothing of the last
+ * left over it — the last one's text, applied there, would write it back —
+ * and the keyboard in that text not left nowhere as it goes. The text is
+ * opened by a click that leaves the button without the keyboard, as Safari
+ * and a phone press one: what had the keyboard before is then none of the
+ * bench's, and only the bench can take it back. What was left.
+ */
 function leftOverTheNext(make: BenchMaker): string[] {
   const { bench } = onAPage(make, [NIGHTS, BARS]);
   const broken: string[] = [];
   const text = () => bench.element.querySelector(".wb-text");
-  const writeIt = () => pressed(bench, 'button[title^="The blueprint as text"]');
+  const writeIt = () => {
+    const button = bench.element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]');
+    button?.click();
+    if (!button) broken.push("nothing to press to write it");
+  };
+  const onTheBench = (after: string) => {
+    if (!bench.element.contains(document.activeElement)) broken.push(`the keyboard off the bench, ${after}`);
+  };
   writeIt();
   if (!text()) broken.push("no text opened");
   bench.open(BARS);
   if (text()) broken.push("the text of the last, once another was opened");
+  onTheBench("once another was opened");
   writeIt();
   if (!document.activeElement?.closest(".wb-text")) broken.push("the keyboard not in the text opened");
   bench.ask("x = nights");
   if (text()) broken.push("the text of the last, once an agent wrote one");
-  if (!bench.element.contains(document.activeElement)) broken.push("the keyboard off the bench, once an agent wrote one");
+  onTheBench("once an agent wrote one");
   bench.stop();
   return broken;
 }
@@ -234,94 +249,114 @@ async function toldOtherwise(make: BenchMaker): Promise<string[]> {
 /** The canvas, broken by hand in one way: a bench as a reader would meet one written without that promise in mind. */
 const canvasThat = (breaks: (bench: Bench) => Bench): BenchMaker => (setting) => breaks(new Workbench(setting));
 
-/** What every bench promises the page; what its check names where it is broken; and a bench that breaks it, and how. */
-const PROMISES: readonly { readonly said: string; readonly broken: (make: BenchMaker) => string[] | Promise<string[]>; readonly names: string; readonly breaker: { readonly as: string; readonly make: BenchMaker } }[] = [
+/** What every bench promises the page; and benches that break it, each how, and what the check names of it. */
+const PROMISES: readonly { readonly said: string; readonly broken: (make: BenchMaker) => string[] | Promise<string[]>; readonly breakers: readonly { readonly as: string; readonly names: string; readonly make: BenchMaker }[] }[] = [
   {
     said: "keeps the keys pressed on it, answered or not, from the prompt that takes a letter typed anywhere",
     broken: keysReachingThePrompt,
-    names: '"x" pressed on div.workbench reached the prompt',
-    breaker: {
-      as: "a canvas not marked a bench, whose keys it leaves alone go on to the prompt",
-      make: canvasThat((bench) => {
-        delete bench.element.dataset["bench"];
-        return bench;
-      }),
-    },
+    breakers: [
+      {
+        as: "a canvas not marked a bench, whose keys it leaves alone go on to the prompt",
+        names: '"x" pressed on div.workbench reached the prompt',
+        make: canvasThat((bench) => {
+          delete bench.element.dataset["bench"];
+          return bench;
+        }),
+      },
+    ],
   },
   {
     said: "gives the keyboard back to the bench when what held it closes — the menu, the examples once one is chosen, the text, the help — so that it is never left nowhere, where the prompt takes what is typed",
     broken: keyboardLeftNowhere,
-    names: "off the bench once the help is closed",
-    breaker: {
-      as: "a canvas whose help takes the keyboard away with it as it closes",
-      make: canvasThat((bench) => {
-        bench.element.addEventListener("click", (event) => {
-          if ((event.target as Element).closest(".wb-help-close")) (document.activeElement as HTMLElement | null)?.blur();
-        });
-        return bench;
-      }),
-    },
+    breakers: [
+      {
+        as: "a canvas whose help takes the keyboard away with it as it closes",
+        names: "off the bench once the help is closed",
+        make: canvasThat((bench) => {
+          bench.element.addEventListener("click", (event) => {
+            if ((event.target as Element).closest(".wb-help-close")) (document.activeElement as HTMLElement | null)?.blur();
+          });
+          return bench;
+        }),
+      },
+    ],
   },
   {
-    said: "opens another blueprint, or one an agent wrote, with nothing of the last left over it: the last one's text, applied there, would write it back",
+    said: "opens another blueprint, or one an agent wrote, with nothing of the last left over it, and the keyboard that was in it on the bench: the last one's text, applied there, would write it back",
     broken: leftOverTheNext,
-    names: "the text of the last, once another was opened",
-    breaker: {
-      as: "a canvas that opens the text again over whatever it opens next",
-      make: canvasThat((bench) => ({
-        element: bench.element,
-        placed: () => bench.placed(),
-        wake: () => bench.wake(),
-        ask: (text) => bench.ask(text),
-        stop: () => bench.stop(),
-        open: (example) => {
-          bench.open(example);
-          bench.element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]')?.click();
-        },
-      })),
-    },
+    breakers: [
+      {
+        as: "a canvas that opens the text again over whatever it opens next",
+        names: "the text of the last, once another was opened",
+        make: canvasThat((bench) => ({
+          element: bench.element,
+          placed: () => bench.placed(),
+          wake: () => bench.wake(),
+          ask: (text) => bench.ask(text),
+          stop: () => bench.stop(),
+          open: (example) => {
+            bench.open(example);
+            bench.element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]')?.click();
+          },
+        })),
+      },
+      {
+        // As a bench would that put its text away and left the keyboard to whatever had it before the text opened: the button pressed, in a browser that gives a pressed button the keyboard, and nothing of the bench's where none does.
+        as: "a canvas that does not take the keyboard back itself as an agent's blueprint puts its text away",
+        names: "the keyboard off the bench, once an agent wrote one",
+        make: canvasThat((bench) => {
+          const canvas = bench.element.querySelector<HTMLElement>(".wb-canvas");
+          if (canvas) canvas.focus = () => {};
+          return bench;
+        }),
+      },
+    ],
   },
   {
     said: "puts away the panel open over it — the help — at a press anywhere else and at an Escape nothing else answers, and its button says whether it is open, so that pressed again it puts it away",
     broken: leftOpen,
-    names: "the help, still open after a press elsewhere on the page",
-    breaker: {
-      as: "a canvas whose help is a panel of its own, put away only by its ✕ or its button",
-      make: canvasThat((bench) => {
-        const button = bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]');
-        const own = button?.cloneNode(true) as HTMLButtonElement | undefined;
-        own?.removeAttribute("aria-expanded");
-        own?.addEventListener("click", () => {
-          const open = bench.element.querySelector(".own-help");
-          if (open) return open.remove();
-          const close = document.createElement("button");
-          close.className = "wb-help-close";
-          const panel = document.createElement("div");
-          panel.className = "own-help";
-          panel.setAttribute("role", "dialog");
-          panel.append(close);
-          close.addEventListener("click", () => panel.remove());
-          bench.element.append(panel);
-        });
-        if (own) button?.replaceWith(own);
-        return bench;
-      }),
-    },
+    breakers: [
+      {
+        as: "a canvas whose help is a panel of its own, put away only by its ✕ or its button",
+        names: "the help, still open after a press elsewhere on the page",
+        make: canvasThat((bench) => {
+          const button = bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]');
+          const own = button?.cloneNode(true) as HTMLButtonElement | undefined;
+          own?.removeAttribute("aria-expanded");
+          own?.addEventListener("click", () => {
+            const open = bench.element.querySelector(".own-help");
+            if (open) return open.remove();
+            const close = document.createElement("button");
+            close.className = "wb-help-close";
+            const panel = document.createElement("div");
+            panel.className = "own-help";
+            panel.setAttribute("role", "dialog");
+            panel.append(close);
+            close.addEventListener("click", () => panel.remove());
+            bench.element.append(panel);
+          });
+          if (own) button?.replaceWith(own);
+          return bench;
+        }),
+      },
+    ],
   },
   {
     said: "tells what a reader does at it, once each time it is done, to be counted",
     broken: toldOtherwise,
-    names: 'the text put away: told ["text"]',
-    breaker: {
-      as: "a canvas that tells the text opened again as it is put away",
-      make: (setting) => {
-        const bench = new Workbench(setting);
-        bench.element.addEventListener("click", (event) => {
-          if ((event.target as Element).closest('button[title^="The blueprint as text"]') && !bench.element.querySelector(".wb-text")) setting.told?.("text");
-        });
-        return bench;
+    breakers: [
+      {
+        as: "a canvas that tells the text opened again as it is put away",
+        names: 'the text put away: told ["text"]',
+        make: (setting) => {
+          const bench = new Workbench(setting);
+          bench.element.addEventListener("click", (event) => {
+            if ((event.target as Element).closest('button[title^="The blueprint as text"]') && !bench.element.querySelector(".wb-text")) setting.told?.("text");
+          });
+          return bench;
+        },
       },
-    },
+    ],
   },
 ];
 
@@ -346,7 +381,8 @@ describe("what the page counts on of every bench the site has", () => {
 
 describe("each promise every bench is held to", () => {
   for (const promise of PROMISES)
-    it(`is told of a bench that breaks it: ${promise.breaker.as}`, async () => {
-      expect(await promise.broken(promise.breaker.make)).toContain(promise.names);
-    });
+    for (const breaker of promise.breakers)
+      it(`is told of a bench that breaks it: ${breaker.as}`, async () => {
+        expect(await promise.broken(breaker.make)).toContain(breaker.names);
+      });
 });

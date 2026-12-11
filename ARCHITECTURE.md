@@ -773,9 +773,10 @@ asked — by the bench; and which bench woke near the screen, the canvas or
 the flag that asked for another (`benchOf`), by the place. The composition
 counts each under the blueprints' name and again under the side of each
 trial of a bench the reader is in (`benchEventNamesOf`), and nothing outside
-the list, so that no name carries a title, a word typed, a station or an
-id; the page counts on that too, and `benchPromises.test.ts` holds it of
-every bench. A bench a flag asked for can give its place back to the canvas
+the list, which its test holds, so that no name carries a title, a word
+typed, a station or an id; that each bench tells what is done at it once
+each time it is done, `benchPromises.test.ts` holds of every bench. A bench
+a flag asked for can give its place back to the canvas
 (`BenchSetting.instead`), as a reader in its trial may ask: the place
 switches the flag off as the reader's own choice, which takes them out of
 the trial for good, counts it, and fills itself again with the canvas, on
