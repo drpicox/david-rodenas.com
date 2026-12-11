@@ -8,6 +8,7 @@ import { kitOf } from "../blueprint/kitOf";
 import type { NodeKind } from "../blueprint/NodeKind";
 import { Pending } from "../blueprint/Pending";
 import type { Suggestion } from "../blueprint/suggestionsFor";
+import { withTitle } from "../blueprint/withTitle";
 import { withWire } from "../blueprint/withWire";
 import type { BenchSetting, Yours } from "../plugin/Bench";
 import type { BenchEvent } from "../plugin/BENCH_EVENTS";
@@ -341,6 +342,40 @@ describe("a blueprint open at a bench", () => {
     expect(open.undoing).toBe("written by an agent");
     open.edit(open.laidOut("y = nights"), workbenchSaid.edit.tidy);
     expect(open.undoing, "in words its maker gives").toBe("Tidy");
+  });
+
+  /** What the review of Undo's sentences found: the list of steps calls a trend Each decade wherever it names it, and Undo called it Trend, taken out, or in the bars' sentence, with the fitted line from Trend. */
+  it("names each node in what Undo and Redo say as the bench calls it, where it says how, in the blueprint as it stood: a node taken out, a step a line comes from, a node renamed, said once", async () => {
+    // A bench that calls the trend by the number it works out, as the list of steps does, and every other node as the canvas does.
+    const called = (state: Blueprint, id: string) => (id === "fit" ? state.nodes.find((node) => node.id === "decade")?.title : undefined);
+    const { open } = opened('n = nights\nfit = trend table: n y: nights\ndecade = readout "Each decade" value: fit.per-ten\nbars table: n x: year y: nights line: fit.line', {}, {}, { positions: false, called });
+    open.wake();
+    await settle();
+    open.write("bars", "x", "nights", true);
+    expect(open.undoing, "a step a line comes from").toBe("Draw a bar for each nights, with the fitted line from Each decade where they stand one nights after another");
+    open.edit(withTitle(open.now, "decade", "Per decade"));
+    expect(open.undoing, "the number renamed, the trend called by it now, said once").toBe("Each decade renamed Per decade");
+    open.takeOut(["fit"]);
+    expect(open.undoing, "taken out, as it was called").toBe("Per decade taken out");
+    open.undo();
+    expect([open.redoing, open.notice]).toEqual(["Per decade taken out", "Undone: Per decade taken out. Redo does it again."]);
+  });
+
+  /** Unheld until the mutation tool broke it: a column said bare, Trend: year, as a choice from the kind's own list is. */
+  it("says a column, or a value of one, written on a step whose data is on its way after what its input is called, as the step's row does, where its sentence would leave a hole; a choice from the kind's own list, as itself", async () => {
+    const waiting: NodeKind = { ...aKit.kinds.get("nights")!, name: "far", title: "Far", run: (values, context) => (context.read("/data/far.json"), aKit.kinds.get("nights")!.run(values, context)) };
+    const kit = { kinds: new Map([...aKit.kinds, ["far", waiting]]), types: aKit.types };
+    const files = {
+      read: (path: string): string => {
+        throw new Pending(path);
+      },
+      listen: () => () => {},
+    };
+    const { open } = opened("f = far\nt = trend table: f\nk = keep table: f is: at-least", { kit, files });
+    open.wake();
+    await settle();
+    const said = (id: string, pin: string, value: string) => (open.write(id, pin, value, true), open.undoing);
+    expect([said("t", "x", "year"), said("k", "value", "2015"), said("k", "is", "at-most")]).toEqual(["Trend: along year", "Keep rows: value 2015", "Keep rows: is at most"]);
   });
 
   it("says whose it is: the page's own, as the page wrote it; yours, once changed, or as the reader left it last time; and from a link, as a link carried it, until it is changed", () => {

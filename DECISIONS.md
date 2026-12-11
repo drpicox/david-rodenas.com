@@ -24,6 +24,13 @@ where year equals 2015. The decisions:
   so that the step is known: Only the whole years: keep the rows where
   whole equals no. A step called as its kind is, said from where its
   sentence begins, is named by it.
+- **Each step is named as the bench it is said at names it**
+  (`Keeping.called`), in the blueprint as it stood: at the list of steps, a
+  trend by the figure it works out, as the list calls it wherever it names
+  it, Each decade taken out, with the fitted line from Each decade, where
+  Undo said Trend; so a trend whose figure is renamed is not said to be
+  renamed itself. The canvas and the display name a step by its title, or
+  its kind's.
 - **What was just written is said as written** (`holdsOf`, asked to), since
   the words are worked out as the edit is made, before the run it starts:
   what is written on the step, and on the dial that hands it a value, which

@@ -160,6 +160,24 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
     expect(element.querySelector(".st-main > .st-answers:first-child + .st-steps"), "the board, then the steps: met first by a keyboard and a voice, as by the eye where they stand one over the other").not.toBeNull();
   });
 
+  /** What the review of Undo's sentences found: the list calls the trend Each decade wherever it names it, and Undo called it Trend, in the bars' sentence and taken out. */
+  it("names a step at Undo, Redo and the line under the dials as the list names it: the trend by the figure it works out, in the sentence of the bars that draw its line, and taken out", async () => {
+    const element = opened(NIGHTS);
+    await until(() => ranWhole(element));
+    const undo = () => element.querySelector<HTMLButtonElement>("button.st-key-undo");
+    choose(boxOf<HTMLSelectElement>(element, "bars", "x", "select"), "days");
+    const said = "Days a year: draw a bar for each days, with the fitted line from Each decade where they stand one days after another";
+    expect([undo()?.title, element.querySelector(".wb-report-done")?.textContent]).toEqual([`Undo: ${said} (Ctrl+Z)`, `${said}.`]);
+    undo()?.click();
+    await until(() => ranWhole(element));
+    element.querySelector<HTMLButtonElement>('.st-step[data-node="trend"] .st-more')?.click();
+    element.querySelector<HTMLButtonElement>(".st-menu .st-menu-out")?.click();
+    await until(() => element.querySelector('.st-step[data-node="trend"]') === null);
+    expect(undo()?.title, "as the line says it was").toBe("Undo: Each decade taken out (Ctrl+Z)");
+    undo()?.click();
+    expect(element.querySelector<HTMLButtonElement>("button.st-key-redo")?.title).toBe("Redo: Each decade taken out (Ctrl+Shift+Z)");
+  });
+
   it("writes a word a dial turns with the dial: chosen in the step, the dial on the board shows it, and turned on the board, the step does", async () => {
     const element = opened(NIGHTS);
     await until(() => ranWhole(element));

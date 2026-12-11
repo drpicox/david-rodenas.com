@@ -182,8 +182,8 @@ export class StepsBench {
     this.said = ownSaid(this.phrases.words);
     // The kinds called by their plain titles where the words asked for say so, as the canvas calls them.
     this.kit = setting.words?.plainTitles ? plainKitOf(setting.kit) : setting.kit;
-    // Kept without where the nodes stand: a list places none, and the canvas, asked for instead, tidies what does not say.
-    this.work = new OpenBlueprint({ ...setting, kit: this.kit }, () => this.render(), { positions: false }, setting.words);
+    // Kept without where the nodes stand: a list places none, and the canvas, asked for instead, tidies what does not say. Each step called as the list calls it, at Undo too: the trend by the figure it works out.
+    this.work = new OpenBlueprint({ ...setting, kit: this.kit }, () => this.render(), { positions: false, called: (state, id) => knownAs(state, this.kit, id) }, setting.words);
     this.board = new BoardView(
       {
         turn: (node, value, done) => this.work.write(node, "value", value, done),

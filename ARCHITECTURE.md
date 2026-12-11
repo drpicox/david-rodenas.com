@@ -659,7 +659,9 @@ shows its pictures in — or given by whoever made it, where what changed does
 not name it: Reset, Tidy, an agent's blueprint, a module carried to another
 row of the display, which the blueprint does not hold. So Undo and Redo name
 what they would take back or do again, at both benches, and the line says
-what they did. `editSaid` is handed how the bench names a node, writes a
+what they did. `editSaid` is handed how the bench names a node — as the
+bench calls it, where it says (`Keeping.called`), the list of steps a trend
+by the figure it works out, Each decade, or else by its title —, writes a
 value and says a step, by `OpenBlueprint`, which knows the kit, so that it
 needs nothing but the blueprint's shape, a value said as its editor says it
 and a sentence read into its parts. Each of the

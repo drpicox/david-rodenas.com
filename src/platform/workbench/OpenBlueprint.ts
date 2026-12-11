@@ -141,7 +141,7 @@ const HANDED = "\u0000handed";
 /** A wire told apart from every other: by the output it leaves and the input it goes into, joined as no name can be. */
 const wireKey = (wire: Wire) => [wire.from.node, wire.from.pin, wire.to.node, wire.to.pin].join("\u0000");
 
-/** What a bench keeps of the blueprint open, and beside it. */
+/** What a bench keeps of the blueprint open, and beside it; and what it calls the nodes of it. */
 export interface Keeping {
   /** Whether what is kept and linked to says where the nodes stand: a bench that lays them out itself has nothing to say. */
   readonly positions: boolean;
@@ -155,6 +155,13 @@ export interface Keeping {
    * version is the blueprint's text, which carries none of it.
    */
   readonly beside?: (state: Blueprint) => string;
+  /**
+   * What the bench calls a node of a state of the blueprint, where it calls
+   * it otherwise than by its title, or its kind's: the list of steps calls a
+   * trend by the number it works out, Each decade, wherever it names it, so
+   * Undo, Redo and the line under the dials name it so at the list too.
+   */
+  readonly called?: (state: Blueprint, node: string) => string | undefined;
 }
 
 /**
@@ -1055,7 +1062,7 @@ export class OpenBlueprint {
     const result = this.evaluation.get(id);
     const refit = kind.refit(pin, own, result?.state === "done" || result?.state === "failed" ? result.inputs : {});
     if (!refit) return null;
-    const title = (each: PlacedNode) => each.title ?? kit.kinds.get(each.kind)?.title ?? each.kind;
+    const title = (each: PlacedNode) => this.calledIn(written, each);
     let blueprint = written;
     const dials: string[] = [];
     for (const [name, value] of Object.entries(refit.values)) {
@@ -1094,7 +1101,7 @@ export class OpenBlueprint {
     return new EditHistory(
       start,
       (one, other) => this.same(one, other),
-      (from, to) => editSaid(from, to, this.naming, this.phrases.edit),
+      (from, to) => editSaid(from, to, this.namingOf(from, to), this.phrases.edit),
     );
   }
 
@@ -1133,40 +1140,54 @@ export class OpenBlueprint {
   }
 
   /**
-   * How this bench names what an edit changed, for Undo to say: a node by
-   * its title, or its kind's; a dial by its name on the board, and what it is
-   * set to as the board says it, a station by its name; any other value as
+   * A node of a state of the blueprint by what this bench calls it: as it
+   * says it calls it, where it says (`Keeping.called`), or else by its
+   * title, or its kind's.
+   */
+  private calledIn(state: Blueprint, node: PlacedNode): string {
+    return this.kept.called?.(state, node.id) ?? node.title ?? this.setting.kit.kinds.get(node.kind)?.title ?? node.kind;
+  }
+
+  /**
+   * How this bench names what an edit from one state of the blueprint to the
+   * next changed, for Undo to say: a node by what the bench calls it in the
+   * state it stands in — the one before, where it is gone, or as it was
+   * before the edit changed it; a dial by its name on the board, and what it
+   * is set to as the board says it, a station by its name; any other value as
    * its node's row writes it, one chosen from a list the kind keeps — a
    * filter's test, a kind of day — as the list says it, and a column, or a
    * value of one, which the data lists, after what its input is called.
    */
-  private readonly naming: Naming = {
-    title: (node) => node.title ?? this.setting.kit.kinds.get(node.kind)?.title ?? node.kind,
-    dial: (node) => this.setting.kit.kinds.get(node.kind)?.role === "dial",
-    input: (blueprint, node, pin) => {
-      const { kit, files } = this.setting;
-      if (this.naming.dial(node)) {
-        const dial = dialsOf(blueprint, kit, files.read, this.evaluation).find((each) => each.node === node.id);
-        return { label: dial?.label ?? this.naming.title(node), editor: dial?.editor ?? { kind: "text" } };
-      }
-      const input = kit.kinds.get(node.kind)?.inputs.find((each) => each.name === pin);
-      if (!input) return { label: pin, editor: { kind: "text" } };
-      const declared = typeof input.editor === "function" ? undefined : input.editor?.kind;
-      const editor = resolvedEditor(node, input, kit, files.read, this.evaluation);
-      // An input its row gives no name, a note's words, the table of Your own, is all its node takes, and is said after the node's title alone.
-      return { label: input.label, editor, listed: editor.kind === "choice" && declared !== "column" && declared !== "values" };
-    },
-    // Said before the run the edit starts: what was just written, as written, and the rest as the last run left it; a step a wire comes from, by its title, as the canvas calls it.
-    sentence: (blueprint, node) => {
-      const { kit, files } = this.setting;
-      const own = kit.kinds.get(node.kind)?.sentence;
-      const titleOf = (id: string) => {
-        const from = blueprint.nodes.find((each) => each.id === id);
-        return from ? this.naming.title(from) : id;
-      };
-      return own === undefined ? undefined : sentenceOf(own, holdsOf(node, blueprint, kit, this.evaluation, files.read, titleOf, true));
-    },
-  };
+  private namingOf(from: Blueprint, to: Blueprint): Naming {
+    const { kit, files } = this.setting;
+    const naming: Naming = {
+      // A node an edit left as it was is the same in both states, and is called as it is now: a trend the list calls by its number, renamed, is not renamed itself.
+      title: (node) => this.calledIn(to.nodes.includes(node) ? to : from, node),
+      dial: (node) => kit.kinds.get(node.kind)?.role === "dial",
+      input: (blueprint, node, pin) => {
+        if (naming.dial(node)) {
+          const dial = dialsOf(blueprint, kit, files.read, this.evaluation).find((each) => each.node === node.id);
+          return { label: dial?.label ?? naming.title(node), editor: dial?.editor ?? { kind: "text" } };
+        }
+        const input = kit.kinds.get(node.kind)?.inputs.find((each) => each.name === pin);
+        if (!input) return { label: pin, editor: { kind: "text" } };
+        const declared = typeof input.editor === "function" ? undefined : input.editor?.kind;
+        const editor = resolvedEditor(node, input, kit, files.read, this.evaluation);
+        // An input its row gives no name, a note's words, the table of Your own, is all its node takes, and is said after the node's title alone.
+        return { label: input.label, editor, listed: editor.kind === "choice" && declared !== "column" && declared !== "values" };
+      },
+      // Said before the run the edit starts: what was just written, as written, and the rest as the last run left it; a step a wire comes from, as the bench calls it.
+      sentence: (blueprint, node) => {
+        const own = kit.kinds.get(node.kind)?.sentence;
+        const calledSo = (id: string) => {
+          const found = blueprint.nodes.find((each) => each.id === id);
+          return found ? this.calledIn(blueprint, found) : id;
+        };
+        return own === undefined ? undefined : sentenceOf(own, holdsOf(node, blueprint, kit, this.evaluation, files.read, calledSo, true));
+      },
+    };
+    return naming;
+  }
 
   /** Whether two blueprints are one step at this bench, for Undo: the same nodes, where they stood, written and wired as they were, and the same beside them. */
   private same(one: Blueprint, other: Blueprint): boolean {
