@@ -178,10 +178,15 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     dialled: (name: string) => `${name} is ${board.on} now, as ${dial.a} — and ${canvas.on}, beside the ${node.one} it ${dial.does}.`,
     wired: (from: string, into: string) => `${first(wire.done)}: ${from} ${wire.into} ${into}.`,
     notWired: (why: string) => `Not ${wire.done}: ${why}.`,
-    /** An output held, and a box pressed: which of its inputs reads it now, and what that is, by its title, or by the output, where its node gives several. */
-    readsNow: (box: string, input: string, from: string) => `${whose(box)} ${input} now reads ${from}.`,
+    /**
+     * An output held, and a box pressed: which of its inputs reads it now,
+     * named as a name, since a filter's is called is, a join's left, a
+     * chart's x, and what that is, by its title, or by the output, where its
+     * node gives several.
+     */
+    readsNow: (box: string, input: string, from: string) => `${whose(box)} “${input}” now reads ${from}.`,
     /** A box pressed whose every input that takes what is held reads it already. */
-    readsAlready: (box: string, input: string, from: string) => `${whose(box)} ${input} reads ${from} already.`,
+    readsAlready: (box: string, input: string, from: string) => `${whose(box)} “${input}” reads ${from} already.`,
     /** Why a box pressed with an output held cannot read it: it takes nothing of what flows out of it. */
     cannotTake: (box: string, what: string) => `${box} cannot take ${what}`,
     /** Some nodes taken away, with their wires, and the dials that went with them, having turned nothing else. */

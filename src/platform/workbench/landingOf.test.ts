@@ -55,7 +55,7 @@ describe("where an output held lands, on the box pressed next", () => {
     expect(refused(out("n"), "n")).toBe("a node cannot feed itself");
     expect(refused(out("n"), "d")).toBe("a dial is turned by hand, and takes no wire");
     expect(refused(out("n"), "r")).toBe("Each decade cannot take a table");
-    expect(refused(out("g"), "k")).toBe("that would make a circle: g needs k already");
+    expect(refused(out("g"), "k")).toBe("that would make a circle: Group needs Keep rows already");
     expect(refused(out("n"), "u")).toBe("there is no kind of node called weather");
     expect([refused(out("n"), "n", BOXES), refused(out("n"), "d", BOXES), refused(out("n"), "u", BOXES)]).toEqual(["a box cannot feed itself", "a Setting box is set by hand, and takes no connection", "there is no kind of box called weather"]);
   });

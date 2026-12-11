@@ -83,6 +83,18 @@ describe("what the workbench says", () => {
     expect(workbenchSaid.in(BOXES).takenAway(["Weather days"], ["Station"])).toBe("Weather days taken away, with its connections, and Station, which set nothing else. Undo brings them back.");
   });
 
+  /**
+   * A filter's inputs are called column, is and value, a join's left and
+   * right, a chart's x: said bare, Station pressed into Only the whole years'
+   * is said Only the whole years' is now reads Station, which the review of
+   * the two presses could not read as a sentence.
+   */
+  it("of a box pressed with an output held: which input of it reads it, the input's name marked as a name, whatever word it is", () => {
+    expect(workbenchSaid.readsNow("Only the whole years", "is", "Station")).toBe("Only the whole years' “is” now reads Station.");
+    expect(workbenchSaid.readsNow("Trend", "table", "Days of a kind")).toBe("Trend's “table” now reads Days of a kind.");
+    expect(workbenchSaid.readsAlready("Bars", "x", "Station")).toBe("Bars' “x” reads Station already.");
+  });
+
   it("of a wire made or refused: between what, or why not", () => {
     expect(workbenchSaid.wired("table of Nights", "table of Bars")).toBe("Wired: table of Nights into table of Bars.");
     expect(workbenchSaid.notWired("a table cannot go into value, which takes a number")).toBe("Not wired: a table cannot go into value, which takes a number.");

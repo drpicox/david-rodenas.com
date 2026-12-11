@@ -1344,8 +1344,6 @@ export class Workbench implements Bench {
     }
     if (event.button !== 0) return;
     this.closeMenu?.();
-    // What was said of the last thing done is said until the next: a press begins it, unless it was said putting the menu away.
-    if (this.work.notice && event !== this.saidBy) this.work.tell("");
     const at = this.pointOf(event);
     if (this.held) {
       // A dot stands half outside its box, and lit, it is what a hand aims at: a press beside one is a press on its box.
@@ -1355,6 +1353,9 @@ export class Workbench implements Bench {
       this.canvas.focus({ preventScroll: true });
       return;
     }
+    // What was said of the last thing done is said until the next: a press begins it, unless it was said putting the menu away.
+    // Not one with a dot held, which says what it did, if it lands, or lets go, doing nothing, and what the press before did is said whole.
+    if (this.work.notice && event !== this.saidBy) this.work.tell("");
     // Under fingers an output's dot is taken by a tap a fingertip from it, the nearest: it is drawn a few pixels across. Only an
     // output's, which a tap holds: a box's inputs stand a row apart along its edge, and its rows are the box's to drag and to choose by.
     const reached = event.pointerType === "touch" ? pinAt(this.scene, at, FINGERTIP / this.camera.zoom, (pin) => pin.side === "output") : null;

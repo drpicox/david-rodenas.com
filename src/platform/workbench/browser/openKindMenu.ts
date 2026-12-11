@@ -65,7 +65,7 @@ export function openKindMenu(
   phrases: WorkbenchSaid = workbenchSaid,
   foundNothing: () => void = () => {},
 ): () => void {
-  const search = el("input", { type: "search", placeholder: dragged ? `What does ${kit.types.get(dragged.type)?.label ?? dragged.type} go ${dragged.side === "output" ? "into" : "come from"}?` : phrases.menu.search, "aria-label": phrases.menu.searchLabel, spellcheck: false });
+  const search = el("input", { type: "search", placeholder: dragged ? `What could ${kit.types.get(dragged.type)?.label ?? dragged.type} ${dragged.side === "output" ? "go into" : "come from"}?` : phrases.menu.search, "aria-label": phrases.menu.searchLabel, spellcheck: "false" });
   const list = el("ul", { role: "listbox", "aria-label": phrases.menu.listLabel });
   const about = el("div", { class: "wb-menu-about" });
   const height = where.height === undefined ? "" : ` max-height: ${Math.round(where.height)}px;`;

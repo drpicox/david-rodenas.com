@@ -87,7 +87,16 @@ statistic. It is no splice, as a step put in after a node is: the press
 after takes the place of what fed the step it lands on, as a drag onto its
 input does, and the line says which input reads what now. Said in full, that
 and what to press next were cut off on a phone, so the line says then only
-that the step reads it now, and the name of the step to be read.
+that the step reads it now, and the name of the step to be read; let go, by
+Escape or by a press elsewhere, which is how a finger lets go, it says whole
+what that press did, where a tap elsewhere wiped it. The input is named in
+quotation marks, Trend's “table”: a filter's inputs are called column, is
+and value, a join's left and right, a chart's x, and the review of this step
+read Only the whole years' is now reads Station as no sentence. A wire that
+would close a circle is refused naming its nodes by their titles, A year a
+row needs Only one season already, where it named them by their names in
+the text, which no reader sees; on the display too, whose refusals are the
+same words.
 
 Under fingers an output's dot is taken by a tap within a fingertip of it,
 22 pixels, however near the canvas is looked at: the stylesheet gives every

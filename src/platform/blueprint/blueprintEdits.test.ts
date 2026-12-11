@@ -90,12 +90,12 @@ describe("whether a wire can be drawn", () => {
     expect(fits(kit, "table", "number")).toBe(false);
   });
 
-  it("says why not, in words: a type that does not fit, a node feeding itself, a circle", () => {
+  it("says why not, in words: a type that does not fit, a node feeding itself, a circle, between nodes named as a reader sees them, by their own titles or their kinds'", () => {
     expect(wireRefused(blueprint, kit, wire("s", "table", "h", "value"))).toBe("a table cannot go into value, which takes a number");
     expect(wireRefused(blueprint, kit, wire("h", "value", "h", "value"))).toBe("a node cannot feed itself");
     expect(wireRefused(blueprint, kit, wire("h", "value", "c", "table"))).toBe("a number cannot go into table, which takes a table");
-    const looped = withNode(blueprint, node("h2", "half"));
-    expect(wireRefused(withWire(looped, wire("h", "value", "h2", "value")), kit, wire("h2", "value", "h", "value"))).toBe("that would make a circle: h2 needs h already");
+    const looped = withNode(blueprint, { ...node("h2", "half"), title: "Halved again" });
+    expect(wireRefused(withWire(looped, wire("h", "value", "h2", "value")), kit, wire("h2", "value", "h", "value"))).toBe("that would make a circle: Halved again needs half already");
     expect(wireRefused(blueprint, kit, wire("s", "table", "c", "table"))).toBeNull();
     const dialled = withNode(blueprint, node("k", "dial"));
     expect(wireRefused(dialled, kit, wire("c", "n", "k", "value"))).toBe("a dial is turned by hand, and takes no wire");

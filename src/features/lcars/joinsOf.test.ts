@@ -46,7 +46,7 @@ describe("the conduits that could be run from one module into another", () => {
     const refused = (text: string, from: string, to: string) => joinsOf(of(text), aKit, { node: from }, { node: to });
     expect(refused("n = nights\nreadout", "n", "readout")).toEqual({ wires: [], plain: null, refused: "a table cannot go into value, which takes a number" });
     expect(refused("n = nights\nk = keep table: n", "k", "k").refused).toBe("a node cannot feed itself");
-    expect(refused("n = nights\nk = keep table: n\ns = sort table: k", "s", "k").refused).toBe("that would make a circle: s needs k already");
+    expect(refused('n = nights\nk = keep "Only the hot ones" table: n\ns = sort table: k', "s", "k").refused).toBe("that would make a circle: Sort needs Only the hot ones already");
     expect(refused("n = nights\nd = dial", "n", "d").refused).toBe("a dial is turned by hand, and takes no wire");
   });
 

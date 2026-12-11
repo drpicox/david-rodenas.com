@@ -147,9 +147,21 @@ describe("the menu a node is added from", () => {
     const { options, host, taken } = opened({ type: "table", side: "output" });
     expect(options()).toContain("bars");
     expect(options()).not.toContain("readout");
-    expect((host.querySelector("input") as HTMLInputElement).placeholder).toBe("What does a table go into?");
+    expect((host.querySelector("input") as HTMLInputElement).placeholder).toBe("What could a table go into?");
     (host.querySelector('[data-kind="join"]') as HTMLElement).click();
     expect(taken[0]?.pin).toBe("left");
+  });
+
+  it("offers, for a wire pulled out of an input that takes a table, only what gives one, asking what it could come from, as it asks what some words could go into", () => {
+    const { options, host } = opened({ type: "table", side: "input" });
+    expect(options()).toContain("nights");
+    expect(options()).not.toContain("bars");
+    expect((host.querySelector("input") as HTMLInputElement).placeholder).toBe("What could a table come from?");
+    expect((opened({ type: "text", side: "output" }).host.querySelector("input") as HTMLInputElement).placeholder).toBe("What could some words go into?");
+  });
+
+  it("marks none of the words typed into its search as misspelt: a kind's name, filter or summ, is no dictionary's word", () => {
+    expect(opened().search.getAttribute("spellcheck")).toBe("false");
   });
 
   it("keeps every key pressed in its search to itself: the arrows move, and Tab closes it, taking nothing, and moves on", () => {
