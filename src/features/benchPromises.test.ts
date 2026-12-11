@@ -188,13 +188,14 @@ function leftOverTheNext(make: BenchMaker): string[] {
 /**
  * What a reader does at it told once each time it is done, to be counted:
  * what only a bench knows — the text opened, a search of what to add that
- * found nothing, how an answer is worked out asked under it, the whole
- * window taken, where it offers one — and what the blueprint open tells of
- * every bench, reached from it: a dial turned on the board, told as it is
- * let go, and nothing more once it has run; another blueprint opened from
- * its examples, but not one of the reader's own begun, where it offers New,
- * nor the page's first, opened in the place of one of theirs thrown away
- * while it was open. What was told otherwise.
+ * found nothing, how an answer is worked out asked under it, and the step
+ * that holds one back found from it, the whole window taken, where it
+ * offers one — and what the blueprint open tells of every bench, reached
+ * from it: a dial turned on the board, told as it is let go, and nothing
+ * more once it has run; nothing of an agent's blueprint; another blueprint
+ * opened from its examples, but not one of the reader's own begun, where it
+ * offers New, nor the page's first, opened in the place of one of theirs
+ * thrown away while it was open. What was told otherwise.
  */
 async function toldOtherwise(make: BenchMaker): Promise<string[]> {
   const told: string[] = [];
@@ -228,6 +229,12 @@ async function toldOtherwise(make: BenchMaker): Promise<string[]> {
   dial?.dispatchEvent(new Event("change", { bubbles: true }));
   await settle();
   heard("a dial turned on the board, and run", ["dial"]);
+  // One year is no line to fit: the number after it is held back, and the board offers to find what holds it back.
+  bench.ask('n = nights\nsome = keep table: n column: year is: at-least value: 2004\nfit = trend table: some y: nights\nreadout "Each decade" value: fit.per-ten');
+  await settle();
+  heard("an agent's blueprint written, and run", []);
+  bench.element.querySelector<HTMLButtonElement>(".wb-board .wb-held")?.click();
+  heard("the step that holds a picture back found from the board", ["traced"]);
   if (pressed(bench, 'button[title^="Full"]')) heard("the whole window taken", ["full"]);
   if (pressed(bench, 'button[title^="New:"]')) {
     [...bench.element.querySelectorAll<HTMLButtonElement>(".wb-new li button")].find((one) => one.querySelector("strong")?.textContent === "Nights")?.click();

@@ -122,6 +122,12 @@ interface Begun {
   readonly picture?: string;
 }
 
+/** What the runs of the reader's own edit did to the board, as far as it has been told: whether an answer it moved has been, or is not to be, being a dial's; and whether trouble it brought has been. */
+interface Judged {
+  moved: boolean;
+  troubled: boolean;
+}
+
 /** What the address of each blueprint of the reader's own begins with, the next free number after it. */
 const YOURS = "yours-";
 
@@ -170,8 +176,14 @@ export class OpenBlueprint {
   private said: string;
   /** How many things have been said: the same words said again are something new to read aloud, where words still standing as the bench is drawn again are not. */
   private times = 0;
-  /** The last edit, until the next, and every node's result as it stood before it, which what it changed is told against: nothing, before the first, or once another blueprint is opened. */
-  private last: (LastEdit & { readonly before: Evaluation }) | null = null;
+  /**
+   * The last edit, until the next, and every node's result as it stood before
+   * it, which what it changed is told against: nothing, before the first, or
+   * once another blueprint is opened. Where it is the reader's own — no Undo,
+   * Reset or agent's blueprint, which are counted as what they are — what its
+   * runs did to the board, while that is still to be told (`heard`).
+   */
+  private last: (LastEdit & { readonly before: Evaluation; readonly judged?: Judged }) | null = null;
   /** What the last edit did, as it was last said, and what it was said of: drawn again, a bench asks it again with nothing changed. */
   private reported: { readonly last: LastEdit; readonly evaluation: Evaluation; readonly report: RunReport } | null = null;
   /** What became of the one open on this visit: the blueprint the page wrote, every state it was in since, what a link carried. */
@@ -186,8 +198,6 @@ export class OpenBlueprint {
   private begun: Begun | null = null;
   /** The steps the reader added to the one open that no run has yet seen reach a picture of the board: told once one does. */
   private readonly feeding = new Set<string>();
-  /** The reader's own last edit, while what its runs do to the board is still to be told: whether an answer it moved has been, or is not to be, being a dial's; and trouble it brought. */
-  private judging: { moved: boolean; troubled: boolean } | null = null;
   private scheduled = false;
   private stopped = false;
   /** Run only once it is near the screen: a page of blueprints does not run all of them for a reader who reads the first. */
@@ -346,7 +356,6 @@ export class OpenBlueprint {
     this.evaluation = new Map();
     this.runs.clear();
     this.last = null;
-    this.judging = null;
     this.feeding.clear();
     // What was typed into its text and not applied is said first: it is what the reader would not otherwise know is there.
     this.say(this.draft ? this.phrases.draftKept : known && this.canUndo ? this.phrases.resumed(this.canReset) : this.canReset ? this.phrases.kept : this.phrases.opened(example.title));
@@ -389,7 +398,6 @@ export class OpenBlueprint {
     if (this.history.now === before) this.tell(this.phrases.byAnAgentTheSame);
     else {
       this.last = { said: this.history.undoing, how: "done", before: this.evaluation };
-      this.judging = null;
       this.say(this.phrases.byAnAgent);
       this.changed();
     }
@@ -626,9 +634,9 @@ export class OpenBlueprint {
     this.history.push(next, key, said);
     if (this.history.now === before) return this.drawn();
     const cameBack = joining && !this.history.joins(key);
-    this.last = cameBack ? null : { said: this.history.undoing, how: "done", before: joining && this.last ? this.last.before : this.evaluation };
+    const under = joining ? this.last : null;
     // What its runs do to the board is told once of the whole edit, however many runs it takes: an edit joined to the one under way is part of it. A dial turned moves an answer as it is meant to.
-    this.judging = cameBack ? null : joining && this.judging ? this.judging : { moved: dial, troubled: false };
+    this.last = cameBack ? null : { said: this.history.undoing, how: "done", before: under?.before ?? this.evaluation, judged: under?.judged ?? { moved: dial, troubled: false } };
     this.say("");
     this.changed();
     this.stepsTold(before, this.history.now);
@@ -665,7 +673,6 @@ export class OpenBlueprint {
     const what = this.history.undoing;
     this.history.undo();
     this.last = { said: what, how: "undone", before: this.evaluation };
-    this.judging = null;
     this.say(this.phrases.undone(what));
     this.changed();
     this.told("undo");
@@ -676,7 +683,6 @@ export class OpenBlueprint {
     const what = this.history.redoing;
     this.history.redo();
     this.last = { said: what, how: "redone", before: this.evaluation };
-    this.judging = null;
     this.say(this.phrases.redone(what));
     this.changed();
   }
@@ -688,7 +694,6 @@ export class OpenBlueprint {
     this.history.push(this.original, undefined, this.phrases.edit.reset);
     const back = this.history.now !== before;
     if (back) this.last = { said: this.history.undoing, how: "done", before: this.evaluation };
-    this.judging = null;
     this.say(this.phrases.backToThePage);
     this.changed();
     if (back) this.told("reset");
@@ -1142,6 +1147,7 @@ export class OpenBlueprint {
    * dial, and a picture it left failing or held back (`runToldOf`).
    */
   private heard(): void {
+    // Where nothing is counted, a run is not read for it.
     if (!this.setting.told) return;
     const { kit } = this.setting;
     const now = this.history.now;
@@ -1150,15 +1156,17 @@ export class OpenBlueprint {
         this.feeding.delete(id);
         this.told("step-feeds-answer");
       }
-    const { judging, last } = this;
-    if (!judging || !last || (judging.moved && judging.troubled)) return;
+    const { last } = this;
+    // Both told, there is nothing left to tell of the edit, however many runs it still takes: the board is not read again for it.
+    if (!last?.judged || (last.judged.moved && last.judged.troubled)) return;
+    const { judged } = last;
     const { moved, trouble } = runToldOf(cardsOf(now, kit, last.before), cardsOf(now, kit, this.evaluation), changedOf(last.before, this.evaluation));
-    if (moved && !judging.moved) {
-      judging.moved = true;
+    if (moved && !judged.moved) {
+      judged.moved = true;
       this.told("answer-moved");
     }
-    if (trouble && !judging.troubled) {
-      judging.troubled = true;
+    if (trouble && !judged.troubled) {
+      judged.troubled = true;
       this.told("trouble");
     }
   }

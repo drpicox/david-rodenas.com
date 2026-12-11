@@ -1364,12 +1364,61 @@ describe("what the reader does at it, told to be counted once each time, as it i
     expect(events).toEqual(["dial"]);
   });
 
-  it("tells an input that is no dial written as a choice, and a table written into one of the reader's own as their own", () => {
+  it("tells an input that is no dial written as a choice, words of the reader's own under a picture among them, and a table written into one of the reader's own as their own", () => {
     const { open, events } = heard("n = nights\nt = your-data\nbars table: t");
     open.write("n", "from", 2001, true);
     open.write("t", "text", "year, value\n2024, 3", false);
     open.write("t", "text", "year, value\n2024, 3", true);
-    expect(events).toEqual(["choice", "own"]);
+    open.write("bars", "caption", "As I pasted it", true);
+    expect(events).toEqual(["choice", "own", "choice"]);
+  });
+
+  it("tells an answer moved once of the writes of one hand, however many runs come between them, and again of the next edit", async () => {
+    const { open, events } = heard(MEAN);
+    open.wake();
+    await settle();
+    open.write("n", "from", 2001, false);
+    await settle();
+    open.write("n", "from", 2002, false);
+    await settle();
+    open.write("n", "from", 2002, true);
+    expect(events, "one hand, writing").toEqual(["answer-moved", "choice"]);
+    open.write("n", "from", 2003, true);
+    await settle();
+    expect(events).toEqual(["answer-moved", "choice", "choice", "answer-moved"]);
+  });
+
+  it("tells nothing of an agent's blueprint written after the reader's own edit, though it moves an answer and leaves a picture failing: it is not theirs", async () => {
+    const { open, events } = heard('x = nights\nn = nights\nm = nights\nbars "Nights a year" table: n\nlines "Again" table: m');
+    open.wake();
+    await settle();
+    open.write("x", "from", 2001, true);
+    await settle();
+    expect(events, "a choice on the way to no picture").toEqual(["choice"]);
+    open.ask('x = nights from: 2001\nn = nights\nm = nights from: 2001\nbars "Nights a year"\nlines "Again" table: m');
+    await settle();
+    expect(open.cards().map((card) => [card.node, card.problem !== undefined]), "an answer moved, a picture failing").toEqual([["bars", true], ["lines", false]]);
+    expect(events).toEqual(["choice"]);
+  });
+
+  it("tells no trouble of a picture failing again as Undo or Reset take back the reader's own edit that mended it: a step back is counted as that", async () => {
+    const mended = async () => {
+      const { open, events } = heard('n = nights\nbars "Nights a year"');
+      open.wake();
+      await settle();
+      open.edit(withWire(open.now, { from: { node: "n", pin: "table" }, to: { node: "bars", pin: "table" } }));
+      await settle();
+      expect(open.cards()[0]?.painting, "mended").toBeDefined();
+      return { open, events };
+    };
+    const undone = await mended();
+    undone.open.undo();
+    await settle();
+    expect([undone.open.cards()[0]?.problem !== undefined, undone.events], "undone").toEqual([true, ["undo"]]);
+    const reset = await mended();
+    reset.open.reset();
+    await settle();
+    expect([reset.open.cards()[0]?.problem !== undefined, reset.events], "reset").toEqual([true, ["reset"]]);
   });
 
   it("tells a step added as it is added, and that it feeds an answer only after the run in which it first reaches a picture, once", async () => {
