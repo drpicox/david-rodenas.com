@@ -12,12 +12,18 @@ import { mountWorkbench } from "./mountWorkbench";
  * feature, since a blueprint a page writes can name the nodes of any of them;
  * it opens at another bench where a feature brings one behind a flag that is
  * on, and says a blueprint's parts in other words where one brings those;
- * and tells what the reader does at it, to be counted (`told`). The
+ * tells what the reader does at it, to be counted (`told`); and, where the
+ * reader asks for the canvas instead of another bench, switches its flag
+ * off as their own choice (`choose`). The
  * browser's side of the stills the build draws in the same places
  * (`stillsOf`): a page reached without a load holds no still, so a place no
  * program here fills is left blank.
  */
-export function pageAppsOf(features: readonly Feature[], isOn: (flag: string) => boolean, hands: { readonly told?: (what: BenchEvent) => void } = {}): Record<string, App> {
+export function pageAppsOf(
+  features: readonly Feature[],
+  isOn: (flag: string) => boolean,
+  hands: { readonly told?: (what: BenchEvent) => void; readonly choose?: (flag: string, on: boolean) => void } = {},
+): Record<string, App> {
   return {
     ...appsOf(features),
     blueprint: mountWorkbench(

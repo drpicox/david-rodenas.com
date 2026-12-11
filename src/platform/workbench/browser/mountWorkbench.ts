@@ -2,7 +2,7 @@ import { el } from "../../browser/el";
 import { type Example, examplesOf } from "../../blueprint/examplesOf";
 import type { Kit } from "../../blueprint/kitOf";
 import { PROGRAM_ASKED } from "../../browser/PROGRAM_ASKED";
-import type { BenchMaker, Yours } from "../../plugin/Bench";
+import type { Bench, BenchMaker, BenchSetting, Yours } from "../../plugin/Bench";
 import type { BenchEvent } from "../../plugin/BENCH_EVENTS";
 import type { Vocabulary } from "../../plugin/Vocabulary";
 import { hashOf } from "../hashOf";
@@ -79,21 +79,27 @@ const fetched = (path: string) => fetch(path).then((response) => (response.ok ? 
  * plain titles if the words say to; another bench keeps its own. What the
  * reader does at whichever bench is told, to be counted (`hands.told`), and
  * so is the bench, as it wakes near the screen: by the flag that asked for
- * it, or as the canvas.
+ * it, or as the canvas. Another bench can ask for the canvas in its place
+ * (`BenchSetting.instead`): the reader's own choice of its flag, switched
+ * off for them (`hands.choose`), and the canvas on the blueprint open there,
+ * as it is.
  */
 export function mountWorkbench(
   kit: Kit,
   isOn: (flag: string) => boolean = () => false,
   another: () => { readonly flag: string; readonly make: BenchMaker } | undefined = () => undefined,
   words: () => Vocabulary | undefined = () => undefined,
-  hands: { readonly told?: (what: BenchEvent) => void } = {},
+  hands: { readonly told?: (what: BenchEvent) => void; readonly choose?: (flag: string, on: boolean) => void } = {},
 ): (host: HTMLElement) => () => void {
   const told = hands.told ?? (() => {});
+  /** The frame's own workbench, in the words asked for when it is made. */
+  const canvas: BenchMaker = (setting) => {
+    const vocabulary = words();
+    return new Workbench(vocabulary?.plainTitles ? { ...setting, kit: plainKitOf(setting.kit) } : setting, vocabulary);
+  };
   return (host) => {
     const other = another();
-    const vocabulary = other ? undefined : words();
-    const make: BenchMaker = other?.make ?? ((setting) => new Workbench(vocabulary?.plainTitles ? { ...setting, kit: plainKitOf(setting.kit) } : setting, vocabulary));
-    files ??= new FilesInBrowser(fetched);
+    const read = (files ??= new FilesInBrowser(fetched));
     const places = [...document.querySelectorAll<HTMLElement>('.app[data-app="blueprint"]')];
     host.id ||= `blueprint-${places.indexOf(host) + 1}`;
     const held = places.map((place, at) => examplesOf(place.dataset["source"] ?? "").map((example) => (example.title ? example : { ...example, title: headingOver(place) ?? `Blueprint ${at + 1}` })));
@@ -131,13 +137,23 @@ export function mountWorkbench(
     // One the page wrote is kept by its text, so that what was kept of a blueprint the page has since changed is not taken for it; one the reader began, by its address, since two begun alike are written alike.
     const keyOf = (example: Example) => `${window.location.pathname}#${page.has(example) ? hashOf(example.text) : `${host.id}:${example.slug}`}`;
     const still = host.querySelector(".bp-board")?.innerHTML;
-    const workbench = make({
+    /** The blueprint open at the place, as the bench last said; and the text a link carried, while that one shows it, changed in nothing: where the canvas asked for instead opens. */
+    let shown = asked ?? held.flat()[0];
+    let carried = linked && !name ? { example: shown, text: linked } : null;
+    const settingFor = (start: BenchSetting["start"], instead?: () => void): BenchSetting => ({
       kit,
-      files,
+      files: read,
       examples: held.flat(),
-      start: { ...(asked && { example: asked }), ...(linked && { text: linked }), ...(name && { name }) },
+      start,
       ...(still && { stillBoard: still }),
-      own: { get: (example) => kept.get(keyOf(example)), set: (example, text) => (text === null ? kept.forget(keyOf(example)) : kept.set(keyOf(example), text)) },
+      own: {
+        get: (example) => kept.get(keyOf(example)),
+        set: (example, text) => {
+          if (carried?.example === example) carried = null;
+          if (text === null) kept.forget(keyOf(example));
+          else kept.set(keyOf(example), text);
+        },
+      },
       yours: {
         get: yours,
         set: (list) => {
@@ -152,6 +168,7 @@ export function mountWorkbench(
       drafts: { get: (example) => draftOf(kept.get(`draft:${keyOf(example)}`)), set: (example, draft) => (draft === null ? kept.forget(`draft:${keyOf(example)}`) : kept.set(`draft:${keyOf(example)}`, JSON.stringify(draft))) },
       // The address says which is open, so that it is the one a reload, or a copied address, opens.
       opened: (example) => {
+        shown = example;
         const address = addressOf(example);
         if (address) window.history.replaceState(window.history.state, "", `${window.location.pathname}#${address}`);
       },
@@ -161,18 +178,39 @@ export function mountWorkbench(
       copy: (text) => navigator.clipboard.writeText(text),
       isOn,
       told,
+      ...(instead && { instead }),
     });
+    /** The flag that asked for the bench shown, none once it is the canvas. */
+    let flag = other?.flag;
+    let workbench: Bench;
+    let stopWatching = () => {};
     // Where a link to each of them lands: on the place, whichever of them is open.
     const anchors = mine.filter((example) => example.slug).map((example) => el("span", { id: example.slug, class: "wb-anchor" }));
-    host.replaceChildren(...anchors, workbench.element);
-    workbench.placed();
+    /** A bench put in the place, woken once near the screen, and counted then, by the bench it is: how often each was there to be used, which is what everything done at it is set against. */
+    const put = (bench: Bench) => {
+      workbench = bench;
+      host.replaceChildren(...anchors, bench.element);
+      bench.placed();
+      stopWatching = wakeWhenNear(host, () => {
+        told(`woke-${flag ?? "canvas"}`);
+        bench.wake();
+      });
+    };
+    /** The canvas, asked for by the reader in place of the bench a flag asked for: their own choice of the flag, which is off for them from now on; on the blueprint open there, as it is, the keyboard on it if it was on the bench. */
+    const instead = () => {
+      if (flag === undefined) return;
+      hands.choose?.(flag, false);
+      told("canvas");
+      flag = undefined;
+      const keyboard = host.contains(document.activeElement);
+      stopWatching();
+      workbench.stop();
+      put(canvas(settingFor({ ...(shown && { example: shown }), ...(carried && carried.example === shown && { text: carried.text }) })));
+      if (keyboard) workbench.element.querySelector<HTMLElement>(".wb-canvas")?.focus({ preventScroll: true });
+    };
+    put((other?.make ?? canvas)(settingFor({ ...(asked && { example: asked }), ...(linked && { text: linked }), ...(name && { name }) }, other && instead)));
     // The browser went where the address points before the place was drawn; drawn, the place stands elsewhere. One the reader began has no anchor of its own: it is the place's, as one a link of someone's own carried, which the address names now.
     if (asked || name) (asked && mine.includes(asked) ? document.getElementById(asked.slug) : host)?.scrollIntoView?.();
-    // Counted once there to be used, by the bench shown: how often each was, which is what everything done at it is set against.
-    const stopWatching = wakeWhenNear(host, () => {
-      told(`woke-${other?.flag ?? "canvas"}`);
-      workbench.wake();
-    });
     const followed = () => {
       const example = named();
       if (example) workbench.open(example);

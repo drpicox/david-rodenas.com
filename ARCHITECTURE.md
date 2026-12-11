@@ -767,7 +767,14 @@ counts each under the blueprints' name and again under the side of each
 trial of a bench the reader is in (`benchEventNamesOf`), and nothing outside
 the list, so that no name carries a title, a word typed, a station or an
 id; the page counts on that too, and `benchPromises.test.ts` holds it of
-every bench. Escape lets go of one thing at a
+every bench. A bench a flag asked for can give its place back to the canvas
+(`BenchSetting.instead`), as a reader in its trial may ask: the place
+switches the flag off as the reader's own choice, which takes them out of
+the trial for good, counts it, and fills itself again with the canvas, on
+the blueprint the bench had open as the reader left it there — what the
+reader changed is kept, and so is what a link carried, while nothing has
+changed it — without a reload; the visit is still counted under the side
+it was drawn. Escape lets go of one thing at a
 time, in one order on both — a menu or a panel, a drag, the keyboard in a
 field of what is worked on, given back to it, what is chosen — each bench
 saying what it held (`dismiss`); then the browser's own full screen, where

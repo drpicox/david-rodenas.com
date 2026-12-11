@@ -70,6 +70,13 @@ export interface BenchSetting {
    * by the bench.
    */
   told?(what: BenchEvent): void;
+  /**
+   * The reader asks for the canvas in place of this bench: as their own
+   * choice, the flag that asked for this bench is switched off for them,
+   * and the place is filled again with the canvas, on the blueprint open
+   * here as it is, without a reload. Not handed to the canvas itself.
+   */
+  instead?(): void;
 }
 
 /**

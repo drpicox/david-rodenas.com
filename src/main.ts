@@ -54,8 +54,8 @@ function mount(): void {
     for (const name of benchEventNames(what)) countEvent(name);
   };
   // The programs the pages make room for, the blueprint's workbench among them, handed every feature, since a blueprint a page writes can name the nodes of any;
-  // it opens at the workbench, unless a feature brings another bench behind a flag that is on.
-  const apps = pageAppsOf(allFeatures, (name) => flagStore.isOn(name), { told });
+  // it opens at the workbench, unless a feature brings another bench behind a flag that is on, which a reader who asks for the canvas instead switches off for good.
+  const apps = pageAppsOf(allFeatures, (name) => flagStore.isOn(name), { told, choose: (name, on) => flagStore.set(name, on) });
 
   const here = (path: string) => (path.endsWith("/") ? path : `${path}/`);
   const route = here(window.location.pathname);

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
+import type { BenchSetting } from "../../plugin/Bench";
 import { aProgram } from "../../program/aProgram";
 import { pageAppsOf } from "./pageAppsOf";
 
@@ -32,12 +33,19 @@ describe("the programs a page makes room for, the blueprint's workbench among th
     stop?.();
   });
 
-  it("tell what the reader does at the bench a blueprint opens at, the bench a flag asked for named as it wakes", () => {
+  it("tell what the reader does at the bench a blueprint opens at, the bench a flag asked for named as it wakes; and switch its flag off as the reader's own choice, where they ask for the canvas instead", () => {
     const told: string[] = [];
+    const chosen: [string, boolean][] = [];
     const host = place();
-    const other = () => ({ element: document.createElement("div"), placed() {}, wake() {}, open() {}, ask() {}, stop() {} });
-    const stop = pageAppsOf([{ name: "one", programs: [aProgram], benches: { other } }], (flag) => flag === "other", { told: (what) => told.push(what) })["blueprint"]?.(host, { site: undefined as never });
+    let handed: BenchSetting | undefined;
+    const other = (setting: BenchSetting) => {
+      handed = setting;
+      return { element: document.createElement("div"), placed() {}, wake() {}, open() {}, ask() {}, stop() {} };
+    };
+    const stop = pageAppsOf([{ name: "one", programs: [aProgram], benches: { other } }], (flag) => flag === "other", { told: (what) => told.push(what), choose: (flag, on) => chosen.push([flag, on]) })["blueprint"]?.(host, { site: undefined as never });
     expect(told).toEqual(["woke-other"]);
+    handed?.instead?.();
+    expect([told, chosen, host.querySelectorAll(".workbench .wb-node").length]).toEqual([["woke-other", "canvas", "woke-canvas"], [["other", false]], 1]);
     stop?.();
   });
 });

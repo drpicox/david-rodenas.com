@@ -317,6 +317,58 @@ describe("a blueprint written in a page, once the script is there", () => {
     vi.unstubAllGlobals();
   });
 
+  it("puts the canvas in the place of another bench the reader asks it of, on the blueprint open there as they left it, with the keyboard; the bench's flag switched off as their own choice, and counted", () => {
+    const asked: string[] = [];
+    const handed: BenchSetting[] = [];
+    const told: string[] = [];
+    const chosen: [string, boolean][] = [];
+    const host = place(MANY);
+    mountWorkbench(aKit, undefined, () => another(asked, handed), undefined, { told: (what) => told.push(what), choose: (flag, on) => chosen.push([flag, on]) })(host);
+    const setting = handed[0]!;
+    const bars = setting.examples[1]!;
+    setting.opened?.(bars);
+    setting.own.set(bars, "m = nights @ 0 0\nk = keep table: m @ 200 0\nbars table: k @ 400 0");
+    const button = document.createElement("button");
+    host.querySelector(".another-bench")?.append(button);
+    button.focus();
+    setting.instead?.();
+    expect(chosen).toEqual([["another", false]]);
+    expect(asked, "the bench it replaces stopped").toEqual(["placed", "wake", "stop"]);
+    expect([host.querySelector(".another-bench"), host.querySelector(".wb-about strong")?.textContent, nodes(host)]).toEqual([null, "Bars", ["m", "k", "bars"]]);
+    expect(host.contains(document.activeElement), "the keyboard, on the canvas").toBe(true);
+    expect(told).toEqual(["woke-another", "canvas", "woke-canvas"]);
+    setting.instead?.();
+    expect([chosen.length, told.length], "asked again by the bench it replaced").toEqual([1, 3]);
+  });
+
+  it("carries to the canvas asked for instead the version a link carried, while it is the one open and the reader has changed nothing", () => {
+    const link = `/?blueprint=${linkCodeOf("x = nights @ 0 0\nbars table: x @ 400 0")}`;
+    const instead = (changed: (setting: BenchSetting) => void, named = "") => {
+      window.history.replaceState(null, "", `${link}${named}#blueprint-1`);
+      const handed: BenchSetting[] = [];
+      const host = place(MANY);
+      mountWorkbench(aKit, undefined, () => another([], handed))(host);
+      changed(handed[0]!);
+      handed[0]?.instead?.();
+      const found = nodes(host);
+      host.remove();
+      window.localStorage.clear();
+      return found;
+    };
+    expect(instead(() => {}), "as it came").toEqual(["x", "bars"]);
+    expect(instead((setting) => setting.own.set(setting.examples[0]!, "y = nights @ 0 0")), "changed since").toEqual(["y"]);
+    expect(instead((setting) => setting.opened?.(setting.examples[1]!)), "another opened").toEqual(["m", "bars"]);
+    const taken: Yours = { title: "Torrid nights", slug: "yours-1", about: "", text: "x = nights @ 0 0\nbars table: x @ 400 0" };
+    // As a bench takes a link of someone's own in among the reader's own, and opens it; and then the page's first.
+    const takenIn = (setting: BenchSetting) => {
+      setting.yours?.set([taken]);
+      setting.own.set(taken, taken.text);
+      setting.opened?.(taken);
+      setting.opened?.(setting.examples[0]!);
+    };
+    expect(instead(takenIn, "&name=Torrid%20nights"), "a link of someone's own, taken in, carries nothing to the page's first").toEqual(["n"]);
+  });
+
   /** Other words for the parts of a blueprint, as a feature may bring them, and the kit with a kind of node that says a plain title of its own. */
   const BOXES: Vocabulary = {
     node: { a: "a box", one: "box", many: "boxes" },

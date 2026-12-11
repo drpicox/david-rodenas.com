@@ -880,3 +880,47 @@ describe("a look open at what a node gives, at either bench", () => {
       bench.stop();
     });
 });
+
+/**
+ * The display given up for the canvas, as a reader in a trial of a bench
+ * may ask (`BenchSetting.instead`): the canvas takes its place on the
+ * blueprint it had open, as the reader left it there, and the display's
+ * flag is switched off as the reader's own choice.
+ */
+describe("the display, given up for the canvas", () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/");
+    vi.restoreAllMocks();
+  });
+
+  it("gives the place to the canvas on the blueprint it had open, as the reader left it there, its flag off as their own choice", async () => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    Element.prototype.scrollIntoView ??= () => {};
+    const host = document.createElement("div");
+    host.className = "app";
+    host.dataset["app"] = "blueprint";
+    host.dataset["source"] = `## Bars\nm = nights\nbars table: m\n\n## Nights\n${NIGHTS.text}`;
+    document.body.append(host);
+    let display: BenchSetting | undefined;
+    const chosen: [string, boolean][] = [];
+    const lcars = (setting: BenchSetting) => {
+      display = setting;
+      return new LcarsConsole(setting);
+    };
+    const stop = mountWorkbench(aKit, () => false, () => ({ flag: "lcars", make: lcars }), undefined, { choose: (flag, on) => chosen.push([flag, on]) })(host);
+    await settle();
+    host.querySelector<HTMLButtonElement>('button[title^="Open another"]')?.click();
+    [...host.querySelectorAll<HTMLButtonElement>("[role=dialog] li button")].find((button) => button.querySelector("strong")?.textContent === "Nights")?.click();
+    await settle();
+    const dial = () => host.querySelector<HTMLSelectElement>(".wb-dial select");
+    expect([host.querySelector(".lcars") !== null, dial()?.value], "Nights, at the display").toEqual([true, "X4"]);
+    dial()!.value = "WU";
+    dial()!.dispatchEvent(new Event("change", { bubbles: true }));
+    display?.instead?.();
+    await settle();
+    expect([host.querySelector(".lcars"), host.querySelector(".workbench .wb-about strong")?.textContent, dial()?.value, chosen]).toEqual([null, "Nights", "WU", [["lcars", false]]]);
+    stop();
+  });
+});
