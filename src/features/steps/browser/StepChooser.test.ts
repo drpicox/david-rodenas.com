@@ -126,6 +126,7 @@ describe("what can be put in after a step, chosen where the step stands", () => 
     typed("qqxzqq");
     expect(buttons("button.st-offer")).toEqual([]);
     expect(shown(document.querySelector(".st-chooser-offers > .st-chooser-none"))).toBe(true);
+    expect(document.querySelector(".st-chooser-groups")?.textContent, "nothing said to come after the step, where only the words found nothing").toBe("");
     expect(did).toEqual(["found nothing"]);
     typed("filter");
     typed("qqxzq");
@@ -168,9 +169,12 @@ describe("what can be put in after a step, chosen where the step stands", () => 
   it("works out again what a value would give once the steps ticked change: the answer is of the steps that use it", () => {
     opened(handsOf().hands);
     press("button.st-offer", "Keep");
+    buttons("button.st-value")[0]?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(document.querySelector(".st-chooser-answer")?.textContent).toBe("2007 → Each decade: +1.12 °C a decade, for lines and trend.");
     const box = document.querySelector<HTMLInputElement>(".st-chooser-values .st-chooser-uses input[value=lines]");
     if (box) box.checked = false;
     box?.dispatchEvent(new Event("change"));
+    expect(document.querySelector(".st-chooser-answer")?.textContent, "what was said of the steps ticked before, said no more").toBe("");
     buttons("button.st-value")[1]?.dispatchEvent(new Event("pointerover", { bubbles: true }));
     expect(document.querySelector(".st-chooser-answer")?.textContent).toBe("2015 → Each decade: +1.01 °C a decade, for trend.");
   });
@@ -220,8 +224,10 @@ describe("what can be put in after a step, chosen where the step stands", () => 
     document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
     expect(document.activeElement).toBe(search);
     typed("filter");
-    search?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    search?.dispatchEvent(enter);
     expect(document.querySelector(".st-chooser-asks")?.textContent).toBe("Keep the rows where year is at least …");
+    expect(enter.defaultPrevented, "Enter taken here, and not by a form or the page as well").toBe(true);
   });
 
   it("says when nothing can come after the step, and tells nothing of it", () => {
@@ -307,9 +313,13 @@ describe("what can be put in after a step, chosen where the step stands", () => 
     const { hands } = handsOf({ offers: (_words, readers) => ({ change: readers.length === 2 ? [SORT] : [KEEP, SORT], look: [] }) });
     opened(hands);
     expect(buttons("button.st-offer").map((button) => button.textContent)).toEqual(["Sort the rows by…"]);
+    const focused = vi.spyOn(HTMLElement.prototype, "focus");
     document.querySelectorAll<HTMLInputElement>(".st-chooser-uses input")[1]?.click();
     expect(buttons("button.st-offer").map((button) => button.textContent)).toEqual(["Keep some years…", "Sort the rows by…"]);
-    expect(document.querySelectorAll<HTMLInputElement>(".st-chooser-uses input")[1]?.checked, "the tick kept as the offers are drawn again").toBe(false);
+    const box = document.querySelectorAll<HTMLInputElement>(".st-chooser-uses input")[1];
+    expect([box?.checked, document.activeElement === box], "the tick kept as the offers are drawn again, and the keyboard on it").toEqual([false, true]);
+    expect(focused.mock.calls.at(-1), "the page left where it stood").toEqual([{ preventScroll: true }]);
+    focused.mockRestore();
   });
 
   it("asks for the words a step needs before it is put in, saying as they are written what it would give or why it cannot, and puts it in with them on Enter or its button", () => {

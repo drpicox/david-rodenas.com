@@ -284,7 +284,7 @@ export class StepChooser<Offer extends Offered> {
     const field = el("input", { type: "text", class: "st-chooser-write", placeholder: writes.hint ?? "", "aria-label": writes.asks, autocomplete: "off", spellcheck: "false" });
     const put = this.button("st-chooser-put", [this.said.put], () => go());
     const back = this.button("st-chooser-back", [this.said.back], () => this.unchoose());
-    let can = false;
+    // Whether they can go in is what the button says: held back while they are blank, or known not to run.
     const tryIt = () => {
       const written = { [writes.pin]: field.value };
       const blank = field.value.trim() === "";
@@ -294,12 +294,11 @@ export class StepChooser<Offer extends Offered> {
         tried = this.hands.tried(offer, this.chosen, written);
         if (this.now() - start > BUDGET) this.slow = true;
       }
-      can = !blank && !(tried && "cannot" in tried);
-      put.disabled = !can;
+      put.disabled = blank || (tried !== null && "cannot" in tried);
       this.answer.textContent = !tried ? "" : "cannot" in tried ? tried.cannot : this.said.gives(tried.gives);
     };
     const go = () => {
-      if (!can) return;
+      if (put.disabled) return;
       const cannot = this.hands.put(offer, this.chosen, { [writes.pin]: field.value });
       if (cannot) this.answer.textContent = cannot;
     };

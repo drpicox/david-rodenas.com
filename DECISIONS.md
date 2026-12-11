@@ -100,7 +100,8 @@ is now six actions on a phone, a scroll among them. The decisions:
   first** which a step that changes the rows is to hand them on to — Will use
   them: the chart, Each decade — each ticked, since handing it on to every
   one is what was asked for every time in the study. A step is named as the
-  reader meets it: a trend by the figures it works out.
+  reader meets it: by its own title, or a trend with none by the figures it
+  works out.
 - **A value chosen from a list is chosen in the chooser**, so that putting
   the step in and choosing its value is one edit, which one Undo takes back
   whole: the years a filter keeps from, as the step's own box would offer

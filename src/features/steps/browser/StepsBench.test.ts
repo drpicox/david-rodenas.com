@@ -3,7 +3,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../../platform/blueprint/aKit";
+import { coreTypes } from "../../../platform/blueprint/coreTypes";
 import { type Example, examplesOf } from "../../../platform/blueprint/examplesOf";
+import { kitOf } from "../../../platform/blueprint/kitOf";
+import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import type { BenchSetting } from "../../../platform/plugin/Bench";
 import { blueprintKitOf } from "../../../platform/plugin/blueprintKitOf";
 import { wordsOf } from "../../../platform/plugin/wordsOf";
@@ -422,6 +425,36 @@ describe("the bar over the list", () => {
     expect(two.element.querySelector<HTMLButtonElement>(".st-key-examples")?.hidden).toBe(false);
   });
 
+  it("offers a kind of step on trial only to a reader who has its trial on", async () => {
+    const trial: NodeKind = { name: "trial-keep", title: "Keep, on trial", role: "step", shelf: "Test", summary: "every row kept, behind a trial", flag: "trial", inputs: [{ name: "table", label: "table", type: "table" }], outputs: [{ name: "table", label: "table", type: "table" }], run: (inputs) => ({ outputs: { table: inputs["table"] } }) };
+    const offered = async (on: boolean) => {
+      const { element, bench } = benchOf("n = nights", { kit: kitOf([...aKit.kinds.values(), trial], coreTypes), isOn: (flag) => on && flag === "trial" });
+      await until(() => (element.querySelector('.st-step[data-node="n"] .st-gave')?.textContent ?? "") !== "");
+      element.querySelector<HTMLButtonElement>('.st-step[data-node="n"] .st-add')?.click();
+      const found = [...element.querySelectorAll(".st-chooser button.st-offer")].some((button) => button.textContent?.includes("on trial"));
+      bench.stop();
+      return found;
+    };
+    expect([await offered(true), await offered(false)]).toEqual([true, false]);
+  });
+
+  it("forgets the rows a step showed once another blueprint opens, though a step there is called the same", async () => {
+    const examples = [
+      { title: "Nights", slug: "nights", about: "", text: "n = nights" },
+      { title: "More nights", slug: "more", about: "", text: "n = nights from: 2001" },
+    ];
+    const { element, bench } = benchOf("n = nights", { examples });
+    await until(() => (element.querySelector('.st-step[data-node="n"] .st-gave')?.textContent ?? "") !== "");
+    element.querySelector<HTMLButtonElement>('.st-step[data-node="n"] .st-more')?.click();
+    element.querySelector<HTMLButtonElement>(".st-menu .st-menu-rows")?.click();
+    expect(element.querySelector('.st-step[data-node="n"] .st-rows')).not.toBeNull();
+    const [, more] = examples;
+    if (!more) throw new Error("no second blueprint");
+    bench.open(more);
+    await until(() => element.querySelector('.st-step[data-node="n"] .st-gave')?.textContent?.includes("2001") === true);
+    expect(element.querySelector('.st-step[data-node="n"] .st-rows')).toBeNull();
+  });
+
   it("copies a link to the blueprint as it now is, and says so; where it cannot, says the link itself", async () => {
     const copied: string[] = [];
     const { element } = benchOf("n = nights", { copy: async (text) => void copied.push(text) });
@@ -675,6 +708,15 @@ describe("a step put in where it reads the steps: One season, year by year", () 
     return element;
   }
 
+  it("offers again, once the file the steps read has come, what can come after a step whose chooser opened before it", async () => {
+    const element = opened(SEASON);
+    pressOn(element, "years", ".st-add");
+    const before = offersIn(element).flat();
+    await until(() => decadeOf(element) === "+1.12");
+    await until(() => offersIn(element).flat().includes("The ten with the most tn — keeps 10 of 19 years"));
+    expect(before).not.toContain("The ten with the most tn — keeps 10 of 19 years");
+  });
+
   it("offers after A year a row nothing that could not run on the years — no mean of each value's month, which they have none of — each offer saying what it would give, and tells words that ask for it why", async () => {
     const element = await seasonWithAChooser();
     const [change = [], look = []] = offersIn(element);
@@ -798,6 +840,47 @@ describe("a step put in where it reads the steps: One season, year by year", () 
     element.querySelector<HTMLButtonElement>("button.st-key-undo")?.click();
     await until(() => chartOf(element) === "11 years, 2015 to 2025");
     expect(chips()).toHaveLength(2);
+  });
+
+  it("closes what a second press on + Add a step here or ⋯ opened, each saying it is closed again", async () => {
+    const element = await seasonWithAChooser();
+    const add = element.querySelector<HTMLButtonElement>('.st-step[data-node="years"] .st-add');
+    pressOn(element, "years", ".st-add");
+    expect([element.querySelector(".st-chooser"), add?.getAttribute("aria-expanded")]).toEqual([null, "false"]);
+    pressOn(element, "years", ".st-more");
+    const more = element.querySelector<HTMLButtonElement>('.st-step[data-node="years"] .st-more');
+    expect([element.querySelector(".st-menu") !== null, more?.getAttribute("aria-expanded")]).toEqual([true, "true"]);
+    pressOn(element, "years", ".st-more");
+    expect([element.querySelector(".st-menu"), more?.getAttribute("aria-expanded")]).toEqual([null, "false"]);
+  });
+
+  it("hands a step put in on to only the steps ticked, and says only those read it", async () => {
+    const element = await seasonWithAChooser();
+    element.querySelector<HTMLInputElement>(".st-chooser-uses input[value=lines]")?.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent === "Keep some years…")?.click();
+    value(element, "2015")?.click();
+    await until(() => decadeOf(element) === "+1.01");
+    const kept = keptBy(element);
+    expect([element.querySelector(`.st-step[data-node="${kept}"] .st-told`)?.textContent, chartOf(element)]).toEqual(["Keep rows put after A year a row: Each decade now reads it.", "19 years, 2007 to 2025"]);
+  });
+
+  it("puts the keyboard back on the step a chip was taken off, where the chip was", async () => {
+    const element = await keptFrom("2015");
+    const kept = keptBy(element);
+    const off = element.querySelector<HTMLButtonElement>(`.st-step[data-node="${kept}"] .st-chip-off`);
+    // Pressed as a hand presses it, the keyboard on it: the chip goes with what it said.
+    off?.focus();
+    off?.click();
+    await until(() => chartOf(element) === "19 years, 2007 to 2025");
+    expect([off?.isConnected, document.activeElement]).toEqual([false, element.querySelector(`.st-step[data-node="${kept}"]`)]);
+  });
+
+  it("says nothing of what a picture a reader put in applies to, since nothing reads it", async () => {
+    const element = await seasonWithAChooser();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent?.startsWith("Bars of tn, year by year"))?.click();
+    await until(() => element.querySelectorAll(".st-step").length === 7);
+    const put = keptBy(element);
+    expect([put, element.querySelector(`.st-step[data-node="${put}"] .st-applies:not([hidden])`)]).toEqual([expect.stringMatching(/^bars/), null]);
   });
 
   it("says nothing of what a step the page wrote applies to", async () => {
