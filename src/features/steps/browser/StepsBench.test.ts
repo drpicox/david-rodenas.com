@@ -815,7 +815,7 @@ describe("a step put in where it reads the steps: One season, year by year", () 
     pressOn(element, "trend", ".st-more");
     element.querySelector<HTMLButtonElement>(".st-menu .st-menu-out")?.click();
     await until(() => element.querySelector('.st-step[data-node="trend"]') === null);
-    expect(element.querySelector(".st-status")?.textContent).toMatch(/^Decade slope taken /);
+    expect(element.querySelector(".st-status")?.textContent).toBe("Decade slope taken out. Undo brings it back.");
   });
 
   it("writes nothing where a step is renamed what it is already called: nothing to undo, and no name said over it that was not", async () => {
@@ -851,7 +851,16 @@ describe("a step put in where it reads the steps: One season, year by year", () 
     element.querySelector<HTMLButtonElement>(".st-menu .st-menu-out")?.click();
     await until(() => element.querySelector('.st-step[data-node="lines"]') === null);
     const last = element.querySelector('.st-step[data-node="trend"]');
-    expect([document.activeElement, last?.querySelector(".st-told")?.textContent]).toEqual([last, "The season's mean night, year by year taken away, with its wires. Undo brings it back."]);
+    expect([document.activeElement, last?.querySelector(".st-told")?.textContent], "said without the wires a list never shows").toEqual([last, "The season's mean night, year by year taken out. Undo brings it back."]);
+  });
+
+  it("says a step taken out that leaves no chain to join without the wires a list never shows, and the dials that turned only it going with it", async () => {
+    const element = opened(NIGHTS);
+    await until(() => ranWhole(element));
+    pressOn(element, "days", ".st-more");
+    element.querySelector<HTMLButtonElement>(".st-menu .st-menu-out")?.click();
+    await until(() => element.querySelector('.st-step[data-node="days"]') === null);
+    expect(element.querySelector(".st-status")?.textContent).toBe("Days of a kind taken out, and with it Station and Kind of day, which turned nothing else. Undo brings them back.");
   });
 
   it("renames a step from its menu, the name said over its sentence and wherever the step is named", async () => {

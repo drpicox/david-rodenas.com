@@ -53,9 +53,9 @@ is now six actions on a phone, a scroll among them. The decisions:
   with. Renamed as it was called, it is no edit, for Undo to take back with
   nothing to show; and while the new name is written, Ctrl+Z is the field's,
   as in any form, since the name is not the blueprint until it is applied.
-  Taking it out joins the chain again, as the canvas does, and is said as the
-  canvas says it, at the step that then stands where it stood too, the
-  keyboard on it; its
+  Taking it out joins the chain again, as the canvas does, and is said in the
+  list's own words — taken out, never with the wires a list does not show —
+  at the step that then stands where it stood too, the keyboard on it; its
   rows are the canvas's peek, in the list, following each run until put
   away, and forgotten when another blueprint opens.
 - **What is open under a step closes once the blueprint changes**, by any

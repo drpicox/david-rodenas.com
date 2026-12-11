@@ -41,6 +41,9 @@ type Offer = Parameters<Choosing["put"]>[0];
 const PANELS = ["examples", "text", "help"] as const;
 type PanelKind = (typeof PANELS)[number];
 
+/** Some names said as a person says them: one, two and three. */
+const and = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? ""));
+
 /** What the list says of itself, in the words a reader is told for the parts of a blueprint: the canvas's, or plainer ones a flag asks for. */
 function ownSaid({ node, wire, dial, canvas, board }: WorkbenchSaid["words"]) {
   const drawn = `${node.many} and ${wire.many}`;
@@ -92,6 +95,8 @@ function ownSaid({ node, wire, dial, canvas, board }: WorkbenchSaid["words"]) {
       back: "← Other steps",
       would: (value: string, answers: string) => `${value} → ${answers}`,
     }),
+    /** A step taken out that leaves no chain to join again — a picture, a trend whose line a chart drew — and the dials that turned only it, gone with it: said without the wires the canvas says it with, which a list never shows. */
+    takenAway: (what: string, dials: readonly string[]) => `${what} taken out${dials.length > 0 ? `, and with it ${and(dials)}, which ${dial.done} nothing else` : ""}. Undo brings ${dials.length > 0 ? "them" : "it"} back.`,
     applies: "Applies to",
     appliesNone: "Nothing after it uses what it gives.",
     offAbout: (reader: string, from: string) => `Take ${reader} off this step: it reads ${from} again`,
@@ -622,7 +627,7 @@ export class StepsBench {
     const said =
       joined.length > 0
         ? this.phrases.takenOut([named(node)], joined.map(({ from, readers }) => ({ from: named(from), readers: readers.map(named) })), dials.map(named))
-        : this.phrases.takenAway([named(node)], dials.map(named));
+        : this.said.takenAway(named(node), dials.map(named));
     const there = this.steps[Math.min(at, this.steps.length - 1)];
     // Said at the step that now stands where it stood too, as where a reader is taken: on a phone the line over the steps is screens away.
     if (there) this.landed = { node: there.node, said };
