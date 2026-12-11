@@ -54,14 +54,16 @@ export function openExamples(
   /** What waits for a press on the panel to be over, and for the click it makes: drawn sooner, it could move what was pressed from under it. */
   const waiting: (() => void)[] = [];
   let pressed = false;
+  // Let go of wherever it is let go of, on the panel or off it.
+  const ends = ["pointerup", "pointercancel"];
   const released = () => {
     pressed = false;
+    for (const end of ends) host.ownerDocument.removeEventListener(end, released);
     for (const run of waiting.splice(0)) setTimeout(run);
   };
   panel.addEventListener("pointerdown", () => {
     pressed = true;
-    // Let go of wherever it is let go of, on the panel or off it.
-    for (const ends of ["pointerup", "pointercancel"]) host.ownerDocument.addEventListener(ends, released, { capture: true, once: true });
+    for (const end of ends) host.ownerDocument.addEventListener(end, released);
   });
   const afterAnyPress = (run: () => void) => (pressed ? waiting.push(run) : setTimeout(run));
   panel.addEventListener("keydown", (event) => {
@@ -120,7 +122,7 @@ export function openExamples(
       const field = el("input", { type: "text", class: "wb-name", value: example.title, "aria-label": `A new name for ${example.title}` });
       let ended = false;
       /** @param back whether the keyboard goes back to its name: not where the field was left for something else, which has the keyboard now */
-      const end = (keep: boolean, back: boolean) => {
+      const end = (keep: boolean, back = false) => {
         if (ended) return;
         ended = true;
         writing = null;
@@ -130,7 +132,7 @@ export function openExamples(
         named();
         if (back) name.focus();
       };
-      writing = () => end(true, false);
+      writing = () => end(true);
       field.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== "Escape") return;
         event.preventDefault();
@@ -138,7 +140,7 @@ export function openExamples(
         end(event.key === "Enter", true);
       });
       // Left, perhaps for the pen or Throw away beside it, which its name drawn back, taller or shorter than the field, would move from under the press.
-      field.addEventListener("blur", () => afterAnyPress(() => end(true, false)));
+      field.addEventListener("blur", () => afterAnyPress(() => end(true)));
       row.firstElementChild?.replaceWith(field);
       field.focus();
       field.select();

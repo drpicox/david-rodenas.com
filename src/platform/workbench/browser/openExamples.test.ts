@@ -116,13 +116,16 @@ describe("the page's blueprints, to open one", () => {
       rowOf(host, "My nights")?.querySelector<HTMLButtonElement>(".wb-yours-rename")?.click();
       field()!.value = "Torrid nights";
       keyed(field(), "Enter");
-      expect([done, field(), rowOf(host, "Torrid nights")?.querySelector("button")?.getAttribute("class"), document.activeElement === rowOf(host, "Torrid nights")?.querySelector("button")]).toEqual([["My nights renamed Torrid nights"], null, "current", true]);
+      expect([done, field(), rowOf(host, "Torrid nights")?.querySelector("button")?.getAttribute("class"), document.activeElement === rowOf(host, "Torrid nights")?.querySelector("button"), rowOf(host, "Torrid nights")?.querySelector(".wb-mine")]).toEqual([["My nights renamed Torrid nights"], null, "current", true, null]);
       expect([...(rowOf(host, "Torrid nights")?.querySelectorAll(".wb-yours-tools button") ?? [])].map((button) => button.getAttribute("aria-label")), "the tools named for its new name").toEqual(["Rename Torrid nights", "Throw away Torrid nights"]);
-      rowOf(host, "Torrid nights")?.querySelector<HTMLButtonElement>(".wb-yours-rename")?.click();
+      const row = rowOf(host, "Torrid nights")!;
+      const pen = row.querySelector<HTMLButtonElement>(".wb-yours-rename")!;
+      pen.click();
       field()!.value = "Hot nights";
-      field()!.dispatchEvent(new FocusEvent("blur"));
+      // Left by Tab, for the pen after it, which keeps the keyboard.
+      pen.focus();
       await new Promise((resolve) => setTimeout(resolve));
-      expect(done.at(-1), "left").toBe("Torrid nights renamed Hot nights");
+      expect([done.at(-1), document.activeElement === pen], "left").toEqual(["Torrid nights renamed Hot nights", true]);
     });
 
     it("takes a press on the pen or on Throw away while a name is being written, which leaves the field: the field stays where it is until the press is over, so that nothing pressed moves from under it, and what was pressed does what it does, the name typed kept first", async () => {
@@ -139,6 +142,8 @@ describe("the page's blueprints, to open one", () => {
         // A pointer pressed on it, which takes the keyboard there and leaves the field, then let go of, and the click it makes.
         button.dispatchEvent(new Event("pointerdown", { bubbles: true }));
         button.focus();
+        // Held a moment, as a hand holds it.
+        await new Promise((resolve) => setTimeout(resolve));
         const during = [field() === left, button.isConnected, done.length];
         document.dispatchEvent(new Event("pointerup"));
         button.click();
@@ -154,6 +159,10 @@ describe("the page's blueprints, to open one", () => {
       field()!.value = "Hot nights";
       await press(tool(".wb-yours-rename"));
       expect([done.at(-1), field()?.value, document.activeElement === field()], "the pen, pressed while its own field was open: the name kept, and written over again").toEqual(["Torrid nights renamed Hot nights", "Hot nights", true]);
+      field()!.value = "Warm nights";
+      tool(".wb-throw").focus();
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(done.at(-1), "left by the keyboard once the press is over").toBe("Hot nights renamed Warm nights");
     });
 
     it("throws one away only once asked again, for good: Keep it leaves it; Throw it away hands it over and takes it off the list, and the list too once none is left", () => {
