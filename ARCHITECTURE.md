@@ -582,7 +582,11 @@ version of the reader's. A blueprint of the reader's own is begun at
 either bench, on the whole window, from a source of the kit's, which
 `openNew` asks for in words (`OpenBlueprint.begin`): the source alone, and,
 once it has answered, the first picture the row of what comes next offers
-after it, as part of what was begun, which Undo does not take apart. It is
+after it that can be drawn of what the source gave, run alone on it first,
+laid out beside it, as part of what was begun, which Undo does not take
+apart; given too to one opened again still waiting for it, left, or loaded
+again, before its source answered. The bench is told of the picture once
+it is drawn (the `pictured` an `OpenBlueprint` is made with). It is
 no example of the page's: the page keeps it in the reader's browser, by its
 name and its text, for the place it was begun in (`BenchSetting.yours`),
 the address names it, and Examples lists it apart, to open, rename, or

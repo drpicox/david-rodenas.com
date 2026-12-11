@@ -94,15 +94,14 @@ interface Feed {
 }
 
 /**
- * A blueprint of the reader's own just begun, and its source, waiting for
- * the source to answer before it is given a picture of what it gave: where
- * the bench stands the picture, and who is told once it does.
+ * A blueprint of the reader's own still waiting for its first picture: its
+ * source, until it has answered, and then the picture put in, until it has
+ * run, when the bench is told of it.
  */
 interface Begun {
   readonly example: Example;
   readonly source: string;
-  readonly placed: StepPlaced;
-  readonly pictured: () => void;
+  readonly picture?: string;
 }
 
 /** What the address of each blueprint of the reader's own begins with, the next free number after it. */
@@ -161,7 +160,7 @@ export class OpenBlueprint {
   private readonly drafts: NonNullable<BenchSetting["drafts"]>;
   /** The blueprints the reader began here, which no page wrote, in the order begun. */
   private readonly yours: Yours[];
-  /** The one just begun, until its source answers and it is given its picture, or the reader turns to something else. */
+  /** The one open, while it waits for its first picture: until its source answers and the picture has run, or the reader turns to something else. */
   private begun: Begun | null = null;
   private scheduled = false;
   private stopped = false;
@@ -173,17 +172,20 @@ export class OpenBlueprint {
    * @param drawn told whenever the bench has to draw again: the blueprint changed, or a run of it ended
    * @param kept what is kept and linked to of it, and what the bench keeps beside it
    * @param phrases the words it says what was done in: the canvas's, or those the bench is told
+   * @param pictured told, once it has been drawn, of the first picture a blueprint of the reader's own was given, which they are to see at once
    */
   constructor(
     private readonly setting: BenchSetting,
     private readonly drawn: () => void,
     private readonly kept: Keeping = { positions: true },
     private readonly phrases: WorkbenchSaid = workbenchSaid,
+    private readonly pictured: (picture: string) => void = () => {},
   ) {
     this.yours = [...(setting.yours?.get() ?? [])];
     this.example = setting.start?.example ?? setting.examples[0] ?? NONE;
     this.drafts = setting.drafts ?? heldHere();
     this.visiting = this.visit(this.example, setting.start?.text ?? setting.own.get(this.example), Boolean(setting.start?.text));
+    this.begun = this.unpictured(this.example);
     // What the browser kept that is the page's own, as this bench writes it, is no version of the reader's to be said to be kept.
     this.said = setting.start?.said ?? (setting.start?.text ? phrases.fromALink : this.draft ? phrases.draftKept : this.canReset ? phrases.kept : "");
     this.still = this.example === setting.examples[0] && !this.own ? setting.stillBoard : undefined;
@@ -299,6 +301,7 @@ export class OpenBlueprint {
     this.example = example;
     const known = this.visits.get(example);
     this.visiting = known ?? this.visit(example, this.setting.own.get(example));
+    this.begun = this.unpictured(example);
     this.still = undefined;
     // What the one before made is not this one's: a node called as one of its nodes was may be another kind of node.
     this.evaluation = new Map();
@@ -391,14 +394,10 @@ export class OpenBlueprint {
    * A blueprint of the reader's own, begun from where its data comes from:
    * a source of a kind, alone, called what the kind is — numbered, where a
    * blueprint is called so already — kept among their own, and opened. Once
-   * the source has answered, it is given the picture what comes next offers
-   * it first, standing where the bench puts it, as part of what was begun,
-   * and whoever began it is told (`picture`).
-   *
-   * @param placed where the bench stands the picture, as it stands a step put in after a node
-   * @param pictured told once the picture is in
+   * the source has answered, it is given a picture of what it gave, as part
+   * of what was begun (`picture`).
    */
-  begin(kind: string, placed: StepPlaced = UNPLACED, pictured: () => void = () => {}): Yours {
+  begin(kind: string): Yours {
     const { kit } = this.setting;
     const called = kit.kinds.get(kind)?.title ?? kind;
     let title = called;
@@ -410,7 +409,6 @@ export class OpenBlueprint {
     this.yours.push(begun);
     this.keepYours();
     this.open(begun);
-    this.begun = { example: begun, source: source.id, placed, pictured };
     this.tell(this.phrases.yours.begun(title));
     return begun;
   }
@@ -450,27 +448,64 @@ export class OpenBlueprint {
   }
 
   /**
-   * The blueprint just begun given a picture of what its source gave, once
-   * it has answered: the first picture what comes next offers it, put in as
-   * a step after it is, but as part of what was begun, which Undo does not
-   * take apart, as it does not take the source away. None where the source
-   * could not answer, nor in a blueprint the reader changed first, or left
-   * for another: they have turned to something else.
+   * A blueprint of the reader's own that is still the source it was begun
+   * from, alone, with nothing kept of it since, which is waiting for its
+   * first picture: just begun, or begun and left, or the page loaded again,
+   * before the source answered. One whose picture the reader took out has
+   * been kept since, and is not given another.
    */
-  private picture(): void {
+  private unpictured(example: Example): Begun | null {
+    const { nodes, wires } = this.history.now;
+    const [only] = nodes;
+    if (!only || nodes.length > 1 || wires.length > 0 || !this.isYours(example) || this.setting.own.get(example) !== null) return null;
+    return this.setting.kit.kinds.get(only.kind)?.role === "source" ? { example, source: only.id } : null;
+  }
+
+  /**
+   * The blueprint waiting for its first picture given one, once its source
+   * has answered: the first picture what comes next offers it that can be
+   * drawn of what the source gave (`painting`), put in after it as a step
+   * is, laid out beside it as tidying lays it, but as part of what was
+   * begun, which Undo does not take apart, as it does not take the source
+   * away. None where the source could not answer, or nothing offered can be
+   * drawn, nor in a blueprint the reader changed first, or left for
+   * another: they have turned to something else. Once the picture has run,
+   * it is handed back, for the bench to be told of once it is drawn.
+   */
+  private picture(): string | null {
     const begun = this.begun;
-    if (!begun || this.evaluation.get(begun.source)?.state === "waiting") return;
+    const answer = begun && this.evaluation.get(begun.source);
+    if (!begun || (begun.picture === undefined && answer?.state === "waiting")) return null;
     this.begun = null;
-    if (begun.example !== this.example || this.history.canUndo || this.evaluation.get(begun.source)?.state !== "done") return;
-    const { kit } = this.setting;
-    const offer = this.nextFor(begun.source).find((each) => kit.kinds.get(each.kind)?.role === "paint");
-    const node: PlacedNode | undefined = offer && { id: freshId(this.history.now, offer.kind), kind: offer.kind, x: 0, y: 0, values: offer.values };
-    const made = offer && node && this.putting(node, { node: begun.source, pin: offer.from }, offer.into, begun.placed, offer.also);
-    if (!made) return;
-    this.visiting = { original: made.blueprint, history: this.historyOf(made.blueprint) };
+    if (begun.example !== this.example) return null;
+    if (begun.picture !== undefined) return begun.picture;
+    const made = !this.history.canUndo && answer?.state === "done" ? this.painting(begun.source) : null;
+    if (!made) return null;
+    const laid = tidyBlueprint(made.blueprint, this.setting.kit);
+    this.visiting = { original: laid, history: this.historyOf(laid) };
     this.visits.set(this.example, this.visiting);
+    this.begun = { ...begun, picture: made.put.added };
     this.changed();
-    begun.pictured();
+    return null;
+  }
+
+  /**
+   * The first picture what comes next offers after a node that can be drawn
+   * of what the node gave, run once on its own: 246 years are too many bars,
+   * and their red why is no picture. Put in after the node (`putting`), not
+   * yet made; nothing, where no picture offered can be drawn.
+   */
+  private painting(id: string): { readonly blueprint: Blueprint; readonly put: Put } | null {
+    const { kit } = this.setting;
+    for (const offer of this.nextFor(id).filter((each) => kit.kinds.get(each.kind)?.role === "paint")) {
+      const node: PlacedNode = { id: freshId(this.history.now, offer.kind), kind: offer.kind, x: 0, y: 0, values: offer.values };
+      const feeds: Feed[] = [{ from: { node: id, pin: offer.from }, into: offer.into }, ...(offer.also ? [offer.also] : [])];
+      const handed = feeds.map((feed) => this.lastGiven(feed.from));
+      if (this.ranAlone(node, feeds, handed)?.state !== "done") continue;
+      const made = this.putting(node, feeds[0]!.from, offer.into, UNPLACED, offer.also);
+      if (made) return made;
+    }
+    return null;
   }
 
   /** A blueprint from its text, tidied when the text does not say where its nodes stand. */
@@ -897,8 +932,9 @@ export class OpenBlueprint {
       for (const [id, result] of this.evaluation) if (result.state === "done" && result !== before.get(id)) this.runs.set(id, (this.runs.get(id) ?? 0) + 1);
       // The board the build wrote stays until every picture can be drawn here: it would only blink out into "fetching".
       this.ran ||= [...this.evaluation.values()].every((result) => result.state !== "waiting");
-      this.picture();
+      const pictured = this.picture();
       this.drawn();
+      if (pictured !== null) this.pictured(pictured);
     }, 0);
   }
 }

@@ -41,10 +41,17 @@ comes next offers after it is put in (`OpenBlueprint.begin`): a reader
 sees an answer at once, and the row goes on offering the first steps. The
 picture is chosen as the row chooses it, from what the source gave, so
 that no source needs a picture of its own written for it, and a new one
-brings its picture with it. It is part of what was begun, not a step Undo
-takes back, since a blueprint with no picture is not what New promised;
-and it is not put in where the reader has already changed the blueprint,
-or left it for another, before the source answered.
+brings its picture with it: the first the row offers that can be drawn of
+it, run on its own first, since one that cannot be is no answer — the 246
+years of Barcelona since 1780 are too many to be bars, and the review found
+it opening with their red why, with nothing to undo; it opens with the
+table of them shown. It is part of what was begun, not a step Undo takes
+back, since a blueprint with no picture is not what New promised; and it
+is not put in where the reader has already changed the blueprint, or left
+it for another, before the source answered. Opened again, left or loaded
+again before then, with nothing kept of it since, it is given its picture
+once the source does answer; one whose picture the reader took out has
+been kept since, and is left as they left it.
 
 A blueprint of the reader's own is named after its source, numbered where
 that name is taken (Days of a kind 2), and is no example of the page's:

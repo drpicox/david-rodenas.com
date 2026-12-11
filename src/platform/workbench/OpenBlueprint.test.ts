@@ -917,19 +917,77 @@ describe("a blueprint of the reader's own, begun at a bench", () => {
     expect(opened(MANY, { kit, isOn: (flag) => flag === "recipes" }).open.sources().map((kind) => kind.name)).toEqual(["your-data", "nights", "far"]);
   });
 
-  it("puts in after its source, once the source has answered, the picture what comes next offers it first, as part of what was begun, which Undo does not take apart; and tells whoever began it", async () => {
+  it("puts in after its source, once the source has answered, the picture what comes next offers it first, laid out beside it, as part of what was begun, which Undo does not take apart; and, once it has run and been drawn, tells the bench which it is", async () => {
     const pictured: string[][] = [];
-    const { open, told } = opened(MANY);
+    const told: (string | null)[] = [];
+    let drawn: string[] = [];
+    const open: OpenBlueprint = new OpenBlueprint(
+      { kit: aKit, files: { read: () => "", listen: () => () => {} }, examples: MANY, own: { get: () => null, set: (_, text) => void told.push(text) }, linkTo: String, copy: async () => {} },
+      () => (drawn = open.cards().flatMap((card) => (card.painting ? [card.title] : []))),
+      { positions: true },
+      undefined,
+      (picture) => pictured.push([picture, ...drawn]),
+    );
     open.wake();
-    open.begin("nights", undefined, () => pictured.push(ids(open)));
+    open.begin("nights");
     expect([ids(open), pictured]).toEqual([["nights"], []]);
     await settle();
-    expect([ids(open), pictured, open.canUndo, open.whose.is]).toEqual([["nights", "bars"], [["nights", "bars"]], false, "yours"]);
+    expect([ids(open), open.canUndo, open.whose.is]).toEqual([["nights", "bars"], false, "yours"]);
     expect(open.now.wires).toEqual([{ from: { node: "nights", pin: "table" }, to: { node: "bars", pin: "table" } }]);
-    expect(told.at(-1), "kept with it").toBe('nights = nights\nbars table: nights x: year y: "nights"');
+    const [source, bars] = open.now.nodes;
+    expect([bars!.x > source!.x, bars!.y], "a column to the right of its source, as tidying lays it out").toEqual([true, source!.y]);
+    expect(told.at(-1), "kept with it").toMatch(/^nights = nights @ -?\d+ -?\d+\nbars table: nights x: year y: "nights" @ -?\d+ -?\d+$/);
     expect(open.notice, "what was said of it as it began").toBe(workbenchSaid.yours.begun("Nights"));
     await settle();
-    expect(open.cards().map((card) => card.title)).toEqual(["Bars"]);
+    expect(pictured, "told once, the picture drawn painted").toEqual([["bars", "Bars"]]);
+  });
+
+  it("puts in the first picture what comes next offers that can be drawn of what its source gave: after two hundred and fifty years, too many to be bars, the table of them shown", async () => {
+    const nights = aKit.kinds.get("nights")!;
+    const long: NodeKind = {
+      ...nights,
+      name: "long",
+      title: "Long",
+      run: () => ({ outputs: { table: { columns: [{ name: "year", kind: "number", key: true }, { name: "nights", kind: "number", unit: "nights" }], rows: Array.from({ length: 250 }, (_, at) => ({ year: 1776 + at, nights: at % 30 })) } } }),
+    };
+    const { open } = opened(MANY, { kit: { kinds: new Map([...aKit.kinds, ["long", long]]), types: aKit.types } });
+    open.wake();
+    open.begin("long");
+    await settle();
+    expect(open.nextFor("long").find((offer) => aKit.kinds.get(offer.kind)?.role === "paint")?.kind, "offered first, and too many to be drawn").toBe("bars");
+    await settle();
+    expect([ids(open), open.cards().map((card) => [card.title, card.painting !== undefined])]).toEqual([["long", "show-table"], [["Table", true]]]);
+  });
+
+  it("gives its picture to one begun and left, or the page loaded again, before its source answered, once it does, where nothing was kept of it since; not to one whose picture the reader took out", async () => {
+    const kept = new Map<string, string>();
+    const own = { get: (one: Example) => kept.get(one.slug) ?? null, set: (one: Example, text: string | null) => void (text === null ? kept.delete(one.slug) : kept.set(one.slug, text)) };
+    let held: Yours[] = [];
+    const yours = { get: () => held, set: (list: readonly Yours[]) => void (held = [...list]) };
+    // Begun where it does not run, as on a page left at once: the source never answered there.
+    const left = opened(MANY, { yours, own }).open;
+    const begun = left.begin("nights");
+    left.stop();
+    const again = opened(MANY, { yours, own, start: { example: begun } }).open;
+    again.wake();
+    await settle();
+    await settle();
+    expect([ids(again), kept.has("yours-1")], "the page loaded again").toEqual([["nights", "bars"], true]);
+    again.takeOut(["bars"]);
+    const third = opened(MANY, { yours, own, start: { example: begun } }).open;
+    third.wake();
+    await settle();
+    await settle();
+    expect(ids(third), "its picture taken out by the reader").toEqual(["nights"]);
+    const away = opened(MANY, { yours }).open;
+    away.wake();
+    const other = away.begin("nights");
+    away.open(MANY[0]!);
+    await settle();
+    away.open(other);
+    await settle();
+    await settle();
+    expect(ids(away), "left for another before its source answered, and opened again").toEqual(["nights", "bars"]);
   });
 
   it("waits for a file its source is fetching before it puts the picture in; and puts none in a blueprint the reader changed first, or left for another", async () => {

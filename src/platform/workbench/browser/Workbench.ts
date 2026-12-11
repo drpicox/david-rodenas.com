@@ -166,7 +166,8 @@ export class Workbench implements Bench {
   ) {
     const phrases = workbenchSaid.in(words);
     this.phrases = phrases;
-    this.work = new OpenBlueprint(setting, () => this.drawn(), { positions: true }, phrases);
+    // A blueprint of the reader's own given its first picture is looked at whole: the picture stands beside its source, maybe out of sight.
+    this.work = new OpenBlueprint(setting, () => this.drawn(), { positions: true }, phrases, () => this.fit());
     this.next = new NextRowView((chosen, label) => this.follow(chosen, label), phrases);
     this.signs = new SignLineView(phrases);
 
@@ -1081,7 +1082,7 @@ export class Workbench implements Bench {
    */
   private begin(kind: string): void {
     this.forgetHand();
-    this.work.begin(kind, this.stood, () => this.fit());
+    this.work.begin(kind);
     this.tellAbout();
     this.focus.relabel();
     this.choose(this.work.now.nodes.map((node) => node.id));
