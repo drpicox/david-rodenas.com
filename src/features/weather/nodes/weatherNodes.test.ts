@@ -143,8 +143,7 @@ describe("the days of a kind, year by year", () => {
   /** Marta, reading the first example off its board, could not tell what a torrid night is: it was said only at the foot of a node, cut off. */
   it("offers each kind with what it is, to be said under a dial that chooses it, as its days say what they count", () => {
     const editor = weatherDaysNode.inputs.find((pin) => pin.name === "kind")?.editor;
-    const kind = typeof editor === "function" ? editor(() => "") : editor;
-    const choices = kind?.kind === "choice" ? kind.choices : [];
+    const choices = editor?.kind === "choice" ? editor.choices : [];
     expect(choices.slice(0, 2)).toEqual([
       { value: "torrid-nights", label: "torrid nights", about: "the daily minimum at least 25 °C" },
       { value: "tropical-nights", label: "tropical nights", about: "the daily minimum at least 20 °C" },

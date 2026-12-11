@@ -1,4 +1,4 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import type { Column, Table } from "../../../platform/blueprint/Table";
 import { dayKindSaid } from "../dayKindSaid";
 import { daysPerYear } from "../daysPerYear";
@@ -22,7 +22,7 @@ function monthsOf(text: string): number[] {
  * the threshold moved if asked, and in the months asked. A year not measured
  * nearly whole says so, and so does the year still running.
  */
-export const weatherDaysNode: NodeKind = {
+export const weatherDaysNode = defineNode({
   name: "weather-days",
   title: "Days of a kind",
   role: "source",
@@ -38,11 +38,11 @@ export const weatherDaysNode: NodeKind = {
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs, { read }) => {
-    const preset = weatherPresets.find((each) => each.id === inputs["kind"]);
-    if (!preset) throw new Error(`kind: there is no kind ${String(inputs["kind"])}: there are ${weatherPresets.map((each) => each.id).join(", ")}`);
-    const threshold = inputs["threshold"] === undefined ? preset.threshold : Number(inputs["threshold"]);
-    const question = { variable: preset.variable, atLeast: preset.atLeast, threshold, months: monthsOf(String(inputs["months"] ?? "")) };
-    const asked = String(inputs["station"]);
+    const preset = weatherPresets.find((each) => each.id === inputs.kind);
+    if (!preset) throw new Error(`kind: there is no kind ${inputs.kind}: there are ${weatherPresets.map((each) => each.id).join(", ")}`);
+    const threshold = inputs.threshold ?? preset.threshold;
+    const question = { variable: preset.variable, atLeast: preset.atLeast, threshold, months: monthsOf(inputs.months ?? "") };
+    const asked = inputs.station;
     const { stations, every, credit } = weatherStationsRead(read, asked);
     const rows = stations.flatMap((station) =>
       daysPerYear(station, question).map((year) => ({ ...(every && { station: station.code }), year: year.year, days: year.days, measured: year.measured, whole: year.whole ? "yes" : "no" })),
@@ -58,4 +58,4 @@ export const weatherDaysNode: NodeKind = {
     // What the kind it counted is, threshold and all, for a dial that chooses it to say: the list can say only the kind's own.
     return { outputs: { table: { columns, rows, credits: [credit] } satisfies Table }, said: `${preset.name}: ${variable.name} ${preset.atLeast ? "≥" : "<"} ${threshold} ${variable.unit}`, means: { kind: dayKindSaid(preset, threshold) } };
   },
-};
+});

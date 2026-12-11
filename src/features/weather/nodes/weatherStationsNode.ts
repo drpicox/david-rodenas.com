@@ -1,9 +1,9 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import type { Table } from "../../../platform/blueprint/Table";
 import { weatherGroups } from "../weatherGroups";
 
 /** The weather stations themselves, and the long series: where each is, how high, what is around it, and which of the Meteocat's records it is — to set beside what they measured. */
-export const weatherStationsNode: NodeKind = {
+export const weatherStationsNode = defineNode({
   name: "weather-stations",
   title: "Weather stations",
   role: "source",
@@ -28,4 +28,4 @@ export const weatherStationsNode: NodeKind = {
     };
     return { outputs: { table } };
   },
-};
+});

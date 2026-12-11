@@ -1,4 +1,4 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import { SEASON_ORDER } from "../../../platform/data/SEASON_ORDER";
 import { seasonOf } from "../../../platform/data/seasonOf";
 import type { Column, Row, Table } from "../../../platform/blueprint/Table";
@@ -18,7 +18,7 @@ const countOf = (histogram: SparseHistogram | undefined) => (histogram ?? [0]).s
  * how many days were measured. The year still running is there as far as it
  * goes, its months never whole.
  */
-export const weatherMonthsNode: NodeKind = {
+export const weatherMonthsNode = defineNode({
   name: "weather-months",
   title: "Weather by month",
   role: "source",
@@ -29,7 +29,7 @@ export const weatherMonthsNode: NodeKind = {
   inputs: [{ name: "station", label: "station", type: "text", initial: weatherStations[0]?.code ?? "WU", editor: weatherStationChoice }],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs, { read }) => {
-    const asked = String(inputs["station"]);
+    const asked = inputs.station;
     const { stations, every, credit } = weatherStationsRead(read, asked);
     const rows = stations.flatMap((station) =>
       Object.entries(station.years).flatMap(([label, year]) =>
@@ -56,4 +56,4 @@ export const weatherMonthsNode: NodeKind = {
     ];
     return { outputs: { table: { columns, rows, credits: [credit] } satisfies Table } };
   },
-};
+});
