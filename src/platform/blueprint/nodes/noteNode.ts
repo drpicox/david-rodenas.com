@@ -16,7 +16,7 @@ export const noteNode: NodeKind = {
   summary: "Words on the canvas, and on the board among the pictures, for whoever reads the blueprint next.",
   words: ["comment", "annotation", "label", "text", "explain"],
   plain: { summary: "Words in the drawing, and among the answers, for whoever reads the blueprint next." },
-  inputs: [{ name: "text", label: "", type: "text", initial: "", editor: { kind: "text", lines: 4 } }],
+  inputs: [{ name: "text", label: "", type: "text", initial: "", editor: { kind: "text", lines: 4 }, dial: false }],
   outputs: [],
   run: (inputs) => {
     const words = String(inputs["text"] ?? "").trim();

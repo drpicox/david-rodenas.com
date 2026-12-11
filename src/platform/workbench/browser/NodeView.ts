@@ -158,7 +158,7 @@ export class NodeView {
         label,
         changed: (written, done) => this.hands.write(this.id, input.name, written, done),
       },
-      ...(DIALLED.has(input.type) && role !== "dial" && role !== "note" && { beside: promote }),
+      ...(DIALLED.has(input.type) && role !== "dial" && input.dial !== false && { beside: promote }),
     });
   }
 

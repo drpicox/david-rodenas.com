@@ -128,7 +128,10 @@ through `saidBy` for every field of one line): written on several, in the
 text or in a link, its lines are joined by a space. A browser given a line
 break in a field of one line runs the words either side of it together,
 and a word typed there kept them so: the review of the captions found two
-sentences glued for good. Words of several lines are a note's. The caption
+sentences glued for good. Words of several lines are a note's. No ◉
+stands beside a caption, nor beside a note's words, to put them on the
+board as a dial (`InputPin.dial`): it put there a box of words called
+caption, which no one turns, a dial that was none. The caption
 is the last input of a picture so that its first is still the one a step
 put in after a table is wired into (`withStepAfter`), and so that it
 stands under what the picture is drawn from, on the node and in the text.

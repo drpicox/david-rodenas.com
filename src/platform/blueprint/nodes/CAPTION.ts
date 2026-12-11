@@ -12,8 +12,8 @@ import { oneLine } from "../oneLine";
  * the same with it.
  */
 export const CAPTION = {
-  /** Written by hand in a field of one line, a node's row high, since a caption is a sentence or two. */
-  pin: { name: "caption", label: "caption", type: "text", optional: true, editor: { kind: "text" }, hint: "words of your own, said under the picture" } satisfies InputPin as InputPin,
+  /** Written by hand in a field of one line, a node's row high, since a caption is a sentence or two; and never put on the board as a dial, which no one would turn. */
+  pin: { name: "caption", label: "caption", type: "text", optional: true, editor: { kind: "text" }, hint: "words of your own, said under the picture", dial: false } satisfies InputPin as InputPin,
   /**
    * A picture with the words it was handed to say under it, where it was
    * handed some: on one line, as the field they are written in shows them,

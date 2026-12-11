@@ -51,6 +51,8 @@ export interface InputPin {
   readonly editor?: Editor | ((read: (path: string) => string) => Editor);
   /** What it means, for whoever points at it. */
   readonly hint?: string;
+  /** Never stood for by a dial on the board: words a reader writes for whoever reads the blueprint, a picture's caption, a note's, which no one turns. */
+  readonly dial?: false;
 }
 
 /** What a node gives. */

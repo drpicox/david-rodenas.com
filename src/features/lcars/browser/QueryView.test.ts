@@ -245,14 +245,17 @@ describe("a module of the schematic, asked what it is", () => {
     expect(take("from").querySelector(".lc-cut")).toBeNull();
   });
 
-  it("offers to put on the board what a dial can stand for, and nothing wired, nor a table", () => {
-    const { view, asked, shown, take } = query("n = nights\nbars table: n");
+  it("offers to put on the board what a dial can stand for, and nothing wired, nor a table, nor words of a reader's own: a picture's caption, a note's words", () => {
+    const { view, asked, shown, take } = query("n = nights\nbars table: n\nnote text: \"Turn the station.\"");
     view.show(shown("n"));
     (take("from").querySelector(".lc-promote") as HTMLButtonElement).click();
     expect(asked).toEqual([["promote", "n", "from"]]);
-    view.show(shown("bars", "n = nights\nbars table: n", { from: new Map([["table", { node: "n", pin: "table", said: "Nights" }]]) }));
+    view.show(shown("bars", "n = nights\nbars table: n\nnote text: \"Turn the station.\"", { from: new Map([["table", { node: "n", pin: "table", said: "Nights" }]]) }));
     expect(take("table").querySelector(".lc-promote")).toBeNull();
     expect(take("x").querySelector(".lc-promote")).not.toBeNull();
+    expect(take("caption").querySelector(".lc-promote"), "a caption, which no one turns").toBeNull();
+    view.show(shown("note", "n = nights\nbars table: n\nnote text: \"Turn the station.\""));
+    expect(take("text").querySelector(".lc-promote"), "a note's words").toBeNull();
   });
 
   it("shows what each output gives, with a look at it: a table's first rows, a number as it is; and nothing for a module that only paints", () => {

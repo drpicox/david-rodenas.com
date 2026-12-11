@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../blueprint/aKit";
 import type { Literal } from "../../blueprint/NodeKind";
+import type { Resolved } from "../../blueprint/resolvedEditor";
 import { workbenchSaid } from "../workbenchSaid";
 import { NodeView } from "./NodeView";
 
@@ -128,6 +129,18 @@ describe("one node on the canvas", () => {
     title.textContent = "Nights at home";
     title.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
     expect(renamed.splice(0)).toEqual(["Nights at home"]);
+  });
+
+  /** The review of the captions found ◉ beside one putting on the board a box of words called caption, a dial that no one turns. */
+  it("offers to put on the board no words of a reader's own: neither a picture's caption, nor a note's words", () => {
+    const shown = view();
+    const editors = new Map<string, Resolved>([["x", columns], ["caption", { kind: "text" }]]);
+    shown.show({ node: { id: "b", kind: "bars", x: 0, y: 0, values: {} }, result: undefined, wiredIn: new Set(["table"]), wiredOut: new Set(), editors, selected: false });
+    const promotes = (pin: string) => shown.element.querySelector(`.wb-pin[data-pin="${pin}"]`)?.closest(".wb-row")?.querySelector(".wb-promote") ?? null;
+    expect([promotes("x"), promotes("caption")].map((button) => button !== null), "beside its column, and not beside its caption").toEqual([true, false]);
+    const note = new NodeView(aKit, "note", { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} }, workbenchSaid);
+    note.show({ node: { id: "note", kind: "note", x: 0, y: 0, values: { text: "Turn the station." } }, result: undefined, wiredIn: new Set(), wiredOut: new Set(), editors: new Map([["text", { kind: "text" as const, lines: 4 }]]), selected: false });
+    expect(note.element.querySelector(".wb-promote")).toBeNull();
   });
 
   it("is not renamed by spaces typed round its name, which the name drops: nothing anyone sees changes, and Undo would have a step to take back that no one could name", () => {
