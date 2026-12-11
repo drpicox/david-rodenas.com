@@ -1,11 +1,11 @@
-import type { Blueprint, PinRef, PlacedNode } from "../../platform/blueprint/Blueprint";
-import type { Evaluation } from "../../platform/blueprint/Evaluation";
-import { fits } from "../../platform/blueprint/fits";
-import type { Kit } from "../../platform/blueprint/kitOf";
-import { saidBy } from "../../platform/blueprint/run/saidBy";
-import { sentenceOf } from "../../platform/blueprint/sentences/sentenceOf";
-import { type Suggestion, suggestionsFor } from "../../platform/blueprint/run/suggestionsFor";
-import { kindsFor } from "../../platform/workbench/kindsFor";
+import type { Blueprint, PinRef, PlacedNode } from "../../../platform/blueprint/Blueprint";
+import type { Evaluation } from "../../../platform/blueprint/Evaluation";
+import { fits } from "../../../platform/blueprint/fits";
+import type { Kit } from "../../../platform/blueprint/kitOf";
+import { saidBy } from "../../../platform/blueprint/run/saidBy";
+import { sentenceOf } from "../../../platform/blueprint/sentences/sentenceOf";
+import { type Suggestion, suggestionsFor } from "../../../platform/blueprint/run/suggestionsFor";
+import { kindsFor } from "../../../platform/workbench/kindsFor";
 
 /** What a list of steps offers to put in after a step, in two groups that say what a choice does before it is made. */
 export interface Chooser {

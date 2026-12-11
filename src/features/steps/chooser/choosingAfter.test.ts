@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { aKit } from "../../platform/blueprint/aKit";
-import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
-import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
+import { aKit } from "../../../platform/blueprint/aKit";
+import { evaluateBlueprint } from "../../../platform/blueprint/run/evaluateBlueprint";
+import { parseBlueprint } from "../../../platform/blueprint/text/parseBlueprint";
 import { choosingAfter } from "./choosingAfter";
 
 /** One season made up small: the nights from 2000 to 2004, a row a year, drawn as lines with the trend's line over them, and the trend's change each decade. */

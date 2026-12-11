@@ -1,9 +1,9 @@
-import { type Fit, fitOf } from "../../platform/blueprint/statistics/fitOf";
-import { cellLabel } from "../../platform/blueprint/nodes/cellLabel";
-import { numericPairs } from "../../platform/blueprint/nodes/numericPairs";
-import { scatterPlot } from "../../platform/blueprint/paint/scatterPlot";
-import type { Table } from "../../platform/blueprint/Table";
-import type { Markup } from "../../platform/blueprint/tag";
+import { type Fit, fitOf } from "../../../platform/blueprint/statistics/fitOf";
+import { cellLabel } from "../../../platform/blueprint/nodes/cellLabel";
+import { numericPairs } from "../../../platform/blueprint/nodes/numericPairs";
+import { scatterPlot } from "../../../platform/blueprint/paint/scatterPlot";
+import type { Table } from "../../../platform/blueprint/Table";
+import type { Markup } from "../../../platform/blueprint/tag";
 
 /**
  * A trend drawn under the step that fits it: a dot for each row that holds

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aKit } from "../../platform/blueprint/aKit";
+import { aKit } from "../../../platform/blueprint/aKit";
 import { wordsToWrite } from "./wordsToWrite";
 
 const kindOf = (name: string) => {

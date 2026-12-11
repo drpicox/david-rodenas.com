@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Column, Row, Table } from "../../platform/blueprint/Table";
+import type { Column, Row, Table } from "../../../platform/blueprint/Table";
 import { rowsCalled } from "./rowsCalled";
 
 const key = (name: string, kind: Column["kind"] = "number"): Column => ({ name, kind, key: true });

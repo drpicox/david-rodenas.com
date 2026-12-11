@@ -1,6 +1,6 @@
 import type { Blueprint } from "../../platform/blueprint/Blueprint";
 import type { Kit } from "../../platform/blueprint/kitOf";
-import { knownAs } from "./knownAs";
+import { knownAs } from "./said/knownAs";
 import { withoutReader } from "./withoutReader";
 
 /** A step that reads what another hands on: by its id, by the name a reader knows it by, and the blueprint with it taken off, reading what the other was handed, where it can be. */

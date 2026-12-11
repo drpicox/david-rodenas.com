@@ -1,11 +1,11 @@
 import { withTitle } from "../../../platform/blueprint/edits/withTitle";
 import { el } from "../../../platform/browser/el";
 import type { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
-import { choosingAfter } from "../choosingAfter";
+import { choosingAfter } from "../chooser/choosingAfter";
 import { handsOnTo } from "../handsOnTo";
-import { knownAs } from "../knownAs";
-import { rowsShownOf } from "../rowsShownOf";
-import { stepSaidOf } from "../stepSaidOf";
+import { knownAs } from "../said/knownAs";
+import { rowsShownOf } from "../said/rowsShownOf";
+import { stepSaidOf } from "../said/stepSaidOf";
 import type { Step } from "../stepsOf";
 import { StepCard, type StepShown } from "./StepCard";
 import { type ChooserHands, type ChooserSaid, StepChooser } from "./StepChooser";

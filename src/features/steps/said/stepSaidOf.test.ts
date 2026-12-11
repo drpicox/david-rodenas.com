@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { aKit } from "../../platform/blueprint/aKit";
-import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
-import type { Evaluation, NodeResult } from "../../platform/blueprint/Evaluation";
-import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
-import { sentenceText } from "../../platform/blueprint/sentences/sentenceText";
+import { aKit } from "../../../platform/blueprint/aKit";
+import { evaluateBlueprint } from "../../../platform/blueprint/run/evaluateBlueprint";
+import type { Evaluation, NodeResult } from "../../../platform/blueprint/Evaluation";
+import { parseBlueprint } from "../../../platform/blueprint/text/parseBlueprint";
+import { sentenceText } from "../../../platform/blueprint/sentences/sentenceText";
 import { stepSaidOf } from "./stepSaidOf";
-import { stepsOf } from "./stepsOf";
+import { stepsOf } from "../stepsOf";
 
 /** A blueprint run with the made-up nights, which hand five years, 2000 to 2004, and one of its steps said as a list says it. */
 function said(lines: readonly string[], id: string, run: (results: Evaluation) => Evaluation = (results) => results, pictures = new Map<string, { title: string; said?: string }>()) {

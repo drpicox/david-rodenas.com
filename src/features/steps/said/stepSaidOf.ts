@@ -1,12 +1,12 @@
-import type { Done } from "../../platform/blueprint/Evaluation";
-import { footOf } from "../../platform/blueprint/run/footOf";
-import { holdsOf } from "../../platform/blueprint/sentences/holdsOf";
-import { rowTestOf } from "../../platform/blueprint/tables/rowTestOf";
-import { type SentencePart, sentenceOf } from "../../platform/blueprint/sentences/sentenceOf";
-import { sentenceTemplateOf } from "../../platform/blueprint/sentences/sentenceTemplateOf";
+import type { Done } from "../../../platform/blueprint/Evaluation";
+import { footOf } from "../../../platform/blueprint/run/footOf";
+import { holdsOf } from "../../../platform/blueprint/sentences/holdsOf";
+import { rowTestOf } from "../../../platform/blueprint/tables/rowTestOf";
+import { type SentencePart, sentenceOf } from "../../../platform/blueprint/sentences/sentenceOf";
+import { sentenceTemplateOf } from "../../../platform/blueprint/sentences/sentenceTemplateOf";
 import { knownAs } from "./knownAs";
 import { resultOf } from "./resultOf";
-import type { Step } from "./stepsOf";
+import type { Step } from "../stepsOf";
 import { trendPreview } from "./trendPreview";
 
 /** What a step's sentence and the line under it are read from, as `holdsOf` reads it: the blueprint open, its kit, its last run, and how a file is read. */

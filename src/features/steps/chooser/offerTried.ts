@@ -1,6 +1,6 @@
-import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
-import { Pending } from "../../platform/blueprint/Pending";
-import { resultOf } from "./resultOf";
+import { evaluateBlueprint } from "../../../platform/blueprint/run/evaluateBlueprint";
+import { Pending } from "../../../platform/blueprint/Pending";
+import { resultOf } from "../said/resultOf";
 
 /* What it works with, named through the run it tries an offer by, so that the core of the source stays as deep. */
 type Blueprint = Parameters<typeof evaluateBlueprint>[0];

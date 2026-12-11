@@ -1,7 +1,7 @@
-import type { Done } from "../../platform/blueprint/Evaluation";
-import { literalAs } from "../../platform/blueprint/run/literalAs";
-import type { Literal, NodeKind, RunContext } from "../../platform/blueprint/NodeKind";
-import { resultOf } from "./resultOf";
+import type { Done } from "../../../platform/blueprint/Evaluation";
+import { literalAs } from "../../../platform/blueprint/run/literalAs";
+import type { Literal, NodeKind, RunContext } from "../../../platform/blueprint/NodeKind";
+import { resultOf } from "../said/resultOf";
 
 /** A list's previews are drawn as it opens: past this, the choices not reached say nothing rather than keep a reader waiting. */
 const BUDGET = 40;

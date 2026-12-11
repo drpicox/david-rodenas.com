@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { aKit } from "../../platform/blueprint/aKit";
-import type { Table } from "../../platform/blueprint/Table";
+import { aKit } from "../../../platform/blueprint/aKit";
+import type { Table } from "../../../platform/blueprint/Table";
 import { trendPreview } from "./trendPreview";
 
 const years: Table = {

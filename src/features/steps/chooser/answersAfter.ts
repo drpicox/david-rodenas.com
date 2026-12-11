@@ -1,5 +1,5 @@
-import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
-import { cardsOf } from "../../platform/workbench/cardsOf";
+import { evaluateBlueprint } from "../../../platform/blueprint/run/evaluateBlueprint";
+import { cardsOf } from "../../../platform/workbench/cardsOf";
 
 /*
  * What it works with, named through the two it works with them by rather

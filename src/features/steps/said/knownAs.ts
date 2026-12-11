@@ -1,6 +1,6 @@
-import type { Blueprint } from "../../platform/blueprint/Blueprint";
-import type { Kit } from "../../platform/blueprint/kitOf";
-import { stepsOf } from "./stepsOf";
+import type { Blueprint } from "../../../platform/blueprint/Blueprint";
+import type { Kit } from "../../../platform/blueprint/kitOf";
+import { stepsOf } from "../stepsOf";
 
 /**
  * A step by the name a reader knows it by, the one name a list calls it by

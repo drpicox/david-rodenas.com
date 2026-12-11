@@ -1,7 +1,7 @@
-import type { Literal, NodeKind } from "../../platform/blueprint/NodeKind";
-import { sentenceOf } from "../../platform/blueprint/sentences/sentenceOf";
-import { sentenceTemplateOf } from "../../platform/blueprint/sentences/sentenceTemplateOf";
-import { sentenceText } from "../../platform/blueprint/sentences/sentenceText";
+import type { Literal, NodeKind } from "../../../platform/blueprint/NodeKind";
+import { sentenceOf } from "../../../platform/blueprint/sentences/sentenceOf";
+import { sentenceTemplateOf } from "../../../platform/blueprint/sentences/sentenceTemplateOf";
+import { sentenceText } from "../../../platform/blueprint/sentences/sentenceText";
 
 /** What a step asks a reader to write before it can run: for which input, its sentence as far as it, and what may be written there. */
 export interface WordsToWrite {

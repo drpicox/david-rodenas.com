@@ -1,4 +1,4 @@
-import { peekOf } from "../../platform/blueprint/run/peekOf";
+import { peekOf } from "../../../platform/blueprint/run/peekOf";
 
 type Kit = Parameters<typeof peekOf>[2];
 

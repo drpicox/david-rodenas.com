@@ -1053,6 +1053,18 @@ title said over its sentence, takes it out as the canvas takes a node out,
 or shows the rows it gave under it (`rowsShownOf`, as `peekOf` peeks at
 them).
 
+The feature's files stand by what they are about. At its root, the feature
+and the list itself: the steps in the order the data flows (`flowOrderOf`,
+`stepsOf`), those one answer stands on and those that stand on them
+(`chainOf`, `looseEndsOf`), where a step takes what it works on from
+(`usesOf`) and what it hands it on to (`handsOnTo`, `withoutReader`).
+`said/` holds a step said (`stepSaidOf`, `resultOf`, `rowsCalled`,
+`rowsShownOf`, `trendPreview`, `knownAs`); `chooser/`, what can be put in
+after a step and what each would do, worked out before it is put in
+(`choosingAfter`, `chooserOf`, `offerTried`, `appliesTo`, `wordsToWrite`,
+`withStepHandedTo`, `valuesToChoose`, `choicePreview`, `answersAfter`); and
+`browser/`, what draws them.
+
 `steps` brings a second bench, behind a flag of its own (`?answers=on`),
 which no trial draws either: the answers first (`AnswersBench`). The board
 alone leads, in the order the page wrote it, and under every picture and

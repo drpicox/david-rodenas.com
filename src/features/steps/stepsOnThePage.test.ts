@@ -11,12 +11,12 @@ import type { Table } from "../../platform/blueprint/Table";
 import { blueprintKitOf } from "../../platform/plugin/blueprintKitOf";
 import { allFeatures } from "../allFeatures";
 import { chainOf } from "./chainOf";
-import { choicePreview } from "./choicePreview";
-import { chooserOf } from "./chooserOf";
+import { choicePreview } from "./chooser/choicePreview";
+import { chooserOf } from "./chooser/chooserOf";
 import { flowOrderOf } from "./flowOrderOf";
-import { resultOf } from "./resultOf";
+import { resultOf } from "./said/resultOf";
 import { type Step, stepsOf } from "./stepsOf";
-import { trendPreview } from "./trendPreview";
+import { trendPreview } from "./said/trendPreview";
 import { usesOf } from "./usesOf";
 
 const ROOT = new URL("../../..", import.meta.url).pathname;

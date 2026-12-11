@@ -1,8 +1,8 @@
-import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
-import { resolvedEditor } from "../../platform/blueprint/run/resolvedEditor";
-import { sentenceText } from "../../platform/blueprint/sentences/sentenceText";
+import { evaluateBlueprint } from "../../../platform/blueprint/run/evaluateBlueprint";
+import { resolvedEditor } from "../../../platform/blueprint/run/resolvedEditor";
+import { sentenceText } from "../../../platform/blueprint/sentences/sentenceText";
 import { choicePreview } from "./choicePreview";
-import { stepSaidOf } from "./stepSaidOf";
+import { stepSaidOf } from "../said/stepSaidOf";
 
 /* What it works with, named through the run it works a step out by, so that the core of the source stays as deep. */
 type Blueprint = Parameters<typeof evaluateBlueprint>[0];

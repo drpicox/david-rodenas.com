@@ -13,7 +13,7 @@ import { sentenceText } from "../platform/blueprint/sentences/sentenceText";
 import type { Table } from "../platform/blueprint/Table";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { allFeatures } from "./allFeatures";
-import { knownAs } from "./steps/knownAs";
+import { knownAs } from "./steps/said/knownAs";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 const read = (path: string) => readFileSync(join(ROOT, "public", path), "utf8");

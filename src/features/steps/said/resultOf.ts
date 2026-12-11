@@ -1,8 +1,8 @@
-import type { Done } from "../../platform/blueprint/Evaluation";
-import type { NodeKind } from "../../platform/blueprint/NodeKind";
-import { numberSaid } from "../../platform/blueprint/numberSaid";
-import { rowsLeftOut } from "../../platform/blueprint/tables/rowsLeftOut";
-import type { Table } from "../../platform/blueprint/Table";
+import type { Done } from "../../../platform/blueprint/Evaluation";
+import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { numberSaid } from "../../../platform/blueprint/numberSaid";
+import { rowsLeftOut } from "../../../platform/blueprint/tables/rowsLeftOut";
+import type { Table } from "../../../platform/blueprint/Table";
 import { type Called, rowsCalled } from "./rowsCalled";
 
 /** A number on the board that shows a figure of a step, as a list of steps says it with that step. */

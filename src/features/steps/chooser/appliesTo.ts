@@ -1,6 +1,6 @@
-import type { Blueprint, PinRef } from "../../platform/blueprint/Blueprint";
-import type { Kit } from "../../platform/blueprint/kitOf";
-import { withStepAfter } from "../../platform/blueprint/edits/withStepAfter";
+import type { Blueprint, PinRef } from "../../../platform/blueprint/Blueprint";
+import type { Kit } from "../../../platform/blueprint/kitOf";
+import { withStepAfter } from "../../../platform/blueprint/edits/withStepAfter";
 
 /** The step asked about, standing in for the one the reader has not added yet, by a name no text can give a node. */
 const STANDING_IN = "\u0000new";

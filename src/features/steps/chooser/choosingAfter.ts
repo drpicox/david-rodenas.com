@@ -1,8 +1,8 @@
-import { freshId } from "../../platform/blueprint/edits/freshId";
+import { freshId } from "../../../platform/blueprint/edits/freshId";
 import { type AnswerAfter, answersAfter } from "./answersAfter";
 import { appliesTo } from "./appliesTo";
 import { type Chooser, chooserOf } from "./chooserOf";
-import { knownAs } from "./knownAs";
+import { knownAs } from "../said/knownAs";
 import { offerTried, type Tried } from "./offerTried";
 import { type ValuesToChoose, valuesToChoose } from "./valuesToChoose";
 import { withStepHandedTo } from "./withStepHandedTo";

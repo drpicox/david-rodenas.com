@@ -62,6 +62,10 @@ something done with them: `text/`, `edits/`, `run/`, `answers/`, `layout/`,
   4414 lines of code, and the files it would be divided into are what that
   folder's groups would be made of, so grouping it first would be done
   twice.
+- **The list of steps the same way, in a commit of its own.** The root of
+  the feature that brings it and the answers first held 49 entries; it
+  holds the feature and the list itself, beside `chooser/`, what can be put
+  in after a step and what each would do, and `said/`, a step said.
 
 ### A test slow on a busy machine is made cheaper before it is given a time of its own (11 December 2026)
 The check before a commit runs every test with the five seconds vitest gives

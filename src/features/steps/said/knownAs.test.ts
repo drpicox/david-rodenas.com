@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { aKit } from "../../platform/blueprint/aKit";
-import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
+import { aKit } from "../../../platform/blueprint/aKit";
+import { parseBlueprint } from "../../../platform/blueprint/text/parseBlueprint";
 import { knownAs } from "./knownAs";
 
 /** One season made up small: the years, a row a year, drawn as lines with the trend's line over them, and the trend's change each decade shown twice. */

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { aKit } from "../../platform/blueprint/aKit";
-import type { Done } from "../../platform/blueprint/Evaluation";
-import { evaluateBlueprint } from "../../platform/blueprint/run/evaluateBlueprint";
-import type { NodeKind } from "../../platform/blueprint/NodeKind";
-import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
+import { aKit } from "../../../platform/blueprint/aKit";
+import type { Done } from "../../../platform/blueprint/Evaluation";
+import { evaluateBlueprint } from "../../../platform/blueprint/run/evaluateBlueprint";
+import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { parseBlueprint } from "../../../platform/blueprint/text/parseBlueprint";
 import { resultOf } from "./resultOf";
 
 /** A blueprint run with the made-up nights, which hand five years, 2000 to 2004; and what one of its nodes is and gave. */

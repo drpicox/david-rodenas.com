@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { aKit } from "../../platform/blueprint/aKit";
-import type { Blueprint, PlacedNode } from "../../platform/blueprint/Blueprint";
-import { parseBlueprint } from "../../platform/blueprint/text/parseBlueprint";
+import { aKit } from "../../../platform/blueprint/aKit";
+import type { Blueprint, PlacedNode } from "../../../platform/blueprint/Blueprint";
+import { parseBlueprint } from "../../../platform/blueprint/text/parseBlueprint";
 import { withStepHandedTo } from "./withStepHandedTo";
 
 /** One season made up small: the years, a row a year, drawn as lines with the trend's line over them, and the trend's change each decade. */
