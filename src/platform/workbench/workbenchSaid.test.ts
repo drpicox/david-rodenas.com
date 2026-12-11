@@ -97,10 +97,10 @@ describe("what the workbench says", () => {
     }
   });
 
-  it("in its help, how the whole window is entered and left, what Fit does, there as in the page, and what Escape lets go of, in the order it does", () => {
+  it("in its help, how the whole window is entered and left, where + and − and Fit are and what Fit does, there as in the page, and what Escape lets go of, in the order it does", () => {
     const help = new Map<string, string>(workbenchSaid.help);
     expect(help.get("Full screen")).toMatch(/whole window.*← Back to the page, Escape or the browser's Back/);
-    expect(help.get("Drag a node by its title")).toMatch(/F fits as much of it as can be read, from where its data comes in, or around what is chosen, in the page as on the whole window, so that a browser zoomed in draws it bigger/);
+    expect(help.get("Drag a node by its title")).toMatch(/Ctrl and the wheel zoom, as \+ and − do at the foot of the canvas; F, or Fit under them, fits as much of it as can be read, from where its data comes in, or around what is chosen, in the page as on the whole window, so that a browser zoomed in draws it bigger/);
     expect(help.get("Escape")).toMatch(/one thing at a time: a menu or a panel, then a drag, then the keyboard in a node's field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window/);
     // A browser that keeps Escape to itself, as all but Chrome's kin do, takes its full screen back on the first.
     expect(help.get("Escape")).toMatch(/A browser that keeps Escape to itself gives its full screen back first\.$/);

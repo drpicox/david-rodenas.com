@@ -1586,6 +1586,39 @@ describe("the whole window, to work on it", () => {
     expect(said(), "in the page again").toEqual([asMuch, asMuch]);
   });
 
+  /**
+   * Marta, on her phone, could neither pinch a canvas in the page nor turn a
+   * wheel, and Fit stood in the bar, a row of buttons away from what it
+   * fits: map-like controls over the canvas are where a thumb looks for
+   * them.
+   */
+  it("offers +, − and Fit over the canvas, out of its bar: + and − come nearer and go further about the middle of the view, − further than Fit looks from if asked, and Fit looks again from as far as can be read", () => {
+    const { element } = bench("a = nights @ 0 0\nb = nights @ 3000 0");
+    sized(element, 900, 600);
+    const zoom = (title: string) => element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)!;
+    const [nearer, further, fit] = [zoom("Zoom in"), zoom("Zoom out"), zoom("Fit ")];
+    expect([nearer, further, fit].map((button) => [button.textContent, button.closest('[role="group"]')?.getAttribute("aria-label"), button.closest(".wb-bar")])).toEqual([
+      ["+", "Zoom", null],
+      ["−", "Zoom", null],
+      ["Fit", "Zoom", null],
+    ]);
+    fit.click();
+    const fitted = looking(element);
+    /** The point of the blueprint in the middle of the view. */
+    const middle = () => {
+      const at = looking(element);
+      return [(450 - at.x) / at.zoom, (300 - at.y) / at.zoom];
+    };
+    const [x, y] = middle();
+    nearer.click();
+    expect(looking(element).zoom, "nearer").toBeGreaterThan(fitted.zoom);
+    expect(middle().map((at) => Math.round(at * 1000) / 1000), "the middle where it was").toEqual([x, y].map((at) => Math.round(at! * 1000) / 1000));
+    for (let step = 0; step < 8; step += 1) further.click();
+    expect(looking(element).zoom, "further than titles can be read").toBeLessThan(LEGIBLE);
+    fit.click();
+    expect(looking(element)).toEqual(fitted);
+  });
+
   it("fits no further than its titles can be read, in the page as on the whole window: a blueprint too wide to be seen whole from there is seen from where its data comes in", () => {
     const { workbench, element } = bench("a = nights @ 0 0\nb = nights @ 3000 0");
     sized(element, 900, 600);
@@ -2029,12 +2062,12 @@ describe("the keyboard anywhere on the bench", () => {
     full.focus();
     full.click();
     chosen(element, "bars");
-    const fit = element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Fit "]')!;
-    fit.focus();
-    key(fit, "Escape");
+    const tidy = element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Tidy"]')!;
+    tidy.focus();
+    key(tidy, "Escape");
     expect([element.querySelector(".wb-node.selected"), element.classList.contains("full")]).toEqual([null, true]);
     const back = travelled();
-    key(fit, "Escape");
+    key(tidy, "Escape");
     await back;
     expect(element.classList.contains("full")).toBe(false);
   });
@@ -2082,10 +2115,9 @@ describe("the keyboard anywhere on the bench", () => {
     expect(document.activeElement).toBe(element.querySelector(".wb-canvas"));
   });
 
-  it("still lets the space bar press the button the keyboard is on, and leaves the keys typed on its board's dials to them", () => {
+  it("still lets the space bar press the button the keyboard is on, in its bar or over its canvas, and leaves the keys typed on its board's dials to them", () => {
     const { element } = bench('place = dial "Station" value: X4 @ 0 0\nn = nights place: place @ 300 0');
-    const fit = element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Fit "]')!;
-    expect(taken(fit, " ")).toBe(false);
+    for (const title of ["Tidy", "Fit ", "Zoom in"]) expect(taken(element.querySelector<HTMLButtonElement>(`button[title^="${title}"]`)!, " "), title).toBe(false);
     expect(element.querySelector(".wb-menu")).toBeNull();
     const dial = element.querySelector<HTMLElement>(".wb-board select, .wb-board input");
     expect(dial, "a dial on the board").not.toBeNull();

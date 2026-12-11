@@ -65,6 +65,8 @@ const SVG = "http://www.w3.org/2000/svg";
 const MENU = { narrow: 280, side: 580 };
 /** What Fit does: no further than its titles can be read, so the whole of a big blueprint is not seen. */
 const FIT = "Fit as much of the blueprint into view as can be read (F)";
+/** How much nearer + comes, and − goes further: from as far as Fit looks, two presses of − show as much again across, and two of + a title twice as big. */
+const STEP = 1.5;
 /** How long the wheel rests, in milliseconds, before its next turn is a train of its own: a hand's turns, and the glide after them, come far closer. */
 const WHEEL_TRAIN = 200;
 /** How long, in milliseconds, the ＋ on a wire the pointer has left stays there: long enough for a hand to reach it across the canvas, from wherever along the wire it was. */
@@ -212,6 +214,9 @@ export class Workbench implements Bench {
     this.buttons.back.append(el("span", { class: "wb-back-more" }, " to the page"));
     // Under fingers, which scroll the page over a canvas in it, the canvas is worked on on the whole window: the way there is over it.
     const workOn = button("Work on it", "Work on it on the whole window, with your fingers", () => this.focus.enter(workOn), "wb-work-on");
+    // Over the canvas, at its foot, where a map keeps them and a thumb finds them: a reader who cannot pinch, or turn a
+    // wheel with Ctrl held, still comes nearer and goes further, and Fit stands by what it fits.
+    const zoom = el("div", { class: "wb-zoom", role: "group", "aria-label": "Zoom" }, button("+", "Zoom in", () => this.zoomBy(STEP)), button("−", "Zoom out", () => this.zoomBy(1 / STEP)), this.buttons.fit);
     const bar = el(
       "div",
       { class: "wb-bar", role: "toolbar", "aria-label": "Blueprint" },
@@ -222,7 +227,6 @@ export class Workbench implements Bench {
       this.buttons.undo,
       this.buttons.redo,
       button("Tidy", phrases.bench.tidyTitle, () => this.tidy()),
-      this.buttons.fit,
       button("Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
       button("Link", "Copy a link to the blueprint as it is now", () => void this.share()),
       // Whose the blueprint is stands with Reset, which takes it back to the page's: one piece, which a bar that wraps never parts.
@@ -234,7 +238,7 @@ export class Workbench implements Bench {
     // Marked a bench, so the site's prompt, which takes a letter typed anywhere, leaves the keys pressed here to it. The line
     // along the top of the canvas comes after it, though it is drawn above it: so it is painted over what scrolls under it
     // with no z-index, which would lift it over the prompt as well, standing at the foot of the window over whatever is there.
-    this.element = el("div", { class: "workbench", "data-bench": "workbench" }, bar, this.about, el("div", { class: "wb-main" }, el("div", { class: "wb-stage" }, this.canvas, this.signs.element, workOn, this.next.element), this.board.element));
+    this.element = el("div", { class: "workbench", "data-bench": "workbench" }, bar, this.about, el("div", { class: "wb-main" }, el("div", { class: "wb-stage" }, this.canvas, this.signs.element, zoom, workOn, this.next.element), this.board.element));
     // The stylesheet draws a node at the sizes a wire is drawn to: it is told them, so the two cannot drift apart.
     for (const [name, size] of Object.entries(NODE)) this.element.style.setProperty(`--bp-${name}`, `${size}px`);
     this.focus = new FocusMode(this.element, {
@@ -680,6 +684,13 @@ export class Workbench implements Bench {
     this.canvas.style.setProperty("--wb-x", `${x}px`);
     this.canvas.style.setProperty("--wb-y", `${y}px`);
     this.canvas.style.setProperty("--wb-zoom", String(zoom));
+  }
+
+  /** Nearer, or further, about the middle of the view, which stays where it is: further than Fit looks from too, if the reader asks. */
+  private zoomBy(factor: number): void {
+    const { width, height } = this.canvas.getBoundingClientRect();
+    this.camera.zoomAt(width / 2, height / 2, factor);
+    this.applyCamera();
   }
 
   private fit(): void {

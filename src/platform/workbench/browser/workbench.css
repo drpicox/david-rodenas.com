@@ -146,6 +146,46 @@
 }
 
 /*
+ * +, − and Fit over the canvas, at its foot on the right, where a map keeps
+ * them: one under the other, so that under fingers they stand clear of the
+ * way to the whole window, in the middle of the foot. Positioned with no
+ * z-index, as that way is, they are painted over the canvas and under the
+ * site's prompt, and the menu and the panels opened on the canvas stay over
+ * them. Two taps on + are two steps nearer, not the browser's zoom.
+ */
+.app .wb-stage > .wb-zoom {
+  position: relative;
+  grid-row: 2;
+  grid-column: 1;
+  align-self: end;
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0 0.6rem 0.6rem 0;
+  touch-action: manipulation;
+}
+
+/* On the paper, over the drawing, which a button with none would let show through its word; weighing what a button weighs, so that the fill under a pointer still fills it. */
+:where(.app) .wb-zoom button {
+  min-width: 2.4rem;
+  padding: 0.25em 0.4em;
+  font-size: 0.95rem;
+  background: var(--paper);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+}
+
+/* As big as a fingertip, as the ＋ on a wire is. */
+@media (pointer: coarse) {
+  :where(.app) .wb-zoom button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 1.05rem;
+  }
+}
+
+/*
  * The line along the top of the canvas: on its left what was just done, or
  * refused, said until the next thing is, or else how to begin; on its right
  * what is under the pointer. One line each, whole in a title where it has no

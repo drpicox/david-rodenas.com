@@ -64,10 +64,11 @@ picture.
   which gives nothing, or a dial, which you wire by hand into what it is to
   turn, what you choose stands on its own.
 - **Drag a node by its title** to move it, and the canvas to move about;
-  **Ctrl and the wheel** zoom. **Fit** looks from no further than titles
-  can be read, in the page as on the whole window, at a big blueprint from
-  where its data comes in, the rest dragged into view, so that a browser
-  zoomed in draws it bigger. Shift and a drag choose several. **Delete**
+  **Ctrl and the wheel** zoom, as **+** and **−** do at the foot of the
+  canvas. **Fit**, under them, looks from no further than titles can be
+  read, in the page as on the whole window, at a big blueprint from where
+  its data comes in, the rest dragged into view, so that a browser zoomed
+  in draws it bigger. Shift and a drag choose several. **Delete**
   takes what is chosen out and joins again the chain it stood in: whatever
   read a filter reads what fed it, so the picture after it is drawn as it
   was before the filter, and the line along the top says which reads what.
