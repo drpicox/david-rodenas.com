@@ -30,6 +30,15 @@ describe("the pictures of a blueprint's board, one for every node that paints", 
   });
 
   /** What David asked of the blueprints: words that can be put on the blueprint being made, shown where its answers are. */
+  /** A filter that kept no hour above 24 left a chart of the hour the evening is at its highest a frame with nothing in it, and the board said nothing of why. */
+  it("say of a picture drawn with no rows which step before it left it none, by its title, and how many rows it was handed; nothing of one with rows", () => {
+    const { blueprint: none } = parseBlueprint('n = nights\nsome = keep "From 3000" table: n column: year is: at-least value: 3000\nbars "Nights a year" table: some', aKit);
+    expect(cardsOf(none, aKit, evaluateBlueprint(none, aKit, { read: () => "" }))[0]).toMatchObject({ title: "Nights a year", emptied: { node: "some", title: "From 3000", handed: 5 } });
+    const { blueprint: mine } = parseBlueprint('d = your-data text: "year, value"\nbars "Mine" table: d', aKit);
+    expect(cardsOf(mine, aKit, evaluateBlueprint(mine, aKit, { read: () => "" }))[0], "where the rows come from").toMatchObject({ emptied: { node: "d", title: "Your numbers", handed: 0 } });
+    expect(cardsOf(blueprint, aKit, evaluateBlueprint(blueprint, aKit, { read: () => "" }))[0], "with rows").not.toHaveProperty("emptied");
+  });
+
   it("put a note among the pictures, where the blueprint has it, with its words, under the title a reader gave it, if any; a note of no words, or not run yet, says nothing", () => {
     const { blueprint: noted } = parseBlueprint(['n = nights', 'note text: "Turn the station."', 'bars "Nights a year" table: n', "quiet = note", 'titled = note "Read me" text: "Two lines.\\nOf words."'].join("\n"), aKit);
     const cards = cardsOf(noted, aKit, evaluateBlueprint(noted, aKit, { read: () => "" }));

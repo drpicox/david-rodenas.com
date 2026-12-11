@@ -1,4 +1,5 @@
 import type { Blueprint, PlacedNode } from "../blueprint/Blueprint";
+import { emptiedBy } from "../blueprint/emptiedBy";
 import type { Evaluation, NodeResult } from "../blueprint/Evaluation";
 import { footOf } from "../blueprint/footOf";
 import type { Kit } from "../blueprint/kitOf";
@@ -21,6 +22,8 @@ export interface Card {
   readonly waiting?: boolean;
   /** The few rows a step before it left out of what it shows, and which step: 2005 and 2026 left out by Only the whole years. */
   readonly leftOut?: string;
+  /** Where it was drawn with no rows, the step before it that left it none: where it stands, to take a reader there, its title, and how many rows it was handed, none where it is where the rows come from. */
+  readonly emptied?: { readonly node: string; readonly title: string; readonly handed: number };
   /** A note's words, which no picture stands over and nothing works out: titled only where a reader gave it a title. */
   readonly note?: true;
 }
@@ -33,7 +36,8 @@ export interface Card {
  * one instruction; a node before it, however far back, cannot run, which
  * one; or a file is on its way; and, where a run cannot paint it anew, with
  * the last picture there was. Under a picture, the few rows a step before it
- * left out of what it shows, which a reader would otherwise take it to hold.
+ * left out of what it shows, which a reader would otherwise take it to hold;
+ * over one drawn with no rows, which step left it none.
  * Before the blueprint has run, nothing is said of it. A note stands among
  * them where the blueprint has it, with its words, under the title a reader
  * gave it, if any: a note of no words, or none yet, is not on the board.
@@ -51,7 +55,9 @@ export function cardsOf(blueprint: Blueprint, kit: Kit, evaluation: Evaluation):
       if (result.state === "done") {
         if (!result.painting) return card;
         const leftOut = leftOutOf(blueprint, kit, evaluation, node.id);
-        return { ...card, painting: result.painting, ...(leftOut && { leftOut }) };
+        const emptied = emptiedBy(blueprint, kit, evaluation, node.id);
+        const by = emptied && byId.get(emptied.node);
+        return { ...card, painting: result.painting, ...(leftOut && { leftOut }), ...(emptied && { emptied: { ...emptied, title: by ? titleOf(by) : emptied.node } }) };
       }
       const kept: Card = result.was?.painting ? { ...card, was: result.was.painting } : card;
       if (result.state === "failed" || result.state === "missing") return { ...kept, problem: footOf(result, node.kind).said };

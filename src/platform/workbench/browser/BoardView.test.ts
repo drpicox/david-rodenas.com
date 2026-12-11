@@ -268,6 +268,27 @@ describe("the board beside the canvas", () => {
     expect(brought).toEqual([["Bars", { block: "nearest" }]]);
   });
 
+  /** A filter that kept no hour above 24 left the hour the evening is at its highest a frame with nothing in it, and the board said nothing of why. */
+  it("says over a picture drawn with no rows which step left it none, and how many rows it was handed, with a way to that step", () => {
+    const view = board();
+    view.show(
+      [],
+      [
+        { node: "p", title: "The hour the evening is at its highest", painting: { html: "<svg></svg>" }, emptied: { node: "late", title: "From hour 16 on", handed: 288 } },
+        { node: "o", title: "One", painting: { html: "<svg></svg>" }, emptied: { node: "k", title: "Keep rows", handed: 1 } },
+        { node: "m", title: "Mine", painting: { html: "<svg></svg>" }, emptied: { node: "d", title: "Your numbers", handed: 0 } },
+      ],
+    );
+    expect([...view.element.querySelectorAll(".bp-card .bp-problem")].map((why) => why.textContent)).toEqual([
+      "Nothing to draw: From hour 16 on keeps none of the 288 rows it is handed — change what it asks for Find From hour 16 on",
+      "Nothing to draw: Keep rows does not keep the one row it is handed — change what it asks for Find Keep rows",
+      "Nothing to draw: Your numbers gives no rows — change what it asks for Find Your numbers",
+    ]);
+    view.element.querySelector<HTMLButtonElement>(".bp-problem button")!.click();
+    expect([found.splice(0), traced.splice(0)]).toEqual([["late"], []]);
+    expect(view.element.querySelectorAll(".bp-card svg").length, "the frame still drawn under it").toBe(3);
+  });
+
   it("says why a picture is not there, and how to get one when there are none", () => {
     const view = board();
     view.show([], []);

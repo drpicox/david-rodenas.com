@@ -7,6 +7,25 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A picture with no rows to draw says which step left it none (11 December 2026)
+The going-over that is to make the blueprints trivial for anyone, as David
+asked, found a picture that ran with no rows drawing empty axes and saying
+nothing: a filter that kept no hour above 24 left the hour the evening is
+at its highest a frame with nothing in it. An empty picture is no failure
+— its node ran, and what it was handed it drew — so it is drawn as before,
+counted as before, and the board says over it, where it says why a
+picture is not there, which step left it no rows, how many rows that step
+was handed, and what to do, with a way to the step, as a picture held back
+has: Nothing to draw: From hour 16 on keeps none of the 288 rows it is
+handed — change what it asks for, Find From hour 16 on. The step is
+followed back along the tables the rows come through, as the rows left
+out are (`emptiedBy`): the nearest that was handed rows and gave none, or,
+where none was handed any, where the rows come from, which gives none; and
+of two tables joined, where one side was handed none, the step that left
+that side none, since the join had nothing there to match its rows to. The board the
+build writes says nothing of it: none of the thirty blueprints the site
+writes draws an empty picture, and one that did would be mended there.
+
 ### A number on the board is pressed to ask how it is worked out (11 December 2026)
 The study of the blueprints saw Anna and Marta press the number on the
 board, expecting it to say where it comes from, and nothing happened: the

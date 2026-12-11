@@ -395,6 +395,9 @@ function saidIn(words: Vocabulary) {
       fetching: "Fetching its data…",
       /** A picture held back by a step before it, however far back, that cannot run: which, by its title, and why, where there is a why. */
       heldBack: (title: string, why: string) => (why === "" ? `Held back: ${title} cannot run` : `Held back: ${title} cannot run — ${why}`),
+      /** A picture drawn with no rows: the step before it that left it none, which kept none of the rows it was handed, or, handed none, gave none, being where the rows come from; and what to do. */
+      noRows: (title: string, handed: number) =>
+        `Nothing to draw: ${title} ${handed === 0 ? "gives no rows" : handed === 1 ? "does not keep the one row it is handed" : `keeps none of the ${handed} rows it is handed`} — change what it asks for`,
       /** The button that takes a reader to that step. */
       find: (title: string) => `Find ${title}`,
       /** The button under every picture that takes a reader to the node that works it out; and its name, which says which picture it is under to whoever hears it. */
