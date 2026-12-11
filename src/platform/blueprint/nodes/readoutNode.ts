@@ -36,6 +36,6 @@ export const readoutNode: NodeKind = {
     const way = change && wayOf(value, change);
     const about = inputs["about"] ? String(inputs["about"]) : undefined;
     // The number is the picture: said again under it, it would say it twice.
-    return { painting: CAPTION.under({ html: readoutMarkup({ figure, unit, way, about }).html }, inputs["caption"]), said: [unit ? `${figure} ${unit}` : figure, way].filter(Boolean).join(", ") };
+    return { painting: CAPTION.under({ html: readoutMarkup({ figure, unit, way, about }).html, figure: { said: figure, ...(unit && { unit }) } }, inputs["caption"]), said: [unit ? `${figure} ${unit}` : figure, way].filter(Boolean).join(", ") };
   },
 };

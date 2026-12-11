@@ -1154,3 +1154,112 @@ describe("a link of a blueprint of the reader's own, followed", () => {
     expect([ids(open), texts.get("yours-1"), drafts.has("yours-1")]).toEqual([["x"], "x = nights", false]);
   });
 });
+
+/** The mean of the nights of the years kept from a year a dial says, as a number and the bars of those years: 14 from 2000, 16 from 2002. */
+const MEAN = ['from = dial "From" value: 2000', "n = nights", "some = keep table: n column: year is: at-least value: from", "s = summary table: some column: nights", 'readout "The mean" value: s.mean', 'bars "Nights a year" table: some'].join("\n");
+
+describe("what the last edit did, said under the dials", () => {
+  it("is nothing before the first edit; then what was done, each figure as it is now and as it was before, and the pictures drawn again; kept until the next edit", async () => {
+    const { open } = opened(MEAN);
+    open.wake();
+    await settle();
+    expect(open.report).toBeNull();
+    open.write("from", "value", 2002, true);
+    expect(open.report, "before it has run, what was done alone").toEqual({ edit: "From set to 2002", done: "From set to 2002.", answers: "", back: "undo" });
+    await settle();
+    expect(open.report).toEqual({ edit: "From set to 2002", done: "From set to 2002.", answers: "The mean: 16, was 14. Nights a year redrawn.", back: "undo" });
+    open.edit(open.now);
+    expect(open.report?.answers, "a blueprint as it is is no edit").toBe("The mean: 16, was 14. Nights a year redrawn.");
+  });
+
+  it("sets a figure against where the hand that changed it began, however many runs its edits made on the way, and says nothing once they come back there", async () => {
+    const { open } = opened(MEAN);
+    open.wake();
+    await settle();
+    for (const year of [2001, 2002]) {
+      open.write("from", "value", year, false);
+      await settle();
+    }
+    open.write("from", "value", 2003, true);
+    await settle();
+    expect(open.report?.answers).toBe("The mean: 17, was 14. Nights a year redrawn.");
+    open.write("from", "value", 2001, false);
+    await settle();
+    expect(open.report?.answers, "a step of its own, from where the last left it").toBe("The mean: 15, was 17. Nights a year redrawn.");
+    open.write("from", "value", 2003, false);
+    await settle();
+    expect(open.report, "back where the hand began: nothing done").toBeNull();
+  });
+
+  it("says what Undo took back, and what Redo did again, each against how the pictures stood when it was pressed, with the button that does the other", async () => {
+    const { open } = opened(MEAN);
+    open.wake();
+    await settle();
+    open.write("from", "value", 2002, true);
+    await settle();
+    open.undo();
+    await settle();
+    expect(open.report).toEqual({ edit: "From set to 2002", done: "Undone: From set to 2002.", answers: "The mean: 14, was 16. Nights a year redrawn.", back: "redo" });
+    open.redo();
+    await settle();
+    expect(open.report).toEqual({ edit: "From set to 2002", done: "Done again: From set to 2002.", answers: "The mean: 16, was 14. Nights a year redrawn.", back: "undo" });
+  });
+
+  it("says Reset, and what an agent wrote, as what was done; nothing of a Reset or an agent's blueprint that changed nothing; and is forgotten once another blueprint is opened", async () => {
+    const { open } = opened([anExample(MEAN, "Mean"), anExample("m = nights", "Other")]);
+    open.wake();
+    await settle();
+    open.reset();
+    open.ask(MEAN);
+    expect(open.report, "nothing was done").toBeNull();
+    open.write("from", "value", 2002, true);
+    await settle();
+    open.reset();
+    await settle();
+    expect([open.report?.done, open.report?.answers]).toEqual(["Reset.", "The mean: 14, was 16. Nights a year redrawn."]);
+    open.ask(MEAN.replace("value: 2000", "value: 2002"));
+    await settle();
+    expect([open.report?.done, open.report?.answers]).toEqual(["Written by an agent.", "The mean: 16, was 14. Nights a year redrawn."]);
+    open.open(open.examples[1]!);
+    expect(open.report).toBeNull();
+  });
+
+  it("says only what was done of an edit that ran nothing, and that no picture changed of one that ran something, and changed none", async () => {
+    const { open } = opened(`${MEAN}\nlone = nights`);
+    open.wake();
+    await settle();
+    open.edit({ ...open.now, nodes: open.now.nodes.map((node) => (node.id === "lone" ? { ...node, x: node.x + 40 } : node)) });
+    await settle();
+    expect([open.report?.done, open.report?.answers]).toEqual(["Nights moved.", ""]);
+    open.write("lone", "from", 2001, true);
+    await settle();
+    expect(open.report?.answers).toBe("No picture on the board changed.");
+  });
+
+  it("says a file is on its way while it is, and then what came", async () => {
+    let here = false;
+    let arrived = () => {};
+    const far = { ...(aKit.kinds.get("nights") as NonNullable<ReturnType<typeof aKit.kinds.get>>), name: "far", outputs: [{ name: "value", label: "value", type: "number" }], run: ({ from }: Record<string, unknown>, { read }: { read(path: string): string }) => ({ outputs: { value: Number(read(`/data/${String(from)}.json`)) } }) };
+    const kit = { kinds: new Map([...aKit.kinds, ["far", far]]), types: aKit.types };
+    const files = {
+      read: (path: string) => {
+        if (!here && path.endsWith("2001.json")) throw new Pending(path);
+        return path.endsWith("2001.json") ? "8" : "7";
+      },
+      listen: (listener: () => void) => {
+        arrived = listener;
+        return () => {};
+      },
+    };
+    const { open } = opened('f = far\nreadout "The number" value: f', { kit, files });
+    open.wake();
+    await settle();
+    open.write("f", "from", 2001, true);
+    await settle();
+    expect(open.report?.answers).toBe("Fetching its data…");
+    here = true;
+    arrived();
+    await settle();
+    expect(open.report?.answers).toBe("The number: 8, was 7.");
+  });
+});

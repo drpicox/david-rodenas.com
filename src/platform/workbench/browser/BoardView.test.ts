@@ -19,6 +19,8 @@ const traced: string[] = [];
 /** What the board pointed the bench to: a node, or none; the way to a step, as the step and the picture it holds back; and the way to how a picture is worked out, as the picture. */
 const pointed: (string | null)[] = [];
 const renamed: [string, string][] = [];
+/** Undo and Redo, pressed on the board. */
+const stepped: string[] = [];
 const board = () =>
   new BoardView({
     turn: (node, value, done) => turned.push([node, value, done]),
@@ -27,6 +29,8 @@ const board = () =>
     point: (node, holds) => pointed.push(holds === undefined ? node : `${node}, which holds ${holds} back`),
     pointHow: (picture) => pointed.push(`how ${picture} is worked out`),
     rename: (node, title) => renamed.push([node, title]),
+    undo: () => stepped.push("undo"),
+    redo: () => stepped.push("redo"),
   });
 const station: Dial = { node: "where", label: "Station", value: "WU", editor: { kind: "choice", choices: [{ value: "WU", label: "Badalona" }, { value: "X4", label: "el Raval" }] }, said: "Badalona", targets: [] };
 /** A number painted, and a trend that cannot run, which holds it back. */
@@ -256,13 +260,68 @@ describe("the board beside the canvas", () => {
 
   it("says what it is, how to get a picture, and how one is worked out, in the words it is told, and the pictures it is told of", () => {
     const told = { ...workbenchSaid, board: { ...workbenchSaid.board, label: "The answers", empty: (pictures: readonly string[]) => `Paint ${pictures.join(" or ")}.`, how: "Where does it come from?", howOf: (title: string) => `Where does ${title} come from?` } };
-    const view = new BoardView({ turn: () => {}, find: () => {}, trace: () => {}, point: () => {}, pointHow: () => {}, rename: () => {} }, told, ["Bar chart", "Line chart"]);
+    const view = new BoardView({ turn: () => {}, find: () => {}, trace: () => {}, point: () => {}, pointHow: () => {}, rename: () => {}, undo: () => {}, redo: () => {} }, told, ["Bar chart", "Line chart"]);
     view.show([], []);
     expect(view.element.getAttribute("aria-label")).toBe("The answers");
     expect(view.element.querySelector(".wb-empty")?.textContent).toBe("Paint Bar chart or Line chart.");
     view.show([], [{ node: "b", title: "Bars", painting: { html: "<svg></svg>" } }]);
     const how = view.element.querySelector(".wb-how");
     expect([how?.textContent, how?.getAttribute("aria-label")]).toEqual(["Where does it come from?", "Where does Bars come from?"]);
+  });
+});
+
+/**
+ * Pere's second task, from the study of the blueprints: el Raval chosen on
+ * the board, the number it gave stood further down it, out of sight, and he
+ * scrolled to find whether it had changed; on a phone, nothing near the
+ * dials said what Undo had done. What the last edit did stands right under
+ * the dials now, with the button that takes it back.
+ */
+describe("what the last edit did, under the dials", () => {
+  const RAVAL = { edit: "Station set to el Raval", done: "Station set to el Raval.", answers: "Each decade: +16.53 days a decade, was +5.65.", back: "undo" } as const;
+  const report = (view: BoardView) => view.element.querySelector<HTMLElement>(".wb-report");
+  const back = (view: BoardView) => view.element.querySelector<HTMLButtonElement>(".wb-report button");
+
+  it("stands between the dials and the pictures, saying what was done and what it changed, with a button that takes it back", () => {
+    const view = board();
+    view.show([station], [{ node: "r", title: "Each decade", painting: NUMBER(16.53) }], null, RAVAL);
+    expect([...view.element.children].map((part) => part.classList[0])).toEqual(["wb-dials", "wb-report", "wb-cards", "wb-empty"]);
+    expect(report(view)?.querySelector("p")?.textContent).toBe("Station set to el Raval. Each decade: +16.53 days a decade, was +5.65.");
+    expect([back(view)?.textContent, back(view)?.title, back(view)?.hidden]).toEqual(["↶ Undo", "Undo: Station set to el Raval (Ctrl+Z)", false]);
+    back(view)?.click();
+    expect(stepped.splice(0)).toEqual(["undo"]);
+  });
+
+  /** Heard as it changes, and only what changed: what was done is the reader's own doing, or said by the line Undo and Redo speak on, and would be heard twice. */
+  it("is heard as what it changed changes, from a place that is there before the first edit, so the first is heard too", () => {
+    const view = board();
+    view.show([station], [], null, null);
+    const live = view.element.querySelector(".wb-report [aria-live='polite']");
+    expect(live?.textContent).toBe("");
+    view.show([station], [], null, RAVAL);
+    expect(view.element.querySelector(".wb-report [aria-live='polite']")).toBe(live);
+    expect(live?.textContent).toBe("Each decade: +16.53 days a decade, was +5.65.");
+  });
+
+  it("does again what Undo took back, from the same button, with the keyboard left on it", () => {
+    const view = board();
+    document.body.append(view.element);
+    view.show([station], [], null, RAVAL);
+    const button = back(view);
+    button?.focus();
+    view.show([station], [], null, { ...RAVAL, done: "Undone: Station set to el Raval.", answers: "Each decade: +5.65 days a decade, was +16.53.", back: "redo" });
+    expect(back(view)).toBe(button);
+    expect([button?.textContent, button?.title, document.activeElement === button]).toEqual(["↷ Redo", "Redo: Station set to el Raval (Ctrl+Shift+Z)", true]);
+    button?.click();
+    expect(stepped.splice(0)).toEqual(["redo"]);
+    view.element.remove();
+  });
+
+  it("says nothing and offers nothing before the first edit, or once another blueprint is opened", () => {
+    const view = board();
+    view.show([station], [], null, RAVAL);
+    view.show([station], [], null);
+    expect([report(view)?.querySelector("p")?.textContent, back(view)?.hidden, report(view)?.classList.contains("told")]).toEqual(["", true, false]);
   });
 });
 
@@ -382,7 +441,7 @@ describe("a picture the blueprint cannot paint anew", () => {
 
   it("says why in the words it is told: a step of a kind not known, the way to it, and a file on its way", () => {
     const told = { ...workbenchSaid, foot: { unknown: (kind: string) => `there is no kind of box called ${kind}` }, board: { ...workbenchSaid.board, fetching: "On its way…", heldBack: (title: string, why: string) => `${title} stops it: ${why}.`, find: (title: string) => `Go to ${title}` } };
-    const view = new BoardView({ turn: () => {}, find: () => {}, trace: () => {}, point: () => {}, pointHow: () => {}, rename: () => {} }, told);
+    const view = new BoardView({ turn: () => {}, find: () => {}, trace: () => {}, point: () => {}, pointHow: () => {}, rename: () => {}, undo: () => {}, redo: () => {} }, told);
     view.show([], [{ node: "b", title: "Bars", held: { node: "u", title: "weather", kind: "weather", result: { state: "unknown" } } }]);
     expect(view.element.querySelector(".bp-problem")?.textContent).toBe("weather stops it: there is no kind of box called weather. Go to weather");
     view.show([], [{ node: "b", title: "Bars", waiting: true }]);

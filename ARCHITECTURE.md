@@ -647,7 +647,15 @@ which only the browser can measure, clear of the window's edges and of the
 site's prompt over its foot (`seenRoomOf`), at either bench, the LCARS
 display's decks measured as the canvas is. What was just done is told to
 the blueprint open (`OpenBlueprint.tell`), by either bench, and kept until
-the next edit, so a run that ends a moment later does not wipe it. A value
+the next edit, so a run that ends a moment later does not wipe it. What the
+last edit did is the blueprint open's to say too (`OpenBlueprint.report`):
+the edit is kept with every node's result as it stood before it — before
+the first of a hand's edits of one thing, a slider dragged, a year typed
+(`EditHistory.joins`) — set against each run after it by what a reader
+could tell apart, not by what ran again (`changedOf`), and said in the
+bench's words (`runReportOf`) under the dials of either bench's board
+(`BoardView`), with a figure as the number says it shows it
+(`Painting.figure`), never read back out of its markup. A value
 written by hand is written through it too (`OpenBlueprint.write`), with
 whatever the node's kind writes again because of it (`NodeKind.refit`): a
 filter given another column keeps every row that holds a value of it — at

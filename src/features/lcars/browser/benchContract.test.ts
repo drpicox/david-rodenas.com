@@ -770,3 +770,51 @@ describe("a blueprint of the reader's own, begun at either bench on the site's d
     });
 });
 
+
+/**
+ * Pere's second task, from the study of the blueprints: a station chosen on
+ * the board, the number it changed stood further down it, out of sight; and
+ * on a phone nothing near the dials said what Undo had done. Each bench has
+ * the board say under its dials what the last edit did, and take it back.
+ */
+describe("what the last edit did, said under the dials of either bench", () => {
+  /** The mean of the nights of the years kept from a year a dial says: 14 from 2000, 16 from 2002. */
+  const MEAN: Example = {
+    title: "Mean",
+    slug: "mean",
+    about: "",
+    text: ['from = dial "From" value: 2000', "n = nights", "some = keep table: n column: year is: at-least value: from", "s = summary table: some column: nights", 'readout "The mean" value: s.mean', 'bars "Nights a year" table: some'].join("\n"),
+  };
+  beforeEach(() => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    Element.prototype.scrollIntoView ??= () => {};
+  });
+
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} says, right under the dial turned, what was done and the number it changed as it is now and as it was; and its Undo there takes it back, and says so`, async () => {
+      const { bench } = onAPage(make, [MEAN]);
+      bench.wake();
+      await settle();
+      const board = bench.element.querySelector(".wb-board");
+      const said = () => board?.querySelector(".wb-report p")?.textContent;
+      const back = () => board?.querySelector<HTMLButtonElement>(".wb-report button");
+      expect([said(), back()?.hidden], "nothing done yet").toEqual(["", true]);
+      turn(bench, "2002");
+      await settle();
+      expect([...(board?.children ?? [])].slice(0, 2).map((part) => part.classList[0])).toEqual(["wb-dials", "wb-report"]);
+      expect(said()).toBe("From set to 2002. The mean: 16, was 14. Nights a year redrawn.");
+      expect(board?.querySelector(".wb-report [aria-live='polite']")?.textContent, "heard").toBe("The mean: 16, was 14. Nights a year redrawn.");
+      back()?.click();
+      await settle();
+      expect(said()).toBe("Undone: From set to 2002. The mean: 14, was 16. Nights a year redrawn.");
+      expect(bench.element.querySelector<HTMLInputElement>(".wb-dial input, .wb-dial select")?.value, "the dial as it was").toBe("2000");
+      expect(back()?.textContent).toBe("↷ Redo");
+      back()?.click();
+      await settle();
+      expect(said()).toBe("Done again: From set to 2002. The mean: 16, was 14. Nights a year redrawn.");
+      bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]')!.click();
+      const help = new Map([...bench.element.querySelectorAll("[role=dialog] li")].map((line) => [line.querySelector("strong")?.textContent, line.textContent?.slice((line.querySelector("strong")?.textContent?.length ?? 0) + 1)]));
+      expect(help.get("Under the dials"), "its help").toBe("is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. ↶ Undo there takes it back, and Redo, there in its place, does it again.");
+      bench.stop();
+    });
+});

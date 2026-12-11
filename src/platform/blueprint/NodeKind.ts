@@ -76,6 +76,8 @@ export interface Painting {
   readonly words?: string;
   /** Who measured what it shows, and when: said under it. */
   readonly credits?: readonly string[];
+  /** The one number it shows, where it shows one, as it says it — +5.65 — and in what: what a board says it was, once an edit changes it. */
+  readonly figure?: { readonly said: string; readonly unit?: string };
 }
 
 /**

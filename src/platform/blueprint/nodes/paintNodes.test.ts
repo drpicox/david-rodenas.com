@@ -233,6 +233,14 @@ describe("a table, and a number, on the board", () => {
     expect([handed(-0.627, "µg/m³").said, handed(0).said]).toEqual(["−0.627 µg/m³ a decade, less each decade", "0 a decade, the same each decade"]);
     expect(painted(readoutNode, { value: 5.6523, unit: "days" }).said, "a figure that is no change has no sign").toBe("5.65 days");
   });
+
+  /** What the board says of a number an edit changed — +16.53 days a decade, was +5.65 — is read from what the number is, not from its markup. */
+  it("says what number it shows, and in what, apart from how it is drawn: with its sign where it is a change, and under words of a reader's own too", () => {
+    const decade = { per: "a decade", over: "each decade" };
+    const rising = readoutNode.run({ value: 5.6523, unit: "days", caption: "Faint: a year not measured whole." }, { read: () => "", changeOf: (input) => (input === "value" ? decade : undefined) });
+    expect(rising.painting?.figure).toEqual({ said: "+5.65", unit: "days a decade" });
+    expect(painting(readoutNode, { value: -0.4213 }).figure, "a number in nothing").toEqual({ said: "−0.421" });
+  });
 });
 
 /** What David asked of the blueprints: words a reader writes, shown on the pictures. */

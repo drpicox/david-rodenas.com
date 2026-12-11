@@ -102,6 +102,12 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   "yours.takenIn": [["Nights"]],
   "yours.thrownAway": [["Nights"]],
   "bench.redo": [["Station set to el Raval"], [""]],
+  "report.done": [["Station set to el Raval"], [""]],
+  "report.undone": [["Station set to el Raval"], [""]],
+  "report.redone": [["Station set to el Raval"], [""]],
+  "report.figure": [["Each decade", "+16.53 days a decade", "+5.65"], ["Each decade", "+16.53 days a decade"]],
+  "report.redrawn": [[["Days a year"]], [["Days a year", "Bar chart", "Line chart", "Scatter chart"]]],
+  "report.stopped": [[["Each decade"]], [["Days a year", "Bar chart", "Line chart", "Scatter chart"]]],
 };
 
 /** Every sentence a phrasebook can say, by where it is in it, and the ways of saying something there is no sample for. */
@@ -372,6 +378,7 @@ const REACHED: readonly { readonly at: string; readonly plain: string; readonly 
   { at: "a ＋ on a wire out of Nights pointed at", plain: "Put a box in after Nights", canvas: "Put a node in after Nights" },
   { at: "the menu", plain: "Choose a box, typing to narrow it; Escape closes the menu.", canvas: "Choose a node, typing to narrow it; Escape closes the menu." },
   { at: "a value promoted", plain: "from is among the answers now, as a setting — and in the drawing, beside the box it sets.", canvas: "from is on the board now, as a dial — and on the canvas, beside the node it turns." },
+  { at: "a value promoted", plain: "No picture among the answers changed.", canvas: "No picture on the board changed." },
   { at: "its answers pointed at", plain: "This setting sets nothing yet: connect it to a setting. It is lit in the drawing.", canvas: "This dial turns nothing yet: wire it into an input. It is lit on the canvas." },
   { at: "its answers pointed at", plain: "Bar chart comes from the Bar chart box lit in the drawing.", canvas: "Bars comes from the Bars node lit on the canvas." },
   { at: "the way to a step that holds a picture back pointed at", plain: "weather holds Of the weather back: it is the box lit in the drawing.", canvas: "weather holds Of the weather back: it is the node lit on the canvas." },

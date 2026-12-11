@@ -435,12 +435,15 @@
 
 /*
  * Filled only under a pointer that hovers: a finger's tap would leave it
- * filled, as if it were still pressed. Weighing what the fill it takes back
- * weighs (.app button:hover) and no more, so that a bench whose stylesheet
- * makes it a pad of its own keeps the pad once a finger has tapped it.
+ * filled, as if it were still pressed — the Redo that Undo under the dials
+ * turns into, as if it had been pressed too. Weighing what the fill it takes
+ * back weighs (.app button:hover) and no more, so that a bench whose
+ * stylesheet makes it a pad of its own keeps the pad once a finger has
+ * tapped it.
  */
 @media (hover: none) {
-  :where(.app .wb-board) button.wb-how:hover {
+  :where(.app .wb-board) button.wb-how:hover,
+  :where(.app .wb-board) button.wb-report-back:hover {
     background: none;
     color: var(--accent);
   }
@@ -953,6 +956,51 @@
 
 .app .wb-dials:empty {
   display: none;
+}
+
+/*
+ * Under the dials, what the last edit did: what was done, dim, then what it
+ * changed, in ink — the number a reader turned a dial to see, which stands
+ * further down the board, out of sight on a short window — and, small after
+ * it, the button that takes it back. Until there is an edit to say it takes
+ * no room, and is never taken out of the page, where what it says would
+ * come to be heard from nowhere a screen reader was listening.
+ */
+.app .wb-report p {
+  margin: 0;
+}
+
+.app .wb-report.told {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3em 0.9em;
+  margin: -0.3em 0 1em;
+  padding: 0.05em 0 0.05em 0.7em;
+  border-left: 2px solid var(--accent);
+  color: var(--dim);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.app .wb-report.told p {
+  flex: 1 1 18rem;
+}
+
+.app .wb-report-answers {
+  color: var(--ink);
+}
+
+.app .wb-report-back {
+  flex: none;
+  padding: 0.1em 0.7em;
+  font-size: 0.8rem;
+}
+
+@media (pointer: coarse) {
+  .app .wb-report-back {
+    min-height: 44px;
+  }
 }
 
 .app .wb-dial {

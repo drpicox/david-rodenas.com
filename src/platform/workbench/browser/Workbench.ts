@@ -193,6 +193,8 @@ export class Workbench implements Bench {
         point: (node, holds) => this.point(node, holds),
         pointHow: (picture) => this.pointHow(picture),
         rename: (node, title) => this.edit(withTitle(this.work.now, node, title)),
+        undo: () => this.step("undo"),
+        redo: () => this.step("redo"),
       },
       phrases,
       ["bars", "lines", "scatter"].map((name) => setting.kit.kinds.get(name)?.title ?? name),
@@ -504,7 +506,7 @@ export class Workbench implements Bench {
       }
     this.drawWires(traced?.lit);
     if (!this.gesture) this.offerNext();
-    if (this.work.ran || !this.work.still) this.board.show(this.work.dials(), this.work.cards(), traced?.picture);
+    if (this.work.ran || !this.work.still) this.board.show(this.work.dials(), this.work.cards(), traced?.picture, this.work.report);
     this.canvas.classList.toggle("blank", blueprint.nodes.length === 0);
     this.canvas.classList.toggle("tracing", traced !== null);
     this.buttons.undo.disabled = !this.work.canUndo;

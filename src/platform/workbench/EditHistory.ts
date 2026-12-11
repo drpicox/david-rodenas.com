@@ -66,7 +66,7 @@ export class EditHistory<State> {
    * @param words the step in words, where whoever made it knows them better than the states say: Reset, a blueprint written by an agent
    */
   push(state: State, key?: string, words?: string): void {
-    if (key !== undefined && this.open === key) {
+    if (this.joins(key)) {
       // Open edits always stand on a step of the past: the one they began from.
       const began = this.past[this.past.length - 1] as Step<State>;
       if (this.same(state, began.state)) {
@@ -83,6 +83,11 @@ export class EditHistory<State> {
     this.present = { state, said: words ?? this.said(this.present.state, state) };
     this.future = [];
     this.open = key ?? null;
+  }
+
+  /** Whether an edit of what `key` names would be one step with the edits under way, rather than a step of its own: the same thing, and the hand has not let go. */
+  joins(key: string | undefined): boolean {
+    return key !== undefined && this.open === key;
   }
 
   /** The hand that made the edits under way let go: the next edit, of whatever, is a step of its own. */

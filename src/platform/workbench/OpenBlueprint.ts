@@ -1,4 +1,5 @@
 import type { Blueprint, PinRef, PlacedNode, Wire } from "../blueprint/Blueprint";
+import { changedOf } from "../blueprint/changedOf";
 import { type Dial, dialsOf } from "../blueprint/dialsOf";
 import type { Evaluation, NodeResult } from "../blueprint/Evaluation";
 import { evaluateBlueprint } from "../blueprint/evaluateBlueprint";
@@ -25,6 +26,7 @@ import type { BenchSetting, Yours } from "../plugin/Bench";
 import { type Card, cardsOf } from "./cardsOf";
 import { EditHistory } from "./EditHistory";
 import { editSaid, type Naming } from "./editSaid";
+import { type LastEdit, type RunReport, runReportOf } from "./runReportOf";
 import { type WorkbenchSaid, workbenchSaid } from "./workbenchSaid";
 
 const NONE: Example = { title: "", slug: "", about: "", text: "" };
@@ -153,6 +155,10 @@ export class OpenBlueprint {
   private said: string;
   /** How many things have been said: the same words said again are something new to read aloud, where words still standing as the bench is drawn again are not. */
   private times = 0;
+  /** The last edit, until the next, and every node's result as it stood before it, which what it changed is told against: nothing, before the first, or once another blueprint is opened. */
+  private last: (LastEdit & { readonly before: Evaluation }) | null = null;
+  /** What the last edit did, as it was last said, and what it was said of: drawn again, a bench asks it again with nothing changed. */
+  private reported: { readonly last: LastEdit; readonly evaluation: Evaluation; readonly now: Blueprint; readonly report: RunReport } | null = null;
   /** What became of the one open on this visit: the blueprint the page wrote, every state it was in since, what a link carried. */
   private visiting: Visit;
   /** Each of the page's blueprints opened on this visit, as it was left, so that opened again Undo still takes back what was done to it. */
@@ -313,6 +319,7 @@ export class OpenBlueprint {
     // What the one before made is not this one's: a node called as one of its nodes was may be another kind of node.
     this.evaluation = new Map();
     this.runs.clear();
+    this.last = null;
     // What was typed into its text and not applied is said first: it is what the reader would not otherwise know is there.
     this.say(this.draft ? this.phrases.draftKept : known && this.canUndo ? this.phrases.resumed(this.canReset) : this.canReset ? this.phrases.kept : this.phrases.opened(example.title));
     // Drawn, and not written: opening changes nothing, and what is kept of it may be newer, written since by another tab of the page.
@@ -353,6 +360,7 @@ export class OpenBlueprint {
     // The blueprint as it was is no step, and saying Undo goes back would send a reader to take back something else.
     if (this.history.now === before) this.tell(this.phrases.byAnAgentTheSame);
     else {
+      this.last = { said: this.history.undoing, how: "done", before: this.evaluation };
       this.say(this.phrases.byAnAgent);
       this.changed();
     }
@@ -577,11 +585,19 @@ export class OpenBlueprint {
     this.step(next, undefined, said);
   }
 
-  /** A new blueprint, joined with the edits under way when they have one key, as one step. */
+  /**
+   * A new blueprint, joined with the edits under way when they have one key,
+   * as one step: said, as the last edit, against how everything stood before
+   * the first of them — where the slider dragged began, not its last move —
+   * or as nothing, where they came back to where they began.
+   */
   private step(next: Blueprint, key?: string, said?: string): void {
     const before = this.history.now;
+    const joining = this.history.joins(key) && this.last !== null;
     this.history.push(next, key, said);
     if (this.history.now === before) return this.drawn();
+    const cameBack = joining && !this.history.joins(key);
+    this.last = cameBack ? null : { said: this.history.undoing, how: "done", before: joining && this.last ? this.last.before : this.evaluation };
     this.say("");
     this.changed();
   }
@@ -591,6 +607,7 @@ export class OpenBlueprint {
     if (!this.history.canUndo) return;
     const what = this.history.undoing;
     this.history.undo();
+    this.last = { said: what, how: "undone", before: this.evaluation };
     this.say(this.phrases.undone(what));
     this.changed();
   }
@@ -599,6 +616,7 @@ export class OpenBlueprint {
     if (!this.history.canRedo) return;
     const what = this.history.redoing;
     this.history.redo();
+    this.last = { said: what, how: "redone", before: this.evaluation };
     this.say(this.phrases.redone(what));
     this.changed();
   }
@@ -606,7 +624,9 @@ export class OpenBlueprint {
   /** The blueprint as the page wrote it, again; where the reader began it, there is none to go back to, and nothing happens. */
   reset(): void {
     if (this.isYours(this.example)) return;
+    const before = this.history.now;
     this.history.push(this.original, undefined, this.phrases.edit.reset);
+    if (this.history.now !== before) this.last = { said: this.history.undoing, how: "done", before: this.evaluation };
     this.say(this.phrases.backToThePage);
     this.changed();
   }
@@ -742,6 +762,22 @@ export class OpenBlueprint {
   }
 
   /** The pictures of the board, as the last run left them. */
+  /**
+   * What the last edit did, said under the dials until the next one (`runReportOf`):
+   * nothing before the first, nor once another blueprint is opened.
+   */
+  get report(): RunReport | null {
+    const { last, evaluation } = this;
+    const now = this.history.now;
+    if (!last) return null;
+    if (this.reported?.last === last && this.reported.evaluation === evaluation && this.reported.now === now) return this.reported.report;
+    const { kit } = this.setting;
+    const ran = [...evaluation].some(([id, result]) => result !== last.before.get(id));
+    const report = runReportOf(last, cardsOf(now, kit, last.before), cardsOf(now, kit, evaluation), changedOf(last.before, evaluation), ran, this.phrases);
+    this.reported = { last, evaluation, now, report };
+    return report;
+  }
+
   cards(): Card[] {
     return cardsOf(this.history.now, this.setting.kit, this.evaluation);
   }

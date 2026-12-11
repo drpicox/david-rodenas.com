@@ -104,4 +104,20 @@ describe("every state a blueprint was in", () => {
     history.push(2, "dial");
     expect([history.undo(), history.undo()]).toEqual([1, 0]);
   });
+
+  /** What a bench sets the answers of a slider dragged against: where the drag began, not the last of its moves. */
+  it("says whether an edit of a thing would be one with the edits under way, until the hand lets go, they come back to where they began, or Undo takes them back", () => {
+    const history = new EditHistory(0);
+    expect(history.joins("dial")).toBe(false);
+    history.push(1, "dial");
+    expect([history.joins("dial"), history.joins("other"), history.joins(undefined)]).toEqual([true, false, false]);
+    history.close();
+    expect(history.joins("dial")).toBe(false);
+    history.push(2, "dial");
+    history.push(1, "dial");
+    expect(history.joins("dial"), "back where they began").toBe(false);
+    history.push(3, "dial");
+    history.undo();
+    expect(history.joins("dial")).toBe(false);
+  });
 });

@@ -7,6 +7,42 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### What the last edit did, under the dials (11 December 2026)
+Pere, at 150 %, chose el Raval on the board of the first example, and the
+number it changed stood further down the board, out of sight: he scrolled to
+find whether anything had happened. On a phone, nothing near the dials said
+what Undo had done either. In the going-over that is to make the blueprints
+trivial for anyone, the board says under its dials, at both benches, what
+the last edit did, until the next: what was done, as Undo names it, or
+what Undo or Redo took back or did again; each figure it changed, as it is
+now and as it was, *Each decade: +16.53 days a decade, was +5.65*; then the
+pictures it drew again; those it left with nothing to show, which say why
+where they stand; that a file is on its way, while one is; or, where it ran
+something and changed no picture, that none changed. Beside it, ↶ Undo
+takes it back, and is ↷ Redo once it has, the same button, so the keyboard
+stays on it.
+
+The figure comes first as it is now, since it is what the dial was turned
+to see, and *was* after it, rather than an arrow between the two, which is
+heard as one. What changed is what a reader could tell apart — what a node
+says, paints and gives, a table row for row (`changedOf`) — not what ran
+again: turning the weather station of Patterns of heat and NO2 runs again
+nineteen nodes, and the heat map of the NO2 among them draws what it drew,
+on the same months, and is not named. It is set against where the hand
+began, not against its last move: a slider dragged, a year typed, are said
+from the value they began at, and said as nothing once they come back to
+it. The figure is what the number says it shows (`Painting.figure`), not
+read back out of its markup.
+
+Only what changed is heard as it changes, from a place in the page from the
+first, which takes no room until there is something to say: what was done
+is the reader's own doing, or said on the line Undo and Redo speak on, and
+would be heard twice. An edit that ran nothing, a node moved, says only
+what was done, since *no picture changed* heard at every move of the
+keyboard would be noise; a picture new to the board is not named, since
+what was done names it. The wave of what ran that the study proposed is
+not drawn: the display's pulse along what ran again stays as it was.
+
 ### Yes and no are read by one rule, and 1 is yes (11 December 2026)
 A blueprint's text read yes and no by words of its own, yes, true and on,
 and no, false and off, refusing anything else; a run read them by another,

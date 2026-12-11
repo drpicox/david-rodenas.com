@@ -31,7 +31,7 @@ describe("the dial of a kind of day, on the board", () => {
       const moved = threshold === undefined ? "" : ` threshold: ${threshold}`;
       const { blueprint } = parseBlueprint(['kind = dial "Kind of day" value: torrid-nights', `days = weather-days station: WU kind: kind${moved}`, 'bars "Days a year" table: days'].join("\n"), kit);
       const evaluation = evaluateBlueprint(blueprint, kit, { read });
-      const board = new BoardView({ turn: nothing, find: nothing, trace: nothing, point: nothing, pointHow: nothing, rename: nothing });
+      const board = new BoardView({ turn: nothing, find: nothing, trace: nothing, point: nothing, pointHow: nothing, rename: nothing, undo: nothing, redo: nothing });
       board.show(dialsOf(blueprint, kit, read, evaluation), []);
       const about = board.element.querySelector(".wb-dial-about");
       const ran = evaluation.get("days");

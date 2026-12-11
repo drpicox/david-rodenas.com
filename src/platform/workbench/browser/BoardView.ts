@@ -5,6 +5,7 @@ import type { Literal } from "../../blueprint/NodeKind";
 import { type Markup, tag } from "../../blueprint/tag";
 import type { Card } from "../cardsOf";
 import { footSaid } from "../footSaid";
+import type { RunReport } from "../runReportOf";
 import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
 import { InputRow } from "./InputRow";
 import { morphInto } from "./morphInto";
@@ -29,6 +30,10 @@ export interface BoardHands {
   pointHow(picture: string): void;
   /** A dial given a name of its own, written on the board. */
   rename(node: string, title: string): void;
+  /** The last edit taken back, from under the dials, as the bench's Undo takes it back. */
+  undo(): void;
+  /** What Undo took back done again, from under the dials. */
+  redo(): void;
 }
 
 /**
@@ -45,6 +50,13 @@ export class BoardView {
   private readonly dials = el("div", { class: "wb-dials" });
   private readonly cards = el("div", { class: "wb-cards" });
   private readonly empty: HTMLElement;
+  /** Under the dials, what the last edit did: what was done, then, heard as it changes, what it changed; and the button that takes it back, or does again what Undo took. */
+  private readonly report: HTMLElement;
+  private readonly done = el("span", { class: "wb-report-done" });
+  private readonly between = document.createTextNode("");
+  private readonly answers = el("span", { class: "wb-report-answers", "aria-live": "polite" });
+  private readonly back: HTMLButtonElement;
+  private backing: RunReport["back"] = "undo";
   /** Each dial, by the node it is: its name, the pen that renames it, the row it is turned in, and what the value chosen is. */
   private readonly controls = new Map<string, { element: HTMLElement; name: HTMLElement; rename: HTMLElement; input: InputRow; about: HTMLElement }>();
 
@@ -58,7 +70,10 @@ export class BoardView {
     pictures: readonly string[] = ["Bars", "Lines", "Scatter"],
   ) {
     this.empty = el("p", { class: "wb-empty" }, phrases.board.empty(pictures));
-    this.element = el("aside", { class: "wb-board", "aria-label": phrases.board.label }, this.dials, this.cards, this.empty);
+    this.back = el("button", { type: "button", class: "wb-report-back", hidden: true }, phrases.report.undo);
+    this.back.addEventListener("click", () => (this.backing === "undo" ? this.hands.undo() : this.hands.redo()));
+    this.report = el("div", { class: "wb-report" }, el("p", {}, this.done, this.between, this.answers), this.back);
+    this.element = el("aside", { class: "wb-board", "aria-label": phrases.board.label }, this.dials, this.report, this.cards, this.empty);
     this.cards.addEventListener("click", (event) => {
       const button = (event.target as Element | null)?.closest<HTMLElement>("button[data-trace], button[data-node]");
       if (button?.dataset["trace"]) this.hands.trace(button.dataset["trace"]);
@@ -83,11 +98,34 @@ export class BoardView {
     this.empty.hidden = true;
   }
 
-  /** @param traced the picture the bench says a reader asked how it is worked out, while it does */
-  show(dials: readonly Dial[], cards: readonly Card[], traced: string | null = null): void {
+  /**
+   * @param traced the picture the bench says a reader asked how it is worked out, while it does
+   * @param report what the last edit did, until the next one; nothing, before the first
+   */
+  show(dials: readonly Dial[], cards: readonly Card[], traced: string | null = null, report: RunReport | null = null): void {
     this.showDials(dials);
+    this.showReport(report);
     morphInto(this.cards, cards.map((card) => this.cardOf(card, card.node === traced).html).join(""));
     this.empty.hidden = cards.length > 0 || dials.length > 0;
+  }
+
+  /**
+   * What the last edit did, written over what was said of the one before,
+   * in the same places, so that the button keeps the keyboard as Undo turns
+   * it into Redo; and what it changed written only when that changes, since
+   * words written again into a place that is heard are heard again.
+   */
+  private showReport(report: RunReport | null): void {
+    const answers = report?.answers ?? "";
+    this.done.textContent = report?.done ?? "";
+    this.between.textContent = this.done.textContent && answers ? " " : "";
+    if (this.answers.textContent !== answers) this.answers.textContent = answers;
+    this.report.classList.toggle("told", report !== null);
+    this.back.hidden = report === null;
+    if (!report) return;
+    this.backing = report.back;
+    this.back.textContent = report.back === "undo" ? this.phrases.report.undo : this.phrases.report.redo;
+    this.back.title = report.back === "undo" ? this.phrases.bench.undo(report.edit) : this.phrases.bench.redo(report.edit);
   }
 
   /** A picture brought whole into view, whatever holds the board moved no more than it has to: one a reader is to see at once, which may stand under a canvas a window tall. */
