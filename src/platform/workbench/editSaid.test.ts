@@ -87,14 +87,14 @@ describe("an edit in words, as Undo names what it would take back", () => {
   });
 
   /** What the review of the blueprints' words found: Undo: Keep rows: value 2015, where the step itself read Keep the rows where year is at least 2015. */
-  it("says a value written on a step whose kind has a sentence of its own by the parts of that sentence that hold what changed, as the step now reads: after its title where a reader gave it one, or where they are not where the sentence begins", () => {
+  it("says a value written on a step whose kind has a sentence of its own by the parts of that sentence that hold what changed, as the step now reads: after its title where it has one of its own, or where they are not where the sentence begins", () => {
     const keep = "n = nights @ 0 0\nsome = keep table: n column: year is: at-least value: 2007 @ 200 0";
     const by = (before: string, after: string, settled?: Readonly<Record<string, string>>) => editSaid(blueprintOf(before), blueprintOf(after), sentenced(settled), workbenchSaid.edit);
     expect(by(keep, keep.replace("value: 2007", "value: 2015"))).toBe("Keep the rows where year is at least 2015");
     expect(by(keep, keep.replace("is: at-least", "is: equals")), "its test chosen").toBe("Keep the rows where year equals 2007");
     expect(by(keep, keep.replace("column: year is: at-least value: 2007", "column: nights is: equals value: 12")), "several written at once, as a filter given another column writes them").toBe("Keep the rows where nights equals 12");
     const named = keep.replace("keep table", 'keep "Only some years" table');
-    expect(by(named, named.replace("value: 2007", "value: 2015")), "a step a reader named").toBe("Only some years: keep the rows where year is at least 2015");
+    expect(by(named, named.replace("value: 2007", "value: 2015")), "a step with a title of its own").toBe("Only some years: keep the rows where year is at least 2015");
     const bars = "n = nights @ 0 0\nb = bars table: n x: year y: nights @ 200 0";
     expect(by(bars, bars.replace("y: nights", 'y: nights caption: "Hot nights"')), "a later part of its sentence").toBe("Bars: captioned Hot nights");
     expect(by(bars, bars.replace("x: year y: nights", 'x: nights y: nights caption: "Hot nights"')), "two parts of it, as it reads them").toBe("Draw a bar for each nights, captioned Hot nights");

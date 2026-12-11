@@ -66,6 +66,43 @@ describe("what each input of a step holds, said as a reader reads it in the step
     expect(written(null, ["n = nights", "fit = trend table: n y: nights"], "fit"), "what only a run settles").toEqual({ table: "N", y: "nights", x: "" });
   });
 
+  /** What the review of Undo's sentences found: a filter given another column sets its dial in the same edit, and its value was said as the dial handed it before, at least summer. */
+  it("says, where asked, what a dial hands a step as written on the dial, which the same edit may have set: a dial hands on what is written on it", () => {
+    const was = ['d = dial "From" value: 2001', "n = nights", "k = keep table: n column: year is: at-least value: d"];
+    expect(written(was, ['d = dial "From" value: 2003', "n = nights", "k = keep table: n column: year is: at-least value: d"], "k")).toMatchObject({ is: "is at least", value: "2003" });
+    expect(written(was, ['d = dial "From"', "n = nights", "k = keep table: n column: year is: at-least value: d"], "k"), "a dial with nothing written on it hands what it starts with").toMatchObject({ value: "0" });
+    expect(holds(was, "k"), "asked for what the last run handed").toMatchObject({ value: "2001" });
+  });
+
+  it("says, where asked, a value by what the inputs as written ask of it: the stretch a dial hands a filter whose test now asks for one value, as written, and not as the two ends the test asked for before", () => {
+    const was = ['d = dial "Years" value: "2001 2003"', "n = nights", "k = keep table: n column: year is: between value: d"];
+    expect(written(was, ['d = dial "Years" value: "2001 2003"', "n = nights", "k = keep table: n column: year is: equals value: d"], "k")).toMatchObject({ is: "equals", value: "2001 2003" });
+  });
+
+  it("says, where asked, a value by the column it is put to now, as the step shows it there: a number by a real minus sign among numbers, which among words it was not", () => {
+    const table = 'mine = your-data text: "name, value\\nA, -2\\nB, 3"';
+    const was = [table, "k = keep table: mine column: name is: equals value: A"];
+    expect(written(was, [table, "k = keep table: mine column: value is: at-least value: -2"], "k")).toMatchObject({ column: "value", value: "−2" });
+  });
+
+  it("says, where asked, a value by the test written on it now, though the last run of it failed, put to a test there is none of", () => {
+    const was = ["n = nights", "k = keep table: n column: year is: nonesuch value: 2001"];
+    expect(written(was, ["n = nights", "k = keep table: n column: year is: between value: 2001"], "k")).toMatchObject({ is: "is between", value: "2001 and 2004" });
+  });
+
+  it("says, where asked, what a step starts with where nothing is written on it, as the next run will hand it, though no run has yet", () => {
+    expect(written(null, ["n = nights", "k = keep table: n column: year value: 2001"], "k")).toMatchObject({ is: "equals", value: "2001" });
+  });
+
+  /** What the review of Undo's sentences found: Keep the rows where year is between 2015, where the step showed from 2015 to 2025, and kept so. */
+  it("says a stretch with one end written by the two ends the step shows: the end not written at the last of the column's values, which keeps the same rows", () => {
+    expect(holds(["n = nights", "k = keep table: n column: year is: between value: 2001"], "k")).toMatchObject({ value: "2001 and 2004" });
+    expect(written(["n = nights", "k = keep table: n column: year is: at-least value: 2001"], ["n = nights", "k = keep table: n column: year is: between value: 2001"], "k"), "its test just chosen").toMatchObject({ is: "is between", value: "2001 and 2004" });
+    expect(holds(["n = nights", 'k = keep table: n column: year is: between value: "2001 2002 2003"'], "k"), "and of more, the two the filter reads").toMatchObject({ value: "2001 and 2002" });
+    const less = ["n = nights", 'f = formula table: n name: less formula: "nights - 14"'];
+    expect(holds([...less, 'k = keep table: f column: less is: between value: "-2 2"'], "k"), "each end as the list it is chosen from says it, with a real minus sign").toMatchObject({ value: "−2 and 2" });
+  });
+
   it("says nothing of an input of a step that has not run, nor of a kind there is none of", () => {
     expect(holds(["n = nights place: X4"], "n", false)).toEqual({ from: "", place: "" });
     expect(holds(["n = nowhere"], "n")).toEqual({});

@@ -205,12 +205,13 @@ const glanced = (parts: readonly SentencePart[]): SentencePart[] =>
 /**
  * Values written on a step said by its kind's own sentence, as it now
  * reads: the parts of it that hold them, Keep the rows where year is at
- * least 2015 — after its title, where a reader gave it one or where they are
- * not where the sentence begins, so that the step is known. Nothing, for its
- * row to say instead, where that would say it badly: a value rubbed out, or
- * of several lines, which a sentence says as nothing, or all on one line; a
- * value its sentence leaves unsaid, a no, or a part that holds nothing yet,
- * a file on its way, which would leave a hole in it.
+ * least 2015 — after its title, where it has one of its own, the page's or
+ * a reader's, or where they are not where the sentence begins, so that the
+ * step is known. Nothing, for its row to say instead, where that would say
+ * it badly: a value rubbed out, or of several lines, which a sentence says
+ * as nothing, or all on one line; a value its sentence leaves unsaid, a no,
+ * or a part that holds nothing yet, a file on its way, which would leave a
+ * hole in it.
  */
 function sentenceSaid(after: Blueprint, node: PlacedNode, changed: readonly string[], naming: Naming, words: EditWords): string | undefined {
   const sentence = naming.sentence(after, node);

@@ -19,13 +19,25 @@ where year equals 2015. The decisions:
   sentence cut where its words come to a comma, a semicolon or a colon, a
   part in brackets never cut. Keep the rows where year is at least 2015;
   Days a year: captioned Made up.
-- **The step's title goes first where a reader gave it one**, or where the
-  part said is not where the sentence begins, so that the step is known:
-  Only the whole years: keep the rows where whole equals no. A step called
-  as its kind is, said from where its sentence begins, is named by it.
+- **The step's title goes first where it has one of its own**, the page's
+  or a reader's, or where the part said is not where the sentence begins,
+  so that the step is known: Only the whole years: keep the rows where
+  whole equals no. A step called as its kind is, said from where its
+  sentence begins, is named by it.
 - **What was just written is said as written** (`holdsOf`, asked to), since
-  the words are worked out as the edit is made, before the run it starts;
-  what the step settles on itself, its column, as the last run left it.
+  the words are worked out as the edit is made, before the run it starts:
+  what is written on the step, and on the dial that hands it a value, which
+  the same edit may have set, as a filter given another column sets its
+  dial to the lowest of the new one (Season set to 2006; Only one season:
+  keep the rows where year is at least 2006, where it said at least summer,
+  the season the dial handed before). Each value is said as what is
+  written asks for it, a filter's as the test it is put to now, among the
+  values of the column it is put to now; what the step settles on itself,
+  and what another step works out for it, as the last run left it.
+- **A stretch with one end written is said by the two ends the step
+  shows**, the other at the last of the values it is chosen from, which
+  keeps the same rows: Keep the rows where year is between 2015 and 2025,
+  where it said between 2015.
 - **The row's words stay where the sentence would say it badly**: a value
   rubbed out, which a sentence says as nothing; one of several lines, which
   it says on one; a no, which it leaves unsaid; and a part holding nothing

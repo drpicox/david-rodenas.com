@@ -69,6 +69,42 @@ describe("Undo, on the page's blueprints, names what it would take back, as the 
     expect(open.undoing).toBe("Keep rows taken out");
   });
 
+  /**
+   * What the review of Undo's sentences found: a filter given another column
+   * sets the dial that hands it its value in the same edit, and its sentence
+   * said the value the dial handed before, Season set to 2006; Only one
+   * season: keep the rows where year is at least summer.
+   */
+  it("names a filter given another column by the value its dial is set to in the same edit, as the run will hand it, on every blueprint of the page where a dial hands a filter its value", async () => {
+    const said = async (title: string, node: string, pin: string, value: string) => {
+      const open = opened(title);
+      await settle();
+      open.write(node, pin, value, true);
+      return [open.undoing, open.report?.done];
+    };
+    expect(await said("One season, year by year", "only", "column", "year")).toEqual([
+      "Season set to 2006; Only one season: keep the rows where year is at least 2006",
+      "Season set to 2006; Only one season: keep the rows where year is at least 2006.",
+    ]);
+    expect((await said("Barcelona since 1780", "kept", "column", "mean"))[0]).toBe("From set to 12.51; From the dial's year on: keep the rows where mean is at least 12.51");
+    expect((await said("Does the NO2 rise as the evening cools?", "early", "column", "year"))[0]).toBe("The afternoon, hours set to 2011; The afternoon's hours: keep the rows where year is at least 2011");
+    expect((await said("What the lockdown did to the evening", "month", "column", "year"))[0]).toBe("Month set to 2011; One month: keep the rows where year is at least 2011");
+    expect((await said("Does the NO2 rise as the evening cools?", "early", "is", "equals"))[0], "a test changed, the stretch its dial hands said as the test now reads it, as it is written").toBe("The afternoon's hours: keep the rows where hour equals 13 16");
+  });
+
+  /** What the review of Undo's sentences found: Keep the rows where year is between 2015, of a stretch with one end written, which the step shows from 2015 to 2025 and keeps so. */
+  it("names a stretch with one end written by the two ends the step shows, the end not written at the last of the column's values, which keeps the same rows", async () => {
+    const open = opened("One season, year by year");
+    await settle();
+    const put = open.putAfter("years", "keep");
+    if (!put) throw new Error("no filter put in after A year a row");
+    await settle();
+    open.write(put.added, "value", 2015, true);
+    await settle();
+    open.write(put.added, "is", "between", true);
+    expect([open.undoing, open.report?.done]).toEqual(["Keep the rows where year is between 2015 and 2025", "Keep the rows where year is between 2015 and 2025."]);
+  });
+
   /** What breaking Undo's sentences found no test noticing: the steps a wire brings a step its tables from said by the names the text gives them, heat and air, which the canvas shows nowhere. */
   it("names the steps a value written on a step reads its tables from by their titles, as the canvas does, not by the names the text gives them", async () => {
     const open = opened("Does the heat bring the NO2?");
@@ -77,7 +113,7 @@ describe("Undo, on the page's blueprints, names what it would take back, as the 
     expect(open.undoing).toBe("Set the rows of Weather by month beside those of NO2 by month that agree with them on month");
   });
 
-  it("names a value written on a step a reader named, or on a later part of its sentence, by its title and the part of its sentence that holds it", async () => {
+  it("names a value written on a step with a title of its own, or on a later part of its sentence, by its title and the part of its sentence that holds it", async () => {
     const open = opened("Nights that do not cool");
     await settle();
     open.write("whole", "value", "no", true);

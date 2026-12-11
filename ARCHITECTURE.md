@@ -646,9 +646,10 @@ worked out from the blueprint before it and the one it made (`editSaid`),
 over what a reader sees — a dial set, said as the board says it, a station
 by its name; a value written on a step, by the parts of its kind's own
 sentence that hold it, as the step now reads (Keep the rows where year is
-at least 2015, filled by `holdsOf` with what was just written, before the
-run it starts has read it, and the rest as the last run left it), after its
-title where a reader gave it one, or else as its node's row writes it,
+at least 2015, filled by `holdsOf` with what was just written on the step,
+and on the dial that hands it a value, before the run it starts has read
+it, and the rest as the last run left it), after its title where it has
+one of its own, or else as its node's row writes it,
 where the sentence would say it badly: a value rubbed out, of several
 lines, or one a part of the sentence would leave a hole beside; a node added,
 put in after another, taken out, or put on the board, with the node it
