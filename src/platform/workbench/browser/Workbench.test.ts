@@ -283,16 +283,6 @@ describe("a blueprint worked on in the page", () => {
     expect(overlapping(first!, added!)).toBe(false);
   });
 
-  it("stands a node asked for with a double click where it was asked, or, where a node would be under it, as near there as there is room", () => {
-    const { element } = bench("n = nights @ 300 0");
-    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
-    canvas.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, clientX: 100, clientY: 60 }));
-    (element.querySelector('.wb-menu [data-kind="nights"]') as HTMLElement).click();
-    const [n, added] = [...element.querySelectorAll<HTMLElement>(".wb-node")];
-    expect(added!.style.left).toBe("100px");
-    expect(overlapping(n!, added!)).toBe(false);
-  });
-
   it("stands a next step taken a column to the right of what it follows, clear of whatever stands there already", async () => {
     const { element } = bench("n = nights @ 0 0\nthere = nights @ 316 0");
     await settle();
@@ -683,20 +673,59 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-board svg title")?.textContent).toBe("2020: 10 nights");
   });
 
-  it("opens a menu of every kind on a double click, standing the chosen node where it was asked", () => {
-    const { element } = bench("");
+  /**
+   * Marta's two taps on the canvas, on her phone, opened the menu of what to
+   * add, which handed its search the keyboard, and the phone's rose over
+   * the canvas she was trying to read. The menu opens from ＋ Node, the
+   * space bar, a ＋ on a wire, or a wire let go in empty space.
+   */
+  it("comes nearer where a double click lands, the point of the blueprint under it staying there, and opens no menu, on an empty blueprint either; nor does a right click, which a finger held down says too", () => {
+    for (const text of ["n = nights @ 300 0", ""]) {
+      const { workbench, element } = bench(text);
+      sized(element, 900, 600);
+      workbench.placed();
+      const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+      const before = looking(element);
+      /** The point of the blueprint under the pointer, to a thousandth of a pixel. */
+      const under = (at: { x: number; y: number; zoom: number }) => [(100 - at.x) / at.zoom, (60 - at.y) / at.zoom].map((value) => Math.round(value * 1000) / 1000);
+      canvas.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true, clientX: 100, clientY: 60 }));
+      expect([looking(element).zoom > before.zoom, under(looking(element)), element.querySelector(".wb-menu")], text || "empty").toEqual([true, under(before), null]);
+      canvas.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 100, clientY: 60 }));
+      expect(element.querySelector(".wb-menu"), "a right click").toBeNull();
+    }
+  });
+
+  it("comes nearer where a finger taps twice, in the page and on the whole window, on a node's title too, which it leaves as it is: nothing takes the keyboard, which would raise a phone's over the canvas", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
+    const { workbench, element } = bench("n = nights @ 0 0");
+    sized(element, 360, 480);
+    workbench.placed();
     const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
-    expect(canvas.classList.contains("blank")).toBe(true);
-    canvas.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, clientX: 100, clientY: 60 }));
-    (element.querySelector('.wb-menu [data-kind="nights"]') as HTMLElement).click();
-    expect(element.querySelector<HTMLElement>('.wb-node[data-node="nights"]')?.style.left).toBe("100px");
+    const title = () => element.querySelector<HTMLElement>('.wb-node[data-node="n"] .wb-title')!;
+    const at = { clientX: Number.parseFloat(title().closest<HTMLElement>(".wb-node")!.style.left) + 20, clientY: Number.parseFloat(title().closest<HTMLElement>(".wb-node")!.style.top) + 10 };
+    /** Two taps, as a browser says them: on the whole window the canvas took the finger, and hears the rest, the double click too. */
+    const tappedTwice = () => {
+      const heard = element.classList.contains("full") ? canvas : title();
+      for (const _ of [1, 2]) {
+        title().dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0, pointerType: "touch", pointerId: 7, ...at } as PointerEventInit));
+        heard.dispatchEvent(new Pointer("pointerup", { bubbles: true, button: 0, pointerType: "touch", pointerId: 7, ...at } as PointerEventInit));
+      }
+      heard.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true, ...at }));
+    };
+    const keyboard = () => document.activeElement?.matches("input, textarea, select, [contenteditable]") ?? false;
+    for (const where of ["in the page", "on the whole window"]) {
+      if (where === "on the whole window") element.querySelector<HTMLButtonElement>(".wb-work-on")!.click();
+      const before = looking(element).zoom;
+      tappedTwice();
+      expect([looking(element).zoom > before, title().getAttribute("contenteditable"), element.querySelector(".wb-menu"), keyboard()], where).toEqual([true, null, null, false]);
+    }
   });
 
   it("says, in a menu with room beside its list, which of the page's examples a kind is found in", () => {
     const { element } = bench([anExample("n = nights @ 0 0", "Nights"), anExample("m = nights @ 0 0\nbars table: m @ 400 0", "Bars of nights")]);
     const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
     canvas.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 900, bottom: 600, width: 900, height: 600, toJSON: () => ({}) });
-    canvas.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, clientX: 100, clientY: 60 }));
+    (element.querySelector(".wb-add") as HTMLButtonElement).click();
     const search = element.querySelector(".wb-menu input") as HTMLInputElement;
     search.value = "bars";
     search.dispatchEvent(new Event("input"));
@@ -1040,15 +1069,6 @@ describe("a blueprint worked on in the page", () => {
       expect(kept.at(-1)?.split("\n").map((line) => line.split(" ")[0])).toEqual(["n", "bars", "note", "trend"]);
     });
 
-    it("stands where it was asked for, on its own, asked for there with a right click, whatever node is chosen", async () => {
-      const { element, kept } = bench(READ_TWICE);
-      await settle();
-      chooseNode(element, "n");
-      element.querySelector(".wb-canvas")?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 100, clientY: 600 }));
-      expect(status(element)).toBe("Choose a node, typing to narrow it; Escape closes the menu.");
-      (element.querySelector('.wb-menu [data-kind="keep"]') as HTMLElement).click();
-      expect([status(element), readFrom(kept.at(-1)), element.querySelector<HTMLElement>('.wb-node[data-node="keep"]')?.style.left]).toEqual(["Keep rows added.", ["bars ← n", "trend ← n"], "100px"]);
-    });
   });
 
   /**
@@ -1261,7 +1281,7 @@ describe("a blueprint worked on in the page", () => {
     await settle();
     expect(element.querySelector(".wb-board .bp-painting svg")).not.toBeNull();
     const offered = () => {
-      element.querySelector(".wb-canvas")?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, clientX: 100, clientY: 300 }));
+      (element.querySelector(".wb-add") as HTMLButtonElement).click();
       const kinds = [...element.querySelectorAll<HTMLElement>(".wb-menu [role=option]")].map((item) => item.dataset["kind"]);
       (element.querySelector(".wb-menu input") as HTMLInputElement).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
       return kinds;

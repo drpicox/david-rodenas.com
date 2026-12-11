@@ -161,7 +161,7 @@ describe("a blueprint written in a page, once the script is there", () => {
       document.body.replaceChildren();
       const host = place("n = nights @ 0 0");
       mountWorkbench(kit, isOn)(host);
-      host.querySelector(".wb-canvas")?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, clientX: 10, clientY: 10 }));
+      host.querySelector<HTMLButtonElement>(".wb-add")?.click();
       return [...host.querySelectorAll<HTMLElement>(".wb-menu [role=option]")].map((item) => item.dataset["kind"]);
     };
     expect(offered()).not.toContain("big-bars");

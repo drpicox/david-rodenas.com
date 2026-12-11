@@ -359,7 +359,7 @@ async function heardUnderFingers(isOn: (flag: string) => boolean): Promise<(read
  * words under the flag is heard.
  */
 const REACHED: readonly { readonly at: string; readonly plain: string; readonly canvas: string }[] = [
-  { at: "opened", plain: "Drag a dot to connect it; drop a connection in empty space to add what comes next. Double-click the drawing to add a box.", canvas: "Drag a pin to wire it; drop a wire in empty space to add what comes next. Double-click the canvas to add a node." },
+  { at: "opened", plain: "Drag a dot to connect it; drop a connection in empty space to add what comes next. ＋ Box, or the space bar, adds a box.", canvas: "Drag a pin to wire it; drop a wire in empty space to add what comes next. ＋ Node, or the space bar, adds a node." },
   { at: "opened", plain: "There is no kind of box called weather.", canvas: "There is no kind of node called weather." },
   { at: "run", plain: "there is no kind of box called weather", canvas: "there is no kind of node called weather" },
   { at: "run", plain: "among the answers: 2001", canvas: "on the board: 2001" },
@@ -423,7 +423,7 @@ describe("the blueprints in plain words", () => {
     expect(unsampled).toEqual([]);
     expect(said.filter(([, words]) => jargonIn(words)).map(([path, words]) => `${path}: ${words}`)).toEqual([]);
     const plain = workbenchSaid.in(plainWords);
-    expect(plain.begin.hand).toBe("Drag a dot to connect it; drop a connection in empty space to add what comes next. Double-click the drawing to add a box.");
+    expect(plain.begin.hand).toBe("Drag a dot to connect it; drop a connection in empty space to add what comes next. ＋ Box, or the space bar, adds a box.");
     expect(plain.bench.add).toBe("＋ Box");
     expect(plain.dialled("place")).toBe("place is among the answers now, as a setting — and in the drawing, beside the box it sets.");
     expect(new Map(plain.help).get("Choose a box")).toMatch(/offered under the drawing.*connected and written\.$/);

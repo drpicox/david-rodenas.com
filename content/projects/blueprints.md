@@ -55,17 +55,17 @@ picture.
   empty space to choose what comes next, from what fits: it stands where the
   wire was let go, though never to the left of what feeds it nor to the right
   of what it feeds, and on no other node.
-- **Double-click** the canvas, or press the space bar, to add any node; with
-  fingers, tap **＋ Node**. Type what it is called, or what it does in your
-  own words: filter finds Keep rows, chart the pictures, average Group. With
-  a node chosen, the space bar and ＋ Node put what you choose in after it,
-  as what comes next is, where what it takes first is what that node
-  gives: a filter after a table, a figure after a number. After a picture,
-  which gives nothing, or a dial, which you wire by hand into what it is to
-  turn, what you choose stands on its own.
+- **＋ Node**, or the space bar, adds any node. Type what it is called, or
+  what it does in your own words: filter finds Keep rows, chart the
+  pictures, average Group. With a node chosen, either puts what you choose
+  in after it, as what comes next is, where what it takes first is what
+  that node gives: a filter after a table, a figure after a number. After a
+  picture, which gives nothing, or a dial, which you wire by hand into what
+  it is to turn, what you choose stands on its own.
 - **Drag a node by its title** to move it, and the canvas to move about;
   **Ctrl and the wheel** zoom, as **+** and **−** do at the foot of the
-  canvas. **Fit**, under them, looks from no further than titles can be
+  canvas, and a **double-click**, or two taps, comes nearer where it lands.
+  **Fit**, under them, looks from no further than titles can be
   read, in the page as on the whole window, at a big blueprint from where
   its data comes in, the rest dragged into view, so that a browser zoomed
   in draws it bigger. Shift and a drag choose several. **Delete**

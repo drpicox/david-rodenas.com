@@ -7,6 +7,34 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A double-click comes nearer; the menu opens from ＋ Node (11 December 2026)
+On her phone, on the whole window, Marta tapped twice on the canvas to see
+it bigger, as on a map, and the menu of what to add opened, its search took
+the keyboard, and the phone's rose over the canvas she was trying to read. A
+double-click, or two taps, now comes nearer where it lands, by the step +
+takes, the point under it staying there, in the page as on the whole
+window, and on a node too, but for a field or a button on it. A hand's
+double-click on a title still renames the node; two taps there come nearer,
+since a name being written takes the keyboard, and a finger renames with ✎,
+shown on the node chosen where nothing hovers. The menu of kinds opens from
+＋ Node and the space bar, which its title names, from a ＋ on a wire, and
+from a wire let go in empty space: each is a reader asking to add. A right
+click, which a finger held down says too, opens none, and a node is no
+longer asked for at a point of the canvas: what is added stands where
+nothing else does, or after what is chosen, as it did from ＋ Node.
+
+### +, − and Fit stand over the canvas (11 December 2026)
+On a phone, a reader can pinch a canvas only on the whole window, and in
+the page cannot pinch it at all, nor turn a wheel with Ctrl held; and Fit
+stood in the bar, a row of buttons away from what it fits. Now +, − and
+Fit stand over the canvas, one under the other at its foot on the right,
+where a map keeps them, each as big as a fingertip under fingers, clear of
+Work on it in the middle of the foot. + and − come nearer and go further
+by half again about the middle of the view, and − goes further than Fit
+looks from, down to the furthest the canvas goes, since a reader who asks
+to see more may. They are not in the bar, so that it is no longer; and no
+key is added for them: a keyboard has F, and Ctrl with the wheel.
+
 ### The canvas is never fitted smaller than it can be read (11 December 2026)
 In the study of the blueprints, which David asked to make trivial for
 anyone, a box's title on the canvas in the page stood on a line 3.4 pixels
@@ -26,18 +54,6 @@ floor focus mode had, seven tenths, gave 9.7, and only on the whole window.
 The cost is on a desk, where a few examples that were seen whole, their
 titles eight or nine pixels tall, are now seen from where their data comes
 in.
-
-### +, − and Fit stand over the canvas (11 December 2026)
-On a phone, a reader can pinch a canvas only on the whole window, and in
-the page cannot pinch it at all, nor turn a wheel with Ctrl held; and Fit
-stood in the bar, a row of buttons away from what it fits. Now +, − and
-Fit stand over the canvas, one under the other at its foot on the right,
-where a map keeps them, each as big as a fingertip under fingers, clear of
-Work on it in the middle of the foot. + and − come nearer and go further
-by half again about the middle of the view, and − goes further than Fit
-looks from, down to the furthest the canvas goes, since a reader who asks
-to see more may. They are not in the bar, so that it is no longer; and no
-key is added for them: a keyboard has F, and Ctrl with the wheel.
 
 ### New, a blueprint of the reader's own (11 December 2026)
 David asked for a New button in the full editor, in the going-over that is

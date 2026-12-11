@@ -38,8 +38,8 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       "How is this worked out?",
       `under a picture ${board.on} chooses the ${node.one} that works it out, and lights ${canvas.on} what the picture stands on, while the rest stands back, for as long as that ${node.one} is the one chosen.`,
     ],
-    ["Double-click, or the space bar,", `to add any ${node.one}, which the space bar and ${add} put in after the one chosen, as what comes next is, unless that is a picture or ${dial.asNode ?? dial.a}: type what it is called, or what it does in your own words — filter, chart, average.`],
-    [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; Ctrl and the wheel zoom, as + and − do at the foot of ${canvas.the}; F, or Fit under them, fits as much of it as can be read, from where its data comes in, or around what is chosen, in the page as on the whole window, so that a browser zoomed in draws it bigger.`],
+    [`${add}, or the space bar,`, `to add any ${node.one}, which either puts in after the one chosen, as what comes next is, unless that is a picture or ${dial.asNode ?? dial.a}: type what it is called, or what it does in your own words — filter, chart, average.`],
+    [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; Ctrl and the wheel zoom, as + and − do at the foot of ${canvas.the}, and a double-click, or two taps, comes nearer where it lands; F, or Fit under them, fits as much of it as can be read, from where its data comes in, or around what is chosen, in the page as on the whole window, so that a browser zoomed in draws it bigger.`],
     ["Shift and drag", `chooses several. Delete takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it, and ${dial.a} that ${dial.done} nothing else goes with it. Ctrl+D copies them, Ctrl+Z undoes.`],
     ["Undo, or Ctrl+Z,", "takes back the last thing done, which it names, pointed at, and the line says once it has; Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Redo, or Ctrl+Shift+Z, does it again."],
     ["Reset", "goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples."],
@@ -47,7 +47,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     [`Alt and a click on ${pin.a}`, `lets go of its ${wire.many}; so does dragging ${wire.a} off its ${input.one} into empty space.`],
     ["◉ beside a value", `puts it ${board.on} as ${dial.a}; ▶ on ${dial.a} plays it.`],
     ["Words of your own", `go under a picture in its caption, the last of its ${input.many}, and in a note ${canvas.on}, added as any ${node.one} is: type note. Both are said ${board.on} as you write them, a note among the pictures, where the blueprint has it: right after the picture chosen as you add it, if one is, and the keyboard in its box.`],
-    ["Double-click a title", `to rename the ${node.one}.`],
+    ["Double-click a title", `to rename the ${node.one}, or press ✎ beside it, which under fingers stands on the ${node.one} chosen.`],
     [`${first(node.a)} drawn dashed`, `changes no answer: what it gives goes to no picture ${board.on}, so nothing done to it changes one until it is ${wire.done} on the way to one.`],
     ["Text", "shows the blueprint as text, to read, to copy or to write by hand: what is typed there is kept, not applied, when it is put away by Escape or Close, until Apply writes it or Throw away lets it go. Apply writes nothing while a line cannot be read, and says which."],
     ["The line along the top", "says what was just done, or why it could not be, until the next thing is; and, on its right, what is under the pointer."],
@@ -57,13 +57,13 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
   return {
     /** How to begin, while there is nothing else to say: with a hand; with fingers on a canvas in the page, which scroll the page there, the button over it; and with fingers on the whole window, with taps. */
     begin: {
-      hand: `Drag ${pin.a} to ${wire.verb} it; drop ${wire.a} in empty space to add what comes next. Double-click ${canvas.the} to add ${node.a}.`,
+      hand: `Drag ${pin.a} to ${wire.verb} it; drop ${wire.a} in empty space to add what comes next. ${add}, or the space bar, adds ${node.a}.`,
       fingers: "Tap Work on it to work on it with your fingers.",
       taps: `Drag ${pin.a} to ${wire.verb} it, or into empty space for what comes next. Tap ${add} to add ${node.a}.`,
     },
     /** What an empty canvas says: to a hand, and to fingers. */
     blank: {
-      hand: `An empty blueprint. Double-click here, or press the space bar, to add ${node.a}.`,
+      hand: `An empty blueprint. Press ${add}, or the space bar, to add ${node.a}.`,
       fingers: `An empty blueprint. Tap ${add} to add ${node.a}.`,
     },
 

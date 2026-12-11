@@ -21,8 +21,8 @@ export interface Status {
  * pointer going over the canvas never wipes what happened — the line used to
  * be one sentence, and whatever came last took it. How to begin is said only
  * while there is nothing else, and as the hands at it do it: with a mouse,
- * wherever the canvas is; under fingers on the whole window, with taps, a
- * double-click being no finger's; and under fingers on a canvas in the page,
+ * wherever the canvas is; under fingers on the whole window, with taps, the
+ * space bar being no finger's; and under fingers on a canvas in the page,
  * where a finger scrolls the page and never presses away what was said, how
  * to work on it there comes before what was said, which would otherwise hide
  * it for good once anything had been.

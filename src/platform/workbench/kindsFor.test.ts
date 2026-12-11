@@ -31,7 +31,7 @@ describe("the kinds of node the menu offers", () => {
   });
 
   it("are found, first, by each word the help gives as a reader's own", () => {
-    const line = new Map<string, string>(workbenchSaid.help).get("Double-click, or the space bar,") ?? "";
+    const line = new Map<string, string>(workbenchSaid.help).get("＋ Node, or the space bar,") ?? "";
     const examples = /— (.+)\.$/.exec(line)?.[1]?.split(", ") ?? [];
     expect(examples.map((word) => names(word)[0])).toEqual(["keep", "bars", "group"]);
   });

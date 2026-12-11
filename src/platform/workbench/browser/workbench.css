@@ -1685,6 +1685,13 @@ body.focus-mode {
   opacity: 1;
 }
 
+/* Under fingers, which point at nothing, on the node chosen: two taps on its title come nearer, and ✎ is how a finger renames it. */
+@media (hover: none) {
+  .app .wb-node.selected .wb-rename {
+    opacity: 1;
+  }
+}
+
 .app .wb-rename:hover {
   color: var(--accent) !important;
 }

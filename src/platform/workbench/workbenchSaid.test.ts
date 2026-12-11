@@ -89,7 +89,11 @@ describe("what the workbench says", () => {
     expect(workbenchSaid.notHere("a table cannot go into value, which takes a number")).toBe("Not here: a table cannot go into value, which takes a number.");
   });
 
-  it("of how to begin under fingers, with taps: in the page, the button that gives it the whole window, where fingers work on it; there, the button that adds a node, where a hand double-clicks", () => {
+  it("of how to begin under fingers, with taps: in the page, the button that gives it the whole window, where fingers work on it; there, the button that adds a node, which a hand presses, or the space bar, as it says", () => {
+    expect([workbenchSaid.begin.hand, workbenchSaid.blank.hand]).toEqual([
+      "Drag a pin to wire it; drop a wire in empty space to add what comes next. ＋ Node, or the space bar, adds a node.",
+      "An empty blueprint. Press ＋ Node, or the space bar, to add a node.",
+    ]);
     expect(workbenchSaid.begin.fingers).toMatch(/^Tap Work on it\b/);
     for (const said of [workbenchSaid.begin.taps, workbenchSaid.blank.fingers]) {
       expect(said).toContain("Tap ＋ Node");
@@ -100,7 +104,7 @@ describe("what the workbench says", () => {
   it("in its help, how the whole window is entered and left, where + and − and Fit are and what Fit does, there as in the page, and what Escape lets go of, in the order it does", () => {
     const help = new Map<string, string>(workbenchSaid.help);
     expect(help.get("Full screen")).toMatch(/whole window.*← Back to the page, Escape or the browser's Back/);
-    expect(help.get("Drag a node by its title")).toMatch(/Ctrl and the wheel zoom, as \+ and − do at the foot of the canvas; F, or Fit under them, fits as much of it as can be read, from where its data comes in, or around what is chosen, in the page as on the whole window, so that a browser zoomed in draws it bigger/);
+    expect(help.get("Drag a node by its title")).toMatch(/Ctrl and the wheel zoom, as \+ and − do at the foot of the canvas, and a double-click, or two taps, comes nearer where it lands; F, or Fit under them, fits as much of it as can be read, from where its data comes in, or around what is chosen, in the page as on the whole window, so that a browser zoomed in draws it bigger/);
     expect(help.get("Escape")).toMatch(/one thing at a time: a menu or a panel, then a drag, then the keyboard in a node's field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window/);
     // A browser that keeps Escape to itself, as all but Chrome's kin do, takes its full screen back on the first.
     expect(help.get("Escape")).toMatch(/A browser that keeps Escape to itself gives its full screen back first\.$/);
@@ -169,7 +173,7 @@ describe("what the workbench says", () => {
 
   it("in other words for the parts of a blueprint, says those wherever it says node, pin and wire; in none, its own", () => {
     const said = workbenchSaid.in(BOXES);
-    expect(said.begin.hand).toBe("Drag a dot to connect it; drop a connection in empty space to add what comes next. Double-click the drawing to add a box.");
+    expect(said.begin.hand).toBe("Drag a dot to connect it; drop a connection in empty space to add what comes next. ＋ Box, or the space bar, adds a box.");
     expect(said.begin.taps).toBe("Drag a dot to connect it, or into empty space for what comes next. Tap ＋ Box to add a box.");
     expect(said.added("Bar chart", ["Nights"])).toBe("Bar chart added, connected to Nights.");
     expect(said.added("Setting", [], "place of Nights")).toBe("Setting added, connected to place of Nights.");

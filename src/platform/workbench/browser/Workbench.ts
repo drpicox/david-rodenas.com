@@ -65,7 +65,9 @@ const SVG = "http://www.w3.org/2000/svg";
 const MENU = { narrow: 280, side: 580 };
 /** What Fit does: no further than its titles can be read, so the whole of a big blueprint is not seen. */
 const FIT = "Fit as much of the blueprint into view as can be read (F)";
-/** How much nearer + comes, and − goes further: from as far as Fit looks, two presses of − show as much again across, and two of + a title twice as big. */
+/** What on the canvas takes a press of its own, a field, a button, the menu, a name being written: the canvas hears nothing of it. */
+const PRESSED_APART = ".wb-menu, .wb-edit, .wb-promote, .wb-rename, .wb-peek, .wb-peek-panel, .wb-plus, [contenteditable]";
+/** How much nearer + or a double-click comes, and − goes further: from as far as Fit looks, two presses of + draw a title more than twice as big, and two of − show more than twice as much across. */
 const STEP = 1.5;
 /** How long the wheel rests, in milliseconds, before its next turn is a train of its own: a hand's turns, and the glide after them, come far closer. */
 const WHEEL_TRAIN = 200;
@@ -110,6 +112,8 @@ export class Workbench implements Bench {
   private pointedLeft: ReturnType<typeof setTimeout> | undefined;
   /** What the last press on the canvas began on: a ＋ is pressed only by a press that began on it, not by the tap that drew it there. */
   private pressedOn: EventTarget | null = null;
+  /** Whether the last press on the canvas was a finger's, whose double tap comes nearer even on a title, which a hand's renames. */
+  private pressedByFinger = false;
   /** What could come after the chosen node, a click away, under the canvas. */
   private readonly next: NextRowView;
   /** The line along the top of the canvas: what was just done, and what is under the pointer. */
@@ -942,7 +946,7 @@ export class Workbench implements Bench {
     const side = box.width >= MENU.side + 16;
     let taken = false;
     // Asked for by ＋ Node, or the space bar, with one node chosen, or by a ＋ on a wire: what is taken is put in after it, as what comes next is, where something can come after it; a note, about it, beside it.
-    const [chosen] = on ? [on.node] : at === null && !dragged && this.selection.size === 1 ? [...this.selection] : [];
+    const [chosen] = on ? [on.node] : !dragged && this.selection.size === 1 ? [...this.selection] : [];
     const after = chosen !== undefined && (on !== undefined || this.work.followable(chosen)) ? chosen : undefined;
     this.menuSaid = after ? this.phrases.choosingAfter(this.scene.title(after)) : dragged ? this.phrases.choosingNext : this.phrases.choosing;
     this.showSigns();
@@ -1145,6 +1149,7 @@ export class Workbench implements Bench {
     const canvas = this.canvas;
     canvas.addEventListener("pointerdown", (event) => {
       this.pressedOn = event.target;
+      this.pressedByFinger = event.pointerType === "touch";
       this.pressed(event);
     });
     canvas.addEventListener("pointermove", (event) => this.moved(event));
@@ -1154,19 +1159,29 @@ export class Workbench implements Bench {
       this.dropGesture();
       this.render();
     });
-    canvas.addEventListener("dblclick", (event) => {
-      // A press on the canvas takes the pointer, and a browser then says the double-click to the canvas, not to what was pressed: that says where it was.
-      const captured = event.target === canvas;
-      const on = captured ? (this.pressedOn ?? canvas) : event.target;
-      if (this.onBackground(on)) this.openMenu(this.pointOf(event), undefined);
-      // On a title, it is the node's, which heard nothing of it.
-      else if (captured && on instanceof Element && on.closest(".wb-title")) this.views.get(on.closest<HTMLElement>(".wb-node")?.dataset["node"] ?? "")?.rename();
-    });
-    canvas.addEventListener("contextmenu", (event) => {
-      if (!this.onBackground(event.target)) return;
-      event.preventDefault();
-      this.openMenu(this.pointOf(event), undefined);
-    });
+    // A double-click, or a finger's double tap, comes nearer where it lands, as on a map. It opened the menu of what to add,
+    // whose search took the keyboard, and a phone's rose over the canvas: the menu opens from ＋ Node, and a right click,
+    // which a finger held down says too, opens none. Heard first, so that a finger's on a title comes nearer and renames nothing.
+    canvas.addEventListener(
+      "dblclick",
+      (event) => {
+        // A press on the canvas takes the pointer, and a browser then says the double-click to the canvas, not to what was pressed: that says where it was.
+        const captured = event.target === canvas;
+        const on = captured ? (this.pressedOn ?? canvas) : event.target;
+        const element = on instanceof Element ? on : null;
+        if (element?.closest(PRESSED_APART)) return;
+        if (element?.closest(".wb-title") && !this.pressedByFinger) {
+          // On a title, it is the node's, which heard nothing of it, the canvas having taken the pointer.
+          if (captured) this.views.get(element.closest<HTMLElement>(".wb-node")?.dataset["node"] ?? "")?.rename();
+          return;
+        }
+        event.stopPropagation();
+        const box = canvas.getBoundingClientRect();
+        this.camera.zoomAt(event.clientX - box.left, event.clientY - box.top, STEP);
+        this.applyCamera();
+      },
+      { capture: true },
+    );
     // A train of turns of the wheel belongs where it began: on the whole window, one that began over the board scrolls the
     // window, and goes on scrolling it when the canvas slides under the pointer, rather than flinging the blueprint away.
     this.element.addEventListener(
@@ -1218,14 +1233,9 @@ export class Workbench implements Bench {
     return this.camera.toWorld(event.clientX - box.left, event.clientY - box.top);
   }
 
-  private onBackground(target: EventTarget | null): boolean {
-    const element = target as Element | null;
-    return element === this.canvas || element === this.world || element === this.nodes || element === this.wires || element?.classList?.contains("wb-blank") === true;
-  }
-
   private pressed(event: PointerEvent): void {
     const target = event.target as Element;
-    if (target.closest(".wb-menu, .wb-edit, .wb-promote, .wb-rename, .wb-peek, .wb-peek-panel, .wb-plus, [contenteditable]")) return;
+    if (target.closest(PRESSED_APART)) return;
     // On a phone, the page scrolls over a canvas in the page; the blueprint is worked on on the whole window.
     if (event.pointerType === "touch" && !this.focus.open) return;
     if (event.pointerType === "touch") {
