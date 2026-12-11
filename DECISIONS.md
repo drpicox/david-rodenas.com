@@ -15,7 +15,9 @@ first words and its first example, which on a phone began nearly fifteen
 screens down, and the help began with wiring, its keys among its first
 lines, to a reader who came to read a picture and turn a dial. The bullets
 have moved into the help, which says only where the hands are, and the page
-says in one sentence where it is, under ?; the first example now begins five
+says in one sentence where it is: in the editor's own help, which on the
+canvas is under ?, since the LCARS display has its own, under Help, in an
+order of its own; the first example now begins five
 screens down on a phone, and what still stands before it is David's own
 prose, which is his to shorten. The help says first how a blueprint is read
 and changed — a dial turned and what it changed, how a picture is worked

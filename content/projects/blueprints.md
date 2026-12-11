@@ -19,10 +19,10 @@ wired into questions of your own: the months at a weather station joined to
 the months at a measuring point, a correlation, the season taken out, a
 picture.
 
-How to work on one is under **?**, on the editor's bar: first how to turn
-a dial, ask how a picture is worked out, put in the next step, undo it and
-begin one of your own, then the rest of what a hand does, and the keys
-last.
+How to work on one is said in the editor's own help, which on the canvas
+is under **?**, on its bar: first how to turn a dial, ask how a picture is
+worked out, put in the next step, undo it and begin one of your own, then
+the rest of what a hand does, and the keys last.
 
 Everything runs here, in your browser, on the files this site serves, and
 your changes to each example are kept in this browser until you reset them:
