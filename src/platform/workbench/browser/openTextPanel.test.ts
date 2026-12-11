@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { aKit } from "../../blueprint/aKit";
 import type { Draft } from "../OpenBlueprint";
 import { workbenchSaid } from "../workbenchSaid";
@@ -22,17 +22,20 @@ function opened(text: string, draft: Draft | null = null, closed: () => void = (
   return { host, applied, kept, close, area, typed, button, note };
 }
 
+/** Three nodes, the second on a line wider than any box it is shown in. */
+const TEXT = 'n = nights\nbars = bars "A picture of the nights of every year, from the first to the last" table: n\nfit = trend table: n';
+/** Where a line of a text begins, counted from one. */
+const line = (text: string, at: number) => text.split("\n").slice(0, at - 1).join("\n").length + 1;
+
 describe("the blueprint as text, in a panel", () => {
   /** Marta's, in the study of the blueprints: the text opened with the keyboard at the end of its last line, scrolled to the middle of it. */
   it("opens with the keyboard at the start of the line of the node chosen on the bench, the first of them in the text where several are, and at the start of the text where none is", () => {
-    const TEXT = 'n = nights\nbars = bars "A picture of the nights of every year, from the first to the last" table: n\nfit = trend table: n';
     const caret = (chosen: readonly string[], draft: Draft | null = null) => {
       const { host, area } = opened(TEXT, draft, () => {}, chosen);
       const at = [document.activeElement === area, area.selectionStart, area.selectionEnd];
       host.remove();
       return at;
     };
-    const line = (text: string, at: number) => text.split("\n").slice(0, at - 1).join("\n").length + 1;
     expect(caret(["fit"])).toEqual([true, line(TEXT, 3), line(TEXT, 3)]);
     expect(caret(["n"]), "on the first line").toEqual([true, 0, 0]);
     expect(caret(["fit", "bars"]), "the first in the text").toEqual([true, line(TEXT, 2), line(TEXT, 2)]);
@@ -40,6 +43,39 @@ describe("the blueprint as text, in a panel", () => {
     expect(caret(["gone"]), "one the text does not name").toEqual([true, 0, 0]);
     const typed = `# mine\n${TEXT}`;
     expect(caret(["fit"], { typed, over: TEXT }), "in what was typed and kept").toEqual([true, line(typed, 4), line(typed, 4)]);
+  });
+
+  /** Marta's again, as the review of the step that opened it at the line of the node chosen found: Throw away showed the text again with the keyboard at the end of its last line, scrolled to the middle of it. */
+  it("puts the keyboard, once what was typed is thrown away, where the text opens: at the start of the line of the node chosen, in the text shown again, or at the start of the text where none is", () => {
+    const thrown = (chosen: readonly string[], draft: Draft | null = null) => {
+      const { host, area, typed, button } = opened(TEXT, draft, () => {}, chosen);
+      if (!draft) typed(`${TEXT}\nm = nights`);
+      button("Throw away").click();
+      const at = [area.value === TEXT, document.activeElement === area, area.selectionStart, area.selectionEnd];
+      host.remove();
+      return at;
+    };
+    expect(thrown(["fit"])).toEqual([true, true, line(TEXT, 3), line(TEXT, 3)]);
+    expect(thrown([]), "none chosen").toEqual([true, true, 0, 0]);
+    expect(thrown(["fit"], { typed: `# mine\n${TEXT}`, over: TEXT }), "what was typed before, thrown away").toEqual([true, true, line(TEXT, 3), line(TEXT, 3)]);
+  });
+
+  /** A browser brings into view where the keyboard comes to, as it comes, and not where it is put once it is there: put after, the text stayed scrolled where the keyboard had been, 617 pixels to the right on Marta's phone, and a line Apply refused stayed out of sight. */
+  it("puts the keyboard where it goes before it comes, so that a browser brings that into view: as the text opens, once what was typed is thrown away, and at the end of a line Apply refused", () => {
+    const focus = HTMLElement.prototype.focus;
+    const caretAsItCame: number[] = [];
+    const focused = vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+      if (this instanceof HTMLTextAreaElement) caretAsItCame.push(this.selectionStart);
+      focus.call(this, options);
+    });
+    const { host, typed, button } = opened(TEXT, null, () => {}, ["fit"]);
+    typed(`${TEXT}\nm = nights`);
+    button("Throw away").click();
+    typed("n = nights\nbars tabel: n\nfit = trend table: n");
+    button("Apply").click();
+    focused.mockRestore();
+    expect(caretAsItCame).toEqual([line(TEXT, 3), line(TEXT, 3), "n = nights\nbars tabel: n".length]);
+    host.remove();
   });
 
   it("shows the text, says by line what cannot be read as it is typed, and applies it, keeping nothing of what was typed", () => {

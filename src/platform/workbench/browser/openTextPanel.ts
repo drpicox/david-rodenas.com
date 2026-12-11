@@ -1,7 +1,7 @@
 import { el } from "../../browser/el";
 import { keyboardBack } from "../../browser/keyboardBack";
 import type { Kit } from "../../blueprint/kitOf";
-import { parseBlueprint } from "../../blueprint/parseBlueprint";
+import { type BlueprintRead, parseBlueprint } from "../../blueprint/parseBlueprint";
 import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
 
 /** What was typed into the text and not applied, and the text it was typed over: what the bench keeps of it, said here in the panel's own words, as it needs nothing of the blueprint open. */
@@ -36,10 +36,10 @@ export interface TextHands {
  * not applied yet, for a panel put away by Escape is not words thrown away:
  * only Throw away does that, which shows the blueprint's text again. Closed,
  * whichever way, it gives the keyboard back to where it was, and says so.
- * Opened, the keyboard is at the start of the line of the node chosen on the
- * bench, the first in the text, or else at the start of the text: where a
- * browser leaves it, at the end of the last line, a text that runs wider
- * than its box opened in the middle of a line.
+ * Opened, and shown again by Throw away, the keyboard is at the start of the
+ * line of the node chosen on the bench, the first in the text, or else at
+ * the start of the text: where a browser leaves it, at the end of the last
+ * line, a text that runs wider than its box opened in the middle of a line.
  */
 export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHands, closed: () => void = () => {}, phrases: WorkbenchSaid = workbenchSaid): () => void {
   const area = el("textarea", { class: "wb-text-area", spellcheck: false, "aria-label": "The blueprint as text", rows: 14 });
@@ -70,6 +70,16 @@ export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHa
     problems.replaceChildren(...(refused === undefined ? [] : [el("li", {}, phrases.notApplied(refused))]), ...said);
     away.disabled = !typed();
     return read;
+  };
+  /** Where the text opens, read as it is now: at the start of the line of the node chosen on the bench, the first of them in the text, or else at its start. */
+  const opening = ({ lines }: BlueprintRead) => {
+    const line = Math.min(...(shown.chosen ?? []).flatMap((id) => lines.get(id) ?? []));
+    return Number.isFinite(line) ? startOf(area.value, line) : 0;
+  };
+  /** The keyboard in the text, at a place, put there before it comes: a browser brings into view where the keyboard comes to, and not where it is put once it is there, so put after, it stayed where it came, at the end of the last line or wherever it had been. */
+  const keyboardAt = (at: number) => {
+    area.setSelectionRange(at, at);
+    area.focus();
   };
   const back = keyboardBack(host.ownerDocument);
   let open = true;
@@ -102,17 +112,14 @@ export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHa
     // Refused, said where Apply is, and the keyboard left at the end of the first line that cannot be read.
     const line = Math.min(...unread);
     check(line);
-    const end = area.value.split("\n").slice(0, line).join("\n").length;
-    area.focus();
-    area.setSelectionRange(end, end);
+    keyboardAt(area.value.split("\n").slice(0, line).join("\n").length);
   });
   away.addEventListener("click", () => {
     area.value = shown.text;
     over = shown.text;
     note.hidden = true;
     hands.kept(null);
-    check();
-    area.focus();
+    keyboardAt(opening(check()));
   });
   cancel.addEventListener("click", () => close());
   copy.addEventListener("click", () => {
@@ -121,11 +128,6 @@ export function openTextPanel(host: HTMLElement, shown: TextShown, hands: TextHa
     });
   });
   host.append(panel);
-  const { lines } = check();
-  const line = Math.min(...(shown.chosen ?? []).flatMap((id) => lines.get(id) ?? []));
-  const start = Number.isFinite(line) ? startOf(area.value, line) : 0;
-  // Put there before the keyboard comes, which brings into view where it is put: put after, it stays where the keyboard was brought into view first.
-  area.setSelectionRange(start, start);
-  area.focus();
+  keyboardAt(opening(check()));
   return () => close();
 }

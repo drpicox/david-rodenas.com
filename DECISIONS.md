@@ -73,8 +73,14 @@ every module keeps its row, as once a hand has put one on another, until
 Tidy hands the layout back. Read, the text says on which line each node is
 written, and it opens at the line of the one chosen, where a browser left
 the keyboard at the end of its last line, which Marta found opened in the
-middle of a line. Where on its line a problem is, the study asked for too;
-nothing would read it yet, so it is left for whatever first does.
+middle of a line; Throw away, showing the text again, puts the keyboard
+there too, where it left it at the end of the last line as well. Wherever
+the panel puts the keyboard, there or at the end of a line Apply refused,
+it puts it there before the keyboard comes: a browser brings into view
+where the keyboard comes to, and not where it is put once it is there, so
+that a line refused stayed out of sight to the right. Where on its line a
+problem is, the reading of the engine's code asked for too; nothing would
+read it yet, so it is left for whatever first does.
 
 ### A dial plays only on screen (11 December 2026)
 ▶ on a dial with a range plays it from where it stands to its end, about
