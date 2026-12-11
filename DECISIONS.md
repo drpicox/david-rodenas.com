@@ -78,11 +78,17 @@ something done with them: `text/`, `edits/`, `run/`, `answers/`, `layout/`,
   the history the tool writes, and none ran the tool itself: read without
   git's following of renames, as the review of the sweeps read it in a
   copy, the three sweeps were 190 files taken away and 190 written, and
-  every check passed. `tools.test.ts` now moves a folder of thirty-one
-  files in a repository of its own, once in a commit and once in the tree a
-  commit is about to make, and runs the tool on it as the check before a
+  every check passed. `tools.test.ts` now moves thirty-one files a folder
+  deeper in a repository of its own, once in a commit and once in the tree
+  a commit is about to make, and runs the tool on it as the check before a
   commit does: each file keeps its number and its past, and the moves,
-  sweeps, add nothing to how often it changed.
+  sweeps, add nothing to how often it changed. Each move rewrites the
+  file's import, as the sweeps rewrote theirs, so that git knows it only by
+  how much of it stayed the same, two parts in three, as alike as the least
+  alike of the sweeps' files: moved the same to the byte, as the test first
+  moved them, they kept the test green with the tool following only such
+  files, which read 153 of the sweeps' 190 files as taken away and written
+  anew.
 
 ### A test slow on a busy machine is made cheaper before it is given a time of its own (11 December 2026)
 The check before a commit runs every test with the five seconds vitest gives
