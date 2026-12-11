@@ -102,6 +102,16 @@ describe("the sea, day by day", () => {
     expect(table.rows[10]).toMatchObject({ sst: null, above: null });
   });
 
+  it("is the sea off the point asked for", () => {
+    const warmer = fileOf("tarragona", { 2024: yearOf(2024), 2025: yearOf(2025).map((value) => (value === null ? null : Math.round((value + 2) * 100) / 100)) });
+    const reading = (path: string) => (path === "/data/sea/tarragona.json" ? JSON.stringify(warmer) : read(path));
+    const first = (point: string) => seaDaysNode.run({ point, year: 2025, from: 2024, to: 2024 }, { read: reading }).outputs.table.rows[0];
+    expect([first("barcelona"), first("tarragona")]).toEqual([
+      { day: 1, date: "2025-01-01", sst: 2.01, normal: 1.01, above: 1 },
+      { day: 1, date: "2025-01-01", sst: 4.01, normal: 1.01, above: 3 },
+    ]);
+  });
+
   it("is the year still running when no year is asked", () => {
     expect(tableOf(seaDaysNode, { point: "barcelona", from: 2024, to: 2025 }).rows).toHaveLength(34);
   });

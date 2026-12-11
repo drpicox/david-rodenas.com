@@ -191,6 +191,13 @@ describe("steps on a graph", () => {
     const knot = run(knotNode, { graph: graphOf() });
     expect(knot.settled).toEqual({ depth: 2 });
     expect(pathsIn(knot.outputs?.["graph"] as CodeGraph)).toEqual(["platform/a/A.ts", "platform/a/B.ts", "features/x/X.ts", "features/y/Y.ts"]);
+    // At the second commit the other feature hung on the frame's first file alone, a core of one.
+    const asked = (depth?: number) => run(knotNode, { graph: graphOf({ commit: 1 }), ...(depth !== undefined && { depth }) });
+    expect(pathsIn(asked().outputs?.["graph"] as CodeGraph), "the deepest, the other feature left out").toEqual(["platform/a/A.ts", "platform/a/B.ts", "features/x/X.ts"]);
+    expect(pathsIn(asked(1).outputs?.["graph"] as CodeGraph), "a shallower core, the other feature among it").toEqual(["platform/a/A.ts", "platform/a/B.ts", "features/x/X.ts", "features/y/Y.ts"]);
+    expect([asked(1).settled, asked(1).said]).toEqual([{ depth: 1 }, "core 1 or deeper: 4 files; the deepest is 2"]);
+    expect([pathsIn(asked(3).outputs?.["graph"] as CodeGraph), asked(3).said], "a deeper core than there is").toEqual([[], "core 3 or deeper: 0 files; the deepest is 2"]);
+    expect(asked(1.4).settled, "a depth written between two, as the nearest").toEqual({ depth: 1 });
   });
 
   it("cuts a graph down to some nodes, with only the arrows among them", () => {

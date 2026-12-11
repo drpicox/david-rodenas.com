@@ -76,6 +76,11 @@ describe("a trend", () => {
     expect(ran(trendNode, { table: uncounted, y: "days" }).said, "by the name of its column, as a picture of it says it").toBe("+20.29 days a decade");
   });
 
+  it("left to choose what it goes along, goes along the years, though another number comes before them", () => {
+    const monthFirst: Table = { ...nights, columns: [{ name: "month", kind: "number", key: true }, ...nights.columns], rows: nights.rows.map((row) => ({ month: 7, ...row })) };
+    expect(ran(trendNode, { table: monthFirst, y: "days" }).settled).toEqual({ x: "year", y: "days" });
+  });
+
   it("left to choose what it fits, takes what was measured, though a month that says which row a row is comes before it", () => {
     const monthly: Table = {
       columns: [{ name: "year", kind: "number", key: true }, { name: "month", kind: "number", key: true }, { name: "days", kind: "number", unit: "nights" }],

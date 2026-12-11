@@ -209,6 +209,12 @@ describe("a scatter", () => {
   it("leaves the line out when asked to", () => {
     expect(painting(scatterNode, { table: years, x: "year", y: "days", fit: false }).html).not.toContain('class="fit"');
   });
+
+  it("names each dot by the column asked for, as whoever points at one reads it", () => {
+    const named = (label?: string) => painting(scatterNode, { table: years, x: "year", y: "days", fit: false, ...(label && { label }) }).html.match(/<title>[^<]*<\/title>/g)?.map((title) => title.replace(/<[^>]*>/g, ""));
+    expect(named("station")).toEqual(["WU: 2024, 30", "WU: 2025, 40", "WU: 2026, 33", "X4: 2024, 50"]);
+    expect(named(), "unnamed, each by its place").toEqual(["0: 2024, 30", "1: 2025, 40", "2: 2026, 33", "3: 2024, 50"]);
+  });
 });
 
 describe("a heat map", () => {

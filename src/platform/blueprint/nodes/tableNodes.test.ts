@@ -229,6 +229,14 @@ describe("grouping rows, and summing each group up", () => {
     expect(evenings.rows[1]).toEqual({ year: 2024, hottest: 32, rows: 2 });
   });
 
+  it("calls the column it sums up what is written, without the room around it, and by the column's own name where nothing is", () => {
+    const named = (name: string) => out(groupNode, { table: heat, by: "year", value: "tx", how: "highest", name }).columns.map((column) => column.name);
+    expect([named(" hottest "), named("  ")]).toEqual([
+      ["year", "hottest", "rows"],
+      ["year", "tx", "rows"],
+    ]);
+  });
+
   it("knows no way of summing up by a name every object answers to, toString or constructor, and says so as of any name there is none of", () => {
     for (const how of ["toString", "valueOf", "constructor", "hasOwnProperty", "__proto__"]) expect(() => out(groupNode, { table: heat, by: "year", value: "tx", how }), how).toThrow(`as its: there is no ${how}: there are mean, sum, median, lowest, highest, count`);
   });
@@ -278,6 +286,11 @@ describe("a new column, worked out of the others", () => {
     const range = out(formulaNode, { table: heat, name: "range", formula: "tx - tn", unit: "°C" });
     expect(range.columns.at(-1)).toEqual({ name: "range", kind: "number", unit: "°C", about: "tx - tn" });
     expect(range.rows.map((row) => row["range"])).toEqual([8, 8, 8, null]);
+  });
+
+  it("calls the column it adds what is written, without the room around it, and result where nothing is", () => {
+    const named = (name: string) => out(formulaNode, { table: heat, name, formula: "tx - tn" }).columns.at(-1)?.name;
+    expect([named(" range "), named("  ")]).toEqual(["range", "result"]);
   });
 
   it("refuses a formula that reads a column the table has not got", () => {

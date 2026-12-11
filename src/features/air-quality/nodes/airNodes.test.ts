@@ -99,6 +99,13 @@ describe("a measuring point's day, hour by hour", () => {
     expect(ran.settled).toEqual({ from: 2025, to: 2025 });
   });
 
+  it("is of the years until the one asked for, saying which it took", () => {
+    const until = no2HoursNode.run({ station: "08019004", days: "workdays", to: 2024, years: "together" }, reading(files(false)));
+    expect(until.settled).toEqual({ from: 2024, to: 2024 });
+    expect(until.outputs.table.rows[0], "2024's workdays alone, not the mean of both years").toMatchObject({ month: 1, hour: 1, no2: 30 });
+    expect(until.said).toBe("Barcelona (Poblenou), 2024–2024");
+  });
+
   it("is, asked for each year, a row for each year, month and hour, with the season of the month", () => {
     const table = no2HoursNode.run({ station: "08019004", days: "workdays", years: "each" }, reading(files(false))).outputs?.["table"] as Table;
     expect(table.rows.length).toBe(2 * 12 * 24);
