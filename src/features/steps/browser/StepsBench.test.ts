@@ -152,6 +152,8 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
     expect(gave[2]).toBe(`${decadeOf(element)} days a decade, shown as Each decade.`);
     expect(gave[0]).toMatch(/^\d+ years, \d{4} to \d{4}\.$/);
     expect(element.querySelector(".st-step[data-node='trend'] .st-picture svg"), "the trend's dots and its line, under it").not.toBeNull();
+    const along = boxOf<HTMLSelectElement>(element, "trend", "x");
+    expect([along?.selectedOptions[0]?.textContent, along?.options[0]?.textContent], "the column it settled on itself shown, and the way back to that").toEqual(["year", "auto: year"]);
     expect(element.querySelector(".st-main > .st-answers:first-child + .st-steps"), "the board, then the steps: met first by a keyboard and a voice, as by the eye where they stand one over the other").not.toBeNull();
   });
 
@@ -285,6 +287,7 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
     expect([...said].filter((words) => JARGON.test(words))).toEqual([]);
     expect(said).toContain("Work on it as boxes and connections");
     expect(said).toContain("As boxes and connections");
+    expect(stepsOf(element)[3], "a step another hands its line called by the plain title of its kind").toContain(", with the fitted line from Straight-line trend");
   });
 });
 
@@ -356,7 +359,92 @@ describe("a part of a step said only where what it names holds something", () =>
   });
 });
 
+describe("the bar over the list", () => {
+  it("offers Undo and Reset only once there is something to take back, Undo saying what, and says beside Reset whose the blueprint open is", async () => {
+    const { element } = benchOf("n = nights place: WU");
+    await until(() => gaveOf(element, "n") !== "");
+    const [undo, reset] = [".st-key-undo", ".st-key-reset"].map((key) => element.querySelector<HTMLButtonElement>(key));
+    const whose = element.querySelector(".wb-whose");
+    expect([undo?.disabled, reset?.disabled, undo?.title, whose?.textContent]).toEqual([true, true, "Undo (Ctrl+Z)", "the page's own"]);
+    choose(boxOf(element, "n", "place"), "X4");
+    expect([undo?.disabled, reset?.disabled, undo?.title, whose?.textContent]).toEqual([false, false, "Undo: Nights: el Raval (Ctrl+Z)", "yours"]);
+  });
+
+  it("says what the blueprint open is about, under its name", () => {
+    const { element } = benchOf("n = nights");
+    expect(element.querySelector(".st-about")?.textContent).toBe("Nights Made up, for a test.");
+  });
+
+  it("offers Examples where there is another blueprint to open, and not where there is none", () => {
+    const one = benchOf("n = nights").element.querySelector<HTMLButtonElement>(".st-key-examples");
+    expect(one?.hidden).toBe(true);
+    const two = benchOf("n = nights", { examples: [{ title: "Nights", slug: "nights", about: "", text: "n = nights" }, { title: "More nights", slug: "more", about: "", text: "n = nights from: 2001" }] });
+    expect(two.element.querySelector<HTMLButtonElement>(".st-key-examples")?.hidden).toBe(false);
+  });
+
+  it("copies a link to the blueprint as it now is, and says so; where it cannot, says the link itself", async () => {
+    const copied: string[] = [];
+    const { element } = benchOf("n = nights", { copy: async (text) => void copied.push(text) });
+    choose(boxOf(element, "n", "place"), "X4");
+    element.querySelector<HTMLButtonElement>(".st-key-link")?.click();
+    await until(() => copied.length > 0 && element.querySelector(".st-status")?.textContent !== "");
+    expect(copied).toEqual([`/projects/blueprints/?b=${encodeURIComponent("n = nights place: X4")}`]);
+    expect(element.querySelector(".st-status")?.textContent).toBe("A link to this blueprint, as it is now, is copied: whoever opens it sees it so.");
+    const refused = benchOf("n = nights", { copy: async () => Promise.reject(new Error("no clipboard here")) });
+    refused.element.querySelector<HTMLButtonElement>(".st-key-link")?.click();
+    await until(() => refused.element.querySelector(".st-status")?.textContent !== "");
+    expect(refused.element.querySelector(".st-status")?.textContent).toBe(`/projects/blueprints/?b=${encodeURIComponent("n = nights")}`);
+  });
+
+  it("keeps the keyboard on the list where what it was on goes: Undo, once there is nothing left to undo; a step an agent's blueprint has not", async () => {
+    const { element, bench } = benchOf("n = nights\nk = keep table: n column: year is: at-least value: 2001");
+    await until(() => gaveOf(element, "k") !== "");
+    choose(boxOf(element, "n", "place"), "X4");
+    const undo = element.querySelector<HTMLButtonElement>(".st-key-undo");
+    undo?.focus();
+    undo?.click();
+    expect([undo?.disabled, document.activeElement?.className]).toEqual([true, "st-steps"]);
+    boxOf(element, "k", "is")?.focus();
+    bench.ask("n = nights");
+    await settle();
+    expect([element.querySelector('.st-step[data-node="k"]'), document.activeElement?.className]).toEqual([null, "st-steps"]);
+  });
+});
+
 describe("what the board asks of the list", () => {
+  /** A trend through a single year: no line, and the number that would show its change each decade held back by it. */
+  const ONE_YEAR = 'n = nights\nsome = keep table: n column: year is: at-least value: 2004\nfit = trend table: some y: nights\ndecade = readout "Each decade" value: fit.per-ten';
+
+  it("finds the step that holds a picture back: takes the reader to it, the keyboard on it, and says there and over the board that it holds it back", async () => {
+    const { element } = benchOf(ONE_YEAR);
+    await until(() => element.querySelector(".wb-board .wb-held") !== null);
+    element.querySelector<HTMLButtonElement>(".wb-board .wb-held")?.click();
+    const said = "Step 3 holds it back: what it says under it is why.";
+    expect([element.querySelector(".st-step.st-landed")?.getAttribute("data-node"), document.activeElement?.getAttribute("data-node"), element.querySelector(".st-status")?.textContent]).toEqual(["fit", "fit", said]);
+    expect(element.querySelector('.st-step[data-node="fit"] .st-told')?.textContent).toBe(said);
+    expect(gaveOf(element, "fit")).toMatch(/^A trend needs nights for at least two different years/);
+  });
+
+  it("marks, while a hand points at a dial on the board, the steps that read it, and none once it points at nothing", async () => {
+    const { element } = benchOf('from = dial "From" value: 2001\nn = nights from: from\nk = keep table: n column: year is: at-least value: 2002');
+    await until(() => gaveOf(element, "k") !== "");
+    const pointed = () => [...element.querySelectorAll(".st-step.st-pointed")].map((step) => step.getAttribute("data-node"));
+    element.querySelector('.wb-board .wb-dial[data-node="from"]')?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(pointed()).toEqual(["n"]);
+    element.querySelector(".wb-board")?.dispatchEvent(new Event("pointerleave"));
+    expect(pointed()).toEqual([]);
+  });
+
+  it("leaves what is lit, and what is open, as they are where it is asked to open the blueprint already open: a link to it followed", async () => {
+    const { element, bench } = benchOf('n = nights\nfit = trend table: n y: nights\ndecade = readout "Each decade" value: fit.per-ten');
+    await until(() => element.querySelector(".wb-how[data-trace]") !== null);
+    element.querySelector<HTMLButtonElement>(".wb-how[data-trace]")?.click();
+    element.querySelector<HTMLButtonElement>(".st-key-help")?.click();
+    bench.open(bench["work"].example);
+    choose(boxOf(element, "n", "place"), "X4");
+    expect([element.querySelector(".st-step.st-landed")?.getAttribute("data-node"), element.querySelector<HTMLElement>(".st-chain")?.hidden, element.querySelector(".wb-help") !== null]).toEqual(["fit", false, true]);
+  });
+
   it("says why the reader was taken to a step there only while the line over the board says it: a change made since says another thing, or nothing", async () => {
     const { element } = benchOf('n = nights\nfit = trend table: n y: nights\ndecade = readout "Each decade" value: fit.per-ten');
     await until(() => element.querySelector(".wb-how[data-trace]") !== null);
@@ -365,6 +453,42 @@ describe("what the board asks of the list", () => {
     expect(note?.hidden).toBe(false);
     choose(boxOf(element, "n", "place"), "X4");
     expect([element.querySelector(".st-step.st-landed")?.getAttribute("data-node"), note?.hidden], "still the step taken to, still lit").toEqual(["fit", true]);
+  });
+
+  it("stands the board's figures at the top of the window while the board is out of view, saying what a change moved each from, and watches the board no more once the list is gone", async () => {
+    const watching: { readonly told: IntersectionObserverCallback; readonly on: Element[]; stopped: boolean }[] = [];
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        private readonly watched: (typeof watching)[number];
+        constructor(told: IntersectionObserverCallback) {
+          this.watched = { told, on: [], stopped: false };
+          watching.push(this.watched);
+        }
+        observe(on: Element) {
+          this.watched.on.push(on);
+        }
+        unobserve() {}
+        disconnect() {
+          this.watched.stopped = true;
+        }
+        takeRecords() {
+          return [];
+        }
+      },
+    );
+    const { element, bench } = benchOf('from = dial "From" value: 2000\nn = nights from: from\ns = summary table: n column: year\nr = readout "Mean year" value: s.mean');
+    await until(() => gaveOf(element, "s") !== "");
+    const strip = element.querySelector<HTMLElement>(".st-steps > .wb-strip");
+    const board = watching.find((each) => each.on.includes(element.querySelector(".wb-board") as Element));
+    expect(strip?.hidden, "the board in view").toBe(true);
+    board?.told([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver);
+    expect([strip?.hidden, strip?.textContent]).toEqual([false, "Mean year 2002"]);
+    typeInto(boxOf<HTMLInputElement>(element, "n", "from"), "2001");
+    await until(() => strip?.textContent !== "Mean year 2002");
+    expect(strip?.textContent).toBe("Mean year 2003 was 2002");
+    bench.stop();
+    expect(board?.stopped).toBe(true);
   });
 });
 
@@ -409,6 +533,14 @@ describe("a choice of nothing, where the step chooses for itself", () => {
     made.push(bench);
     const along = boxOf<HTMLSelectElement>(bench.element, "fit", "x");
     expect([gaveOf(bench.element, "fit"), along?.value, along?.options[0]?.textContent]).toEqual(["", "", "auto"]);
+  });
+});
+
+describe("what a step reads that a hand does not write", () => {
+  it("says, as words, what a step another step hands it is given, with no box to write it in", async () => {
+    const { element } = benchOf("n = nights\ns = summary table: n column: year\nt = show-table table: n rows: s.count");
+    await until(() => gaveOf(element, "t") !== "");
+    expect([stepOf(element, "t"), boxOf(element, "t", "rows")]).toEqual(["Show the first 5 rows of the table", null]);
   });
 });
 
