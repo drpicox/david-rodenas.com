@@ -172,8 +172,14 @@ export class Workbench implements Bench {
   /** The look open at what an output gives, if one is, and which output it looks at, so that it follows the run. */
   private peeked: { readonly id: string; readonly pin: string; readonly peek: Peek } | null = null;
   /** The panel open over the bench, if one is — the page's examples, the text, the help — one at a time. */
-  /** The examples, the text or the help, one at a time. */
   private readonly panels = new PanelSlot();
+  /**
+   * Where a panel opens: right after the bar, where its last row ends, so
+   * that none covers a button of it however many rows it wraps to on a
+   * phone, the one that puts it away pressed again among them; and so it is
+   * read next after the bar, where it stands.
+   */
+  private readonly underBar = el("div", { class: "wb-under-bar" });
   /** +, − and Fit, over the canvas's right edge, which Fit leaves room for. */
   private readonly zoomGroup: HTMLElement;
   private pinches = new Map<number, { x: number; y: number }>();
@@ -288,7 +294,7 @@ export class Workbench implements Bench {
     // Marked a bench, so the site's prompt, which takes a letter typed anywhere, leaves the keys pressed here to it. The line
     // along the top of the canvas comes after it, though it is drawn above it: so it is painted over what scrolls under it
     // with no z-index, which would lift it over the prompt as well, standing at the foot of the window over whatever is there.
-    this.element = el("div", { class: "workbench", "data-bench": "workbench" }, bar, this.about, el("div", { class: "wb-main" }, el("div", { class: "wb-stage" }, this.canvas, this.signs.element, zoom, workOn, this.next.element), this.board.element));
+    this.element = el("div", { class: "workbench", "data-bench": "workbench" }, bar, this.underBar, this.about, el("div", { class: "wb-main" }, el("div", { class: "wb-stage" }, this.canvas, this.signs.element, zoom, workOn, this.next.element), this.board.element));
     // The stylesheet draws a node at the sizes a wire is drawn to: it is told them, so the two cannot drift apart.
     for (const [name, size] of Object.entries(NODE)) this.element.style.setProperty(`--bp-${name}`, `${size}px`);
     this.focus = new FocusMode(this.element, {
@@ -1140,7 +1146,7 @@ export class Workbench implements Bench {
   private toggleText(): void {
     this.togglePanel("text", (closed) =>
       openTextPanel(
-        this.element,
+        this.underBar,
         { text: this.work.text(), draft: this.work.draft, kit: this.setting.kit, chosen: [...this.selection] },
         {
           applied: (text) => {
@@ -1179,7 +1185,7 @@ export class Workbench implements Bench {
   private toggleExamples(): void {
     const { work } = this;
     this.togglePanel("examples", (closed) =>
-      openExamples(this.element, work.examples, work.example, (example) => this.open(example), closed, (example) => work.mine(example), {
+      openExamples(this.underBar, work.examples, work.example, (example) => this.open(example), closed, (example) => work.mine(example), {
         isYours: (example) => work.isYours(example),
         rename: (example, title) => this.rename(example, title),
         throwAway: (example) => this.throwAway(example),
@@ -1190,7 +1196,7 @@ export class Workbench implements Bench {
   /** Where the data of a new blueprint of the reader's own comes from, asked; pressed again, put away. */
   private toggleNew(): void {
     const sources = this.work.sources().map((kind) => ({ kind: kind.name, title: kind.title, summary: kind.summary, shelf: kind.shelf }));
-    this.togglePanel("new", (closed) => openNew(this.element, sources, (kind) => this.begin(kind), closed));
+    this.togglePanel("new", (closed) => openNew(this.underBar, sources, (kind) => this.begin(kind), closed));
   }
 
   /**
@@ -1248,7 +1254,7 @@ export class Workbench implements Bench {
 
   /** What the hands do, said where the hands are; pressed again, put away. */
   private toggleHelp(): void {
-    this.togglePanel("help", (closed) => openHelp(this.element, { label: "How to use it", lines: this.phrases.help, keys: this.phrases.keys }, closed));
+    this.togglePanel("help", (closed) => openHelp(this.underBar, { label: "How to use it", lines: this.phrases.help, keys: this.phrases.keys }, closed));
   }
 
   private touching(): boolean {

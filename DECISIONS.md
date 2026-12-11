@@ -51,7 +51,11 @@ and on the canvas is drawn pressed while it is; a press on it is left to it,
 so that pressed again it puts its panel away, where the press would have
 closed it and its click opened it again. A panel taken off the page with its
 bench, as a move to another page without a load takes it, hears nothing
-more, and keeps no Escape from the next page.
+more, and keeps no Escape from the next page. On the canvas a panel opens
+right after the bar, where its last row ends, and is read next after it: on
+a phone the bar takes two rows, and a panel opened a row under the bench's
+top covered the second, ? among them, which the review of this step found;
+pressed again, it is what puts the help away.
 
 ### The space bar is the page's, and a letter typed on it leaves it where it is (11 December 2026)
 The study of the blueprints, in the going-over that is to make them trivial

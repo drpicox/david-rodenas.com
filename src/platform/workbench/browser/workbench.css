@@ -1354,11 +1354,21 @@
   font-weight: 600;
 }
 
+/*
+ * Where a panel opens over the bench: right after the bar, where its last row
+ * ends, however many rows it wraps to on a phone. Opened a row under the
+ * bench's top, a panel covered the second, and ?, which puts the help away
+ * pressed again, with it.
+ */
+.app .wb-under-bar {
+  position: relative;
+}
+
 /* The blueprint as text, over the workbench. */
 .app .wb-text {
   position: absolute;
   z-index: 6;
-  inset: 2.6rem 0.5rem auto;
+  inset: 0 0.5rem auto;
   padding: 0.8em;
   border: 1px solid var(--rule);
   border-radius: 8px;
@@ -1497,7 +1507,7 @@ body.focus-mode {
 .app .wb-help {
   position: absolute;
   z-index: 7;
-  top: 2.4rem;
+  top: 0;
   right: 0.5rem;
   max-width: 26rem;
   max-height: 70vh;
@@ -1715,7 +1725,7 @@ body.focus-mode {
 .app .wb-examples {
   position: absolute;
   z-index: 7;
-  top: 2.4rem;
+  top: 0;
   left: 0.5rem;
   max-width: 28rem;
   max-height: 70vh;

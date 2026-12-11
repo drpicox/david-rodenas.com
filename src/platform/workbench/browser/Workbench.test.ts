@@ -1748,6 +1748,30 @@ describe("a blueprint worked on in the page", () => {
     expect([said(), open()], "New, at a press on the canvas").toEqual([["false", "false", "false", "false"], null]);
   });
 
+  /**
+   * What the review of the panels found: on a phone the bar takes two rows,
+   * and each panel, opened a row under the bench's top, covered the second,
+   * ? among them, whose help says a panel goes at its button pressed again.
+   * Each opens in the place right after the bar, where its last row ends,
+   * and so comes right after it as the bench is read aloud.
+   */
+  it("opens each panel right after the bar, where its last row ends, however many it takes, and where it is read next", () => {
+    const { element } = bench([anExample("n = nights @ 0 0", "Nights"), anExample("m = nights @ 0 0", "Bars of nights")]);
+    element.querySelector<HTMLButtonElement>(".wb-full-button")?.click();
+    const bar = element.querySelector(".wb-bar")!;
+    const panels = [".wb-help-button", ".wb-examples-button", ".wb-new-button", 'button[title^="The blueprint as text"]'].map((button) => {
+      element.querySelector<HTMLButtonElement>(button)?.click();
+      const panel = element.querySelector('[role="dialog"].wb-help, [role="dialog"].wb-examples, .wb-text');
+      return [panel?.className, panel?.parentElement === bar.nextElementSibling];
+    });
+    expect(panels).toEqual([
+      ["wb-help", true],
+      ["wb-examples", true],
+      ["wb-examples wb-new", true],
+      ["wb-text", true],
+    ]);
+  });
+
   it("chooses nodes in a rectangle dragged with Shift", () => {
     const { element } = bench("a = nights @ 0 0\nb = nights @ 0 200\nc = nights @ 600 0");
     const canvas = element.querySelector(".wb-canvas")!;

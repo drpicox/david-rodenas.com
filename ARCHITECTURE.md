@@ -813,7 +813,9 @@ saying whether it is open (`aria-expanded`), and closes by Escape, by its
 ✕, by its button again, or as anything opened over a page does, at a press
 anywhere else and at an Escape nothing else answered, wherever the keyboard
 is (`dismissible`) — but for the text, which a press elsewhere leaves open,
-since it is written in while what it says is looked at; the text, closed,
+since it is written in while what it says is looked at. On the canvas it
+opens right after the bar, where its last row ends, so that none covers a
+button of it however many rows the bar takes on a phone; the text, closed,
 keeps what was typed into it, which the blueprint open keeps for each example where
 the page keeps the reader's own version of it, in their browser
 (`BenchSetting.drafts`), and says so when it is found there again, until it
