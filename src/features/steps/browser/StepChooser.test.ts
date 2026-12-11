@@ -194,6 +194,15 @@ describe("what can be put in after a step, chosen where the step stands", () => 
     focused.mockRestore();
   });
 
+  it("goes back to everything it offers under a finger with the keyboard on the chooser, not in the words, which would raise a phone's keyboard over the list", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)" }));
+    opened(handsOf().hands);
+    press("button.st-offer", "Keep");
+    press("button.st-chooser-back");
+    expect(shown(buttons("button.st-offer")[0] ?? null)).toBe(true);
+    expect(document.activeElement).toBe(document.querySelector(".st-chooser"));
+  });
+
   it("takes the first thing the words found on Enter, and moves along what can be pressed with the arrows", () => {
     const { hands } = handsOf();
     opened(hands);

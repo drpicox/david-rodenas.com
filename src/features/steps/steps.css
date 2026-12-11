@@ -542,14 +542,24 @@
 
   .app .st-more,
   .app .st-chip-off,
-  .app .st-chooser-close {
+  .app .st-chooser-close,
+  .app .st-menu-close {
     min-width: 2.75rem;
   }
 
+  /* A step that will use the rows is ticked by its words as by its box: the two one thing to press, as tall as a finger. */
+  .app .st-chooser-use {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.75rem;
+  }
+
   .app .st-chooser-use input {
+    flex: none;
     width: 1.4rem;
     height: 1.4rem;
-    vertical-align: middle;
+    margin: 0;
   }
 
   /* A field written in with a finger at less than 16 pixels is zoomed into by a phone, which moves the page under it. */

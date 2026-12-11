@@ -123,9 +123,7 @@ export class StepChooser<Offer extends Offered> {
     this.element.addEventListener("focusin", (event) => this.preview(event.target));
     host.append(this.element);
     this.drawOffers();
-    // On a finger, the list rather than the words: a keyboard rising over a phone's window would cover what it lists.
-    const fingers = page.defaultView?.matchMedia?.("(pointer: coarse)").matches ?? false;
-    (fingers ? this.element : this.search).focus({ preventScroll: true });
+    this.keyboardTo(this.search);
     this.element.scrollIntoView?.({ block: "nearest" });
   }
 
@@ -220,8 +218,7 @@ export class StepChooser<Offer extends Offered> {
     this.valued.replaceChildren(back, el("p", { class: "st-chooser-asks" }, `${values.asks} …`), this.uses() ?? "", this.answer, el("ul", {}, ...choices));
     this.offered.hidden = true;
     this.valued.hidden = false;
-    const fingers = this.element.ownerDocument.defaultView?.matchMedia?.("(pointer: coarse)").matches ?? false;
-    (fingers ? this.element : this.valued.querySelector<HTMLElement>(".st-value"))?.focus({ preventScroll: true });
+    this.keyboardTo(this.valued.querySelector<HTMLElement>(".st-value"));
   }
 
   /** Back to every offer, the words typed as they were. */
@@ -231,7 +228,17 @@ export class StepChooser<Offer extends Offered> {
     this.valued.replaceChildren();
     this.offered.hidden = false;
     this.drawOffers();
-    this.search.focus({ preventScroll: true });
+    this.keyboardTo(this.search);
+  }
+
+  /**
+   * The keyboard put where a hand goes next, the page left where it stands:
+   * on what it is handed, or, under a finger, on the chooser itself, so that
+   * no field it lands in raises a phone's keyboard over what is listed.
+   */
+  private keyboardTo(next: HTMLElement | null): void {
+    const fingers = this.element.ownerDocument.defaultView?.matchMedia?.("(pointer: coarse)").matches ?? false;
+    (fingers ? this.element : next)?.focus({ preventScroll: true });
   }
 
   /** What the answers would become with the value under a hand, said over the values, the value marked; within a time budget, past which no more are worked out. */
