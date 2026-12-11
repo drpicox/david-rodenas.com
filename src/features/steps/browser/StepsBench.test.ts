@@ -152,7 +152,7 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
     expect(gave[2]).toBe(`${decadeOf(element)} days a decade, shown as Each decade.`);
     expect(gave[0]).toMatch(/^\d+ years, \d{4} to \d{4}\.$/);
     expect(element.querySelector(".st-step[data-node='trend'] .st-picture svg"), "the trend's dots and its line, under it").not.toBeNull();
-    expect(element.querySelector(".st-main > .st-steps + .st-answers .wb-board"), "the steps, then the board beside them").not.toBeNull();
+    expect(element.querySelector(".st-main > .st-answers:first-child + .st-steps"), "the board, then the steps: met first by a keyboard and a voice, as by the eye where they stand one over the other").not.toBeNull();
   });
 
   it("writes a word a dial turns with the dial: chosen in the step, the dial on the board shows it, and turned on the board, the step does", async () => {
@@ -192,10 +192,14 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
     expect(marked("st-landed")).toEqual(["trend"]);
     expect(document.activeElement?.getAttribute("data-node"), "the keyboard on the trend").toBe("trend");
     expect(element.querySelector(".st-chain")?.textContent).toBe("Each decade stands on the 3 steps lit; the rest stand back. Show all");
-    expect(element.querySelector(".st-status")?.textContent).toBe("Each decade is worked out in step 3, lit with the steps it stands on.");
+    const said = "Each decade is worked out in step 3, lit with the steps it stands on.";
+    expect(element.querySelector(".st-status")?.textContent).toBe(said);
+    const note = element.querySelector<HTMLElement>('.st-step[data-node="trend"] .st-told');
+    expect([note?.hidden, note?.textContent], "said where the reader was taken too: on a phone the line over the board is a screen and more away").toEqual([false, said]);
+    expect(element.querySelectorAll(".st-told:not([hidden])"), "at that step alone").toHaveLength(1);
     expect(told).toContain("traced");
     element.querySelector<HTMLButtonElement>(".st-chain .st-all")?.click();
-    expect([marked("st-dim"), marked("st-landed"), element.querySelector<HTMLElement>(".st-chain")?.hidden]).toEqual([[], [], true]);
+    expect([marked("st-dim"), marked("st-landed"), element.querySelector<HTMLElement>(".st-chain")?.hidden, note?.hidden]).toEqual([[], [], true, true]);
     expect(element.querySelector(".st-status")?.textContent).toBe("");
     expect(element.contains(document.activeElement), "the keyboard still on the list").toBe(true);
   });
@@ -205,6 +209,7 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
     await until(() => ranWhole(element));
     card(element, "Days a year")?.querySelector<HTMLButtonElement>(".wb-how[data-trace]")?.click();
     expect(element.querySelector(".st-step.st-landed")?.getAttribute("data-node"), "a picture drawn by its own step").toBe("bars");
+    expect(element.querySelector(".st-chain")?.textContent, "none to stand back").toBe("Days a year stands on every step. Show all");
     document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     expect(element.querySelectorAll(".st-step.st-dim, .st-step.st-landed")).toHaveLength(0);
   });
@@ -351,6 +356,18 @@ describe("a part of a step said only where what it names holds something", () =>
   });
 });
 
+describe("what the board asks of the list", () => {
+  it("says why the reader was taken to a step there only while the line over the board says it: a change made since says another thing, or nothing", async () => {
+    const { element } = benchOf('n = nights\nfit = trend table: n y: nights\ndecade = readout "Each decade" value: fit.per-ten');
+    await until(() => element.querySelector(".wb-how[data-trace]") !== null);
+    element.querySelector<HTMLButtonElement>(".wb-how[data-trace]")?.click();
+    const note = element.querySelector<HTMLElement>('.st-step[data-node="fit"] .st-told');
+    expect(note?.hidden).toBe(false);
+    choose(boxOf(element, "n", "place"), "X4");
+    expect([element.querySelector(".st-step.st-landed")?.getAttribute("data-node"), note?.hidden], "still the step taken to, still lit").toEqual(["fit", true]);
+  });
+});
+
 describe("the keys pressed on the list", () => {
   /** A key pressed on what is given, as a browser sends it; says whether the list took it, which leaves it to nothing else. */
   const press = (on: Element | null, key: string, more: KeyboardEventInit = {}) => {
@@ -359,7 +376,7 @@ describe("the keys pressed on the list", () => {
     return event.defaultPrevented;
   };
 
-  it("take back the last change at Ctrl+Z, wherever the keyboard is on the list, a box among it, and do it again at Ctrl+Shift+Z; any other key is left to what it was pressed on", async () => {
+  it("take back the last change at Ctrl+Z, wherever the keyboard is on the list, a box among it, and do it again at Ctrl+Shift+Z or Ctrl+Y, ⌘ on a Mac doing what Ctrl does, as the help says; any other key is left to what it was pressed on", async () => {
     const element = opened(NIGHTS);
     await until(() => ranWhole(element));
     choose(blankOf(element, "days", "Station"), "X4");
@@ -367,6 +384,10 @@ describe("the keys pressed on the list", () => {
     expect(press(column, "z", { ctrlKey: true }), "taken").toBe(true);
     await until(() => blankOf(element, "days", "Station")?.value === "WU");
     expect(press(blankOf(element, "days", "Station"), "z", { ctrlKey: true, shiftKey: true }), "taken").toBe(true);
+    await until(() => blankOf(element, "days", "Station")?.value === "X4");
+    expect(press(column, "z", { metaKey: true }), "taken").toBe(true);
+    await until(() => blankOf(element, "days", "Station")?.value === "WU");
+    expect(press(column, "y", { ctrlKey: true }), "taken").toBe(true);
     await until(() => blankOf(element, "days", "Station")?.value === "X4");
     expect([" ", "a", "f", "Delete"].map((key) => press(element.querySelector('.st-step[data-node="trend"]'), key)), "a space scrolls the page, and a letter is the page's prompt's").toEqual([false, false, false, false]);
     expect(blankOf(element, "days", "Station")?.value, "nothing done again").toBe("X4");

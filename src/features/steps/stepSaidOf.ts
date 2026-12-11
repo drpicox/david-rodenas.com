@@ -1,3 +1,4 @@
+import type { Done } from "../../platform/blueprint/Evaluation";
 import { footOf } from "../../platform/blueprint/footOf";
 import { rowTestOf } from "../../platform/blueprint/rowTestOf";
 import { type SentencePart, sentenceOf } from "../../platform/blueprint/sentenceOf";
@@ -15,7 +16,10 @@ export interface StepSaid {
   readonly parts: readonly SentencePart[];
   readonly gave: string;
   readonly trouble: boolean;
+  /** A trend's dots and its line; nothing yet, before it has ever answered, where the room it will take is kept. */
   readonly picture?: string;
+  /** Whether the picture is the last one it drew, kept while it cannot answer anew: a file on its way, a step before it that cannot answer. */
+  readonly stale?: boolean;
 }
 
 /** Words as a line under a step says them: a capital first, and a stop at the end. */
@@ -23,6 +27,12 @@ const sentence = (words: string) => (words === "" ? "" : `${words[0]?.toUpperCas
 
 /** Whether what a step was handed is a table, whose rows a picture of it can draw. */
 const isTable = (value: unknown): value is Parameters<typeof trendPreview>[0] => typeof value === "object" && value !== null && "columns" in value && "rows" in value;
+
+/** A trend's dots and its line, drawn from a run of it: on the very rows it was handed, along the columns it settled on. */
+function trendDrawn(done: Done): string | undefined {
+  const [table, x, y] = [done.inputs["table"], done.inputs["x"] ?? done.settled["x"], done.inputs["y"] ?? done.settled["y"]];
+  return isTable(table) && typeof x === "string" && typeof y === "string" ? trendPreview(table, x, y).picture.html : undefined;
+}
 
 /**
  * The inputs of a step its last run asked nothing of: the value of a
@@ -43,8 +53,9 @@ function unaskedOf(kind: NonNullable<ReturnType<Read[2]["kinds"]["get"]>>, resul
  * the canvas: waiting for a file, held back by a step named as a reader
  * sees it, or what to choose. A trend draws its dots with the line it fits
  * through them (`trendPreview`), the line the words of an example promise,
- * on the very rows it was handed. What its run asked nothing of, the value
- * of a filter whose test asks for none, is no part of its sentence.
+ * on the very rows it was handed; and keeps the last it drew while it waits,
+ * as the board keeps its last answer. What its run asked nothing of, the
+ * value of a filter whose test asks for none, is no part of its sentence.
  *
  * @param pictures the board's pictures as the last run left them, by node: each one's title, and the figure it shows, as it says it
  */
@@ -61,14 +72,19 @@ export function stepSaidOf(step: Step, blueprint: Read[1], kit: Read[2], results
   const parts = sentenceOf(sentenceTemplateOf(kind, kit.types), holdsOf(node, blueprint, kit, results, read)).filter((part) => !("run" in part && part.run.some((each) => "blank" in each && unasked.has(each.blank))));
   if (result?.state !== "done") {
     const foot = footOf(result, node.kind, result?.state === "blocked" ? titleOf(result.by) : undefined);
-    return { parts, gave: sentence(foot.said), trouble: foot.trouble };
+    const said = { parts, gave: sentence(foot.said), trouble: foot.trouble };
+    if (node.kind !== "trend") return said;
+    // Its last picture kept, faint, while it cannot answer anew, as the board keeps its last answer; before it has ever answered, the room it will take kept for it until a run says it cannot, while its first file comes too: a list does not jump as its answers come.
+    const was = result && "was" in result && result.was && trendDrawn(result.was);
+    if (was) return { ...said, picture: was, stale: true };
+    const coming = result === undefined || result.state === "unknown" || result.state === "waiting" || (result.state === "blocked" && result.fetching !== undefined);
+    return coming ? { ...said, picture: "" } : said;
   }
   const shown = step.shown.map((one) => {
     const picture = pictures.get(one.node);
     return { title: picture?.title ?? titleOf(one.node), from: one.from, ...(picture?.said !== undefined && { said: picture.said }) };
   });
   const gave = sentence(resultOf(kind, result, { title: node.title ?? kind.title, shown }));
-  const [table, x, y] = [result.inputs["table"], result.inputs["x"] ?? result.settled["x"], result.inputs["y"] ?? result.settled["y"]];
-  if (node.kind !== "trend" || !isTable(table) || typeof x !== "string" || typeof y !== "string") return { parts, gave, trouble: false };
-  return { parts, gave, trouble: false, picture: trendPreview(table, x, y).picture.html };
+  const picture = node.kind === "trend" ? trendDrawn(result) : undefined;
+  return picture === undefined ? { parts, gave, trouble: false } : { parts, gave, trouble: false, picture };
 }

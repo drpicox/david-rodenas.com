@@ -14,8 +14,12 @@ export interface StepShown {
   readonly gave: string;
   /** Whether that is trouble to mend, rather than what it gave or a file on its way. */
   readonly trouble: boolean;
-  /** A picture of what it worked out, drawn under what it gave: a trend's dots and the line it fits through them. */
+  /** A picture of what it worked out, drawn under what it gave: a trend's dots and the line it fits through them; empty, the room it will take, before it has. */
   readonly picture?: string;
+  /** Whether the picture is the last one it drew, kept while it cannot answer anew: drawn faint, as the board draws its last answer. */
+  readonly stale?: boolean;
+  /** Why a reader was taken to it, said over its sentence while they are: an answer asked how it is worked out, or a picture it holds back. */
+  readonly told?: string;
 }
 
 /** Words as they read, or a blank a hand writes: a yes or no, written as a box to tick, with its words beside it. */
@@ -94,6 +98,7 @@ export class StepCard {
   readonly element: HTMLLIElement;
   private readonly number = el("span", { class: "st-number", "aria-hidden": "true" });
   private readonly sentence = el("p", { class: "st-sentence" });
+  private readonly told = el("p", { class: "st-told" });
   private readonly gave = el("p", { class: "st-gave" });
   private readonly picture = el("div", { class: "st-picture" });
   /** The cell each blank's control stands in, kept from one drawing to the next, by the blank's name. */
@@ -105,7 +110,7 @@ export class StepCard {
 
   constructor(readonly node: string) {
     // Reachable by the list, not by Tab: a reader taken to a step is put on it, and moves on from there.
-    this.element = el("li", { class: "st-step", "data-node": node, tabindex: -1 }, this.number, el("div", { class: "st-body" }, this.sentence, this.gave, this.picture));
+    this.element = el("li", { class: "st-step", "data-node": node, tabindex: -1 }, this.number, el("div", { class: "st-body" }, this.told, this.sentence, this.gave, this.picture));
   }
 
   show(shown: StepShown): void {
@@ -119,14 +124,17 @@ export class StepCard {
       // A yes or no says its words beside its box, as its sentence says them where it is yes: pressed, they tick it, a bigger thing to press than the box.
       if (control) row.show(control.editor.kind === "flag" ? { ...control, beside: () => [el("span", { class: "st-flag-words" }, control.options.label)] } : control);
     }
+    this.told.textContent = shown.told ?? "";
+    this.told.hidden = shown.told === undefined;
+    // Its line kept, said or not, as the picture's room is: what a step gave comes when the blueprint has run, and the steps under it are not moved by it.
     this.gave.textContent = shown.gave;
     this.gave.classList.toggle("trouble", shown.trouble);
-    this.gave.hidden = shown.gave === "";
     if (shown.picture !== this.drawn) {
       this.drawn = shown.picture;
       this.picture.innerHTML = shown.picture ?? "";
     }
     this.picture.hidden = shown.picture === undefined;
+    this.picture.classList.toggle("st-stale", shown.stale === true);
   }
 
   /** The sentence written anew, piece by piece: each blank's cell the one it had, and the keyboard back on the blank it was on. */

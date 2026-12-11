@@ -7,6 +7,7 @@ describe("the blueprints as a list of steps", () => {
   it("are a flag a reader chooses, ?steps=on, which no reader is put in: no trial draws it yet", () => {
     const [flag] = stepsFeature.flags ?? [];
     expect(flag).toMatchObject({ name: "steps", description: expect.stringMatching(/^the blueprints as numbered steps: each a sentence whose words can be changed/) });
+    expect(flag?.description, "the canvas a press away, called as the press that puts it there calls it: Work on it as nodes and wires").toMatch(/; the canvas of nodes and wires one press away$/);
     expect(flag?.trial).toBeUndefined();
     expect(stepsFeature.flags).toHaveLength(1);
   });

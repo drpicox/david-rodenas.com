@@ -33,6 +33,22 @@ describe("one step of a list, said", () => {
     expect(said(lines, "n").picture, "a picture only of a trend").toBeUndefined();
   });
 
+  it("keeps a trend's last picture while it cannot answer anew, as the board keeps its last answer, faint; and, before it has ever answered, the room its picture will take, until it is found it cannot", () => {
+    const lines = ["n = nights", "fit = trend table: n y: nights"];
+    const { picture } = said(lines, "fit");
+    const waiting = said(lines, "fit", (results) => {
+      const was = results.get("fit");
+      return new Map<string, NodeResult>([...results, ["n", { state: "waiting", path: "/data/x.json" }], ["fit", { state: "blocked", by: "n", fetching: "/data/x.json", ...(was?.state === "done" && { was }) }]]);
+    });
+    expect(waiting).toMatchObject({ gave: "Waits for Nights.", picture, stale: true });
+    expect(said(lines, "fit", () => new Map()), "before it has run").toMatchObject({ gave: "", picture: "" });
+    const first = (fit: NodeResult) => said(lines, "fit", () => new Map<string, NodeResult>([["n", { state: "waiting", path: "/data/x.json" }], ["fit", fit]])).picture;
+    expect([first({ state: "waiting", path: "/data/x.json" }), first({ state: "blocked", by: "n", fetching: "/data/x.json" })], "its first file on its way").toEqual(["", ""]);
+    expect(said(lines, "fit", (results) => new Map<string, NodeResult>([...results, ["fit", { state: "blocked", by: "n" }]])).picture, "held back by a step that cannot answer: nothing to keep, nor to wait for").toBeUndefined();
+    expect(first({ state: "failed", message: "no rows", inputs: {}, key: [] }), "failed").toBeUndefined();
+    expect(said(lines, "fit").stale, "its own picture").toBeUndefined();
+  });
+
   it("leaves out what a step is not asked for: the value of a filter whose test asks for none, though one is written", () => {
     const sentence = (is: string) => said(["n = nights", `k = keep table: n column: year is: ${is} value: 2002`], "k").sentence;
     expect([sentence("has-a-value"), sentence("is-empty"), sentence("equals")]).toEqual(["Keep the rows where year has a value", "Keep the rows where year is empty", "Keep the rows where year equals 2002"]);

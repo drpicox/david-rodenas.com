@@ -17,18 +17,20 @@
   font-size: 0.85rem;
 }
 
-/* One column under 64rem, the board first — what the steps work out, then how — and the steps beside it on a window wide enough for both. */
+/*
+ * One column under 64rem, the board first — what the steps work out, then
+ * how — as the page has them, so that a keyboard and a voice meet them in
+ * the order the eye does; and on a window wide enough for both, the steps
+ * on the left, as the data flows into the answers, and the board beside
+ * them, both in view at once.
+ */
 .app .st-main {
   display: grid;
   gap: 1.2em 1.6em;
   align-items: start;
 }
 
-.app .st-answers {
-  order: -1;
-  min-width: 0;
-}
-
+.app .st-answers,
 .app .st-steps {
   min-width: 0;
 }
@@ -38,8 +40,14 @@
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
 
+  .app .st-steps {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
   .app .st-answers {
-    order: 0;
+    grid-row: 1;
+    grid-column: 2;
   }
 }
 
@@ -70,6 +78,7 @@
   list-style: none;
 }
 
+/* Brought into view clear of what stands over the window's edges, as a reader is taken to it: the strip of the board's figures at the top, once the board is out of view, and the site's prompt at the foot, under which the line they were sent to read would stand. */
 .app .st-step {
   display: grid;
   grid-template-columns: 1.6em minmax(0, 1fr);
@@ -79,6 +88,7 @@
   border-radius: 8px;
   background: var(--paper);
   transition: opacity 0.15s ease-out;
+  scroll-margin: 4.5rem 0 4.5rem;
 }
 
 .app .st-number {
@@ -98,11 +108,13 @@
   line-height: 1.9;
 }
 
+/* A list and a field one height, as a list is: a value's box turns from the one to the other once the column's values are known, and the line it stands on does not move as it does. */
 .app .st-blank select,
 .app .st-blank input {
   max-width: 100%;
   font: inherit;
   font-size: 0.92em;
+  line-height: normal;
 }
 
 /* A part said only once what it names holds something, offered until then: its words stand back, its box as ready to write in as any. */
@@ -120,7 +132,16 @@
   margin-left: 0.3em;
 }
 
+/* Why a reader was taken to the step, over its sentence, as the line over the board says it. */
+.app .st-told {
+  margin: 0 0 0.2em;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+/* Its line kept, said or not: what a step gave comes once the blueprint has run, and moves nothing under it as it comes. */
 .app .st-gave {
+  min-height: 1lh;
   margin: 0.25em 0 0;
   color: var(--dim);
   font-size: 0.85rem;
@@ -133,6 +154,21 @@
 .app .st-picture {
   max-width: 26rem;
   margin: 0.5em 0 0;
+  transition:
+    opacity 0.15s ease-out,
+    filter 0.15s ease-out;
+}
+
+/* Before a trend has answered, the room its picture will take, as wide as it is drawn for every trend: nothing under it moves as it comes. */
+.app .st-picture:empty {
+  aspect-ratio: 560 / 300;
+}
+
+/* The last picture it drew, kept while it cannot answer anew, faint as the board keeps its last answer, and as late: a file that comes at once does not flicker it. */
+.app .st-picture.st-stale {
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition-delay: 0.3s;
 }
 
 .app .st-picture svg {
@@ -190,8 +226,23 @@
   margin-left: auto;
 }
 
+/* Under a finger, a box as tall as a finger needs, whatever room the sentence gives it. */
+@media (pointer: coarse) {
+  .app .st-blank select,
+  .app .st-blank input:not([type="checkbox"]) {
+    min-height: 2.5rem;
+  }
+
+  .app .st-blank input[type="checkbox"] {
+    width: 1.4rem;
+    height: 1.4rem;
+    vertical-align: middle;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .app .st-step {
+  .app .st-step,
+  .app .st-picture {
     transition: none;
   }
 }

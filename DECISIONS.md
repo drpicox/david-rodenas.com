@@ -7,6 +7,41 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### The step a reader is taken to stands clear of what covers the window, and says why (11 December 2026)
+The review of the list of steps, in the going-over that is to make the
+blueprints trivial for anyone, as David asked, found a step taken to by How
+is this worked out? or by a held-back picture's Find standing under the
+site's prompt at the window's foot, and on a phone the line saying why a
+screen and more away from it, over the board; and the steps moving as the
+bench woke. The decisions:
+
+- **A step is brought into view a margin inside what covers the window**:
+  the prompt at its foot, and at its top the strip of the board's figures,
+  4.5rem each, as the LCARS display keeps. The strip takes three lines on a
+  phone, more than that margin; but there the board stands over the steps,
+  so a step taken to from it is only ever brought up from below.
+- **Why the reader was taken there is said at the step too**, over its
+  sentence, while the line over the board still says it, and goes when that
+  line says another thing.
+- **Nothing a step will say moves the steps under it as it comes**: the line
+  under each keeps its line before it says anything, a trend keeps the room
+  of its picture until a run says it cannot draw one, its first file on its
+  way included, and keeps its last picture, faint and late as the board keeps
+  its last answer, while it waits; a list and a field in a sentence are one
+  height, since a filter's value turns from the one to the other once its
+  column's values are known. What still moves is the last of a step's own
+  words, which nothing knows before it has run.
+- **The board comes first in the page**, as it did to the eye under 64rem:
+  a keyboard and a voice meet the answers, then how they are worked out.
+  Side by side, the steps stand on the left, as the data flows into the
+  answers, and both are in view at once.
+- **A chain of every step says so**, where it said the rest stood back
+  with none left to.
+- **The words agree with the presses**: the flag says the canvas of nodes
+  and wires, as the press that puts it there does, and the help's keys say
+  Ctrl+Y and ⌘, which do what it says.
+- **Under a finger, a box is as tall as a finger needs**, 2.5rem.
+
 ### A step offers every part of its sentence a hand can write, said or not (11 December 2026)
 The review of the list of steps, in the going-over that is to make the
 blueprints trivial for anyone, as David asked, found that a part of a

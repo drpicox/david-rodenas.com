@@ -868,7 +868,8 @@ go of first.
 `steps` brings a bench of its own, behind a flag (`?steps=on`), which no
 trial draws yet: the blueprint as a list of numbered steps, each a sentence
 whose words can be changed, with what it gave under it, beside the board
-(`StepsBench`), one column under 64rem, the board first. It stands on the
+(`StepsBench`), the board first in the page, as one column under 64rem
+shows it. It stands on the
 same blueprint open as every bench, with no place for a node to stand
 (`OpenBlueprint`, kept without positions, as the display keeps it), and
 draws the frame's board, its report under the dials and its panels. Each
@@ -883,10 +884,12 @@ written where it is said first; a part in brackets stands there said or
 not, wherever a hand writes every blank in it, its words standing back
 while it is not said; and a yes or no is a box to tick with its words beside
 it. Under each, what it gave, or why not, as its foot says it
-(`stepSaidOf`), and under a trend its dots and its line.
+(`stepSaidOf`), and under a trend its dots and its line, its room kept
+before it first answers and its last picture kept faint while it waits.
 How is this worked out? under a picture lights the steps it stands on
 (`chainOf`), the rest standing back, and puts the keyboard on the step that
-works it out; the blueprint as boxes and wires is folded under the steps
+works it out, brought into view clear of the prompt and the strip and
+saying there why; the blueprint as boxes and wires is folded under the steps
 and the board, as wide as both, drawn as the still draws it, of the version
 open, only while unfolded (`MapView`); and the canvas is a press away
 (`BenchSetting.instead`). While the board is out of view, its figures stand

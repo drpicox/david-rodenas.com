@@ -120,7 +120,7 @@ describe("a step of a blueprint, read as a sentence", () => {
     expect([card.element.querySelector('[data-blank="fit"]'), blank?.closest(".st-run")?.classList.contains("st-unsaid")]).toEqual([blank, true]);
   });
 
-  it("says under it what it gave, marked where it is trouble to mend, and draws a picture of what it worked out where it has one", () => {
+  it("says under it what it gave, marked where it is trouble to mend, and draws a picture of what it worked out where it has one: before it has run, the room for both kept, and while it waits, its last picture, faint", () => {
     const card = new StepCard("trend");
     const gave = card.element.querySelector<HTMLElement>(".st-gave");
     const picture = card.element.querySelector<HTMLElement>(".st-picture");
@@ -128,7 +128,20 @@ describe("a step of a blueprint, read as a sentence", () => {
     expect([gave?.textContent, gave?.hidden, gave?.classList.contains("trouble"), picture?.hidden, picture?.innerHTML]).toEqual(["+5.65 days a decade, shown as Each decade.", false, false, false, "<svg></svg>"]);
     card.show(shown(FILTER(""), new Map(), { gave: "Choose where it reads its table from.", trouble: true }));
     expect([gave?.classList.contains("trouble"), picture?.hidden]).toEqual([true, true]);
+    card.show(shown(FILTER(""), new Map(), { picture: "" }));
+    expect([gave?.hidden, gave?.textContent, picture?.hidden, picture?.innerHTML], "nothing said or drawn before it has run, the room for both kept").toEqual([false, "", false, ""]);
+    card.show(shown(FILTER(""), new Map(), { gave: "Waits for Nights.", picture: "<svg></svg>", stale: true }));
+    expect([picture?.innerHTML, picture?.classList.contains("st-stale")], "its last picture, kept while it waits").toEqual(["<svg></svg>", true]);
+    card.show(shown(FILTER(""), new Map(), { gave: "+5.65 days a decade.", picture: "<svg></svg>" }));
+    expect(picture?.classList.contains("st-stale")).toBe(false);
+  });
+
+  it("says, while a reader is taken to it, why they were: over its sentence, where they are, whatever is said elsewhere", () => {
+    const card = new StepCard("trend");
+    const told = card.element.querySelector<HTMLElement>(".st-told");
+    card.show(shown(FILTER(""), new Map(), { told: "Each decade is worked out in step 3, lit with the steps it stands on." }));
+    expect([told?.hidden, told?.textContent, told?.nextElementSibling?.className]).toEqual([false, "Each decade is worked out in step 3, lit with the steps it stands on.", "st-sentence"]);
     card.show(shown(FILTER(""), new Map()));
-    expect(gave?.hidden, "nothing to say before it has run").toBe(true);
+    expect(told?.hidden).toBe(true);
   });
 });

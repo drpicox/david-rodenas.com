@@ -44,7 +44,7 @@ function ownSaid({ node, wire, dial, canvas, board }: WorkbenchSaid["words"]) {
     instead: `Work on it as ${drawn}`,
     insteadAbout: `Work on it as ${drawn}: ${canvas.the} in this place, on the blueprint as it now is`,
     all: "Show all",
-    chain: (title: string, count: number) => `${title} stands on the ${count === 1 ? "step" : `${count} steps`} lit; the rest stand back.`,
+    chain: (title: string, count: number, every: boolean) => (every ? `${title} stands on every step.` : `${title} stands on the ${count === 1 ? "step" : `${count} steps`} lit; the rest stand back.`),
     traced: (title: string, number: number, drawnBy: boolean) => `${title} is ${drawnBy ? "drawn" : "worked out"} in step ${number}, lit with the steps it stands on.`,
     found: (number: number) => `Step ${number} holds it back: what it says under it is why.`,
     helpLabel: "How the steps are read and changed",
@@ -61,7 +61,7 @@ function ownSaid({ node, wire, dial, canvas, board }: WorkbenchSaid["words"]) {
       ["Link", "copies a link to the blueprint as it now is: whoever opens it sees it so."],
     ],
     keys: [
-      ["Ctrl+Z", "takes back the last change; Ctrl+Shift+Z does it again."],
+      ["Ctrl+Z", "takes back the last change, in a box too; Ctrl+Shift+Z, or Ctrl+Y, does it again. On a Mac, ⌘ does what Ctrl does."],
       ["Escape", "closes what is open over the steps, then brings every step back."],
     ] as const,
   };
@@ -113,8 +113,8 @@ export class StepsBench {
   private readonly underBar = el("div", { class: "wb-under-bar" });
   /** The picture asked how it is worked out, the step that works it out, and what was said of it: its steps lit until Show all, Escape, or another blueprint. */
   private traced: { readonly picture: string; readonly by: string; readonly said: string } | null = null;
-  /** The step a reader was taken to, marked until another is, or every step is shown again. */
-  private landed: string | null = null;
+  /** The step a reader was taken to, marked until another is, or every step is shown again; and what was said of it, said there too while the line over the board still says it. */
+  private landed: { readonly node: string; readonly said: string } | null = null;
   /** What is pointed at on the board, whose steps are marked while it is. */
   private pointed: string | null = null;
 
@@ -178,7 +178,8 @@ export class StepsBench {
       this.underBar,
       this.about,
       this.status,
-      el("div", { class: "st-main" }, this.column, el("section", { class: "st-answers" }, this.board.element)),
+      // The board first, as a phone shows it, over the steps: a keyboard and a voice meet the answers, then how they are worked out, in the order the eye does wherever they stand one over the other; side by side, both are in view at once.
+      el("div", { class: "st-main" }, el("section", { class: "st-answers" }, this.board.element), this.column),
       // Under both columns, as wide as the bench: what it draws is the answers as much as the steps, and its words are read nearer the size the still draws them.
       this.map.element,
     );
@@ -267,14 +268,17 @@ export class StepsBench {
       this.cards.set(step.node, card);
       card.show(this.shownOf(step, at + 1, dials, figures));
       card.element.classList.toggle("st-dim", lit !== null && !lit.has(step.node));
-      card.element.classList.toggle("st-landed", step.node === this.landed);
+      card.element.classList.toggle("st-landed", step.node === this.landed?.node);
       return card.element;
     });
     for (const node of [...this.cards.keys()]) if (!this.steps.some((step) => step.node === node)) this.cards.delete(node);
     // Moved only where the order changed: a step moved would lose the keyboard a hand has in it.
     if (drawn.length !== this.list.children.length || drawn.some((element, at) => this.list.children[at] !== element)) this.list.replaceChildren(...drawn);
     this.chain.hidden = lit === null;
-    if (this.traced && lit) this.chainSaid.textContent = this.said.chain(this.titleOf(this.traced.picture), [...lit].filter((node) => this.steps.some((step) => step.node === node)).length);
+    if (this.traced && lit) {
+      const count = this.steps.filter((step) => lit.has(step.node)).length;
+      this.chainSaid.textContent = this.said.chain(this.titleOf(this.traced.picture), count, count === this.steps.length);
+    }
     this.markPointed();
   }
 
@@ -285,7 +289,10 @@ export class StepsBench {
     const node = work.now.nodes.find((each) => each.id === step.node);
     const kind = node && kit.kinds.get(node.kind);
     const controls = new Map<string, InputShown>();
-    if (!node || !kind) return { number, controls, ...said };
+    // Why the reader was taken here, said where they are, as long as the line over the board says it: a screen and more away on a phone.
+    const { landed } = this;
+    const told = landed?.node === step.node && work.notice === landed.said ? { told: landed.said } : {};
+    if (!node || !kind) return { number, controls, ...said, ...told };
     const editors = work.editorsOf(node);
     // What it settled on, as its last run did while it waits for a file: the column a trend runs along does not flicker to auto and back as a station's data comes.
     const result = work.evaluation.get(node.id);
@@ -320,7 +327,7 @@ export class StepsBench {
         });
       }
     }
-    return { number, controls, ...said };
+    return { number, controls, ...said, ...told };
   }
 
   /** A node by the title a reader sees it by. */
@@ -348,7 +355,7 @@ export class StepsBench {
     const said = this.said.traced(this.titleOf(picture), this.steps.indexOf(by) + 1, by.node === picture);
     if (this.traced) this.work.stopSaying(this.traced.said);
     this.traced = { picture, by: by.node, said };
-    this.landed = by.node;
+    this.landed = { node: by.node, said };
     this.work.tell(said);
     this.land(by.node);
   }
@@ -357,8 +364,9 @@ export class StepsBench {
   private find(node: string): void {
     const step = this.stepOf(node);
     if (!step) return;
-    this.landed = step.node;
-    this.work.tell(this.said.found(this.steps.indexOf(step) + 1));
+    const said = this.said.found(this.steps.indexOf(step) + 1);
+    this.landed = { node: step.node, said };
+    this.work.tell(said);
     this.land(step.node);
   }
 
@@ -454,7 +462,7 @@ export class StepsBench {
 
   private toggleText(): void {
     this.toggle("text", (closed) =>
-      openTextPanel(this.underBar, { text: this.work.text(), draft: this.work.draft, kit: this.kit, chosen: this.landed === null ? [] : [this.landed] }, { applied: (text) => void this.work.rewrite(text), kept: (draft) => this.work.keep(draft) }, closed, this.phrases),
+      openTextPanel(this.underBar, { text: this.work.text(), draft: this.work.draft, kit: this.kit, chosen: this.landed === null ? [] : [this.landed.node] }, { applied: (text) => void this.work.rewrite(text), kept: (draft) => this.work.keep(draft) }, closed, this.phrases),
     );
     if (this.panels.kind === "text") this.setting.told?.("text");
   }
