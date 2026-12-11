@@ -678,7 +678,11 @@ and a blueprint carried in a link, or kept under a short name for its text
 (`linkCodeOf`, `textOfLinkCode`, `hashOf`). `canvas/` holds where
 everything stands on the canvas and where what is put in goes (`Camera`,
 `sceneOf`, `pinAt`, `spotFor`, `freeSpot`, `placedAfter`, `placedAnew`,
-`plusesOf`, `menuPlacement`); `said/`, its phrasebook (`workbenchSaid`)
+`plusesOf`, `menuPlacement`), and what a press on it begins, and what each
+move and letting go of the three simple hands asks, the view moved about,
+the nodes chosen dragged and a rectangle drawn with Shift (`Tool`,
+`toolFor`, `panTool`, `moveTool`, `marqueeTool`), which `Workbench.ts`
+only carries out; `said/`, its phrasebook (`workbenchSaid`)
 and the sentences made with it (`statusOf`, `footSaid`, `refusedSaid`,
 `editSaid`, `runReportOf`); and `browser/`, what draws them. The
 phrasebook is not all a bench says: a bench writes what its buttons are
@@ -779,7 +783,15 @@ decides in node as well: where everything of the blueprint shown stands
 wire is let go on (`pinAt`), the output a finger's tap takes a fingertip
 from it, or the node whose pin a press comes down beside while one is held,
 and says what a rectangle takes in, and what each node and pin is called
-there, for whatever names them; which input of the node pressed next reads
+there, for whatever names them; what a press begins, on a node, on a wire
+or on nothing, with Shift or without (`toolFor`): the wire pressed chosen,
+in place of the nodes; the view moved about with the hand, a press that
+never moves letting go of what is chosen (`panTool`); the nodes chosen
+dragged, a tremor of two units moving nothing, and kept where they are let
+go as one step to undo (`moveTool`); or a rectangle that takes in what it
+touches with what was chosen before, and gives back what it took in on
+Escape (`marqueeTool`); each a `Tool`, whose moves and letting go the
+canvas only carries out; which input of the node pressed next reads
 an output whose pin was pressed and is held, where only one takes it, which
 are to be asked for, where several do, or why none can (`landingOf`), the
 asking done at the node, each by name, in the browser (`openWhich`), and the
