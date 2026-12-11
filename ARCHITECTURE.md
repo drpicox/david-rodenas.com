@@ -475,10 +475,11 @@ handed a table where an x comes more than once is refused in words, naming
 what tells the rows apart (`comesAgain`): each year comes more than once:
 choose one station. Under a picture, the board and the still name the few
 rows a step before it left out of what it shows, three at most, by their
-keys and by the step (`leftOutOf`, followed back from the input a picture
-shows, or the tables a chart draws, along the tables its rows come
-through, never along a number a step was only handed; a step left rows
-out where it gave back some of the very rows it was handed, which
+keys as a reader names a row, when it is the finest first, June 2026, hour
+16 of June (`timesOf`), and by the step (`leftOutOf`, followed back from
+the input a picture shows, or the tables a chart draws, along the tables
+its rows come through, never along a number a step was only handed; a step
+left rows out where it gave back some of the very rows it was handed, which
 `rowsLeftOut` works out of one step for whatever says it): 2005 and 2026
 left out by Only the whole years, under a change each decade worked out
 without them. Straight under the picture, before all that, they say the

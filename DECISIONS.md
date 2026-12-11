@@ -110,7 +110,13 @@ brings no flag and no bench yet. The decisions in it:
   them under a picture, from one piece of the frame both use (`rowsLeftOut`,
   taken out of `leftOutOf` rather than written twice); the years kept, where
   more than three were left out; all 246 years, where a step kept every row;
-  a figure or a picture as its step says it. What a step that gave nothing
+  a figure or a picture as its step says it. A row left out is named as a
+  reader names it, leaving out June 2026, July 2026 and August 2026, where
+  it was 2026 6 summer, which no one calls a month: what it is about first,
+  then when, the finest time first, as a date is written (`timesOf`), a
+  month by its name and its season unsaid, an hour or a day of what it is
+  one of, hour 16 of June, and any other number a key holds after the key's
+  name, from 0 to 5. What a step that gave nothing
   says is the bench's phrasebook's (`footSaid`), in its own words.
 - **A choice says what it would give before it is chosen** (`choicePreview`):
   2015: keeps 11 of 19 years, then. Only that step runs, on what it was
