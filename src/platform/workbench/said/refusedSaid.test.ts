@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { aKit } from "../blueprint/aKit";
-import type { Blueprint, Wire } from "../blueprint/Blueprint";
-import { parseBlueprint } from "../blueprint/text/parseBlueprint";
-import { wireRefused } from "../blueprint/edits/wireRefused";
-import type { Vocabulary } from "../plugin/Vocabulary";
+import { aKit } from "../../blueprint/aKit";
+import type { Blueprint, Wire } from "../../blueprint/Blueprint";
+import { parseBlueprint } from "../../blueprint/text/parseBlueprint";
+import { wireRefused } from "../../blueprint/edits/wireRefused";
+import type { Vocabulary } from "../../plugin/Vocabulary";
 import { refusedSaid } from "./refusedSaid";
 import { workbenchSaid } from "./workbenchSaid";
 

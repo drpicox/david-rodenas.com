@@ -5,7 +5,7 @@ import { el } from "../../../platform/browser/el";
 import type { BenchSetting } from "../../../platform/plugin/Bench";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
 import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
-import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";
+import { workbenchSaid } from "../../../platform/workbench/said/workbenchSaid";
 import { type BarSaid, StepsBar } from "./StepsBar";
 
 const NIGHTS = { title: "Nights", slug: "nights", about: "", text: "n = nights" };

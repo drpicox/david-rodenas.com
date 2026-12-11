@@ -5,7 +5,7 @@ import type { Example } from "../../../platform/blueprint/text/examplesOf";
 import { BoardView } from "../../../platform/workbench/browser/BoardView";
 import { NodeView } from "../../../platform/workbench/browser/NodeView";
 import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
-import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";
+import { workbenchSaid } from "../../../platform/workbench/said/workbenchSaid";
 import { schematicMarkup } from "../schematicMarkup";
 
 /**

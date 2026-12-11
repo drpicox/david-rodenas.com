@@ -1,4 +1,4 @@
-import type { Vocabulary } from "../plugin/Vocabulary";
+import type { Vocabulary } from "../../plugin/Vocabulary";
 
 /** Some names said as a person says them: one, two and three, or "A, B and C". */
 const and = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? ""));

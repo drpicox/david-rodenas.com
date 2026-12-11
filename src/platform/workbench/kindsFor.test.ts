@@ -5,7 +5,7 @@ import { coreTypes } from "../blueprint/coreTypes";
 import { kitOf } from "../blueprint/kitOf";
 import type { NodeKind } from "../blueprint/NodeKind";
 import { kindsFor } from "./kindsFor";
-import { workbenchSaid } from "./workbenchSaid";
+import { workbenchSaid } from "./said/workbenchSaid";
 
 const names = (query: string, kit = aKit) => kindsFor(kit, query).map((offer) => offer.kind.name);
 /** A kind made for a test, which only its name, its title, its line and its own words tell apart. */

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { workbenchSaid } from "../workbenchSaid";
+import { workbenchSaid } from "../said/workbenchSaid";
 import { openHelp } from "./openHelp";
 
 const HELP = { label: "How to use it", lines: workbenchSaid.help };

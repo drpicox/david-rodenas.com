@@ -1,4 +1,4 @@
-import type { Card } from "./cardsOf";
+import type { Card } from "../cardsOf";
 import type { WorkbenchSaid } from "./workbenchSaid";
 
 /** The last edit: its words, as Undo names it, and whether it was done, taken back by Undo, or done again by Redo. */

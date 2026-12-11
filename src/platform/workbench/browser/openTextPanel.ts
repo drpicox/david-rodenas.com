@@ -3,7 +3,7 @@ import { keyboardBack } from "../../browser/keyboardBack";
 import type { Kit } from "../../blueprint/kitOf";
 import { type BlueprintRead, parseBlueprint } from "../../blueprint/text/parseBlueprint";
 import { unreadSaid } from "../../blueprint/text/unreadSaid";
-import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
+import { type WorkbenchSaid, workbenchSaid } from "../said/workbenchSaid";
 import { dismissible } from "./dismissible";
 
 /** What was typed into the text and not applied, and the text it was typed over: what the bench keeps of it, said here in the panel's own words, as it needs nothing of the blueprint open. */

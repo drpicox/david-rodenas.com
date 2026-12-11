@@ -11,7 +11,7 @@ import { controlFor } from "../../../platform/workbench/browser/controlFor";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
 import { Workbench } from "../../../platform/workbench/browser/Workbench";
 import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
-import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";
+import { workbenchSaid } from "../../../platform/workbench/said/workbenchSaid";
 import type { History } from "../History";
 import { graphTableOf } from "../nodes/graphTableOf";
 import { graphType } from "../nodes/graphType";

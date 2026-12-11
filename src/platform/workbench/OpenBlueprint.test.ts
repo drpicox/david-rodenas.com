@@ -13,7 +13,7 @@ import { withWire } from "../blueprint/edits/withWire";
 import type { BenchSetting, Yours } from "../plugin/Bench";
 import type { BenchEvent } from "../plugin/BENCH_EVENTS";
 import { type Keeping, OpenBlueprint } from "./OpenBlueprint";
-import { workbenchSaid } from "./workbenchSaid";
+import { workbenchSaid } from "./said/workbenchSaid";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
 const anExample = (text: string, title = ""): Example => ({ title, slug: title.toLowerCase(), about: "", text });

@@ -4,7 +4,7 @@ import { coreNodes } from "../../blueprint/coreNodes";
 import type { Kit } from "../../blueprint/kitOf";
 import type { NodeKind } from "../../blueprint/NodeKind";
 import { type Dragged, kindsFor, type Offer } from "../kindsFor";
-import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
+import { type WorkbenchSaid, workbenchSaid } from "../said/workbenchSaid";
 
 /** How far the menu stands clear of the edges of what holds it, where it would run past the right one: as far as its stylesheet keeps it narrower than that, each side. */
 const CLEAR = 4;

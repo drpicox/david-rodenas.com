@@ -4,7 +4,7 @@ import { aKit } from "../../../platform/blueprint/aKit";
 import { el } from "../../../platform/browser/el";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
 import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
-import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";
+import { workbenchSaid } from "../../../platform/workbench/said/workbenchSaid";
 import { type Step, stepsOf } from "../stepsOf";
 import { StepCards } from "./StepCards";
 

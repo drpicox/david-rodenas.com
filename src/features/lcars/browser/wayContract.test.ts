@@ -5,7 +5,7 @@ import { evaluateBlueprint } from "../../../platform/blueprint/run/evaluateBluep
 import { parseBlueprint } from "../../../platform/blueprint/text/parseBlueprint";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
 import { Workbench } from "../../../platform/workbench/browser/Workbench";
-import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";
+import { workbenchSaid } from "../../../platform/workbench/said/workbenchSaid";
 import { schematicMarkup } from "../schematicMarkup";
 
 /**

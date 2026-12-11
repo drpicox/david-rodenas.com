@@ -1,5 +1,5 @@
 import { el } from "../../browser/el";
-import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
+import { type WorkbenchSaid, workbenchSaid } from "../said/workbenchSaid";
 
 /** What is asked of the node chosen alone from the row under the canvas. */
 export interface ChosenHands {

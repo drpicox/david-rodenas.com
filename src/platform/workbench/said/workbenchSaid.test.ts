@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Vocabulary } from "../plugin/Vocabulary";
+import type { Vocabulary } from "../../plugin/Vocabulary";
 import { workbenchSaid } from "./workbenchSaid";
 
 /** Other words for the parts of a blueprint, as a feature may bring them. */

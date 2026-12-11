@@ -1,6 +1,6 @@
-import type { Blueprint, Wire } from "../blueprint/Blueprint";
-import type { Kit } from "../blueprint/kitOf";
-import { wireRefused } from "../blueprint/edits/wireRefused";
+import type { Blueprint, Wire } from "../../blueprint/Blueprint";
+import type { Kit } from "../../blueprint/kitOf";
+import { wireRefused } from "../../blueprint/edits/wireRefused";
 
 /**
  * Why a wire a hand draws cannot be, as a bench says it, or nothing when it

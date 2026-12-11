@@ -5,7 +5,7 @@ import type { Literal } from "../../../platform/blueprint/NodeKind";
 import type { Resolved } from "../../../platform/blueprint/run/resolvedEditor";
 import { NodeView } from "../../../platform/workbench/browser/NodeView";
 import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
-import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";
+import { workbenchSaid } from "../../../platform/workbench/said/workbenchSaid";
 import { QueryView } from "./QueryView";
 
 /** How a view is shown a node: its values, how each input is written, and, of a kind other than the made-up source, what it settled on when it ran. */

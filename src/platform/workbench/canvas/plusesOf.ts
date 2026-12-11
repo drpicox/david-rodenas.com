@@ -1,5 +1,5 @@
-import type { Wire } from "../blueprint/Blueprint";
-import type { Point } from "../blueprint/layout/nodeShapeOf";
+import type { Wire } from "../../blueprint/Blueprint";
+import type { Point } from "../../blueprint/layout/nodeShapeOf";
 import type { WireDrawn } from "./sceneOf";
 
 /** A ＋ on a wire: the wire, and where it stands, halfway along it, in the blueprint's own units. */

@@ -1,5 +1,5 @@
-import type { Blueprint, PinRef } from "../blueprint/Blueprint";
-import type { Kit } from "../blueprint/kitOf";
+import type { Blueprint, PinRef } from "../../blueprint/Blueprint";
+import type { Kit } from "../../blueprint/kitOf";
 import { type Scene, sceneOf } from "./sceneOf";
 import { type Placing, spotFor } from "./spotFor";
 

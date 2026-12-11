@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { workbenchSaid } from "../workbenchSaid";
+import { workbenchSaid } from "../said/workbenchSaid";
 import { NextRowView } from "./NextRowView";
 
 const OFFERS = [

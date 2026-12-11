@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { workbenchSaid } from "../../platform/workbench/workbenchSaid";
+import { workbenchSaid } from "../../platform/workbench/said/workbenchSaid";
 import { lcarsWords } from "./lcarsWords";
 
 /** What the review of the blueprints' words found: the display said what the canvas does, Trend added, wired from Nights, where its help says modules and conduits, and fed. */

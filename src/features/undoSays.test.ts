@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { examplesOf } from "../platform/blueprint/text/examplesOf";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { OpenBlueprint } from "../platform/workbench/OpenBlueprint";
-import { workbenchSaid } from "../platform/workbench/workbenchSaid";
+import { workbenchSaid } from "../platform/workbench/said/workbenchSaid";
 import { allFeatures } from "./allFeatures";
 
 const ROOT = new URL("../..", import.meta.url).pathname;

@@ -1,5 +1,5 @@
-import { NODE } from "../blueprint/layout/NODE";
-import type { Point } from "../blueprint/layout/nodeShapeOf";
+import { NODE } from "../../blueprint/layout/NODE";
+import type { Point } from "../../blueprint/layout/nodeShapeOf";
 import type { Scene } from "./sceneOf";
 
 /** How far apart two nodes stand at the least, to be seen as two. */

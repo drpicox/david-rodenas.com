@@ -1,6 +1,6 @@
 import { el } from "../../browser/el";
-import { statusOf } from "../statusOf";
-import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
+import { statusOf } from "../said/statusOf";
+import { type WorkbenchSaid, workbenchSaid } from "../said/workbenchSaid";
 
 /** What the line says, but for what is under the pointer, which it is told apart. */
 type Said = Omit<Parameters<typeof statusOf>[0], "pointed">;

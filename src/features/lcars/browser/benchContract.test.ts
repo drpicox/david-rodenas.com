@@ -14,7 +14,7 @@ import { blueprintKitOf } from "../../../platform/plugin/blueprintKitOf";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
 import { mountWorkbench } from "../../../platform/workbench/browser/mountWorkbench";
 import { Workbench } from "../../../platform/workbench/browser/Workbench";
-import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";
+import { workbenchSaid } from "../../../platform/workbench/said/workbenchSaid";
 import { allFeatures } from "../../allFeatures";
 import { LcarsConsole } from "./LcarsConsole";
 

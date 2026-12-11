@@ -1,6 +1,6 @@
-import type { PinRef } from "../blueprint/Blueprint";
-import { NODE } from "../blueprint/layout/NODE";
-import type { NodeShape, Point } from "../blueprint/layout/nodeShapeOf";
+import type { PinRef } from "../../blueprint/Blueprint";
+import { NODE } from "../../blueprint/layout/NODE";
+import type { NodeShape, Point } from "../../blueprint/layout/nodeShapeOf";
 import { freeSpot } from "./freeSpot";
 import type { Scene } from "./sceneOf";
 

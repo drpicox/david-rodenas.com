@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { aKit } from "../blueprint/aKit";
-import type { Blueprint, Wire } from "../blueprint/Blueprint";
-import { wirePath } from "../blueprint/layout/wirePath";
+import { aKit } from "../../blueprint/aKit";
+import type { Blueprint, Wire } from "../../blueprint/Blueprint";
+import { wirePath } from "../../blueprint/layout/wirePath";
 import { plusesOf } from "./plusesOf";
 import { sceneOf } from "./sceneOf";
 

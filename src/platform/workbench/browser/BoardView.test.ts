@@ -12,8 +12,8 @@ import { showTableNode } from "../../blueprint/nodes/showTableNode";
 import { parseBlueprint } from "../../blueprint/text/parseBlueprint";
 import { renderBoard } from "../../blueprint/still/renderBoard";
 import { cardsOf } from "../cardsOf";
-import type { RunReport } from "../runReportOf";
-import { workbenchSaid } from "../workbenchSaid";
+import type { RunReport } from "../said/runReportOf";
+import { workbenchSaid } from "../said/workbenchSaid";
 import { type BoardHands, BoardView } from "./BoardView";
 
 const turned: [string, Literal, boolean][] = [];

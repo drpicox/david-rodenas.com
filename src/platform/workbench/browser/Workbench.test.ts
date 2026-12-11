@@ -10,7 +10,7 @@ import type { NodeKind } from "../../blueprint/NodeKind";
 import { NODE } from "../../blueprint/layout/NODE";
 import { nodeShapeOf } from "../../blueprint/layout/nodeShapeOf";
 import { parseBlueprint } from "../../blueprint/text/parseBlueprint";
-import { workbenchSaid } from "../workbenchSaid";
+import { workbenchSaid } from "../said/workbenchSaid";
 import { FilesInBrowser } from "./FilesInBrowser";
 import { Workbench, type WorkbenchSetting } from "./Workbench";
 

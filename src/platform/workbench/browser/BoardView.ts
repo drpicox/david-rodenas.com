@@ -4,9 +4,9 @@ import type { Dial } from "../../blueprint/run/dialsOf";
 import type { Literal } from "../../blueprint/NodeKind";
 import { type Markup, tag } from "../../blueprint/tag";
 import type { Card } from "../cardsOf";
-import { footSaid } from "../footSaid";
-import type { RunReport } from "../runReportOf";
-import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
+import { footSaid } from "../said/footSaid";
+import type { RunReport } from "../said/runReportOf";
+import { type WorkbenchSaid, workbenchSaid } from "../said/workbenchSaid";
 import { InputRow } from "./InputRow";
 import { morphInto } from "./morphInto";
 

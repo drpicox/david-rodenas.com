@@ -660,6 +660,22 @@ architecture reads them: they are for whoever looks for something. They
 were made by moving the files alone, in one commit, which the history reads
 as a sweep and follows, each file keeping its past under its new name.
 
+The workbench stands the same way. At its root is what every bench shares:
+the blueprint open (`OpenBlueprint`), its steps for Undo (`EditHistory`),
+what a run after a reader's own edit moved (`runToldOf`, `movedBy`), the
+pictures of the board (`cardsOf`), the panels opened one at a time
+(`PanelSlot`), what a key means (`keyCommandOf`), the kinds the menu offers
+(`kindsFor`), where an output held lands and what a step hands on
+(`landingOf`, `passedOnOf`), the kit called in plain words (`plainKitOf`),
+and a blueprint carried in a link, or kept under a short name for its text
+(`linkCodeOf`, `textOfLinkCode`, `hashOf`). `canvas/` holds where
+everything stands on the canvas and where what is put in goes (`Camera`,
+`sceneOf`, `pinAt`, `spotFor`, `freeSpot`, `placedAfter`, `placedAnew`,
+`plusesOf`, `menuPlacement`); `said/`, everything the workbench says, its
+phrasebook (`workbenchSaid`) and the sentences made with it (`statusOf`,
+`footSaid`, `refusedSaid`, `editSaid`, `runReportOf`); and `browser/`, what
+draws them.
+
 A bench is what a page's blueprint is worked on at (`plugin/Bench`), and
 there can be more than one. What is the same at every bench is not a bench's:
 `OpenBlueprint` is the blueprint open — which of the page's examples, every

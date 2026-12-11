@@ -6,7 +6,7 @@ import type { Kit } from "../../blueprint/kitOf";
 import type { InputPin, Literal } from "../../blueprint/NodeKind";
 import { nodeShapeOf } from "../../blueprint/layout/nodeShapeOf";
 import type { Resolved } from "../../blueprint/run/resolvedEditor";
-import { footSaid } from "../footSaid";
+import { footSaid } from "../said/footSaid";
 import { InputRow } from "./InputRow";
 
 /** What a node's view is told to show: the node, what was made of it, which of its pins are wired, how each input is written, and whether it is chosen. */

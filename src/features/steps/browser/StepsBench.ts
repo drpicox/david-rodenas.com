@@ -7,7 +7,7 @@ import { AnswersStrip } from "../../../platform/workbench/browser/AnswersStrip";
 import { BoardView } from "../../../platform/workbench/browser/BoardView";
 import { OpenBlueprint } from "../../../platform/workbench/OpenBlueprint";
 import { plainKitOf } from "../../../platform/workbench/plainKitOf";
-import { type WorkbenchSaid, workbenchSaid } from "../../../platform/workbench/workbenchSaid";
+import { type WorkbenchSaid, workbenchSaid } from "../../../platform/workbench/said/workbenchSaid";
 import { chainOf } from "../chainOf";
 import { type Step, stepsOf } from "../stepsOf";
 import { MapView } from "./MapView";

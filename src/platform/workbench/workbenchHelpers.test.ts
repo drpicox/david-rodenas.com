@@ -3,8 +3,8 @@ import { aKit } from "../blueprint/aKit";
 import { NODE } from "../blueprint/layout/NODE";
 import { nodeShapeOf } from "../blueprint/layout/nodeShapeOf";
 import { linkCodeOf } from "./linkCodeOf";
-import { pinAt } from "./pinAt";
-import { sceneOf } from "./sceneOf";
+import { pinAt } from "./canvas/pinAt";
+import { sceneOf } from "./canvas/sceneOf";
 import { textOfLinkCode } from "./textOfLinkCode";
 
 describe("the pin under a point", () => {

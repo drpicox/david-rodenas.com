@@ -55,6 +55,13 @@ something done with them: `text/`, `edits/`, `run/`, `answers/`, `layout/`,
 - **No rule of the architecture reads the folders.** A box is a folder of
   `platform/` or a feature, whatever stands deeper, so no box, arrow or
   measure changes: the ratchet holds where it held, 1, 5, 12 and 141.
+- **The workbench the same way, in a commit of its own.** Its root held 57
+  entries; it holds what every bench shares, beside `canvas/`, where
+  everything stands on the canvas, and `said/`, everything the workbench
+  says. Its `browser/` is left as it stands: `Workbench.ts` is 1789 of its
+  4414 lines of code, and the files it would be divided into are what that
+  folder's groups would be made of, so grouping it first would be done
+  twice.
 
 ### A test slow on a busy machine is made cheaper before it is given a time of its own (11 December 2026)
 The check before a commit runs every test with the five seconds vitest gives

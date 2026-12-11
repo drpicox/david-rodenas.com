@@ -1,6 +1,6 @@
 import { el } from "../../browser/el";
 import type { Card } from "../cardsOf";
-import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
+import { type WorkbenchSaid, workbenchSaid } from "../said/workbenchSaid";
 
 /**
  * The figures of the board in one line, stuck to the top of the window

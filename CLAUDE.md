@@ -143,7 +143,9 @@ The top level says what this is: a frame, and the features standing in it.
     everything can need it
   - `workbench/` — where a blueprint written in a page is worked on:
     `OpenBlueprint`, the one open, with its history, its runs and the
-    reader's own version, which stands on no page; and in `browser/`, the
+    reader's own version, which stands on no page, and at its root what
+    every bench shares; in `canvas/`, where everything stands on the canvas;
+    in `said/`, everything the workbench says; and in `browser/`, the
     canvas, the board, the menu, the text, which draw it. Mounted by
     `main.ts`, the one place that knows every feature's nodes — and, where a
     feature brings another bench behind a flag (`Feature.benches`), which

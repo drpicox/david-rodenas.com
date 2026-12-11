@@ -29,11 +29,11 @@ import type { BenchEvent } from "../plugin/BENCH_EVENTS";
 import type { Vocabulary } from "../plugin/Vocabulary";
 import { type Card, cardsOf } from "./cardsOf";
 import { EditHistory } from "./EditHistory";
-import { editSaid, type Naming } from "./editSaid";
+import { editSaid, type Naming } from "./said/editSaid";
 import { movedBy } from "./movedBy";
-import { type LastEdit, type RunReport, runReportOf } from "./runReportOf";
+import { type LastEdit, type RunReport, runReportOf } from "./said/runReportOf";
 import { runToldOf } from "./runToldOf";
-import { type WorkbenchSaid, workbenchSaid } from "./workbenchSaid";
+import { type WorkbenchSaid, workbenchSaid } from "./said/workbenchSaid";
 
 const NONE: Example = { title: "", slug: "", about: "", text: "" };
 

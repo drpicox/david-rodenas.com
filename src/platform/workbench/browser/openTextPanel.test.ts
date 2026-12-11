@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../blueprint/aKit";
 import type { Vocabulary } from "../../plugin/Vocabulary";
 import type { Draft } from "../OpenBlueprint";
-import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
+import { type WorkbenchSaid, workbenchSaid } from "../said/workbenchSaid";
 import { openTextPanel } from "./openTextPanel";
 
 /** The text over a host, with what it was asked to apply and told to keep of what was typed, each time it was told; in the canvas's words, or those it is told. */

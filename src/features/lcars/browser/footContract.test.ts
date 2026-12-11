@@ -10,8 +10,8 @@ import type { BenchSetting } from "../../../platform/plugin/Bench";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
 import { NodeView } from "../../../platform/workbench/browser/NodeView";
 import { Workbench } from "../../../platform/workbench/browser/Workbench";
-import { footSaid } from "../../../platform/workbench/footSaid";
-import { workbenchSaid } from "../../../platform/workbench/workbenchSaid";
+import { footSaid } from "../../../platform/workbench/said/footSaid";
+import { workbenchSaid } from "../../../platform/workbench/said/workbenchSaid";
 import { LcarsConsole } from "./LcarsConsole";
 import { QueryView } from "./QueryView";
 

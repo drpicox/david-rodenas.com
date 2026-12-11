@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Card } from "./cardsOf";
+import type { Card } from "../cardsOf";
 import { runReportOf } from "./runReportOf";
 import { workbenchSaid } from "./workbenchSaid";
 

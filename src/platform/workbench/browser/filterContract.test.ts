@@ -6,7 +6,7 @@ import { keepNode } from "../../blueprint/nodes/keepNode";
 import { resolvedEditor } from "../../blueprint/run/resolvedEditor";
 import { ROW_TESTS } from "../../blueprint/tables/ROW_TESTS";
 import { OpenBlueprint } from "../OpenBlueprint";
-import { workbenchSaid } from "../workbenchSaid";
+import { workbenchSaid } from "../said/workbenchSaid";
 import { controlFor } from "./controlFor";
 
 /**

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { aKit } from "../../blueprint/aKit";
 import type { Literal } from "../../blueprint/NodeKind";
 import type { Resolved } from "../../blueprint/run/resolvedEditor";
-import { workbenchSaid } from "../workbenchSaid";
+import { workbenchSaid } from "../said/workbenchSaid";
 import { NodeView } from "./NodeView";
 
 const written: [string, string, Literal | undefined, boolean][] = [];

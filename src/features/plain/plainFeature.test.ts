@@ -8,7 +8,7 @@ import { blueprintKitOf } from "../../platform/plugin/blueprintKitOf";
 import { wordsOf } from "../../platform/plugin/wordsOf";
 import { mountWorkbench } from "../../platform/workbench/browser/mountWorkbench";
 import { plainKitOf } from "../../platform/workbench/plainKitOf";
-import { workbenchSaid } from "../../platform/workbench/workbenchSaid";
+import { workbenchSaid } from "../../platform/workbench/said/workbenchSaid";
 import { allFeatures } from "../allFeatures";
 import { plainFeature } from "./plainFeature";
 import { plainWords } from "./plainWords";

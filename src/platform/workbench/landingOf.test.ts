@@ -4,7 +4,7 @@ import type { PinRef } from "../blueprint/Blueprint";
 import { parseBlueprint } from "../blueprint/text/parseBlueprint";
 import { plainKitOf } from "./plainKitOf";
 import { landingOf } from "./landingOf";
-import { workbenchSaid } from "./workbenchSaid";
+import { workbenchSaid } from "./said/workbenchSaid";
 
 const of = (text: string) => parseBlueprint(text, aKit).blueprint;
 const out = (node: string, pin = "table"): PinRef => ({ node, pin });

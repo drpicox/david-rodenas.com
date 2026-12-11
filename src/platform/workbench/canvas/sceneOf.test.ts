@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { aKit } from "../blueprint/aKit";
-import type { Blueprint } from "../blueprint/Blueprint";
-import { NODE } from "../blueprint/layout/NODE";
-import { nodeShapeOf } from "../blueprint/layout/nodeShapeOf";
+import { aKit } from "../../blueprint/aKit";
+import type { Blueprint } from "../../blueprint/Blueprint";
+import { NODE } from "../../blueprint/layout/NODE";
+import { nodeShapeOf } from "../../blueprint/layout/nodeShapeOf";
 import { sceneOf } from "./sceneOf";
 
 /** A dial turning where a source starts, the source's table drawn as bars, and a wire into a node that is not there. */

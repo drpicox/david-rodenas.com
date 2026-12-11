@@ -19,7 +19,7 @@ import { openKindMenu } from "../../../platform/workbench/browser/openKindMenu";
 import { openTextPanel } from "../../../platform/workbench/browser/openTextPanel";
 import { seenRoomOf } from "../../../platform/workbench/browser/seenRoomOf";
 import { keyCommandOf } from "../../../platform/workbench/keyCommandOf";
-import { menuPlacement } from "../../../platform/workbench/menuPlacement";
+import { menuPlacement } from "../../../platform/workbench/canvas/menuPlacement";
 import { OpenBlueprint, type Put } from "../../../platform/workbench/OpenBlueprint";
 import { PanelSlot } from "../../../platform/workbench/PanelSlot";
 import { passedOnOf } from "../../../platform/workbench/passedOnOf";
