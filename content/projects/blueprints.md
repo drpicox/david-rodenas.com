@@ -119,11 +119,13 @@ picture.
   run. It stays at the top of the window while any of the canvas is on
   screen.
 - **Examples** opens any of the twenty below; **Text** shows the blueprint
-  as text, to read, to copy, or to write by hand. Each closes as it opened,
-  or with Escape; what you typed into the text is kept in this browser, not
-  applied, and shown there again, even after another page, until **Apply**
-  writes it or **Throw away** lets it go. Apply writes nothing while a line
-  cannot be read, and says which.
+  as text, every node named, to read, to copy, or to write by hand. Each
+  closes as it opened, or with Escape; what you typed into the text is kept
+  in this browser, not applied, and shown there again, even after another
+  page, until **Apply** writes it or **Throw away** lets it go. Apply writes
+  nothing while a line cannot be read, and says which; it leaves every node
+  where it stood, called what it was, and puts one you wrote anew beside
+  what feeds it.
 - **Full screen** gives the editor the whole window, and the tab its name:
   the canvas as wide as the window and as tall as it leaves room for, and
   the board under it. On a phone,

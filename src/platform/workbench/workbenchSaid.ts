@@ -50,7 +50,10 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     ["Words of your own", `go under a picture in its caption, the last of its ${input.many}, and in a note ${canvas.on}, added as any ${node.one} is: type note. Both are said ${board.on} as you write them, a note among the pictures, where the blueprint has it: right after the picture chosen as you add it, if one is, and the keyboard in its box.`],
     ["Double-click a title", `to rename the ${node.one}, or press ✎ beside it, which under fingers stands on the ${node.one} chosen.`],
     [`${first(node.a)} drawn dashed`, `changes no answer: what it gives goes to no picture ${board.on}, so nothing done to it changes one until it is ${wire.done} on the way to one.`],
-    ["Text", "shows the blueprint as text, to read, to copy or to write by hand: what is typed there is kept, not applied, when it is put away by Escape or Close, until Apply writes it or Throw away lets it go. Apply writes nothing while a line cannot be read, and says which."],
+    [
+      "Text",
+      `shows the blueprint as text, to read, to copy or to write by hand: what is typed there is kept, not applied, when it is put away by Escape or Close, until Apply writes it or Throw away lets it go. Apply writes nothing while a line cannot be read, and says which; it leaves every ${node.one} where it stood, and stands one written anew beside what feeds it.`,
+    ],
     ["The line along the top", "says what was just done, or why it could not be, until the next thing is; and, on its right, what is under the pointer."],
     ["Full screen", "gives it the whole window to work in, as Work on it does under fingers; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
     ["Escape", `lets go of one thing at a time: a menu or a panel, then a drag, then the keyboard in ${node.a}'s field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first.`],

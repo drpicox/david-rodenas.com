@@ -375,7 +375,15 @@ where an input holds words of its own, a column's name, a caption, a bare
 name written there is those words (`holdsWords`); and a node the text does
 not name is called after its kind, numbered apart from every other, as a node
 a bench puts in is, a column a join brings beside one of the same name, and
-a blueprint a reader begins or a link brings among their own (`uniqueName`).
+a blueprint a reader begins or a link brings among their own (`uniqueName`),
+every name a line gives kept for its own line first (`namesReadOf`). So a
+page's text names only the nodes a wire comes from; the text a bench gives
+a reader to write in names every node, since a line written among its lines
+as a page writes one, with no name, would otherwise take the name of the one
+of its kind under it, and with it where that one stood; and what a link
+carries and a browser keeps names each node that would be read back as
+another, the second of two pictures once the first was taken out, so that
+every node is called what it was (`printBlueprint`, its `names`).
 Yes and no are read one way by the text and by a run, 1 and 0 among them
 (`flagOf`): the text says what is wrong with a value that is neither, and a
 run, which must hand a node yes or no, takes it for no; and so do a box for
@@ -741,7 +749,13 @@ was typed into it, which the blueprint open keeps for each example where
 the page keeps the reader's own version of it, in their browser
 (`BenchSetting.drafts`), and says so when it is found there again, until it
 is applied or thrown away (`OpenBlueprint.keep`), and Apply writes nothing
-while a line of it cannot be read, saying which (`openTextPanel`). A
+while a line of it cannot be read, saying which (`openTextPanel`). Applied,
+as one step (`OpenBlueprint.rewrite`), a node the text still names is the
+one it was, where it stood, or where its line says, and one it names anew
+stands where a hand would have put it, beside what feeds it, on no other
+node (`placedAnew`); at the display, every module stays on the row it stood
+on, and the display finds a place for what is new. A text with nothing in
+it that stood is laid out as a page's is. A
 key pressed on a bench is the bench's: its root carries `data-bench`, and
 the site's prompt, which takes a letter typed anywhere, leaves alone a key
 pressed there, as it does any key already answered, and so does the search

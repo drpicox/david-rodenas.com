@@ -59,6 +59,36 @@ describe("a blueprint written as text", () => {
     expect(read.blueprint).toEqual({ ...blueprint, nodes: blueprint.nodes.map((node) => ({ ...node, x: Math.round(node.x) })) });
   });
 
+  /** What a link carries, and what a browser keeps of a reader's version: read back, each node is called what it was, so that what a bench holds of one by its name — where a hand put it, what was typed into its text — is still its own. */
+  it("names, when every name is to be kept, each node that would be read back under another, and no other: one of a kind another was taken out of, one called something else", () => {
+    const taken: Blueprint = {
+      nodes: [
+        { id: "where", kind: "dial", x: 0, y: 0, values: { value: "08019058" } },
+        { id: "heat", kind: "weather-months", x: 0, y: 0, values: {} },
+        { id: "bars-2", kind: "bars", x: 0, y: 0, values: {} },
+        { id: "high", kind: "readout", x: 0, y: 0, values: { value: 2 } },
+        { id: "readout", kind: "readout", x: 0, y: 0, values: { value: 1 } },
+      ],
+      wires: [{ from: { node: "where", pin: "value" }, to: { node: "heat", pin: "station" } }],
+    };
+    const text = printBlueprint(taken, kit, { positions: false, names: "kept" });
+    expect(text.split("\n")).toEqual(['where = dial value: "08019058"', "heat = weather-months station: where", "bars-2 = bars", "high = readout value: 2", "readout value: 1"]);
+    expect(parseBlueprint(text, kit).blueprint.nodes.map((node) => node.id)).toEqual(taken.nodes.map((node) => node.id));
+  });
+
+  it("names, when every name is to be kept, only what has to be: one named, what is written after it may read back as itself", () => {
+    const swapped: Blueprint = { nodes: [{ id: "bars-2", kind: "bars", x: 0, y: 0, values: {} }, { id: "bars", kind: "bars", x: 0, y: 0, values: {} }], wires: [] };
+    expect(printBlueprint(swapped, kit, { positions: false, names: "kept" })).toBe("bars-2 = bars\nbars");
+  });
+
+  /** The text a reader writes in at a bench: a line they write among its lines, as a line is written on a page, without a name, is read under a name of its own, and calls no other node by another. */
+  it("names every node, when asked, so that a line written among them, given no name, renames none", () => {
+    const lines = printBlueprint(blueprint, kit, { positions: false, names: "all" }).split("\n");
+    expect(lines.map((line) => line.split(" = ")[0])).toEqual(["where", "heat", "both", "fit", "readout"]);
+    const written = [...lines.slice(0, 4), "readout value: 7", ...lines.slice(4)].join("\n");
+    expect(parseBlueprint(written, kit).blueprint.nodes.map((node) => node.id)).toEqual(["where", "heat", "both", "fit", "readout-2", "readout"]);
+  });
+
   it("quotes a word that would otherwise be read as a wire, or as something else", () => {
     const named: Blueprint = { nodes: [{ id: "heat", kind: "weather-months", x: 0, y: 0, values: { station: "both" } }, { id: "both", kind: "join", x: 0, y: 0, values: { on: "a:b" } }], wires: [] };
     expect(printBlueprint(named, kit, { positions: false })).toBe('weather-months station: "both"\njoin on: "a:b"');

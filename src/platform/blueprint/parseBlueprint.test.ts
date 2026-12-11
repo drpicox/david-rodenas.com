@@ -101,10 +101,12 @@ describe("a blueprint read from its text", () => {
     expect(first(["level = dial value: 1", "no2-months station: 08019058 weekends: level", "readout value: level"])).toBe(true);
   });
 
-  it("puts a node where its line says, and says whether every node was put", () => {
+  it("puts a node where its line says, and says whether every node was put, and which were", () => {
     expect(parseBlueprint("weather-months @ 40 -20", kit)).toMatchObject({ blueprint: { nodes: [{ x: 40, y: -20 }] }, placed: true });
-    expect(parseBlueprint("weather-months @ 40 -20\nreadout value: 1", kit).placed).toBe(false);
+    const some = parseBlueprint("weather-months @ 40 -20\nreadout value: 1", kit);
+    expect([some.placed, [...some.standing]]).toEqual([false, ["weather-months"]]);
   });
+
 
   it("reads past comments and blank lines, and keeps the escapes of a quoted value", () => {
     const { blueprint } = parseBlueprint('# the heat\n\nweather-months "a \\"warm\\" one\\nsecond line" # here', kit);

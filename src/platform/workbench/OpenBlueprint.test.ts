@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aKit } from "../blueprint/aKit";
+import type { Blueprint } from "../blueprint/Blueprint";
 import { coreNodes } from "../blueprint/coreNodes";
 import { coreTypes } from "../blueprint/coreTypes";
 import type { Example } from "../blueprint/examplesOf";
@@ -51,17 +52,17 @@ describe("a blueprint open at a bench", () => {
     expect(opened(MANY, still, { "Hot nights": "nights" }).open.still, "kept as the page wrote it").toBe("<figure></figure>");
   });
 
-  it("keeps the reader's version after every edit, with where its nodes stand only where that is asked, and forgets it once it is the page's own again", () => {
+  it("keeps the reader's version after every edit, every node called what it was, with where its nodes stand only where that is asked, and forgets it once it is the page's own again", () => {
     const { open, told } = opened("n = nights");
     open.write("n", "from", 2010, true);
-    expect(told.at(-1)).toBe("nights from: 2010");
+    expect(told.at(-1)).toBe("n = nights from: 2010");
     expect(open.own).toBe(true);
     open.undo();
     expect(told.at(-1)).toBeNull();
     expect(open.own).toBe(false);
     const placed = opened("n = nights", {}, {}, { positions: true });
     placed.open.write("n", "from", 2010, true);
-    expect(placed.told.at(-1)).toMatch(/^nights from: 2010 @ \d+ \d+$/);
+    expect(placed.told.at(-1)).toMatch(/^n = nights from: 2010 @ \d+ \d+$/);
   });
 
   it("steps back and forward through its edits, a value typed in one go being one step, and goes back to the page's own", () => {
@@ -869,12 +870,87 @@ describe("a blueprint open at a bench", () => {
     expect(await offered((flag) => flag === "recipes")).toEqual([true, true]);
   });
 
-  it("is written as text, and linked to, as it now is: the link saying where its nodes stand only for a bench that places them", () => {
+  it("is written as text to be written in, every node named, and linked to as it now is, every node called what it was: the link saying where its nodes stand only for a bench that places them", () => {
     const { open } = opened("n = nights\nbars table: n");
     open.write("n", "from", 2010, true);
-    expect(open.text()).toBe("n = nights from: 2010\nbars table: n");
+    expect(open.text()).toBe("n = nights from: 2010\nbars = bars table: n");
     expect(open.link()).toBe("link:n = nights from: 2010\nbars table: n");
     expect(opened("n = nights\nbars table: n", {}, {}, { positions: true }).open.link()).toMatch(/^link:n = nights @ \d+ \d+\nbars table: n @ \d+ \d+$/);
+    const taken = opened("n = nights\nbars table: n\nbars table: n").open;
+    taken.takeOut(["bars"]);
+    expect([taken.text(), taken.link()], "the second of two pictures, the first taken out").toEqual(["n = nights\nbars-2 = bars table: n", "link:n = nights\nbars-2 = bars table: n"]);
+  });
+
+  /**
+   * The text a reader writes in at a bench: it names every node, so a line
+   * written among its lines is a node of its own, and no other is called
+   * by another name, which would hand it where another stood, a module's
+   * row at the display, what is chosen. What Apply did, after a node was
+   * taken out, was lay the whole canvas out again.
+   */
+  describe("its text written by hand", () => {
+    const PLACED = "n = nights @ 10 20\nbars table: n @ 300 40\nbars table: n @ 300 260";
+    const standing = (open: OpenBlueprint) => open.now.nodes.map((node) => [node.id, node.x, node.y]);
+
+    it("is nothing done, applied as it stands: no step, and every node where it stood", () => {
+      const { open } = opened(PLACED);
+      const before = open.now;
+      expect(open.rewrite(open.text())).toEqual([]);
+      expect([open.canUndo, open.now]).toEqual([false, before]);
+    });
+
+    it("reads back, applied as it stands after a node was taken out, every node it had, where it stood: the one of the same kind left keeps its name", () => {
+      const { open } = opened(PLACED);
+      open.takeOut(["bars"]);
+      const before = open.now;
+      open.rewrite(open.text());
+      expect([open.now, open.undoing]).toEqual([before, "Bars taken out"]);
+      expect(standing(open)).toEqual([
+        ["n", 10, 20],
+        ["bars-2", 300, 260],
+      ]);
+    });
+
+    it("renames nothing for a line written above another of its kind, given no name: the node written anew is named apart, and stands where the bench puts it; every other stands where it stood, and is what it was", () => {
+      const { open } = opened(PLACED);
+      const lines = open.text().split("\n");
+      const asked: (readonly string[])[] = [];
+      const placed = (blueprint: Blueprint, anew: readonly string[]) => {
+        asked.push(anew);
+        return { ...blueprint, nodes: blueprint.nodes.map((node) => (anew.includes(node.id) ? { ...node, x: 600, y: 480 } : node)) };
+      };
+      expect(open.rewrite([lines[0], 'bars "Written above" table: n', ...lines.slice(1)].join("\n"), placed)).toEqual(["bars-3"]);
+      expect(asked).toEqual([["bars-3"]]);
+      expect(standing(open)).toEqual([
+        ["n", 10, 20],
+        ["bars-3", 600, 480],
+        ["bars", 300, 40],
+        ["bars-2", 300, 260],
+      ]);
+      expect(open.now.nodes.find((node) => node.id === "bars-3")?.title).toBe("Written above");
+      open.undo();
+      expect(ids(open), "one Undo takes it all back").toEqual(["n", "bars", "bars-2"]);
+    });
+
+    it("lays a text out as a page's blueprint is laid out where nothing it names stood, and no line says where: written whole anew, it has nothing to stand beside", () => {
+      const { open } = opened(PLACED);
+      const asked: Blueprint[] = [];
+      expect(open.rewrite("m = nights\nshow-table table: m", (blueprint) => (asked.push(blueprint), blueprint))).toEqual(["m", "show-table"]);
+      expect([asked, open.now]).toEqual([[], open.laidOut("m = nights\nshow-table table: m")]);
+    });
+
+    it("puts a node whose line says where it stands there, one it names anew among them", () => {
+      const { open } = opened(PLACED);
+      open.rewrite("n = nights @ 7 9\nbars = bars table: n\nbars-2 = bars table: n\nmore = nights @ -40 -60", () => {
+        throw new Error("nothing to place");
+      });
+      expect(standing(open)).toEqual([
+        ["n", 7, 9],
+        ["bars", 300, 40],
+        ["bars-2", 300, 260],
+        ["more", -40, -60],
+      ]);
+    });
   });
 
   it("runs nothing more once it is stopped, and no longer listens for files", async () => {

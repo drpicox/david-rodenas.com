@@ -7,6 +7,30 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A node is the one it was, through the text (11 December 2026)
+In the going-over David asked for of the blueprints, to make them trivial
+for anyone, a reading of the engine's code found that a node did not stay
+the one it was through the text. A page's text names only a node a wire
+comes from, the rest called after their kind, numbered in the order they
+are written: so the second of two pictures, the first taken out, was
+written as the first and read back as it, and the canvas, finding a node it
+did not know, laid itself out again whole when Apply was pressed with
+nothing changed; and a line written above another of its kind, with no
+name, took that one's name, and with it its row at the display and its
+place among what was chosen, while the canvas laid itself out again whole.
+The text a bench gives a reader to write in now names every node;
+a link, and the version a browser keeps, name each node that would be read
+back as another, so that each is called what it was (`printBlueprint`, its
+`names`), where a page's own text, which a person writes and reads, stays
+bare. Naming every node in a link too was weighed: it would say again what
+the text says already, and make every link longer; naming none in the text
+a reader writes in would leave the line written above another renaming it.
+Applied (`OpenBlueprint.rewrite`), a node the text still names stands where
+it stood, or where its line says, and one it names anew stands where a hand
+would have put it, beside what feeds it (`placedAnew`); at the display,
+every module keeps its row, as once a hand has put one on another, until
+Tidy hands the layout back.
+
 ### A dial plays only on screen (11 December 2026)
 ▶ on a dial with a range plays it from where it stands to its end, about
 ten seconds, and each step runs the blueprint again. Scrolled away, it went

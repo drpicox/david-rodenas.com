@@ -35,6 +35,7 @@ import { OpenBlueprint, type Put, type StepPlaced } from "../OpenBlueprint";
 import { PanelSlot } from "../PanelSlot";
 import { pinAt, type PinFound } from "../pinAt";
 import { placedAfter } from "../placedAfter";
+import { placedAnew } from "../placedAnew";
 import { plusesOf } from "../plusesOf";
 import { refusedSaid } from "../refusedSaid";
 import { type Scene, sceneOf } from "../sceneOf";
@@ -1087,11 +1088,11 @@ export class Workbench implements Bench {
         { text: this.work.text(), draft: this.work.draft, kit: this.setting.kit },
         {
           applied: (text) => {
-            const { blueprint } = parseBlueprint(text, this.setting.kit);
-            const before = new Map(this.work.now.nodes.map((node) => [node.id, node]));
-            const kept = blueprint.nodes.every((node) => before.has(node.id));
-            this.edit(kept ? { ...blueprint, nodes: blueprint.nodes.map((node) => ({ ...node, x: before.get(node.id)?.x ?? 0, y: before.get(node.id)?.y ?? 0 })) } : tidyBlueprint(blueprint, this.setting.kit));
-            if (!kept) this.fit();
+            this.preview = null;
+            const anew = this.work.rewrite(text, (blueprint, unplaced) => placedAnew(blueprint, this.setting.kit, unplaced));
+            // A blueprint written whole anew is looked at whole; otherwise only what is new is brought into view, and whoever is looking keeps what they were looking at.
+            if (anew.length === this.work.now.nodes.length) this.fit();
+            else this.reveal(anew);
           },
           kept: (draft) => this.work.keep(draft),
         },

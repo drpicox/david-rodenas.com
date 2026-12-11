@@ -161,7 +161,7 @@ describe("a blueprint on the display of a starship", () => {
     await settle();
     const chosen = take().querySelector("select");
     expect([chosen?.options[chosen.selectedIndex]?.textContent, take().querySelector(".lc-cut")?.textContent, element.querySelector(".lc-query-said")?.textContent]).toEqual(["Hot nights", "Cut", "changes no answer · 5 of 5 rows · choose a value"]);
-    expect(kept.at(-1)).toBe('n = nights "Hot nights"\nbars table: n\nkeep table: n');
+    expect(kept.at(-1)).toBe('n = nights "Hot nights"\nbars table: n\nk = keep table: n');
     window.removeEventListener("error", heard);
     expect(thrown).toEqual([]);
   });
@@ -750,7 +750,7 @@ describe("a blueprint on the display of a starship", () => {
     const { element, key, modules } = display("n = nights\nbars table: n");
     key("text").click();
     const area = element.querySelector(".wb-text-area") as HTMLTextAreaElement;
-    expect(area.value).toBe("n = nights\nbars table: n");
+    expect(area.value).toBe("n = nights\nbars = bars table: n");
     area.value = "n = nights\nt = trend table: n\nreadout value: t";
     (element.querySelector(".wb-apply") as HTMLButtonElement).click();
     expect(modules()).toEqual(["n", "t", "readout"]);
@@ -760,7 +760,7 @@ describe("a blueprint on the display of a starship", () => {
     const { key, copied, status } = display("n = nights from: 2010");
     key("link").click();
     await settle();
-    expect(copied).toEqual(["link:nights from: 2010"]);
+    expect(copied).toEqual(["link:n = nights from: 2010"]);
     expect(status()).toContain("is copied");
   });
 
@@ -1013,7 +1013,7 @@ describe("a conduit run by hand on the display of a starship", () => {
     expect(keys(element)).toEqual(["wire:join.left:b.table"]);
     drag(out(module("a")), module("j")!.querySelector('.lc-row[data-pin="right"]')!);
     expect(keys(element)).toEqual(["wire:join.left:b.table", "wire:j.right:a.table"]);
-    expect(kept.at(-1)).toBe("a = nights\nb = nights\njoin left: b\njoin right: a");
+    expect(kept.at(-1)).toBe("a = nights\nb = nights\njoin left: b\nj = join right: a");
   });
 
   it("is lifted off the input it feeds by its port there: let go on another module, it feeds that one instead, in one step", async () => {
@@ -1131,7 +1131,7 @@ describe("a conduit run by hand on the display of a starship", () => {
     module("n")?.click();
     (element.querySelector('.lc-take[data-pin="place"] .lc-cut') as HTMLButtonElement).click();
     expect(keys(element)).toEqual(["wire:bars.table:n.table"]);
-    expect(kept.at(-1)).toBe('dial "Station" value: X4\nn = nights\nbars "Nights a year" table: n');
+    expect(kept.at(-1)).toBe('place = dial "Station" value: X4\nn = nights\nbars "Nights a year" table: n');
     expect(status()).toBe("Conduit taken out. Undo brings it back.");
   });
 
@@ -1270,6 +1270,34 @@ describe("a module moved by hand on the display of a starship", () => {
     module("show-table")?.click();
     press(element, "ArrowUp", { altKey: true });
     expect(key("undo").title, "by the keys").toBe("Undo: Table put on another row (Ctrl+Z)");
+  });
+
+  it("is held where it stands by a text applied, as by a hand, through what is done next: a module taken out at once leaves the one written above another under it, where the display found it a place, until Tidy puts it first", async () => {
+    const { element, module, key } = display(FAN);
+    await settle();
+    const rowOf = (id: string) => module(id)?.dataset["row"];
+    module("show-table")?.click();
+    key("text").click();
+    const area = element.querySelector(".wb-text textarea") as HTMLTextAreaElement;
+    area.value = area.value.replace("bars = bars", 'bars "Above" table: n\nbars = bars');
+    (element.querySelector(".wb-apply") as HTMLButtonElement).click();
+    expect([rowOf("bars"), rowOf("show-table"), rowOf("bars-2")], "the one written above, put under the rest").toEqual(["0", "1", "2"]);
+    press(element, "Delete");
+    expect([module("show-table"), rowOf("bars"), rowOf("bars-2"), key("tidy").disabled]).toEqual([null, "0", "1", false]);
+    key("tidy").click();
+    expect([rowOf("bars-2"), rowOf("bars")], "the display's own: the one written first, first").toEqual(["0", "1"]);
+  });
+
+  it("is not held where it stands by a text applied as it stood, which does nothing: taken out after, a module lets the one under it come up, the layout still the display's", async () => {
+    const { element, module, key } = display(FAN);
+    await settle();
+    const top = (id: string) => Number.parseFloat(module(id)?.style.top ?? "");
+    expect([top("bars"), top("show-table") > 0]).toEqual([0, true]);
+    module("bars")?.click();
+    key("text").click();
+    (element.querySelector(".wb-apply") as HTMLButtonElement).click();
+    press(element, "Delete");
+    expect([module("bars"), top("show-table"), key("tidy").disabled]).toEqual([null, 0, true]);
   });
 
   it("is one step, which Undo takes back, and Tidy hands the layout back to the display", async () => {

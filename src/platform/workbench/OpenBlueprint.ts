@@ -90,6 +90,18 @@ export type StepPlaced = (blueprint: Blueprint, step: { readonly id: string; rea
 
 const UNPLACED: StepPlaced = (blueprint) => blueprint;
 
+/**
+ * Where a bench stands the nodes a text written by hand names anew, whose
+ * lines do not say where: handed the blueprint the text makes, every other
+ * node standing where it stood, or where its line says, and the names of
+ * those, in the order the text writes them, it gives the blueprint back
+ * with them where they stand. A bench that lays its nodes out itself leaves
+ * it as it is.
+ */
+export type AnewPlaced = (blueprint: Blueprint, anew: readonly string[]) => Blueprint;
+
+const UNMOVED: AnewPlaced = (blueprint) => blueprint;
+
 /** An output wired into a step put in, and the input of the step it goes into. */
 interface Feed {
   readonly from: PinRef;
@@ -298,7 +310,7 @@ export class OpenBlueprint {
     const visit = this.visits.get(example);
     if (visit) return this.whoseIn(visit) === "yours";
     const kept = this.setting.own.get(example);
-    return kept !== null && this.keptOf(this.laidOut(kept)) !== this.keptOf(this.laidOut(example.text));
+    return kept !== null && this.seenOf(this.laidOut(kept)) !== this.seenOf(this.laidOut(example.text));
   }
 
   /**
@@ -433,9 +445,9 @@ export class OpenBlueprint {
    * carries it: so called, numbered or not, and written alike.
    */
   private takenIn(name: string, text: string): Yours {
-    const carried = this.keptOf(this.laidOut(text));
+    const carried = this.seenOf(this.laidOut(text));
     const calledSo = (title: string) => title === name || (title.startsWith(`${name} `) && /^\d+$/.test(title.slice(name.length + 1)));
-    const known = this.yours.find((one) => calledSo(one.title) && this.keptOf(this.laidOut(this.setting.own.get(one) ?? one.text)) === carried);
+    const known = this.yours.find((one) => calledSo(one.title) && this.seenOf(this.laidOut(this.setting.own.get(one) ?? one.text)) === carried);
     if (known) return known;
     const taken = this.added(name, this.phrases.yours.linked, text);
     this.setting.own.set(taken, text);
@@ -746,9 +758,43 @@ export class OpenBlueprint {
     return made?.dial ?? null;
   }
 
-  /** The blueprint as text a person writes on a page, which leaves where its nodes stand to the tidying. */
+  /**
+   * The blueprint as text to be written in, as a person writes one on a
+   * page, leaving where its nodes stand to the bench; but naming every node,
+   * where a page names only those a wire comes from, so that a line written
+   * among its lines, as a page writes one, given no name, calls no other by
+   * another name (`rewrite`).
+   */
   text(): string {
-    return printBlueprint(this.history.now, this.setting.kit, { positions: false });
+    return printBlueprint(this.history.now, this.setting.kit, { positions: false, names: "all" });
+  }
+
+  /**
+   * The blueprint as its text, written by hand, says it is now, as one edit,
+   * which one Undo takes back whole. A node the text still names is the one
+   * it was, called what it was, so that whatever a bench keeps of it by its
+   * name — a module's row at the display, what is chosen — is still its own,
+   * and it stands where it stood, or where its line says; one the text names
+   * anew stands where its line says, or else where the bench puts it
+   * (`placed`), beside what stands. Where Apply laid the whole of a canvas
+   * out again, once a node had been taken out, every node a reader had put
+   * somewhere was somewhere else. A text with nothing standing to put its
+   * nodes beside, written whole anew, is laid out as a page's is. What the
+   * text names anew.
+   */
+  rewrite(text: string, placed: AnewPlaced = UNMOVED): string[] {
+    const read = parseBlueprint(text, this.setting.kit);
+    const stood = new Map(this.history.now.nodes.map((node) => [node.id, node]));
+    const nodes = read.blueprint.nodes.map((node) => {
+      const was = stood.get(node.id);
+      return !was || read.standing.has(node.id) ? node : { ...node, x: was.x, y: was.y };
+    });
+    const anew = nodes.filter((node) => !stood.has(node.id)).map((node) => node.id);
+    const unplaced = anew.filter((id) => !read.standing.has(id));
+    const written = { ...read.blueprint, nodes };
+    if (unplaced.length === 0) this.edit(written);
+    else this.edit(unplaced.length === nodes.length ? tidyBlueprint(written, this.setting.kit) : placed(written, unplaced));
+    return anew;
   }
 
   /** A link that opens the blueprint as it now is. */
@@ -954,18 +1000,36 @@ export class OpenBlueprint {
 
   /**
    * Whose a blueprint of the page is, as it stands in what became of it, told
-   * by what this bench keeps of it: the page's own, as a link carried it, or
+   * as a reader tells it (`seenOf`): the page's own, as a link carried it, or
    * else the reader's.
    */
   private whoseIn({ original, history, linked }: Visit): Whose {
-    const now = this.keptOf(history.now);
-    if (now === this.keptOf(original)) return "page";
-    return linked && now === this.keptOf(linked) ? "link" : "yours";
+    const now = this.seenOf(history.now);
+    if (now === this.seenOf(original)) return "page";
+    return linked && now === this.seenOf(linked) ? "link" : "yours";
   }
 
-  /** What this bench keeps of a state of the blueprint, and links to: its text, saying where its nodes stand where that is asked, and nothing of what the bench draws beside it. */
+  /**
+   * What this bench keeps of a state of the blueprint, and links to: its
+   * text, saying where its nodes stand where that is asked, and nothing of
+   * what the bench draws beside it; naming each node that would be read back
+   * under another name otherwise, as the second of two pictures is once the
+   * first was taken out, so that read again — the page loaded again, the
+   * link followed — every node is called what it was, and what was typed
+   * into its text and kept still names the nodes it named.
+   */
   private keptOf(state: Blueprint): string {
-    return printBlueprint(state, this.setting.kit, this.kept);
+    return printBlueprint(state, this.setting.kit, { positions: this.kept.positions, names: "kept" });
+  }
+
+  /**
+   * A state of the blueprint as a reader tells it from another: what this
+   * bench keeps of it, but naming only the nodes a wire comes from, as a page
+   * writes it, since a name nothing reads is shown nowhere: one that is the
+   * page's own but for such a name is the page's own to whoever looks at it.
+   */
+  private seenOf(state: Blueprint): string {
+    return printBlueprint(state, this.setting.kit, { positions: this.kept.positions });
   }
 
   /**

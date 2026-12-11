@@ -1513,16 +1513,43 @@ describe("a blueprint worked on in the page", () => {
     expect(offered()).toContain("big-bars");
   });
 
-  it("is written as text, and rewritten from text, keeping where the nodes it knows stand", () => {
-    const { element } = bench("n = nights @ 40 40");
+  it("is written as text, every node named, and rewritten from text, keeping where the nodes it names stand; one it names anew stands beside what feeds it, the canvas not laid out again", () => {
+    const { element } = bench("n = nights @ 40 40\nfar = nights @ 900 600");
     (element.querySelector('button[title^="The blueprint as text"]') as HTMLButtonElement).click();
     const area = element.querySelector(".wb-text textarea") as HTMLTextAreaElement;
-    expect(area.value).toBe("nights");
-    area.value = "n = nights from: 1999";
+    expect(area.value).toBe("n = nights\nfar = nights");
+    area.value = "n = nights from: 1999\nshow-table table: n\nfar = nights";
     (element.querySelector(".wb-apply") as HTMLButtonElement).click();
-    const node = element.querySelector<HTMLElement>('.wb-node[data-node="n"]')!;
-    expect(node.style.left).toBe("40px");
-    expect((node.querySelector('input[type="number"]') as HTMLInputElement).value).toBe("1999");
+    const at = (id: string) => {
+      const node = element.querySelector<HTMLElement>(`.wb-node[data-node="${id}"]`);
+      return [node?.style.left, node?.style.top];
+    };
+    expect([at("n"), at("far")]).toEqual([
+      ["40px", "40px"],
+      ["900px", "600px"],
+    ]);
+    expect((element.querySelector('.wb-node[data-node="n"] input[type="number"]') as HTMLInputElement).value).toBe("1999");
+    expect(at("show-table")[0], "a column to the right of what feeds it").toBe(`${40 + NODE.width + 80}px`);
+  });
+
+  it("brings a node its text names anew into view once applied, moving the canvas no more than it has to and coming no nearer or further; a blueprint written whole anew it looks at as Fit does", () => {
+    const { workbench, element } = bench("n = nights @ 0 0");
+    sized(element, 400, 300);
+    workbench.placed();
+    const applied = (text: string) => {
+      (element.querySelector('button[title^="The blueprint as text"]') as HTMLButtonElement).click();
+      (element.querySelector(".wb-text textarea") as HTMLTextAreaElement).value = text;
+      (element.querySelector(".wb-apply") as HTMLButtonElement).click();
+    };
+    const before = looking(element);
+    applied("n = nights\nshow-table table: n");
+    const anew = element.querySelector<HTMLElement>('.wb-node[data-node="show-table"]')!;
+    const right = (Number.parseFloat(anew.style.left) + NODE.width) * before.zoom + looking(element).x;
+    expect([looking(element).zoom, looking(element).x < before.x, right <= 400], "the node written anew, brought into view").toEqual([before.zoom, true, true]);
+    applied("m = nights\nbars table: m\ntrend table: m\nreadout value: trend");
+    const written = looking(element);
+    (element.querySelector('button[title^="Fit "]') as HTMLButtonElement).click();
+    expect(written, "as Fit looks at it").toEqual(looking(element));
   });
 
   it("takes away a look open at an output the text rewritten no longer has, though its node is still there", async () => {
@@ -1551,8 +1578,8 @@ describe("a blueprint worked on in the page", () => {
     const { element } = bench("n = nights @ 0 0", { copy: async (text) => void copied.push(text) });
     (element.querySelector('button[title^="Copy a link"]') as HTMLButtonElement).click();
     await settle();
-    expect(copied).toEqual(["link:nights @ 0 0"]);
-    expect(parseBlueprint("nights @ 0 0", aKit).placed).toBe(true);
+    expect(copied).toEqual(["link:n = nights @ 0 0"]);
+    expect(parseBlueprint("n = nights @ 0 0", aKit).placed).toBe(true);
   });
 
   it("waits to run until it is near the screen, showing the board the build wrote until it has", async () => {

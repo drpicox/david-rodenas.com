@@ -3,26 +3,18 @@ import { fits } from "./fits";
 import { flagOf } from "./flagOf";
 import { holdsWords } from "./holdsWords";
 import type { Kit } from "./kitOf";
+import { namesReadOf } from "./namesReadOf";
 import type { InputPin, Literal, NodeKind } from "./NodeKind";
-import { type Problem, type Statement, statementsOf, type Written } from "./statementsOf";
-import { uniqueName } from "./uniqueName";
+import { type Problem, statementsOf, type Written } from "./statementsOf";
 
-/** A blueprint read from its text, what could not be read and on which line, and whether every node said where it stands. */
+/** A blueprint read from its text, what could not be read and on which line, and where its lines say its nodes stand. */
 export interface BlueprintRead {
   readonly blueprint: Blueprint;
   readonly problems: readonly Problem[];
+  /** Whether every node's line said where it stands. */
   readonly placed: boolean;
-}
-
-/** The name of each statement's node: the one its line gives it, or its kind's, numbered apart from every other, since every name a line gives is kept for that line's node. */
-function namesOf(statements: readonly Statement[]): string[] {
-  const taken = new Set(statements.flatMap((statement) => (statement.id === undefined ? [] : [statement.id])));
-  return statements.map((statement) => {
-    if (statement.id !== undefined) return statement.id;
-    const id = uniqueName(statement.kind, taken);
-    taken.add(id);
-    return id;
-  });
+  /** The nodes whose lines say where they stand. */
+  readonly standing: ReadonlySet<string>;
 }
 
 /**
@@ -74,7 +66,7 @@ export function parseBlueprint(text: string, kit: Kit): BlueprintRead {
   const read = statementsOf(text);
   const { statements } = read;
   const problems = [...read.problems];
-  const ids = namesOf(statements);
+  const ids = namesReadOf(statements);
   const kinds = new Map(statements.map((statement, at) => [ids[at] as string, kit.kinds.get(statement.kind)]));
   const wires: Wire[] = [];
   const later: { node: string; values: Record<string, Literal>; pin: string; text: string }[] = [];
@@ -110,5 +102,6 @@ export function parseBlueprint(text: string, kit: Kit): BlueprintRead {
     values[pin] = valueAs(type, written);
   }
   problems.sort((a, b) => a.line - b.line);
-  return { blueprint: { nodes, wires }, problems, placed: statements.every((statement) => statement.at !== undefined) };
+  const standing = new Set(statements.flatMap((statement, at) => (statement.at === undefined ? [] : [ids[at] as string])));
+  return { blueprint: { nodes, wires }, problems, placed: standing.size === statements.length, standing };
 }

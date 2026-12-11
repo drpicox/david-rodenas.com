@@ -148,8 +148,8 @@ describe("the content, in the HTML", () => {
   it("reads every blueprint a page writes back as itself once a bench has written it out: as the text it shows, and as a link and the reader's own version keep it, every node where it stood", () => {
     const changed = blueprints.flatMap(({ where, text }) => {
       const opened = tidyBlueprint(parseBlueprint(text, kit).blueprint, kit);
-      const shown = parseBlueprint(printBlueprint(opened, kit, { positions: false }), kit);
-      const kept = parseBlueprint(printBlueprint(opened, kit), kit);
+      const shown = parseBlueprint(printBlueprint(opened, kit, { positions: false, names: "all" }), kit);
+      const kept = parseBlueprint(printBlueprint(opened, kit, { names: "kept" }), kit);
       return [
         ...(shown.problems.length === 0 && isDeepStrictEqual(tidyBlueprint(shown.blueprint, kit), opened) ? [] : [`${where}, as the text a bench shows`]),
         ...(kept.problems.length === 0 && kept.placed && isDeepStrictEqual(kept.blueprint, opened) ? [] : [`${where}, as a link keeps it`]),

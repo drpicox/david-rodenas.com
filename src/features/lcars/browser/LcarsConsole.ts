@@ -74,7 +74,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["What moves along a conduit", "is what flows; the brighter pulse is what ran again, which is only what follows the dial that was turned. Flow puts the stream to rest."],
   ["Full display", "gives it the whole window; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
   ["Escape", "lets go of one thing at a time: a menu, a question or a panel, then a conduit being run or a module carried, then the keyboard in a field of the module asked, then the module chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first."],
-  ["Text", "is the blueprint as it is written, for whatever the pads do not reach: what is typed there is kept, not applied, when it is put away, until Apply writes it or Throw away lets it go. Apply writes nothing while a line cannot be read, and says which. The workbench is a flag away: flags lcars off."],
+  ["Text", "is the blueprint as it is written, for whatever the pads do not reach: what is typed there is kept, not applied, when it is put away, until Apply writes it or Throw away lets it go. Apply writes nothing while a line cannot be read, and says which; it leaves every module on the row it stood on, and finds a place for what is new. The workbench is a flag away: flags lcars off."],
 ];
 
 /** A wire of the blueprint open, and one end of one, called so without this display having to know the blueprint's own files. */
@@ -114,7 +114,7 @@ interface Running {
  * its column, onto another row, where it changes places with what stood
  * there. Its column is the flow's to say. From then on everything stays
  * where it stood, and the display only finds a place for what is new, until
- * Tidy hands the layout back.
+ * Tidy hands the layout back; and so once the text is applied.
  *
  * A trial, and a small one on purpose. Where modules were put is kept for
  * undoing, but not with the reader's version, nor in a link: the text of a
@@ -1016,8 +1016,23 @@ export class LcarsConsole implements Bench {
   /** The blueprint as text, for whatever the pads do not reach; pressed again, put away. */
   private toggleText(): void {
     this.toggle("text", (closed) =>
-      openTextPanel(this.body, { text: this.work.text(), draft: this.work.draft, kit: this.setting.kit }, { applied: (text) => this.work.edit(this.work.laidOut(text)), kept: (draft) => this.work.keep(draft) }, closed),
+      openTextPanel(this.body, { text: this.work.text(), draft: this.work.draft, kit: this.setting.kit }, { applied: (text) => this.rewrite(text), kept: (draft) => this.work.keep(draft) }, closed),
     );
+  }
+
+  /**
+   * The blueprint as a text written by hand says it is now, every module
+   * the text still names kept on the row it stands on, as once a hand has
+   * put one on another row: the display only finds a place for what the
+   * text names anew. Laid out again, a line written above another put the
+   * module it named on that one's row, and moved every one under it down.
+   * A text that changes nothing does nothing: drawn again, the blueprint as
+   * it was keeps the layout it had, the display's or a hand's.
+   */
+  private rewrite(text: string): void {
+    // What the text makes starts from the rows every module is drawn on, as a state not drawn yet starts from the last.
+    this.last = new Map(this.laid().modules.map((module) => [module.id, module.row]));
+    this.work.rewrite(text);
   }
 
   /**

@@ -527,6 +527,41 @@ describe("what the page counts on of a bench, whichever it is", () => {
       bench.stop();
     });
 
+  /**
+   * What Apply did: after a node was taken out, the canvas was laid out
+   * again whole, every node somewhere else; and a line written above
+   * another of its kind took that one's name, and with it where it stood,
+   * its row at the display, its place among what is chosen.
+   */
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} keeps, once its text is applied, every node the text still names where it stood and called what it was: a line written above another of its kind, given no name, is a node of its own, and renames none; and so after a node was taken out`, () => {
+      const PICTURES: Example = { title: "Pictures", slug: "pictures", about: "", text: 'n = nights\nbars "First" table: n\nbars "Second" table: n\nshow-table "Third" table: n' };
+      const { bench } = onAPage(make, [PICTURES]);
+      const nodes = () => [...bench.element.querySelectorAll<HTMLElement>(".wb-node[data-node], .lc-module[data-node]")];
+      const standing = () => new Map(nodes().map((node) => [node.dataset["node"] ?? "", `${node.style.left} ${node.style.top}`]));
+      const titled = (id: string) => nodes().find((node) => node.dataset["node"] === id)?.textContent;
+      const applied = (rewritten: (lines: string[]) => string[]) => {
+        bench.element.querySelector<HTMLButtonElement>('button[title^="The blueprint as text"]')!.click();
+        const area = bench.element.querySelector<HTMLTextAreaElement>(".wb-text textarea")!;
+        area.value = rewritten(area.value.split("\n")).join("\n");
+        area.dispatchEvent(new Event("input"));
+        [...bench.element.querySelectorAll<HTMLButtonElement>(".wb-text button")].find((button) => button.textContent === "Apply")!.click();
+      };
+      const before = standing();
+      applied(([first = "", ...rest]) => [first, 'bars "Above" table: n', ...rest]);
+      const after = standing();
+      expect([...after.keys()].filter((id) => !before.has(id)).map(titled), "the node written anew").toEqual([expect.stringContaining("Above")]);
+      expect(new Map([...after].filter(([id]) => before.has(id))), "every other, where it stood").toEqual(before);
+      expect([titled("bars"), titled("bars-2")], "called what it was").toEqual([expect.stringContaining("First"), expect.stringContaining("Second")]);
+      chooseNode(bench, "bars");
+      bench.element.querySelector<HTMLElement>('.wb-node.selected, .lc-module[aria-pressed="true"]')?.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true, cancelable: true }));
+      const left = standing();
+      expect(left.has("bars"), "taken out").toBe(false);
+      applied((lines) => lines.map((line) => line.replace('"Third"', '"Third, written again"')));
+      expect([standing(), titled("show-table")], "after a node was taken out").toEqual([left, expect.stringContaining("Third, written again")]);
+      bench.stop();
+    });
+
   for (const [name, make] of Object.entries(BENCHES))
     it(`${name} opens one panel at a time over it — the examples, the text, the help — each put away by Escape in it, by its ✕, or by its button pressed again`, () => {
       const { bench } = onAPage(make, [NIGHTS, { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" }]);
