@@ -91,7 +91,14 @@ Examples says, by its title and by the name of its panel, that it opens
 a blueprint of the reader's own as well as one of the page's, and the
 reader's stand under Yours, kept in this browser, which is true of one
 begun and of one taken in from a link; the words over the page's are
-theirs, and stay.
+theirs, and stay. Under fingers, the pen and Throw away beside one of the
+reader's own, and the two answers to whether to throw it away, are as tall
+as a fingertip, 44 pixels, as the ＋ on a wire is, at either bench: the
+review found them 21 pixels tall at the display and 30 on the canvas. New
+says each source whole, where Examples says each blueprint by the start
+of what it is about, which the bench says whole once it is open: nothing
+says where a source's data comes from once it is chosen, and the review
+found it cut after two lines, mid-sentence.
 
 A link to a blueprint of the reader's own carries its name beside its
 text (`&name=`), and lands on the place, as one to any blueprint does

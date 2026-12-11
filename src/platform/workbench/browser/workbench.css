@@ -1567,6 +1567,13 @@ body.focus-mode {
   text-transform: uppercase;
 }
 
+/* Each said whole, where the page's blueprints are said by the start of what they are about: nothing else says it, and a reader chooses by it. */
+.app .wb-new li button span {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: none;
+}
+
 /* The blueprints the reader began, before the page's: each by its name, which opens it, and beside it the pen that renames it and the way to throw it away, which asks again under it. */
 .app .wb-examples .wb-yours {
   margin-bottom: 0.9em;
@@ -1617,6 +1624,13 @@ body.focus-mode {
 
 .app .wb-yours-tools button {
   font-size: 0.74rem;
+}
+
+/* As tall as a fingertip, as the ＋ on a wire is: the pen, Throw away, and the two answers to whether to throw it away. */
+@media (pointer: coarse) {
+  .app .wb-yours-tools button {
+    min-height: 44px;
+  }
 }
 
 /* Asked again, the question and its two answers take the line under the name, where they have room on a phone. */

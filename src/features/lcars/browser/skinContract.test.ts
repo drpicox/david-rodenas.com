@@ -8,6 +8,7 @@ import { kitOf } from "../../../platform/blueprint/kitOf";
 import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import { BoardView } from "../../../platform/workbench/browser/BoardView";
 import { FilesInBrowser } from "../../../platform/workbench/browser/FilesInBrowser";
+import { Workbench } from "../../../platform/workbench/browser/Workbench";
 import { LcarsConsole } from "./LcarsConsole";
 
 /**
@@ -299,6 +300,47 @@ describe("the display's look, and the frame it restyles", () => {
       ]);
       for (const button of [pad, own]) button.setAttribute("data-tapped", "");
       expect([looks(pad), looks(own)], "tapped").toEqual(before);
+    } finally {
+      sheet.remove();
+    }
+  });
+
+  /**
+   * What the review of New found on a phone: beside a blueprint of the
+   * reader's own, the pen and Throw away, and the two answers to whether to
+   * throw it away, were 21 pixels tall at the display and 30 on the canvas;
+   * and where a new blueprint's data comes from was cut after two lines,
+   * mid-sentence, at both, where nothing else says it.
+   */
+  it("gives a finger room, at the display and on the canvas, on the pen and Throw away of a blueprint of the reader's own and on the two answers to whether to throw it away; and says whole where each source's data comes from, where the page's blueprints are each said by the start of what they are about", async () => {
+    const sheet = document.createElement("style");
+    sheet.textContent = touched;
+    document.head.append(sheet);
+    try {
+      const seen: Record<string, unknown> = {};
+      for (const [name, make] of [["the display", (setting: ConstructorParameters<typeof LcarsConsole>[0]) => new LcarsConsole(setting)], ["the canvas", (setting: ConstructorParameters<typeof Workbench>[0]) => new Workbench(setting)]] as const) {
+        const page = document.createElement("div");
+        page.className = "app";
+        const bench = make({ kit, files: new FilesInBrowser(async () => ""), examples: [EVERYTHING, BARS], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+        benches.push(bench as LcarsConsole);
+        page.append(bench.element);
+        document.body.replaceChildren(page);
+        bench.wake();
+        await settle();
+        const press = (selector: string) => bench.element.querySelector<HTMLElement>(selector)!.click();
+        const style = (selector: string, property: string) => [...bench.element.querySelectorAll(selector)].map((one) => getComputedStyle(one).getPropertyValue(property));
+        press('button[title^="Full"]');
+        press('button[title^="New:"]');
+        const said = style(".wb-new li button span", "-webkit-line-clamp");
+        press(".wb-new li button");
+        press('button[title^="Open another"]');
+        const tools = style(".wb-yours-tools button", "min-height");
+        press(".wb-yours .wb-throw");
+        seen[name] = { said: [...new Set(said)], page: [...new Set(style(".wb-examples > ul:not(.wb-yours) li button span", "-webkit-line-clamp"))], tools, asking: style(".wb-yours-tools button", "min-height") };
+        bench.stop();
+      }
+      const finger = { said: ["none"], page: ["2"], tools: ["44px", "44px"], asking: ["44px", "44px"] };
+      expect(seen).toEqual({ "the display": finger, "the canvas": finger });
     } finally {
       sheet.remove();
     }
