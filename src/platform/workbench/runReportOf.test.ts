@@ -66,6 +66,19 @@ describe("what the last edit did, said under the dials", () => {
     expect(report(many("<svg/>"), many("<svg>2</svg>"), ["a", "b", "c"]).answers).toBe("A, B and C redrawn.");
   });
 
+  /**
+   * A picture that has never been drawn, saying only why it could not be —
+   * as Anna's Each decade did, its trend given a single year — is what a
+   * reader turns a dial to mend, and once the edit draws it, it is named.
+   */
+  it("names a picture that was never drawn, and only said why not, once the edit draws it", () => {
+    const why: readonly Card[] = [
+      { node: "bars", title: "Days a year", problem: "no station is called XX" },
+      { node: "readout", title: "Each decade", held: { node: "trend", title: "Trend", kind: "trend", result: undefined } },
+    ];
+    expect(report(why, AFTER, ["bars", "readout"]).answers).toBe("Each decade: +16.53 days a decade. Days a year redrawn.");
+  });
+
   it("says a figure as it is now, with no was, where it showed none before, or showed the same number", () => {
     const fetched: readonly Card[] = [BEFORE[0]!, { node: "readout", title: "Each decade", waiting: true }];
     expect(report(fetched, AFTER, ["readout"]).answers).toBe("Each decade: +16.53 days a decade.");

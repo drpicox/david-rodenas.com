@@ -59,7 +59,8 @@ export function runReportOf(edit: LastEdit, before: readonly Card[], after: read
     return [report.figure(card.title, figureSaid(now), was.get(card.node))];
   });
   const redrawn = named.filter((card) => card.painting && !card.painting.figure).map((card) => card.title);
-  const stopped = named.filter((card) => !card.painting && !card.waiting).map((card) => card.title);
+  // Named, it is no picture waiting for a file: changedOf names none until its file has come.
+  const stopped = named.filter((card) => !card.painting).map((card) => card.title);
   const waiting = after.some((card) => card.waiting);
   const said = [...figures, redrawn.length > 0 ? report.redrawn(redrawn) : "", stopped.length > 0 ? report.stopped(stopped) : "", waiting ? phrases.board.fetching : ""].filter(Boolean);
   const anyChanged = after.some((card) => changed.has(card.node));

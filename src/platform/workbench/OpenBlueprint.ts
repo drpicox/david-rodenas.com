@@ -170,7 +170,7 @@ export class OpenBlueprint {
   /** The last edit, until the next, and every node's result as it stood before it, which what it changed is told against: nothing, before the first, or once another blueprint is opened. */
   private last: (LastEdit & { readonly before: Evaluation }) | null = null;
   /** What the last edit did, as it was last said, and what it was said of: drawn again, a bench asks it again with nothing changed. */
-  private reported: { readonly last: LastEdit; readonly evaluation: Evaluation; readonly now: Blueprint; readonly report: RunReport } | null = null;
+  private reported: { readonly last: LastEdit; readonly evaluation: Evaluation; readonly report: RunReport } | null = null;
   /** What became of the one open on this visit: the blueprint the page wrote, every state it was in since, what a link carried. */
   private visiting: Visit;
   /** Each of the page's blueprints opened on this visit, as it was left, so that opened again Undo still takes back what was done to it. */
@@ -807,23 +807,24 @@ export class OpenBlueprint {
     return dialsOf(this.history.now, this.setting.kit, this.setting.files.read, this.evaluation);
   }
 
-  /** The pictures of the board, as the last run left them. */
   /**
    * What the last edit did, said under the dials until the next one (`runReportOf`):
-   * nothing before the first, nor once another blueprint is opened.
+   * nothing before the first, nor once another blueprint is opened. Worked out
+   * again for each run, and for each edit, which every change of the blueprint is.
    */
   get report(): RunReport | null {
     const { last, evaluation } = this;
-    const now = this.history.now;
     if (!last) return null;
-    if (this.reported?.last === last && this.reported.evaluation === evaluation && this.reported.now === now) return this.reported.report;
+    if (this.reported?.last === last && this.reported.evaluation === evaluation) return this.reported.report;
     const { kit } = this.setting;
+    const now = this.history.now;
     const ran = [...evaluation].some(([id, result]) => result !== last.before.get(id));
     const report = runReportOf(last, cardsOf(now, kit, last.before), cardsOf(now, kit, evaluation), changedOf(last.before, evaluation), ran, this.phrases);
-    this.reported = { last, evaluation, now, report };
+    this.reported = { last, evaluation, report };
     return report;
   }
 
+  /** The pictures of the board, as the last run left them. */
   cards(): Card[] {
     return cardsOf(this.history.now, this.setting.kit, this.evaluation);
   }
