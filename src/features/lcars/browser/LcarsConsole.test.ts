@@ -973,6 +973,39 @@ describe("a blueprint on the display of a starship", () => {
     expect([help.querySelector(".wb-help-keys")?.textContent, pressed(keys)]).toEqual(["Keys", ["Delete, or Backspace,", "Ctrl+Z", "Alt and ↓, or ↑,", "Escape"]]);
   });
 
+  /**
+   * What the review of the canvas's panels found at the display: its menu of
+   * kinds opened under a panel open over the decks, out of sight and dimmed
+   * by it, holding the keyboard, as a pad pressed with the keyboard, or the
+   * text, which a press elsewhere leaves open, left it; and so did a
+   * question.
+   */
+  it("opens one thing at a time over the decks: the menu of kinds, or a question, puts away the panel open, the text kept as it was typed, and a panel the menu", async () => {
+    const { element, key, module } = display("a = nights\njoin");
+    await settle();
+    const open = () => [...element.querySelectorAll(".wb-examples, .wb-text, .lc-help, .wb-menu, .lc-choice")].map((one) => one.classList[0]);
+    key("help").click();
+    key("add").click();
+    expect([open(), key("help").getAttribute("aria-expanded")], "the help, for the menu").toEqual([["wb-menu"], "false"]);
+    key("text").click();
+    expect([open(), key("text").getAttribute("aria-expanded")], "the menu, for the text").toEqual([["wb-text"], "true"]);
+    const area = () => element.querySelector(".wb-text-area") as HTMLTextAreaElement;
+    area().value = "a = nights\njoin\nbars";
+    area().dispatchEvent(new Event("input"));
+    key("add").click();
+    expect([open(), key("text").getAttribute("aria-expanded")], "the text, for the menu").toEqual([["wb-menu"], "false"]);
+    key("add").click();
+    expect(open(), "the menu, at its pad pressed again").toEqual([]);
+    key("text").click();
+    expect(area().value, "what was typed, kept").toBe("a = nights\njoin\nbars");
+    module("a")?.click();
+    (element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement).click();
+    module("join")?.click();
+    expect([open(), key("text").getAttribute("aria-expanded")], "the text, for a question").toEqual([["lc-choice"], "false"]);
+    key("help").click();
+    expect(open(), "the question, for the help").toEqual(["lc-help"]);
+  });
+
   it("says on the pad of each panel whether it is open, puts the panel away at a press elsewhere, but for the text, and at its own pad pressed again, a press and its click", () => {
     const { element, key } = display([anExample("n = nights", "Hot nights"), anExample("m = nights\nbars table: m", "Bars")]);
     key("full").click();

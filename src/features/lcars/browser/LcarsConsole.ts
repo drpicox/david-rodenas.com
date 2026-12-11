@@ -150,7 +150,6 @@ export class LcarsConsole implements Bench {
   /** The picture of the board asked how it is worked out, the module that works it out, chosen, and what was said of it: the conduits the picture stands on are lit for as long as that module is the one chosen, and said to be no longer. */
   private traced: { readonly picture: string; readonly by: string; readonly said: string } | null = null;
   private pointed: string | null = null;
-  private closeMenu: (() => void) | null = null;
   /** The conduit a hand is running, while one is. */
   private running: Running | null = null;
   /** How a hand that pressed a port is no longer listened to. */
@@ -186,8 +185,13 @@ export class LcarsConsole implements Bench {
   private readonly whose = el("span", { class: "lc-whose" });
   /** The display given the whole window, and given back. */
   private readonly focus: FocusMode;
-  /** The panel open over the display, if one is — the page's examples, the text, the help — one at a time. */
-  /** The examples, the text or the help, one at a time. */
+  /**
+   * What stands open over the display, if anything does, one thing at a
+   * time: a panel, from its pad — the page's examples, a new blueprint's
+   * sources, the text, the help — the menu of kinds, or a question. Each
+   * stands over the decks and dims the rest: one opened under another was
+   * out of sight, and held the keyboard there.
+   */
   private readonly panels = new PanelSlot();
 
   constructor(private readonly setting: BenchSetting) {
@@ -350,10 +354,6 @@ export class LcarsConsole implements Bench {
    * page back.
    */
   dismiss(): boolean {
-    if (this.closeMenu) {
-      this.closeMenu();
-      return true;
-    }
     if (this.panels.close()) return true;
     if (this.running) {
       this.endRun();
@@ -397,7 +397,6 @@ export class LcarsConsole implements Bench {
    */
   private forgetHand(): void {
     this.letGo?.();
-    this.closeMenu?.();
     // A panel put away with the keyboard in it would leave the keyboard nowhere.
     if (this.element.querySelector(".wb-examples, .wb-text, .lc-help")?.contains(document.activeElement)) this.schematic.focus({ preventScroll: true });
     this.panels.close();
@@ -417,7 +416,6 @@ export class LcarsConsole implements Bench {
    * it.
    */
   private putAway(): void {
-    this.closeMenu?.();
     if (this.panels.kind !== "text") this.panels.close();
     if (!this.running && !this.moving) return;
     this.letGo?.();
@@ -712,34 +710,42 @@ export class LcarsConsole implements Bench {
           ? `Choose what comes after ${this.titleOf(after)}, ${narrow}; ${away} closes the menu. It goes in after it, as Next puts what it offers.`
           : `Choose what to add, ${narrow}; ${away} closes the menu. What it needs is run to it once it is there.`,
     );
-    this.closeMenu = openKindMenu(
-      this.body,
-      { kinds: new Map([...kit.kinds].filter(([, kind]) => this.work.offers(kind))), types: kit.types },
-      { left: where.left, top: where.top, ...(box.height > 0 && { height: where.height }), side: where.side },
-      fed && { type: fed.type, side: "output" },
-      ({ kind, pin }) => {
-        if (after !== null) {
-          const put = this.work.putAfter(after, kind.name);
-          if (put) return this.stepPut(put, after);
-        }
-        const note = kind.role === "note";
-        this.addedAlone(this.work.add(kind.name, { x: 0, y: 0 }, fed && pin !== undefined ? { pin, from: { node: fed.node, pin: fed.pin } } : undefined, note && about !== null ? about : undefined), kind.title);
-        // A note's words are all it is: the keyboard goes into its box, to write them at once, and the box into view, on a phone a screen below the schematic.
-        if (note) this.query.element.querySelector<HTMLTextAreaElement>('.lc-take[data-pin="text"] textarea')?.focus();
-      },
-      () => {
-        this.closeMenu = null;
-        this.say();
-      },
-      undefined,
-      undefined,
-      () => this.setting.told?.("search-none"),
+    this.panels.toggle("menu", (closed) =>
+      openKindMenu(
+        this.body,
+        { kinds: new Map([...kit.kinds].filter(([, kind]) => this.work.offers(kind))), types: kit.types },
+        { left: where.left, top: where.top, ...(box.height > 0 && { height: where.height }), side: where.side },
+        fed && { type: fed.type, side: "output" },
+        ({ kind, pin }) => {
+          if (after !== null) {
+            const put = this.work.putAfter(after, kind.name);
+            if (put) return this.stepPut(put, after);
+          }
+          const note = kind.role === "note";
+          this.addedAlone(this.work.add(kind.name, { x: 0, y: 0 }, fed && pin !== undefined ? { pin, from: { node: fed.node, pin: fed.pin } } : undefined, note && about !== null ? about : undefined), kind.title);
+          // A note's words are all it is: the keyboard goes into its box, to write them at once, and the box into view, on a phone a screen below the schematic.
+          if (note) this.query.element.querySelector<HTMLTextAreaElement>('.lc-take[data-pin="text"] textarea')?.focus();
+        },
+        () => {
+          closed();
+          this.say();
+        },
+        undefined,
+        undefined,
+        () => this.setting.told?.("search-none"),
+      ),
     );
   }
 
+  /** The menu of kinds, or, open, put away. */
   private add(): void {
-    if (this.closeMenu) return this.closeMenu();
+    if (this.panels.kind === "menu") return void this.panels.close();
     this.offer();
+  }
+
+  /** The menu of kinds, or a question, put away where one is open: a panel open stays. */
+  private closeMenu(): void {
+    if (this.panels.kind === "menu" || this.panels.kind === "which") this.panels.close();
   }
 
   // ---- a module moved by hand
@@ -793,7 +799,7 @@ export class LcarsConsole implements Bench {
     this.track(
       (move) => {
         if (!this.moving && Math.abs(move.clientY - start) < SLACK) return;
-        if (!this.moving) this.closeMenu?.();
+        if (!this.moving) this.closeMenu();
         const top = from.y + move.clientY - start;
         // Where the middle of its pad is says which row it is on: the rows as they were when it was taken, so that the answer does not shift as the rest makes room.
         const row = rowAt(base.rows, top + SCHEMATIC.pad / 2);
@@ -903,7 +909,7 @@ export class LcarsConsole implements Bench {
       (move) => {
         if (!this.running) {
           if (Math.hypot(move.clientX - start.x, move.clientY - start.y) < SLACK) return;
-          this.closeMenu?.();
+          this.closeMenu();
           this.running = { from, lifted: lifted ?? null, held: true };
         }
         this.runTo(move);
@@ -1009,27 +1015,29 @@ export class LcarsConsole implements Bench {
     const { asked, choices } = questionOf(base, this.setting.kit, wires);
     const box = this.body.getBoundingClientRect();
     this.say("Say which, at the pads; Escape lets the conduit go.");
-    this.closeMenu = openChoice(
-      this.body,
-      // Where the hand let go, in the body's own pixels, which may have been moved up under its frame.
-      { left: Math.max(8, Math.min(where.x - box.left, box.width - 260)) + this.body.scrollLeft, top: Math.max(8, where.y - box.top) + this.body.scrollTop },
-      asked,
-      choices,
-      (at) => {
-        const wire = wires[at];
-        if (wire) this.join(base, wire, lifted);
-      },
-      () => {
-        this.closeMenu = null;
-        this.say();
-      },
+    this.panels.toggle("which", (closed) =>
+      openChoice(
+        this.body,
+        // Where the hand let go, in the body's own pixels, which may have been moved up under its frame.
+        { left: Math.max(8, Math.min(where.x - box.left, box.width - 260)) + this.body.scrollLeft, top: Math.max(8, where.y - box.top) + this.body.scrollTop },
+        asked,
+        choices,
+        (at) => {
+          const wire = wires[at];
+          if (wire) this.join(base, wire, lifted);
+        },
+        () => {
+          closed();
+          this.say();
+        },
+      ),
     );
   }
 
   /** A conduit asked for at a pad beside an output: the module pressed next is what it feeds. Asked for again, it is let go. */
   private feed(node: string, pin: string): void {
     const { running } = this;
-    this.closeMenu?.();
+    this.closeMenu();
     this.running = running && !running.held && running.from.node === node && running.from.pin === pin ? null : { from: { node, pin, port: pin }, lifted: null, held: false };
     this.render();
   }
