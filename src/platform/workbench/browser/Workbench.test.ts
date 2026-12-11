@@ -875,6 +875,30 @@ describe("a blueprint worked on in the page", () => {
     }
   });
 
+  /**
+   * What the review of the step that put the menu in the part seen found
+   * held by nothing: ＋ Node with the canvas's top past the window's put what
+   * it adds a quarter of the way down the whole canvas, out of sight.
+   */
+  it("puts what ＋ Node adds across the middle of the part of the canvas a reader sees, a quarter of the way down it, where the canvas runs past the window's top", () => {
+    vi.stubGlobal("innerHeight", 1000);
+    const { element } = bench("n = nights @ 0 0");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(new DOMRect(0, -300, 900, 900));
+    document.elementFromPoint = () => canvas;
+    try {
+      element.querySelector<HTMLButtonElement>(".wb-add")!.click();
+      element.querySelector<HTMLElement>('.wb-menu [data-kind="nights"]')!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      const added = element.querySelector<HTMLElement>(".wb-node.selected")!;
+      const { x, y, zoom } = looking(element);
+      const on = (at: string, plus: number, from: number) => Math.round((Number.parseFloat(at) + plus) * zoom + from);
+      // Seen from 300 of the canvas's pixels down to its foot, 900: a quarter of the way down it is 450.
+      expect([added.dataset["node"], on(added.style.left, NODE.width / 2, x), on(added.style.top, NODE.header / 2, y)]).toEqual(["nights", 450, 450]);
+    } finally {
+      Reflect.deleteProperty(document, "elementFromPoint");
+    }
+  });
+
   it("says, in a menu with room beside its list, which of the page's examples a kind is found in", () => {
     const { element } = bench([anExample("n = nights @ 0 0", "Nights"), anExample("m = nights @ 0 0\nbars table: m @ 400 0", "Bars of nights")]);
     const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
