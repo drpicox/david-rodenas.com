@@ -722,6 +722,54 @@ describe("a blueprint worked on in the page", () => {
   });
 
   /**
+   * A double click in a field chooses a word of what is written there, as
+   * anywhere; on a list or a button of a node it is theirs too. The review of
+   * the step that made a double click come nearer found nothing holding that,
+   * and in a name being written, a double click began the name again,
+   * choosing the whole of it, so that the next letter typed wrote over
+   * everything the reader had typed.
+   */
+  it("comes no nearer for a double click on a node's field, its list, its buttons or a name being written there, whether the canvas took the pointer or not; and a name being written is not begun again, the word the double click chose left chosen", () => {
+    const { workbench, element } = bench("n = nights @ 0 0");
+    sized(element, 900, 600);
+    workbench.placed();
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    const node = () => element.querySelector<HTMLElement>('.wb-node[data-node="n"]')!;
+    const title = () => node().querySelector<HTMLElement>(".wb-title")!;
+    const at = { clientX: 100, clientY: 60 };
+    /** Pressed twice, then the double click, said to what was pressed or, where the canvas took the pointer, to the canvas. */
+    const doubleClicked = (target: Element, heard: Element) => {
+      for (const _ of [1, 2]) {
+        press(target, at);
+        release(heard, at);
+      }
+      heard.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true, ...at }));
+    };
+    const zoom = looking(element).zoom;
+    const on = { "its field": 'input[type="number"]', "its list": "select", "◉": ".wb-promote", "✎": ".wb-rename", "an output's name": ".wb-peek" };
+    for (const [what, selector] of Object.entries(on))
+      for (const heard of ["itself", "the canvas"]) {
+        const target = node().querySelector(selector)!;
+        doubleClicked(target, heard === "itself" ? target : canvas);
+        expect([looking(element).zoom, title().getAttribute("contenteditable")], `${what}, the double click said to ${heard}`).toEqual([zoom, null]);
+      }
+    node().querySelector<HTMLButtonElement>(".wb-rename")!.click();
+    title().textContent = "Weather station";
+    for (const heard of ["itself", "the canvas"]) {
+      // The browser chooses the word double-clicked as it is pressed the second time, before it says the double click.
+      const word = document.createRange();
+      word.setStart(title().firstChild!, 8);
+      word.setEnd(title().firstChild!, 15);
+      document.getSelection()!.removeAllRanges();
+      document.getSelection()!.addRange(word);
+      doubleClicked(title(), heard === "itself" ? title() : canvas);
+      expect([looking(element).zoom, title().getAttribute("contenteditable"), String(document.getSelection())], `a name being written, the double click said to ${heard}`).toEqual([zoom, "true", "station"]);
+    }
+    key(title(), "Enter");
+    expect([title().textContent, element.querySelector('.wb-bar button[title^="Undo"]')?.getAttribute("title")], "renamed once").toEqual(["Weather station", "Undo: Nights renamed Weather station (Ctrl+Z)"]);
+  });
+
+  /**
    * Pere, at 150 %, pressed ＋ Node with most of the canvas under the
    * window's foot, and the menu opened where most of it ran past the window,
    * under the site's prompt, which the site holds at the foot of the window.

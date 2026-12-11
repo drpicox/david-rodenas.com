@@ -166,9 +166,13 @@ export class NodeView {
    * The title made writable in place, its words chosen whole, so that what is
    * typed takes their place; Enter or leaving it renames the node, Escape
    * leaves it as it was. A title no longer writable cannot keep the keyboard,
-   * which goes back to where it was: the pen, or the canvas.
+   * which goes back to where it was: the pen, or the canvas. A name already
+   * being written is left to be written: a double click in it chooses a
+   * word, as in any field, where beginning it again chose the whole of it,
+   * and the next letter typed wrote over everything typed so far.
    */
   rename(): void {
+    if (this.title.getAttribute("contenteditable") === "true") return;
     const before = this.title.textContent ?? "";
     const back = keyboardBack(this.title.ownerDocument);
     this.title.setAttribute("contenteditable", "true");
