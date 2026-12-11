@@ -368,7 +368,7 @@ function saidIn(words: Vocabulary) {
       dialFoot: (value: string) => `${board.on}: ${value}`,
       /** A dial pointed at that has no title of its own. */
       thisDial: `This ${dial.one}`,
-      /** Undo's name, and Redo's: what each would take back or do again, where there is something. */
+      /** Undo's title, and Redo's, at every bench and on the board: what each would take back or do again, where there is something. */
       undo: (what: string) => (what ? `Undo: ${what} (Ctrl+Z)` : "Undo (Ctrl+Z)"),
       redo: (what: string) => (what ? `Redo: ${what} (Ctrl+Shift+Z)` : "Redo (Ctrl+Shift+Z)"),
       /**

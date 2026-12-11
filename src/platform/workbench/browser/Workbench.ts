@@ -265,8 +265,8 @@ export class Workbench implements Bench {
         this.buttons.add.focus({ preventScroll: true });
         this.openMenu(null, undefined);
       }, "wb-add"),
-      undo: button("Undo", "Undo (Ctrl+Z)", () => this.step("undo")),
-      redo: button("Redo", "Redo (Ctrl+Shift+Z)", () => this.step("redo")),
+      undo: button("Undo", phrases.bench.undo(""), () => this.step("undo")),
+      redo: button("Redo", phrases.bench.redo(""), () => this.step("redo")),
       reset: button("Reset", "Reset the blueprint to what the page wrote", () => this.reset()),
       fit: button("Fit", FIT, () => this.fit()),
       full: button("Full screen", "Full screen: work on it on the whole window (Esc gives the page back)", () => this.focus.enter(this.buttons.full), "wb-full-button"),

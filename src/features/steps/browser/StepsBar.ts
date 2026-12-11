@@ -9,8 +9,8 @@ import { PanelSlot } from "../../../platform/workbench/PanelSlot";
 type BenchSetting = ConstructorParameters<typeof OpenBlueprint>[0];
 type Example = BenchSetting["examples"][number];
 type Kit = BenchSetting["kit"];
-/** The words the text says what cannot be read in: the bench's. */
-type Phrases = Parameters<typeof openTextPanel>[4];
+/** The bench's phrasebook: the words Undo and Redo say what each would take back or do again in, as at every bench, and the text what cannot be read. */
+type Phrases = NonNullable<Parameters<typeof openTextPanel>[4]>;
 
 const PANELS = ["examples", "text", "help"] as const;
 type PanelKind = (typeof PANELS)[number];
@@ -70,8 +70,8 @@ export class StepsBar {
     };
     this.keys = {
       examples: key("examples", "Examples", "Open another blueprint here: one of the page's examples, or one of your own", () => this.toggleExamples()),
-      undo: key("undo", "↶ Undo", "Undo (Ctrl+Z)", () => work.undo()),
-      redo: key("redo", "↷ Redo", "Redo (Ctrl+Shift+Z)", () => work.redo()),
+      undo: key("undo", "↶ Undo", phrases.bench.undo(""), () => work.undo()),
+      redo: key("redo", "↷ Redo", phrases.bench.redo(""), () => work.redo()),
       reset: key("reset", "Reset", "Reset the blueprint to what the page wrote", () => work.reset()),
       text: key("text", "Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
       help: key("help", "Help", said.helpAbout, () => this.toggleHelp()),
@@ -89,8 +89,8 @@ export class StepsBar {
     this.keys.undo.disabled = !work.canUndo;
     this.keys.redo.disabled = !work.canRedo;
     this.keys.reset.disabled = !work.canReset;
-    this.keys.undo.title = work.undoing ? `Undo: ${work.undoing} (Ctrl+Z)` : "Undo (Ctrl+Z)";
-    this.keys.redo.title = work.redoing ? `Redo: ${work.redoing} (Ctrl+Shift+Z)` : "Redo (Ctrl+Shift+Z)";
+    this.keys.undo.title = this.phrases.bench.undo(work.undoing);
+    this.keys.redo.title = this.phrases.bench.redo(work.redoing);
     // Offered while there is another blueprint to open: the page's, or one the reader began.
     this.keys.examples.hidden = work.examples.length < 2;
     const whose = work.whose;

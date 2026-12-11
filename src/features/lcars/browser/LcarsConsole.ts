@@ -254,8 +254,8 @@ export class LcarsConsole implements Bench {
       text: key("text", "Text", "The blueprint as text, to read, copy or write", () => this.toggleText()),
       help: key("help", "Help", "Help: how this display is worked", () => this.toggleHelp()),
       add: key("add", "Add", "Add a module: a source, a step, a picture, a note", () => this.add()),
-      undo: key("undo", "Undo", "Undo (Ctrl+Z)", () => this.work.undo()),
-      redo: key("redo", "Redo", "Redo (Ctrl+Shift+Z)", () => this.work.redo()),
+      undo: key("undo", "Undo", this.work.phrases.bench.undo(""), () => this.work.undo()),
+      redo: key("redo", "Redo", this.work.phrases.bench.redo(""), () => this.work.redo()),
       reset: key("reset", "Reset", "Reset the blueprint to what the page wrote", () => this.work.reset()),
       tidy: key("tidy", "Tidy", "Tidy: hand the layout back to the display, every module where it would stand of itself", () => this.arrange(NOWHERE, "Tidied: the layout is the display's again.", undefined, "Tidy")),
       flow: key("flow", "Flow", "The flow along the conduits, seen flowing: pressed, it rests", () => this.toggleFlow()),
@@ -492,8 +492,8 @@ export class LcarsConsole implements Bench {
     const several = work.examples.length > 1;
     this.keys.examples.hidden = !several;
     for (const flip of this.flips) flip.hidden = !several;
-    titled(this.keys.undo, work.undoing ? `Undo: ${work.undoing} (Ctrl+Z)` : "Undo (Ctrl+Z)");
-    titled(this.keys.redo, work.redoing ? `Redo: ${work.redoing} (Ctrl+Shift+Z)` : "Redo (Ctrl+Shift+Z)");
+    titled(this.keys.undo, work.phrases.bench.undo(work.undoing));
+    titled(this.keys.redo, work.phrases.bench.redo(work.redoing));
     const whose = work.whose;
     // Told apart by what each means, which no two share: the reader's version of one the page wrote and one they began are both theirs.
     if (this.whose.title !== whose.about) {
