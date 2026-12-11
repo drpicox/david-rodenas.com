@@ -46,6 +46,18 @@ describe("what an agent is told of a file it has just edited", () => {
     expect(editNoteOf(working)("platform/page/page.ts")).toContain("platform/page/page.ts changed 4 times since it was written, in the history to ddddddd and what is not committed yet.");
   });
 
+  // A sweep, a rename across the source or a rule applied everywhere, says nothing of any file it touches, and the picture's heat and sizes and what changes with what leave it out: counted here, the folder sweeps, one moving the files trendPreview.ts needs and one moving it, made a file nobody had changed since it was written sound changed twice.
+  it("leaves out of how often a file changed the sweeps it was in, commits of more than thirty files at once, and says how many it left out", () => {
+    const swept = Array.from({ length: 30 }, (_, at) => `platform/swept/file${at}.ts`);
+    const wide = { ...graph, modules: [...PATHS, ...swept].map(file) };
+    const sweeps = [step("eeeeeee", 5, ["platform/page/page.ts", ...swept]), step("fffffff", 6, ["platform/browser/term.ts", ...swept])];
+    const noteOf = editNoteOf(readHistory(JSON.stringify(encodeHistory([...STEPS, ...sweeps].map((each) => ({ ...each, graph: wide }))))));
+    expect(noteOf("platform/page/page.ts")).toContain("platform/page/page.ts changed 3 times since it was written, not counting 1 sweep of more than 30 files at once, in the history to fffffff.");
+    expect(noteOf("platform/swept/file0.ts")).toContain("platform/swept/file0.ts changed 0 times since it was written, not counting 2 sweeps of more than 30 files at once, in the history to fffffff.");
+    expect(noteOf("platform/page/page.ts"), "what it changes with, the sweeps left out as before").toContain("It usually changes with term.ts 2× (no arrow joins them, and no test imports both), nav.ts 2×.");
+    expect(noteOf("platform/browser/nav.ts"), "a file no sweep touched").toContain("platform/browser/nav.ts changed 2 times since it was written, in the history to fffffff.");
+  });
+
   it("says the history goes to the last commit when nothing in the source is waiting to be committed", () => {
     const clean = readHistory(JSON.stringify(encodeHistory([...STEPS, { ...step("working", 5, []), commit: { sha: "working", date: "2026-09-05T10:00:00+02:00", subject: "not committed yet" } }])));
     expect(editNoteOf(clean)("platform/page/page.ts")).toContain("platform/page/page.ts changed 3 times since it was written, in the history to ddddddd.");

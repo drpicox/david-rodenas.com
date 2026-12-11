@@ -66,6 +66,12 @@ something done with them: `text/`, `edits/`, `run/`, `answers/`, `layout/`,
   the feature that brings it and the answers first held 49 entries; it
   holds the feature and the list itself, beside `chooser/`, what can be put
   in after a step and what each would do, and `said/`, a step said.
+- **What an agent is told after editing a file leaves the sweeps out too.**
+  How often the file changed is counted without them, as the picture's heat
+  and sizes and what changes with what count it, and the note says how many
+  it left out, which the review of the sweeps found it did not do: a file
+  nobody had changed since it was written, its imports rewritten by one
+  sweep and the file moved by another, was said to have changed twice.
 
 ### A test slow on a busy machine is made cheaper before it is given a time of its own (11 December 2026)
 The check before a commit runs every test with the five seconds vitest gives

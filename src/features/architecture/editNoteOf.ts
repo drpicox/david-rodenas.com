@@ -3,6 +3,8 @@ import { plural } from "./plural";
 import { reachedByOf } from "./reachedByOf";
 import type { HistoryRead } from "./readHistory";
 import type { Snapshot } from "./Snapshot";
+import { SWEEP } from "./SWEEP";
+import { sweepsOf } from "./sweepsOf";
 import { type Thread, threadsOf } from "./threadsOf";
 
 const nameOf = (path: string) => path.split("/").pop() ?? path;
@@ -52,8 +54,20 @@ function threadsByFile(threads: readonly Thread[]): Map<number, Thread[]> {
 }
 
 /**
+ * How often a file changed since it was written, the sweeps it was in left
+ * out, as the picture's heat and sizes leave them out, and how many those
+ * were: a rename across the source, or a rule applied everywhere, says
+ * nothing of any one file it touched.
+ */
+function changedSaid(changed: readonly number[], sweeps: ReadonlySet<number>): string {
+  const swept = changed.filter((commit) => sweeps.has(commit)).length;
+  return `changed ${plural(changed.length - swept, "time")} since it was written${swept > 0 ? `, not counting ${plural(swept, "sweep")} of more than ${SWEEP} files at once` : ""}`;
+}
+
+/**
  * What an agent is told of a file it has just edited, from the history as far
- * as it goes: how often the file has changed; what it usually changes with,
+ * as it goes: how often the file has changed, the sweeps left out, which say
+ * nothing of it, and how many there were; what it usually changes with,
  * and, of each one no arrow joins it to, whether a test imports both and so
  * holds what the two agree on; what needs it and how far a change to it could
  * reach; and the tests that import it. It is the panel beside the picture,
@@ -73,7 +87,8 @@ export function editNoteOf(read: HistoryRead): (path: string) => string | null {
   const upTo = upToOf(read, at);
   const byPath = new Map(snapshot.modules.map((module) => [module.path, module.id]));
   const pathOf = new Map(snapshot.modules.map((module) => [module.id, module.path]));
-  const changes = new Map(read.lives.map((life) => [life.id, life.changed.length]));
+  const sweeps = sweepsOf(read.history);
+  const changed = new Map(read.lives.map((life) => [life.id, life.changed]));
   const tests = testsOf(snapshot);
   const neededBy = neededByOf(snapshot);
   const reaches = reachedByOf(snapshot);
@@ -95,7 +110,7 @@ export function editNoteOf(read: HistoryRead): (path: string) => string | null {
       });
     const importing = tests.filter(({ imports }) => imports.has(id)).map((test) => nameOf(test.path));
     return [
-      `${path} changed ${plural(changes.get(id) ?? 0, "time")} since it was written, in the history to ${upTo}.`,
+      `${path} ${changedSaid(changed.get(id) ?? [], sweeps)}, in the history to ${upTo}.`,
       partners.length > 0 ? `It usually changes with ${partners.join(", ")}.` : "No file has changed with it twice.",
       `It is needed by ${plural(neededBy.get(id) ?? 0, "file")} directly; a change to it could reach ${reaches.get(id) ?? 0}.`,
       importing.length > 0 ? `The tests that import it: ${importing.join(", ")}.` : "No test imports it.",
