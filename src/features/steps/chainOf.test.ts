@@ -28,7 +28,7 @@ describe("the steps one answer is made of", () => {
   it("are the steps it stands on, in the order the data flows: the change each decade stands on the nights, the years kept and the trend it is shown with, and not on the bars beside them", () => {
     const links = chain(NIGHTS, "readout");
     expect(said(links)).toEqual(["n", "whole", "fit"]);
-    expect(links.at(-1)).toEqual({ node: "fit", shown: ["readout"] });
+    expect(links.at(-1)).toEqual({ node: "fit", shown: [{ node: "readout", from: "per-ten" }] });
   });
 
   it("are, for a chart, the steps it draws from, and itself last: the bars, the nights and the line fitted through the years kept", () => {

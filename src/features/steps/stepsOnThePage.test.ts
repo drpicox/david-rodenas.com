@@ -5,6 +5,7 @@ import type { Blueprint } from "../../platform/blueprint/Blueprint";
 import type { Done, Evaluation } from "../../platform/blueprint/Evaluation";
 import { evaluateBlueprint } from "../../platform/blueprint/evaluateBlueprint";
 import { examplesOf } from "../../platform/blueprint/examplesOf";
+import { numberSaid } from "../../platform/blueprint/numberSaid";
 import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
 import type { Table } from "../../platform/blueprint/Table";
 import { blueprintKitOf } from "../../platform/plugin/blueprintKitOf";
@@ -14,7 +15,7 @@ import { choicePreview } from "./choicePreview";
 import { chooserOf } from "./chooserOf";
 import { flowOrderOf } from "./flowOrderOf";
 import { resultOf } from "./resultOf";
-import { stepsOf } from "./stepsOf";
+import { type Step, stepsOf } from "./stepsOf";
 import { trendPreview } from "./trendPreview";
 import { usesOf } from "./usesOf";
 
@@ -48,6 +49,19 @@ const kindOf = ({ blueprint }: Example, id: string) => kit.kinds.get(blueprint.n
 const titled = ({ blueprint }: Example, title: string) => blueprint.nodes.find((node) => node.title === title)?.id ?? "";
 /** The years a table's rows are, first to last as they stand. */
 const yearsOf = (table: Table) => table.rows.map((row) => Number(row["year"]));
+/** A node's title, as its card on the board is titled. */
+const titleOf = ({ blueprint }: Example, id: string) => {
+  const node = blueprint.nodes.find((each) => each.id === id);
+  return node?.title ?? kit.kinds.get(node?.kind ?? "")?.title ?? id;
+};
+/** What a list of steps knows of a step besides what it gave: its title, and each picture that shows a figure of it, as that picture says it. */
+const factsOf = (example: Example, step: Step) => ({
+  title: titleOf(example, step.node),
+  shown: step.shown.map((shown) => {
+    const said = example.evaluation.get(shown.node);
+    return { title: titleOf(example, shown.node), from: shown.from, ...(said?.state === "done" && { said: said.said }) };
+  }),
+});
 const done = ({ evaluation }: Example, id: string): Done => {
   const result = evaluation.get(id);
   if (result?.state !== "done") throw new Error(`${id} gave nothing`);
@@ -65,7 +79,7 @@ describe("the page of blueprints read as lists of steps", () => {
   it("lists every example's steps in the order its data flows, each after every step it takes something from", () => {
     for (const each of examples) {
       const steps = stepsOf(each.blueprint, kit);
-      const at = new Map(steps.flatMap((step, index) => [step.node, ...step.shown].map((id) => [id, index] as const)));
+      const at = new Map(steps.flatMap((step, index) => [step.node, ...step.shown.map((shown) => shown.node)].map((id) => [id, index] as const)));
       for (const wire of each.blueprint.wires) {
         const [from, to] = [at.get(wire.from.node), at.get(wire.to.node)];
         if (from !== undefined && to !== undefined) expect(from, `${each.title}: ${wire.from.node} before ${wire.to.node}`).toBeLessThanOrEqual(to);
@@ -89,7 +103,7 @@ describe("the page of blueprints read as lists of steps", () => {
     expect(stepsOf(nights.blueprint, kit)).toEqual([
       { node: "days", shown: [] },
       { node: "whole", shown: [] },
-      { node: "trend", shown: ["readout"] },
+      { node: "trend", shown: [{ node: "readout", from: "per-ten" }] },
       { node: "bars", shown: [] },
     ]);
   });
@@ -98,14 +112,14 @@ describe("the page of blueprints read as lists of steps", () => {
     let folded = 0;
     for (const each of examples) {
       const steps = stepsOf(each.blueprint, kit);
-      const listed = steps.flatMap((step) => [step.node, ...step.shown]);
+      const listed = steps.flatMap((step) => [step.node, ...step.shown.map((shown) => shown.node)]);
       for (const node of each.blueprint.nodes) {
         const kind = kit.kinds.get(node.kind);
         if (kind?.role === "dial") expect(listed, `${each.title}: ${node.id}`).not.toContain(node.id);
         else expect(listed.filter((id) => id === node.id), `${each.title}: ${node.id}`).toHaveLength(1);
         const from = each.blueprint.wires.find((wire) => wire.to.node === node.id && wire.to.pin === "value")?.from.node;
         if (node.kind === "readout" && from !== undefined && kindOf(each, from)?.role !== "dial") {
-          expect(steps.find((step) => step.node === from)?.shown, `${each.title}: ${node.title}`).toContain(node.id);
+          expect(steps.find((step) => step.node === from)?.shown.map((shown) => shown.node), `${each.title}: ${node.title}`).toContain(node.id);
           folded += 1;
         }
       }
@@ -113,12 +127,38 @@ describe("the page of blueprints read as lists of steps", () => {
     expect(folded).toBeGreaterThanOrEqual(20);
   });
 
+  /** A card's title said after a figure is where a reader looks for that figure: under a sum, its median is not shown as the card that shows its highest, nor a program's first figure as the picture it paints. */
+  it("says beside the title of every picture that shows something of a step what that picture shows, in every example", () => {
+    let cards = 0;
+    for (const each of examples)
+      for (const step of stepsOf(each.blueprint, kit)) {
+        const result = each.evaluation.get(step.node);
+        const kind = kindOf(each, step.node);
+        if (result?.state !== "done" || !kind) continue;
+        const parts = resultOf(kind, result, factsOf(each, step))
+          .split("; ")
+          .map((part) => part.split(", shown as "));
+        // Each card and what it shows: a picture its own painting, a number the figure it is handed, as a figure is said wherever it is.
+        const shows = [
+          ...(kind.role === "paint" ? [{ title: titleOf(each, step.node), figure: result.painting?.caption ?? result.said }] : []),
+          ...step.shown.map((shown) => ({ title: titleOf(each, shown.node), figure: numberSaid(Number(done(each, shown.node).inputs["value"])) })),
+        ];
+        for (const card of shows) {
+          const said = parts.find(([, titles]) => titles?.includes(card.title))?.[0];
+          expect(said, `${each.title}: ${card.title}`).toBeDefined();
+          expect(said?.split(/[^\d.−]+/), `${each.title}: ${card.title} shows ${card.figure}, said as ${said}`).toEqual(expect.arrayContaining(card.figure.split(/[^\d.−]+/).filter(Boolean)));
+          cards += 1;
+        }
+      }
+    expect(cards).toBeGreaterThanOrEqual(40);
+  });
+
   it("chains the change each decade of the first example to the days counted, the whole years kept and the trend", () => {
     const nights = example("Nights that do not cool");
     expect(chainOf(nights.blueprint, kit, titled(nights, "Each decade"))).toEqual([
       { node: "days", shown: [] },
       { node: "whole", shown: [] },
-      { node: "trend", shown: ["readout"] },
+      { node: "trend", shown: [{ node: "readout", from: "per-ten" }] },
     ]);
   });
 
@@ -195,7 +235,13 @@ describe("the page of blueprints read as lists of steps", () => {
       for (const step of stepsOf(each.blueprint, kit)) {
         const result = each.evaluation.get(step.node);
         const kind = kindOf(each, step.node);
-        if (result?.state === "done" && kind) expect(resultOf(kind, result, { title: "Its title", shown: step.shown.map(() => "A picture") }), `${each.title}: ${step.node}`).not.toMatch(JARGON);
+        if (result?.state === "done" && kind) {
+          const facts = factsOf(each, step);
+          // What the step and its pictures say of themselves, and the names of its figures, are their own words, the rocket's years on board among them; and the titles the blueprint's. The list's are the rest.
+          const theirs = [result.painting?.caption, result.said, ...kind.outputs.map((pin) => pin.label), ...facts.shown.map((shown) => shown.said)].filter((words): words is string => Boolean(words));
+          const said = resultOf(kind, result, { title: "A picture", shown: facts.shown.map((shown) => ({ ...shown, title: "A picture" })) });
+          expect(theirs.reduce((left, words) => left.split(words).join("…"), said), `${each.title}: ${step.node}`).not.toMatch(JARGON);
+        }
         for (const pin of kind?.outputs ?? []) {
           const { change, look } = chooserOf(each.blueprint, kit, each.evaluation, { node: step.node, pin: pin.name });
           // A figure put among the answers is said by the bench in its own words, as the canvas says it.

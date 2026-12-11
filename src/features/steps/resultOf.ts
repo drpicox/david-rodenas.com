@@ -1,15 +1,26 @@
 import type { Done } from "../../platform/blueprint/Evaluation";
 import type { NodeKind } from "../../platform/blueprint/NodeKind";
+import { numberSaid } from "../../platform/blueprint/numberSaid";
 import { rowsLeftOut } from "../../platform/blueprint/rowsLeftOut";
 import type { Table } from "../../platform/blueprint/Table";
 import { type Called, rowsCalled } from "./rowsCalled";
+
+/** A number on the board that shows a figure of a step, as a list of steps says it with that step. */
+export interface ShownFacts {
+  /** Its title, as its card on the board is titled. */
+  readonly title: string;
+  /** Which of the step's figures it shows: the output it is wired from, as `stepsOf` says. */
+  readonly from: string;
+  /** The figure as its card says it — 18 nights, +5.65 days a decade, more each decade — where it has said it. */
+  readonly said?: string;
+}
 
 /** What a list of steps knows of a step besides what it gave. */
 export interface StepFacts {
   /** Its own title, as a picture's card on the board is titled. */
   readonly title?: string;
-  /** The titles of the pictures that show what it works out, as `stepsOf` says them with it. */
-  readonly shown?: readonly string[];
+  /** The numbers that show what it works out, as `stepsOf` says them with it. */
+  readonly shown?: readonly ShownFacts[];
   /** Only what it gave, as a choice in a list says it beside the others. */
   readonly brief?: boolean;
 }
@@ -39,22 +50,44 @@ function tableSaid(gave: Table, handed: Table | undefined, brief: boolean): stri
   return [kept, left.named ? `leaving out ${and(left.named)}` : years].filter(Boolean).join(", ");
 }
 
+/** What a step gave, as its card would say it: a picture what it paints; a step's table in its grain; anything else as the step says it. */
+function gaveSaid(kind: NodeKind, done: Done, brief: boolean): string {
+  if (kind.role === "paint") return done.painting?.caption ?? done.said;
+  const first = kind.outputs[0];
+  const gave = first?.type === "table" ? (done.outputs[first.name] as Table | undefined) : undefined;
+  const takes = kind.inputs.find((pin) => pin.type === "table");
+  return gave === undefined ? done.said : tableSaid(gave, takes && (done.inputs[takes.name] as Table | undefined), brief);
+}
+
+/** A figure of a step that its own words do not say, as the number that shows it says it, after its name: highest 18 nights. */
+function figureSaid(kind: NodeKind, done: Done, shown: ShownFacts): string {
+  const value = done.outputs[shown.from];
+  const figure = shown.said ?? (typeof value === "number" ? numberSaid(value) : undefined);
+  return [kind.outputs.find((pin) => pin.name === shown.from)?.label ?? shown.from, figure].filter(Boolean).join(" ");
+}
+
 /**
  * The words under a step, in a list of steps: what it gave. A table in its
  * own grain, read off its keys — 19 years, 240 months — with the years it
  * holds; of a step that gave back some of the rows it was handed, how many
  * it kept of how many, and which it left out, where three or fewer, else
- * the years it kept; a figure, or a picture, as the step says it, with its
- * sign. Then where the board shows it: the picture's own title, and those of
- * the pictures that only show what it works out, which `stepsOf` says with
- * it. A choice in a list says only what it gave, beside the others.
+ * the years it kept; a figure as the step says it, with its sign; a
+ * picture as its card says what it paints. Then where the board shows it:
+ * the picture's own title, and those of the numbers that show the figure
+ * its words say, the first it gives, as a run says a step's first where
+ * the step says nothing itself; and every other figure a number shows,
+ * each by its name and as that number says it, beside its title, so that
+ * no card is said to show a figure it does not. A choice in a list says
+ * only what it gave, beside the others.
  */
 export function resultOf(kind: NodeKind, done: Done, facts: StepFacts = {}): string {
-  const first = kind.outputs[0];
-  const gave = first?.type === "table" ? (done.outputs[first.name] as Table | undefined) : undefined;
-  const takes = kind.inputs.find((pin) => pin.type === "table");
-  const handed = takes && (done.inputs[takes.name] as Table | undefined);
-  const said = gave === undefined ? done.said : tableSaid(gave, handed, facts.brief === true);
-  const titles = [...(kind.role === "paint" && facts.title !== undefined ? [facts.title] : []), ...(facts.shown ?? [])];
-  return facts.brief || titles.length === 0 ? said : [said, `shown as ${and(titles)}`].filter(Boolean).join(", ");
+  const said = gaveSaid(kind, done, facts.brief === true);
+  if (facts.brief) return said;
+  // A picture's words say what it paints, not any figure it gives besides.
+  const says = kind.role === "paint" ? undefined : kind.outputs[0]?.name;
+  const shown = facts.shown ?? [];
+  const titles = [...(kind.role === "paint" && facts.title !== undefined ? [facts.title] : []), ...shown.filter((one) => one.from === says).map((one) => one.title)];
+  const head = titles.length === 0 ? said : [said, `shown as ${and(titles)}`].filter(Boolean).join(", ");
+  const others = shown.filter((one) => one.from !== says).map((one) => `${figureSaid(kind, done, one)}, shown as ${one.title}`);
+  return [head, ...others].filter(Boolean).join("; ");
 }

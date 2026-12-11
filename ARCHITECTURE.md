@@ -716,16 +716,18 @@ blueprint, a kit, a kind and a run, and plain facts for the rest, so that
 the deepest core of the source stays as deep: the steps in the order the
 data flows (`flowOrderOf`, the text's own wherever it already is, a picture
 written before the trend whose line it draws read after it), a number that
-only shows a figure said with the step that works it out and the dials left
-to the board (`stepsOf`), the steps one answer stands on, the middle of more
-than seven folded (`chainOf`), where a step can take what it works on from,
-never from a step below it nor one it hands anything to (`usesOf`), what can
-come after a step, in two groups, what changes the rows on their way and
-what only looks at them, never what a step after it already does
-(`chooserOf`, from `suggestionsFor`, the kinds' sentences and `kindsFor`),
-the steps a new one would be read by (`appliesTo`, from `withStepAfter`),
-what a step gave, in its table's grain, how many years and from which to
-which, and what it kept and left out (`resultOf`, `rowsCalled`, `rowsLeftOut`), what each choice
-of a list would give before it is chosen, running that one step on what it
-was handed, as a hand writes it (`literalAs`), and never fetching a file
-(`choicePreview`), and a trend's dots with the line it fits (`trendPreview`).
+only shows a figure said with the step that works it out, with the figure
+it shows, a table shown a step of its own, and the dials left to the board
+(`stepsOf`), the steps one answer stands on, the middle of more than seven
+folded (`chainOf`), where a step can take what it works on from, never from
+a step below it nor one it hands anything to (`usesOf`), what can come after
+a step, in two groups, what changes the rows on their way and what only
+looks at them, never what a step after it already does (`chooserOf`, from
+`suggestionsFor`, the kinds' sentences and `kindsFor`), the steps a new one
+would be read by (`appliesTo`, from `withStepAfter`), what a step gave, in
+its table's grain, how many years and from which to which, what it kept and
+left out, and every figure of it a number shows beside that number's title
+(`resultOf`, `rowsCalled`, `rowsLeftOut`), what each choice of a list would
+give before it is chosen, running that one step on what it was handed, as a
+hand writes it (`literalAs`), and never fetching a file (`choicePreview`),
+and a trend's dots with the line it fits (`trendPreview`).

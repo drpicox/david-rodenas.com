@@ -56,13 +56,21 @@ brings no flag and no bench yet. The decisions in it:
   the trend whose line it draws, so the list reads them after it. The run
   orders the nodes too, but takes whichever became ready first, which any
   run may, and a reader should not.
-- **A picture that only shows what a step hands it is said with that step.**
-  A number showing a trend's change each decade, a table shown as a step
-  gives it: shown as Each decade, under the trend (`stepsOf`), where How is
-  this worked out? takes a reader. Shown as, not on the board as: the plain
-  words call the board the answers, and shown as is plain in both. A dial,
-  and a picture of a dial's value, stay on the board, where a dial is
-  turned.
+- **A number that only shows a figure a step hands it is said with that
+  step**, beside the figure it shows: shown as Each decade, under the trend
+  (`stepsOf`), where How is this worked out? takes a reader. A step's words
+  say its first figure, as a run says a step's first where the step says
+  nothing of itself, so a number showing another is said apart, by that
+  figure's name and as the number says it — the median, shown as Half the
+  files are needed by at most, under a sum whose words say its mean —
+  since a title said after a figure is where a reader looks for that
+  figure. A picture's words say what it paints, a program's too, and not
+  the first figure it gives besides. A table shown is a step of its own:
+  how many of its rows it shows is a reader's to set, and said with the
+  step that hands it over, ten rows shown of twenty kept would be said to
+  be the twenty. Shown as, not on the board as: the plain words call the
+  board the answers, and shown as is plain in both. A dial, and a number
+  showing a dial's value, stay on the board, where a dial is turned.
 - **An answer's chain folds its middle beyond seven steps**, keeping the
   three it starts from and the three that end in it (`chainOf`): the cold of
   the night in winter stands on nine.

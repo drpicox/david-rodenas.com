@@ -26,20 +26,28 @@ describe("a blueprint read as a list of steps", () => {
   });
 
   it("says a number that only shows what a step works out with that step, rather than as a step of its own, where How is this worked out? takes a reader", () => {
-    expect(steps(NIGHTS).find((step) => step.node === "fit")?.shown).toEqual(["readout"]);
-    expect(steps(NIGHTS).flatMap((step) => step.shown)).toEqual(["readout"]);
+    expect(steps(NIGHTS).find((step) => step.node === "fit")?.shown).toEqual([{ node: "readout", from: "per-ten" }]);
+    expect(steps(NIGHTS).flatMap((step) => step.shown.map((shown) => shown.node))).toEqual(["readout"]);
   });
 
   it("leaves the dials to the board, where they are turned", () => {
     expect(steps(NIGHTS).map((step) => step.node)).not.toContain("station");
   });
 
-  it("says every figure a step works out that the board shows with it, as the board has them, and a table shown as it is handed with the step that makes it", () => {
-    const listed = steps(["n = nights", "s = summary table: n column: nights", 'readout "The mean" value: s.mean', 'readout "The most" value: s.highest', "t = top table: n by: nights count: 2", 'show-table "The two with the most" table: t']);
+  it("says every figure a step works out that the board shows with it, as the board has them, each with the figure of the step it shows", () => {
+    const listed = steps(["n = nights", "s = summary table: n column: nights", 'readout "The mean" value: s.mean', 'readout "The most" value: s.highest']);
     expect(listed).toEqual([
       { node: "n", shown: [] },
-      { node: "s", shown: ["readout", "readout-2"] },
-      { node: "t", shown: ["show-table"] },
+      { node: "s", shown: [{ node: "readout", from: "mean" }, { node: "readout-2", from: "highest" }] },
+    ]);
+  });
+
+  /** A table shown has a setting of its own, how many of its rows it shows: said with the step that hands it over, it could not be changed, and two rows shown of ten kept would be said to be the ten. */
+  it("keeps a table shown as it is handed as a step of its own, after the step that hands it over", () => {
+    expect(steps(["n = nights", "t = top table: n by: nights count: 2", 'show-table "The two with the most" table: t rows: 1'])).toEqual([
+      { node: "n", shown: [] },
+      { node: "t", shown: [] },
+      { node: "show-table", shown: [] },
     ]);
   });
 
@@ -59,7 +67,7 @@ describe("a blueprint read as a list of steps", () => {
   it("reads a text written upside down in the order its data flows", () => {
     expect(steps(['readout "Each decade" value: fit.per-ten', "fit = trend table: n y: nights", "n = nights"])).toEqual([
       { node: "n", shown: [] },
-      { node: "fit", shown: ["readout"] },
+      { node: "fit", shown: [{ node: "readout", from: "per-ten" }] },
     ]);
   });
 

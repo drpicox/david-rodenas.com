@@ -50,7 +50,7 @@ describe("the words under a step: what it gave", () => {
   it("say a figure as the step says it, with its sign, and where the board shows it", () => {
     const nights = ["n = nights", "fit = trend table: n y: nights", 'readout "Each decade" value: fit.per-ten'];
     expect(under(nights, "fit")).toBe("+20 nights a decade");
-    expect(under(nights, "fit", { shown: ["Each decade"] })).toBe("+20 nights a decade, shown as Each decade");
+    expect(under(nights, "fit", { shown: [{ title: "Each decade", from: "per-ten" }] })).toBe("+20 nights a decade, shown as Each decade");
   });
 
   it("say the years a table holds only where a key says which year a row is: of stations, not the year each opened", () => {
@@ -61,8 +61,33 @@ describe("the words under a step: what it gave", () => {
 
   it("say a step that is not a picture by what shows it, not by its own title", () => {
     const nights = ["n = nights", "fit = trend table: n y: nights", 'readout "Each decade" value: fit.per-ten'];
-    expect(under(nights, "fit", { title: "Trend", shown: ["Each decade"] })).toBe("+20 nights a decade, shown as Each decade");
+    expect(under(nights, "fit", { title: "Trend", shown: [{ title: "Each decade", from: "per-ten" }] })).toBe("+20 nights a decade, shown as Each decade");
     expect(under(["n = nights"], "n", { title: "Nights" })).toBe("5 years, 2000 to 2004");
+  });
+
+  /** A title said after a figure is where a reader looks for that figure: the card that shows a sum's highest does not show its mean. */
+  it("say each figure the board shows of a step with the picture that shows it: the one its words say with the pictures of that one, and every other by its name, as its picture shows it", () => {
+    const summed = ["n = nights", "s = summary table: n column: nights", 'readout "The mean" value: s.mean', 'readout "The most" value: s.highest unit: nights', 'readout "The least" value: s.lowest'];
+    const shown = [
+      { title: "The mean", from: "mean" },
+      { title: "The most", from: "highest", said: "18 nights" },
+      { title: "The least", from: "lowest" },
+    ];
+    expect(under(summed, "s", { shown })).toBe("mean 14 nights of 5, shown as The mean; highest 18 nights, shown as The most; lowest 10, shown as The least");
+    expect(under(summed, "s", { shown: shown.slice(1) })).toBe("mean 14 nights of 5; highest 18 nights, shown as The most; lowest 10, shown as The least");
+  });
+
+  it("say several pictures of the same figure together, after it", () => {
+    const nights = ["n = nights", "fit = trend table: n y: nights"];
+    expect(under(nights, "fit", { shown: [{ title: "Each decade", from: "per-ten" }, { title: "Ten years", from: "per-ten" }] })).toBe("+20 nights a decade, shown as Each decade and Ten years");
+  });
+
+  /** A program on the board paints its own picture and gives its figures besides, the first of which its card does not show. */
+  it("say of a picture that gives figures besides what its picture says, with its title, and each figure shown by its name, as its picture shows it", () => {
+    const rocket: NodeKind = { name: "rocket", title: "Rocket", role: "paint", shelf: "Programs", summary: "a trip", inputs: [], outputs: [{ name: "mass", label: "mass", type: "number" }, { name: "on-board", label: "years on board", type: "number" }], run: () => ({}) };
+    const done: Done = { state: "done", inputs: {}, outputs: { mass: 25000, "on-board": 181.4 }, painting: { html: "<svg></svg>", caption: "to Tau Ceti: 181 years on board" }, settled: {}, said: "25000", key: [] };
+    expect(resultOf(rocket, done, { title: "Rocket", shown: [{ title: "Years on board", from: "on-board", said: "181.4" }] })).toBe("to Tau Ceti: 181 years on board, shown as Rocket; years on board 181.4, shown as Years on board");
+    expect(resultOf(rocket, done, { brief: true })).toBe("to Tau Ceti: 181 years on board");
   });
 
   it("say what a picture draws, and its title, by which a reader finds it beside the steps", () => {
@@ -73,7 +98,7 @@ describe("the words under a step: what it gave", () => {
     expect(under(["n = nights", "k = keep table: n column: year is: at-least value: 2002"], "k", { brief: true })).toBe("keeps 3 of 5 years");
     expect(under(["n = nights"], "n", { brief: true })).toBe("5 years");
     const nights = ["n = nights", "fit = trend table: n y: nights"];
-    expect(under(nights, "fit", { shown: ["Each decade"], brief: true })).toBe("+20 nights a decade");
+    expect(under(nights, "fit", { shown: [{ title: "Each decade", from: "per-ten" }], brief: true })).toBe("+20 nights a decade");
   });
 
   it("say nothing of a note, which gives nothing", () => {
