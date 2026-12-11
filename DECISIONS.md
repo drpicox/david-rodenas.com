@@ -72,6 +72,15 @@ something done with them: `text/`, `edits/`, `run/`, `answers/`, `layout/`,
   it left out, which the review of the sweeps found it did not do: a file
   nobody had changed since it was written, its imports rewritten by one
   sweep and the file moved by another, was said to have changed twice.
+- **That the history follows a move is held by a test.** The tests read
+  the history the tool writes, and none ran the tool itself: read without
+  git's following of renames, as the review of the sweeps read it in a
+  copy, the three sweeps were 190 files taken away and 190 written, and
+  every check passed. `tools.test.ts` now moves a folder of thirty-one
+  files in a repository of its own, once in a commit and once in the tree a
+  commit is about to make, and runs the tool on it as the check before a
+  commit does: each file keeps its number and its past, and the moves,
+  sweeps, add nothing to how often it changed.
 
 ### A test slow on a busy machine is made cheaper before it is given a time of its own (11 December 2026)
 The check before a commit runs every test with the five seconds vitest gives

@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
+import { readHistory } from "./features/architecture/readHistory";
+import { SWEEP } from "./features/architecture/SWEEP";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const TOOLS = join(ROOT, "tools");
@@ -89,6 +91,44 @@ function repositoryWithWork(dir: string) {
   write("node_modules/tool/index.js", "export {};\n");
   mkdirSync(join(repo, "node_modules/.bin"));
   return { repo: realpathSync(repo), git };
+}
+
+/** Files a sweep moves: one more than the history needs, in one commit, to read it as a sweep. */
+const SWEPT = Array.from({ length: SWEEP + 1 }, (_, at) => `f${at}`);
+
+/**
+ * A repository of its own whose source is moved as the folder sweeps moved
+ * theirs: every file of a folder written, the first of them edited, then the
+ * folder moved in one commit, the file that needs the first following it;
+ * and moved once more, staged, in the tree a commit is about to make. With
+ * it, the commit that moved it first, as the history names a commit, and
+ * that tree.
+ */
+function repositorySwept(dir: string) {
+  const repo = join(dir, "repo");
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: repo, env: withoutGit(), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const write = (file: string, text: string) => {
+    mkdirSync(dirname(join(repo, file)), { recursive: true });
+    writeFileSync(join(repo, file), text);
+  };
+  const needing = (folder: string) => write("src/main.ts", `import { f0 } from "./${folder}/f0";\nexport const main = f0;\n`);
+  mkdirSync(repo);
+  git("init", "-q", "-b", "main");
+  for (const [name, value] of [["user.name", "Tools"], ["user.email", "tools@example.invalid"], ["commit.gpgsign", "false"]] as const) git("config", name, value);
+  for (const name of SWEPT) write(`src/old/${name}.ts`, `export const ${name} = 1;\n`);
+  needing("old");
+  git("add", "-A");
+  git("commit", "-q", "-m", "written");
+  write("src/old/f0.ts", "export const f0 = 2;\n");
+  git("commit", "-q", "-am", "edited");
+  git("mv", "src/old", "src/new");
+  needing("new");
+  git("commit", "-q", "-am", "moved");
+  const moved = git("rev-parse", "HEAD").slice(0, 7);
+  git("mv", "src/new", "src/newer");
+  needing("newer");
+  git("add", "-A");
+  return { repo, moved, tree: git("write-tree").trim() };
 }
 
 /** The files under a folder, by their paths from it, node_modules left out. */
@@ -560,6 +600,30 @@ describe("the tools", () => {
       expect({ ended: await timely.ended, said: timely.heard.said, seen: readFileSync(seen, "utf8") }).toEqual({ ended: 0, said: run.heard.said, seen: `${handed}${handed}` });
       expect(readFileSync(join(repo, "src/kept.ts"), "utf8")).toBe(kept);
       expect(git("status", "--porcelain")).toBe(status);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, PROGRAMS);
+
+  // The folder sweeps were proved by the history keeping each file's number through its move, which only git's following of renames gives it: read without, each file moved was one taken away and another written, 190 of each, and no check said so.
+  it("write the history so that a file git sees moved, in the commits and in the tree a commit is about to make, keeps its number and its past, and a move of more than thirty files at once, a sweep, adds nothing to how often it changed", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tools-history-"));
+    try {
+      const { repo, moved, tree } = repositorySwept(dir);
+      const [history, notes] = [join(dir, "history.json"), join(dir, "notes.json")];
+      // As the check before a commit runs it, in a folder holding the code that reads the source, the repository handed to it as GIT_DIR.
+      const run = running([join(TOOLS, "architecture-history.mjs"), "--out", history, "--notes", notes, "--with-tree", tree], { ...withoutGit(), GIT_DIR: join(repo, ".git") }, ROOT);
+      expect({ ended: await run.ended, complained: run.heard.complained }).toEqual({ ended: 0, complained: "" });
+      const read = readHistory(readFileSync(history, "utf8"));
+      expect(read.history.commits.map(({ subject }) => subject)).toEqual(["written", "edited", "moved", "not committed yet"]);
+      // Every file lives from the first commit to the last, where it stands now: none taken away, and none written since.
+      expect(read.lives.map(({ path }) => path).sort()).toEqual(["main.ts", ...SWEPT.map((name) => `newer/${name}.ts`)].sort());
+      expect(read.lives.filter(({ born, went }) => born !== 0 || went !== undefined)).toEqual([]);
+      expect(read.lives.find(({ path }) => path === "newer/f0.ts")?.changed, "edited, then moved twice").toEqual([1, 2, 3]);
+      const told = JSON.parse(readFileSync(notes, "utf8")) as Record<string, string>;
+      const upTo = `in the history to ${moved} and what is not committed yet.`;
+      expect(told["newer/f0.ts"]).toContain(`newer/f0.ts changed 1 time since it was written, not counting 2 sweeps of more than ${SWEEP} files at once, ${upTo}`);
+      expect(told["newer/f1.ts"]).toContain(`newer/f1.ts changed 0 times since it was written, not counting 2 sweeps of more than ${SWEEP} files at once, ${upTo}`);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
