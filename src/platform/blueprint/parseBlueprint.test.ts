@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { coreTypes } from "./coreTypes";
 import { kitOf } from "./kitOf";
+import { literalAs } from "./literalAs";
 import type { NodeKind } from "./NodeKind";
 import { parseBlueprint } from "./parseBlueprint";
 
@@ -125,6 +126,20 @@ describe("a blueprint read from its text", () => {
       { line: 8, message: "D5 is not an input and its value, as in: station: D5" },
     ]);
     expect(blueprint.nodes.map((node) => node.id)).toEqual(["heat"]);
+  });
+
+  /** The run hands a node yes or no by the same rule (`flagOf`): what the text reads as yes, a node is handed as yes. */
+  it("reads an input that takes yes or no as a run hands it one: yes, true, on and 1 are yes, and no, false, off and 0 no", () => {
+    const words = ["yes", "true", "on", "1", "no", "false", "off", "0"];
+    const { blueprint, problems } = parseBlueprint(words.map((word) => `no2-months station: 08019058 weekends: ${word}`).join("\n"), kit);
+    const read = blueprint.nodes.map((node) => node.values["weekends"]);
+    expect([problems, read]).toEqual([[], [true, true, true, true, false, false, false, false]]);
+    expect(read).toEqual(words.map((word) => literalAs("flag", word)));
+  });
+
+  it("reads a dial's value wired into yes or no as yes where it says yes, 1 among them, and as no where it says anything else", () => {
+    const { blueprint } = parseBlueprint(["ones = dial value: 1", "doubt = dial value: maybe", "no2-months station: 08019058 weekends: ones", "no2-months station: 08019058 weekends: doubt"].join("\n"), kit);
+    expect(blueprint.nodes.slice(0, 2).map((node) => node.values["value"])).toEqual([true, false]);
   });
 
   it("says so when an input that takes yes or no is written anything else, and reads the rest of its line", () => {

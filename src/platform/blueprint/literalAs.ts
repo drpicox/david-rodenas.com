@@ -1,6 +1,5 @@
+import { flagOf } from "./flagOf";
 import type { Literal } from "./NodeKind";
-
-const flagOf = (value: unknown) => value === true || value === "yes" || value === "true" || value === "on" || value === 1;
 
 /**
  * A value written by hand, as the input takes it: a typed "12" is twelve, a
@@ -11,7 +10,7 @@ const flagOf = (value: unknown) => value === true || value === "yes" || value ==
  */
 export function literalAs(type: string, literal: Literal): unknown {
   if (type === "number") return Number(literal);
-  if (type === "flag") return flagOf(literal);
+  if (type === "flag") return flagOf(literal) === true;
   if (type === "text") return String(literal);
   return literal;
 }

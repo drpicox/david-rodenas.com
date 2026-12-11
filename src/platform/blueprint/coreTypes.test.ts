@@ -35,7 +35,7 @@ describe("what flows along the wires every blueprint has", () => {
   it("says a number as it would be read, words as they are, and yes and no", () => {
     expect(type("number").describe(-0.4213)).toBe("−0.421");
     expect(type("text").describe("year month")).toBe("“year month”");
-    expect(type("flag").describe(true)).toBe("yes");
+    expect(["yes", "1", 1, true, "no", 0, false, "maybe"].map(type("flag").describe)).toEqual(["yes", "yes", "yes", "yes", "no", "no", "no", "no"]);
   });
 
   it("lets a dial's value go into a number, some words, or yes and no, made into each", () => {
@@ -44,6 +44,12 @@ describe("what flows along the wires every blueprint has", () => {
     expect(into["text"]?.(8019058)).toBe("8019058");
     expect(into["flag"]?.("yes")).toBe(true);
     expect(into["flag"]?.(false)).toBe(false);
+  });
+
+  /** A node is handed yes or no, never neither: a value that says neither is no, as the text writes it where it reads it. */
+  it("lets a dial's value go into yes or no as the text reads it: 1 is yes, and anything that is neither yes nor no is no", () => {
+    const into = type("value").becomes!;
+    expect(["1", 1, "on", "0", "maybe", 2].map((value) => into["flag"]?.(value))).toEqual([true, true, true, false, false, false]);
   });
 
   it("colours each by a custom property of its own", () => {

@@ -7,6 +7,23 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### Yes and no are read by one rule, and 1 is yes (11 December 2026)
+A blueprint's text read yes and no by words of its own, yes, true and on,
+and no, false and off, refusing anything else; a run read them by another,
+the same words and a 1 for yes, and anything else for no. So a 1 written on
+a node was refused, a 1 written on a dial wired into a yes or no was read as
+no, and a 1 a dial handed a node as it ran was yes. In the going-over David
+asked for of the blueprints, whose code he found too little modular, they
+are read by one rule (`flagOf`): yes, true, on and 1 are yes, and no, false,
+off and 0 no, written as words or handed over as they are; the text says
+what is wrong with anything else, as it did, and a run, which must hand a
+node yes or no, takes it for no. 1 is yes, rather than refused by both,
+because the run already took it so, because a reader who has written
+programs, or an agent, may well write yes as 1, and because reading it
+refuses nothing that was read before: the text still writes yes and no, and
+every blueprint the pages write reads as it did. Words in capitals are
+still neither, as they were to both.
+
 ### The menu of kinds opens where it is seen, and under fingers leaves the keyboard alone (11 December 2026)
 Pere, at 150 %, pressed ＋ Node with most of the canvas under the window's
 foot, and the menu opened a quarter of the way down the canvas, most of it

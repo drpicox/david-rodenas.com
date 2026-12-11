@@ -1,3 +1,4 @@
+import { flagOf } from "./flagOf";
 import { lineSaid } from "./lineSaid";
 import { numberSaid } from "./numberSaid";
 import type { PinType } from "./PinType";
@@ -6,7 +7,8 @@ import type { Table } from "./Table";
 
 const SHOWN = 6;
 
-const flagOf = (value: unknown) => value === true || value === "yes" || value === "true" || value === "on" || value === 1;
+/** A node is handed yes or no, never neither: a value that says neither is no. */
+const yes = (value: unknown) => flagOf(value) === true;
 
 function tableSaid(value: unknown): string {
   const { rows, columns } = value as Table;
@@ -25,7 +27,7 @@ function tableSaid(value: unknown): string {
 export const coreTypes: readonly PinType[] = [
   { name: "number", label: "a number", colour: "--bp-number", describe: (value) => numberSaid(Number(value)), writable: true },
   { name: "text", label: "some words", colour: "--bp-text", describe: (value) => `“${String(value)}”`, writable: true },
-  { name: "flag", label: "yes or no", colour: "--bp-flag", describe: (value) => (flagOf(value) ? "yes" : "no"), writable: true },
+  { name: "flag", label: "yes or no", colour: "--bp-flag", describe: (value) => (yes(value) ? "yes" : "no"), writable: true },
   { name: "table", label: "a table", colour: "--bp-table", describe: tableSaid },
   { name: "line", label: "a straight line", colour: "--bp-line", describe: (value) => lineSaid(value as StraightLine) },
   {
@@ -34,7 +36,7 @@ export const coreTypes: readonly PinType[] = [
     plain: { label: "a setting's value" },
     colour: "--bp-value",
     describe: (value) => (typeof value === "number" ? numberSaid(value) : String(value)),
-    becomes: { number: (value) => Number(value), text: (value) => String(value), flag: flagOf },
+    becomes: { number: (value) => Number(value), text: (value) => String(value), flag: yes },
     writable: true,
   },
 ];

@@ -374,7 +374,10 @@ where an input holds words of its own, a column's name, a caption, a bare
 name written there is those words (`holdsWords`); and a node the text does
 not name is called after its kind, numbered apart from every other, as a node
 a bench puts in is, a column a join brings beside one of the same name, and
-a blueprint a reader begins (`uniqueName`). One place
+a blueprint a reader begins or a link brings among their own (`uniqueName`).
+Yes and no are read one way by the text and by a run, 1 and 0 among them
+(`flagOf`): the text says what is wrong with a value that is neither, and a
+run, which must hand a node yes or no, takes it for no. One place
 can hold many, each under a `## Title` line with what it is about in `#`
 lines — remarks to the language, so each one's lines are a blueprint as they
 stand (`examplesOf`): the still draws the first and writes out every one, and

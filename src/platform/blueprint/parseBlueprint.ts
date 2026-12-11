@@ -1,5 +1,6 @@
 import type { Blueprint, PinRef, PlacedNode, Wire } from "./Blueprint";
 import { fits } from "./fits";
+import { flagOf } from "./flagOf";
 import { holdsWords } from "./holdsWords";
 import type { Kit } from "./kitOf";
 import type { InputPin, Literal, NodeKind } from "./NodeKind";
@@ -44,19 +45,15 @@ function wireOf({ names }: Written, into: PinRef, pin: InputPin | undefined, kin
 /** A value written by hand, as its input takes it; or why it cannot be. */
 function literalFor(pin: InputPin, text: string, typeLabel: string): Literal | { problem: string } {
   if (pin.type === "number") return Number.isFinite(Number(text)) && text.trim() !== "" ? Number(text) : { problem: `${pin.name} takes a number, not ${text}` };
-  if (pin.type === "flag") {
-    if (/^(yes|true|on)$/.test(text)) return true;
-    if (/^(no|false|off)$/.test(text)) return false;
-    return { problem: `${pin.name} takes yes or no, not ${text}` };
-  }
+  if (pin.type === "flag") return flagOf(text) ?? { problem: `${pin.name} takes yes or no, not ${text}` };
   if (pin.type === "text") return text;
   return { problem: `${pin.name} takes ${typeLabel}, wired from a node: ${text} names none` };
 }
 
-/** A dial's value, as the input it is wired into takes it: a station's code stays words, a threshold is a number. */
+/** A dial's value, as the input it is wired into takes it: a station's code stays words, a threshold is a number, and yes or no is no unless it says yes, as a run hands it. */
 function valueAs(type: string | undefined, text: string): Literal {
   if (type === "text") return text;
-  if (type === "flag") return /^(yes|true|on)$/.test(text);
+  if (type === "flag") return flagOf(text) === true;
   const number = Number(text);
   return type === "number" || (Number.isFinite(number) && text.trim() !== "") ? number : text;
 }
