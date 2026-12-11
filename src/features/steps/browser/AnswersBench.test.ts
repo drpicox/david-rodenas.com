@@ -450,6 +450,66 @@ describe("a step put in that changes no answer: Nights that do not cool", () => 
   });
 });
 
+describe("the strip of the board's figures over the steps unfolded", () => {
+  /** What a browser has to say where an element stands to the window, told here by the test: each watcher, and whether what it watches has gone out of view. */
+  class Watcher {
+    static readonly made: Watcher[] = [];
+    private watched: Element[] = [];
+    constructor(private readonly told: IntersectionObserverCallback) {
+      Watcher.made.push(this);
+    }
+    observe(element: Element): void {
+      this.watched.push(element);
+    }
+    unobserve(): void {}
+    disconnect(): void {
+      this.watched = [];
+    }
+    takeRecords(): IntersectionObserverEntry[] {
+      return [];
+    }
+    /** What it watches out of view, as a reader scrolls past it. */
+    gone(): void {
+      this.told(this.watched.map((target) => ({ target, isIntersecting: false }) as IntersectionObserverEntry), this as unknown as IntersectionObserver);
+    }
+  }
+  const strips = (element: HTMLElement) => [...element.querySelectorAll<HTMLElement>(".wb-strip")];
+
+  beforeEach(() => {
+    Watcher.made.splice(0);
+    vi.stubGlobal("IntersectionObserver", Watcher);
+  });
+
+  it("stands one strip over the steps unfolded, whichever answer's were unfolded before and scrolled past, saying the figure as it now is; and none once they are folded", async () => {
+    const element = opened(NIGHTS);
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Days a year");
+    Watcher.made.at(-1)?.gone();
+    how(element, "Each decade");
+    Watcher.made.at(-1)?.gone();
+    expect(strips(element).map((strip) => [strip.hidden, strip.closest(".bp-card") === card(element, "Each decade")])).toEqual([[false, true]]);
+    const before = figureOf(element, "Each decade");
+    choose(element.querySelector<HTMLSelectElement>('.wb-unfolded .st-step[data-node="days"] .st-blank select[aria-label="Station"]'), "X4");
+    await until(() => ![before, ""].includes(figureOf(element, "Each decade")));
+    expect(strips(element).map((strip) => strip.textContent)).toEqual([`Each decade ${figureOf(element, "Each decade")} days a decade was ${before}`]);
+    how(element, "Each decade");
+    expect(strips(element)).toEqual([]);
+  });
+
+  it("stands one strip over the steps of the answer unfolded in place of another, a step put in that the other does not read", async () => {
+    const element = opened(SEASON);
+    await until(() => figureOf(element, "Each decade") !== "");
+    how(element, "Each decade");
+    Watcher.made.at(-1)?.gone();
+    element.querySelector<HTMLButtonElement>('.wb-unfolded .st-step[data-node="years"] .st-add')?.click();
+    [...element.querySelectorAll<HTMLInputElement>(".st-chooser-uses input")].find((box) => box.closest("label")?.textContent?.trim() === "Each decade")?.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent === "Keep some years…")?.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-value")].find((button) => button.dataset["value"] === "2015")?.click();
+    await until(() => unfoldedUnder(element, "The season's mean night, year by year").length > 0);
+    expect(strips(element).map((strip) => strip.closest(".bp-card") === card(element, "The season's mean night, year by year"))).toEqual([true]);
+  });
+});
+
 describe("a long chain: Does the NO2 rise as the evening cools?", () => {
   it("folds the middle of a chain longer than seven steps, a press away, numbering the steps through it; shown, the keyboard on the first of them", async () => {
     const element = opened("Does the NO2 rise as the evening cools?");

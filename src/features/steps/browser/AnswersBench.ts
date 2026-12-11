@@ -275,7 +275,7 @@ export class AnswersBench {
     this.panel.show({ label: this.said.steps(this.titleOf(open.picture)), head: this.said.head(this.chain.length - loose.size, loose.size) }, items);
     if (this.panel.element.parentElement !== slot) {
       slot.replaceChildren(this.panel.element);
-      this.strip?.stop();
+      this.dropStrip();
       // Watching the button the steps unfolded from: once it is out of view above, so is the answer, and what a change further down does to it is said at the top of the window.
       const how = slot.previousElementSibling;
       this.strip = new AnswersStrip(how instanceof HTMLElement ? how : slot, this.phrases);
@@ -370,8 +370,7 @@ export class AnswersBench {
     if (!answer) return;
     if (this.unfolded) this.work.stopSaying(this.unfolded.said);
     this.cards.closeOpen();
-    this.strip?.stop();
-    this.strip = null;
+    this.dropStrip();
     this.unfolded = { picture: answer.node, whole: this.foldedIn(answer.node, node), said: this.cards.landed?.said ?? "" };
   }
 
@@ -402,7 +401,13 @@ export class AnswersBench {
     this.unfolded = null;
     this.cards.closeOpen();
     this.cards.unland();
+    this.dropStrip();
+  }
+
+  /** The strip that watched the button the steps unfolded from taken away with them: left, it would watch nothing, and go on saying the figures as they were over the next answer's steps. */
+  private dropStrip(): void {
     this.strip?.stop();
+    this.strip?.element.remove();
     this.strip = null;
   }
 
