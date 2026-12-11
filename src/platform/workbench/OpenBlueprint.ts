@@ -5,12 +5,14 @@ import type { Evaluation, NodeResult } from "../blueprint/Evaluation";
 import { evaluateBlueprint } from "../blueprint/evaluateBlueprint";
 import type { Example } from "../blueprint/examplesOf";
 import { freshId } from "../blueprint/freshId";
+import { holdsOf } from "../blueprint/holdsOf";
 import type { Literal, NodeKind } from "../blueprint/NodeKind";
 import { parseBlueprint } from "../blueprint/parseBlueprint";
 import { printBlueprint } from "../blueprint/printBlueprint";
 import { type Resolved, resolvedEditor } from "../blueprint/resolvedEditor";
 import { sameBlueprint } from "../blueprint/sameBlueprint";
 import { sameTable } from "../blueprint/sameTable";
+import { sentenceOf } from "../blueprint/sentenceOf";
 import { type Suggestion, suggestionsFor } from "../blueprint/suggestionsFor";
 import type { Table } from "../blueprint/Table";
 import { tidyBlueprint } from "../blueprint/tidyBlueprint";
@@ -1142,6 +1144,16 @@ export class OpenBlueprint {
       const editor = resolvedEditor(node, input, kit, files.read, this.evaluation);
       // An input its row gives no name, a note's words, the table of Your own, is all its node takes, and is said after the node's title alone.
       return { label: input.label, editor, listed: editor.kind === "choice" && declared !== "column" && declared !== "values" };
+    },
+    // Said before the run the edit starts: what was just written, as written, and the rest as the last run left it; a step a wire comes from, by its title, as the canvas calls it.
+    sentence: (blueprint, node) => {
+      const { kit, files } = this.setting;
+      const own = kit.kinds.get(node.kind)?.sentence;
+      const titleOf = (id: string) => {
+        const from = blueprint.nodes.find((each) => each.id === id);
+        return from ? this.naming.title(from) : id;
+      };
+      return own === undefined ? undefined : sentenceOf(own, holdsOf(node, blueprint, kit, this.evaluation, files.read, titleOf, true));
     },
   };
 

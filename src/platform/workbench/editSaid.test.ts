@@ -3,6 +3,7 @@ import { aKit } from "../blueprint/aKit";
 import type { Blueprint, PlacedNode } from "../blueprint/Blueprint";
 import { parseBlueprint } from "../blueprint/parseBlueprint";
 import type { Resolved } from "../blueprint/resolvedEditor";
+import { sentenceOf } from "../blueprint/sentenceOf";
 import type { Vocabulary } from "../plugin/Vocabulary";
 import { editSaid, type Naming } from "./editSaid";
 import { workbenchSaid } from "./workbenchSaid";
@@ -19,7 +20,8 @@ const TESTS: Resolved = { kind: "choice", choices: [{ value: "equals", label: "e
 /**
  * How a bench names a node and a value written on it: by its title, or its
  * kind's; a dial by its name and what it is set to, as the board says it; a
- * filter's test by the words of the list it is chosen from.
+ * filter's test by the words of the list it is chosen from. It says no step
+ * by a sentence, as a bench says a step whose kind has none of its own.
  */
 const naming: Naming = {
   title: (node: PlacedNode) => node.title ?? aKit.kinds.get(node.kind)?.title ?? node.kind,
@@ -29,7 +31,30 @@ const naming: Naming = {
     if (pin === "is") return { label: pin, editor: TESTS, listed: true };
     return { label: pin, editor: { kind: "text" } };
   },
+  sentence: () => undefined,
 };
+
+/** The words of the tests a filter chooses among, as its sentence says them. */
+const TEST_WORDS: Readonly<Record<string, string>> = { equals: "equals", "at-least": "is at least" };
+
+/**
+ * The same bench, saying a step by its kind's own sentence, each blank
+ * holding what is written on it, a test by its words, or else what the step
+ * settled on when it last ran: a filter's column and test, the table it is
+ * handed; nothing of a step that has not run, its file on its way.
+ */
+const sentenced = (settled: Readonly<Record<string, string>> = { column: "year", is: "equals", table: "Nights" }): Naming => ({
+  ...naming,
+  sentence: (_, node) => {
+    const kind = aKit.kinds.get(node.kind);
+    if (kind?.sentence === undefined) return undefined;
+    const held = (pin: string) => {
+      const value = node.values[pin];
+      return value === undefined ? (settled[pin] ?? "") : pin === "is" ? (TEST_WORDS[String(value)] ?? String(value)) : String(value);
+    };
+    return sentenceOf(kind.sentence, Object.fromEntries(kind.inputs.map((pin) => [pin.name, held(pin.name)])));
+  },
+});
 
 const said = (before: string, after: string, words = workbenchSaid.edit) => editSaid(blueprintOf(before), blueprintOf(after), naming, words);
 
@@ -59,6 +84,30 @@ describe("an edit in words, as Undo names what it would take back", () => {
     expect(said(keep, keep.replace("column: year is: at-least value: 2007", "column: nights is: equals value: 12")), "several written at once, as a filter given another column writes them").toBe("Keep rows: column nights, equals, value 12");
     expect(said(keep, keep.replace(" value: 2007", "")), "a value rubbed out").toBe("Keep rows: value cleared");
     expect(said(NIGHTS, NIGHTS.replace("n = nights place: place", "n = nights place: place from: 2010").replace('dial "Station" value: WU', 'dial "Station" value: X4')), "on two nodes at once").toBe("Station set to el Raval; Nights: from 2010");
+  });
+
+  /** What the review of the blueprints' words found: Undo: Keep rows: value 2015, where the step itself read Keep the rows where year is at least 2015. */
+  it("says a value written on a step whose kind has a sentence of its own by the parts of that sentence that hold what changed, as the step now reads: after its title where a reader gave it one, or where they are not where the sentence begins", () => {
+    const keep = "n = nights @ 0 0\nsome = keep table: n column: year is: at-least value: 2007 @ 200 0";
+    const by = (before: string, after: string, settled?: Readonly<Record<string, string>>) => editSaid(blueprintOf(before), blueprintOf(after), sentenced(settled), workbenchSaid.edit);
+    expect(by(keep, keep.replace("value: 2007", "value: 2015"))).toBe("Keep the rows where year is at least 2015");
+    expect(by(keep, keep.replace("is: at-least", "is: equals")), "its test chosen").toBe("Keep the rows where year equals 2007");
+    expect(by(keep, keep.replace("column: year is: at-least value: 2007", "column: nights is: equals value: 12")), "several written at once, as a filter given another column writes them").toBe("Keep the rows where nights equals 12");
+    const named = keep.replace("keep table", 'keep "Only some years" table');
+    expect(by(named, named.replace("value: 2007", "value: 2015")), "a step a reader named").toBe("Only some years: keep the rows where year is at least 2015");
+    const bars = "n = nights @ 0 0\nb = bars table: n x: year y: nights @ 200 0";
+    expect(by(bars, bars.replace("y: nights", 'y: nights caption: "Hot nights"')), "a later part of its sentence").toBe("Bars: captioned Hot nights");
+    expect(by(bars, bars.replace("x: year y: nights", 'x: nights y: nights caption: "Hot nights"')), "two parts of it, as it reads them").toBe("Draw a bar for each nights, captioned Hot nights");
+    expect(by(bars, bars.replace("y: nights", 'y: nights caption: "the change along the straight line fitted through the whole years"')), "a long one by its first words").toBe("Bars: captioned the change along the straight line…");
+    expect(by(NIGHTS, NIGHTS.replace("n = nights place: place", "n = nights place: place from: 2010").replace('dial "Station" value: WU', 'dial "Station" value: X4')), "on two nodes at once, one a dial").toBe("Station set to el Raval; Nights: from 2010");
+  });
+
+  it("says a value written on a step by its row's words where its sentence would say it badly: rubbed out, or where a part of it holds nothing yet", () => {
+    const keep = "n = nights @ 0 0\nsome = keep table: n column: year is: at-least value: 2007 @ 200 0";
+    const by = (before: string, after: string, settled?: Readonly<Record<string, string>>) => editSaid(blueprintOf(before), blueprintOf(after), sentenced(settled), workbenchSaid.edit);
+    expect(by(keep, keep.replace(" value: 2007", "")), "a value rubbed out").toBe("Keep rows: value cleared");
+    const unset = "n = nights @ 0 0\nsome = keep table: n @ 200 0";
+    expect(by(unset, unset.replace("table: n", "table: n value: 2015"), { table: "Nights" }), "its column not known yet, its file on its way").toBe("Keep rows: value 2015");
   });
 
   it("says a value too long to read at a glance: in a box of several lines, by how many lines it has; in a field of one, by its first words, on one line, as the field shows them", () => {

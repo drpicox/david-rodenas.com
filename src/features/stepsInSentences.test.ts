@@ -5,6 +5,7 @@ import type { Blueprint, PlacedNode } from "../platform/blueprint/Blueprint";
 import { evaluateBlueprint } from "../platform/blueprint/evaluateBlueprint";
 import type { Evaluation } from "../platform/blueprint/Evaluation";
 import { examplesOf } from "../platform/blueprint/examplesOf";
+import { holdsOf } from "../platform/blueprint/holdsOf";
 import { parseBlueprint } from "../platform/blueprint/parseBlueprint";
 import { type SentencePart, sentenceOf } from "../platform/blueprint/sentenceOf";
 import { sentenceTemplateOf } from "../platform/blueprint/sentenceTemplateOf";
@@ -12,7 +13,6 @@ import { sentenceText } from "../platform/blueprint/sentenceText";
 import type { Table } from "../platform/blueprint/Table";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { allFeatures } from "./allFeatures";
-import { holdsOf } from "./steps/holdsOf";
 import { knownAs } from "./steps/knownAs";
 
 const ROOT = new URL("../..", import.meta.url).pathname;

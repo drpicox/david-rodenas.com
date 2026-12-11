@@ -7,6 +7,38 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### Undo says a value written on a step by the step's own sentence (11 December 2026)
+The review of the blueprints' words, in the going-over that is to make the
+blueprints trivial for anyone, as David asked, found Undo, Redo and the line
+under the dials saying a filter's value as its row writes it, Keep rows:
+value 2015, while the step itself, in the list of steps, read Keep the rows
+where year equals 2015. The decisions:
+
+- **A value written on a step whose kind has a sentence of its own is said
+  by the parts of that sentence that hold it**, as the step now reads: the
+  sentence cut where its words come to a comma, a semicolon or a colon, a
+  part in brackets never cut. Keep the rows where year is at least 2015;
+  Days a year: captioned Made up.
+- **The step's title goes first where a reader gave it one**, or where the
+  part said is not where the sentence begins, so that the step is known:
+  Only the whole years: keep the rows where whole equals no. A step called
+  as its kind is, said from where its sentence begins, is named by it.
+- **What was just written is said as written** (`holdsOf`, asked to), since
+  the words are worked out as the edit is made, before the run it starts;
+  what the step settles on itself, its column, as the last run left it.
+- **The row's words stay where the sentence would say it badly**: a value
+  rubbed out, which a sentence says as nothing; one of several lines, which
+  it says on one; a no, which it leaves unsaid; and a part holding nothing
+  yet, a file on its way, which would leave a hole in it. A kind with no
+  sentence of its own, a note, is said by its row, as before.
+- **A filter's value no run reads holds nothing**, where its test asks for
+  none, so that a test changed to has a value says Keep the rows where year
+  has a value, and not the value left written.
+- `holdsOf` moves from the list of steps into the frame's blueprint, beside
+  `sentenceOf`, since the frame's open blueprint says steps by it too; the
+  bench that asks hands it the name it calls the step a wire comes from by,
+  the list a trend by the figure it works out, the canvas by its title.
+
 ### A kind of node is handed what its inputs say, and the compiler holds it (11 December 2026)
 In the going-over of the code David asked to be put in order, to make the
 blueprints trivial for anyone, every kind of node read its inputs as

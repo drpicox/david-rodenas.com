@@ -1,6 +1,8 @@
 import type { Blueprint, PlacedNode, Wire } from "../blueprint/Blueprint";
 import type { Resolved } from "../blueprint/resolvedEditor";
 import { saidBy } from "../blueprint/saidBy";
+import type { SentencePart } from "../blueprint/sentenceOf";
+import { sentenceText } from "../blueprint/sentenceText";
 
 /**
  * How the bench a blueprint is open at names what an edit changed: a node by
@@ -20,6 +22,13 @@ export interface Naming {
    * is said after what its input is called.
    */
   input(blueprint: Blueprint, node: PlacedNode, pin: string): { readonly label: string; readonly editor: Resolved; readonly listed?: boolean };
+  /**
+   * A node of a blueprint said by its kind's own sentence, each blank filled
+   * with what its input holds as it is written now, or else as the last run
+   * left it (`holdsOf`); nothing, where its kind has no sentence of its own,
+   * which would say it no better than its row does.
+   */
+  sentence(blueprint: Blueprint, node: PlacedNode): readonly SentencePart[] | undefined;
 }
 
 /** The words an edit is said in, in whichever words the bench is told for the parts of a blueprint. */
@@ -125,28 +134,100 @@ function changedPins(one: PlacedNode, other: PlacedNode): string[] {
   return pins.filter((pin) => one.values[pin] !== other.values[pin]);
 }
 
-/** The values written on a node: a dial, by its name and what it is set to; any other, by its title, and each value as its row shows it. */
+/**
+ * The values written on a node: a dial, by its name and what it is set to;
+ * a step whose kind has a sentence of its own, by the parts of it that hold
+ * them, where it says them well; any other, by its title, and each value as
+ * its row shows it.
+ */
 function writtenSaid(after: Blueprint, one: PlacedNode, other: PlacedNode, naming: Naming, words: EditWords): string {
   if (naming.dial(other)) {
     const { label, editor } = naming.input(after, other, "value");
     const value = other.values["value"];
     return value === undefined ? words.cleared(label) : words.set(label, saidBy(editor, value));
   }
-  return words.written(
-    naming.title(other),
-    changedPins(one, other).map((pin) => valueSaid(naming.input(after, other, pin), other.values[pin], words)),
+  const changed = changedPins(one, other);
+  return (
+    sentenceSaid(after, other, changed, naming, words) ??
+    words.written(
+      naming.title(other),
+      changed.map((pin) => valueSaid(naming.input(after, other, pin), other.values[pin], words)),
+    )
   );
 }
+
+/** A value said at a glance: a long one by its first words, cut where a word ends. */
+function cut(said: string): string {
+  const space = said.lastIndexOf(" ", LONGEST);
+  return said.length > LONGEST ? `${said.slice(0, space > 0 ? space : LONGEST)}…` : said;
+}
+
+/** How many lines a value written fills, as the input it is written in says it: none, rubbed out. */
+const linesOf = (said: string) => said.split("\n").filter((line) => line.trim() !== "").length;
 
 /** A value as a row shows it: rubbed out; of several lines, by how many; chosen from a list, as itself; typed, after what its input is called, a long one by its first words. */
 function valueSaid({ label, editor, listed }: ReturnType<Naming["input"]>, value: PlacedNode["values"][string] | undefined, words: EditWords): string {
   const said = value === undefined ? "" : saidBy(editor, value);
   if (said === "") return words.cleared(label);
-  const lines = said.split("\n").filter((line) => line.trim() !== "").length;
+  const lines = linesOf(said);
   if (lines > 1) return words.lines(label, lines);
-  const space = said.lastIndexOf(" ", LONGEST);
-  const short = said.length > LONGEST ? `${said.slice(0, space > 0 ? space : LONGEST)}…` : said;
-  return listed ? short : words.value(label, short);
+  return listed ? cut(said) : words.value(label, cut(said));
+}
+
+/** Where a part of a sentence says something of its own: at a comma, a semicolon or a colon, which it starts with. */
+const STARTS = /^[,;:] /;
+
+/**
+ * A sentence cut into the parts it says one thing in: where its words come
+ * to a comma, a semicolon or a colon, and where a part in brackets begins
+ * with one; a part in brackets is never cut, and one that begins with none
+ * goes with what it follows, as a filter's value goes with its test.
+ */
+function clausesOf(parts: readonly SentencePart[]): SentencePart[][] {
+  const clauses: SentencePart[][] = [[]];
+  const add = (part: SentencePart, starts: boolean) => {
+    if (starts) clauses.push([]);
+    clauses[clauses.length - 1]?.push(part);
+  };
+  for (const part of parts)
+    if ("words" in part) for (const words of part.words.split(/(?=[,;:] )/)) add({ words }, STARTS.test(words));
+    else add(part, "run" in part && STARTS.test(part.run[0] && "words" in part.run[0] ? part.run[0].words : ""));
+  return clauses.filter((clause) => clause.length > 0);
+}
+
+/** The inputs a part of a sentence says, where it says them: not in a part in brackets it leaves unsaid. */
+const blanksSaid = (parts: readonly SentencePart[]): string[] => parts.flatMap((part) => ("blank" in part ? [part.blank] : "run" in part && part.said ? blanksSaid(part.run) : []));
+
+/** A part of a sentence with what each input holds said at a glance, as a row shows a value: a long one by its first words. */
+const glanced = (parts: readonly SentencePart[]): SentencePart[] =>
+  parts.map((part) => ("blank" in part ? { ...part, holds: cut(part.holds) } : "run" in part ? { ...part, run: glanced(part.run) as typeof part.run } : part));
+
+/**
+ * Values written on a step said by its kind's own sentence, as it now
+ * reads: the parts of it that hold them, Keep the rows where year is at
+ * least 2015 — after its title, where a reader gave it one or where they are
+ * not where the sentence begins, so that the step is known. Nothing, for its
+ * row to say instead, where that would say it badly: a value rubbed out, or
+ * of several lines, which a sentence says as nothing, or all on one line; a
+ * value its sentence leaves unsaid, a no, or a part that holds nothing yet,
+ * a file on its way, which would leave a hole in it.
+ */
+function sentenceSaid(after: Blueprint, node: PlacedNode, changed: readonly string[], naming: Naming, words: EditWords): string | undefined {
+  const sentence = naming.sentence(after, node);
+  const whole = (pin: string) => {
+    const value = node.values[pin];
+    return value !== undefined && linesOf(saidBy(naming.input(after, node, pin).editor, value)) === 1;
+  };
+  if (!sentence || !changed.every(whole)) return undefined;
+  const clauses = clausesOf(sentence);
+  const holding = clauses.filter((clause) => blanksSaid(clause).some((blank) => changed.includes(blank)));
+  const said = new Set(holding.flatMap(blanksSaid));
+  const full = holding.every((clause) => clause.every((part) => !("blank" in part) || part.holds.trim() !== ""));
+  if (!changed.every((pin) => said.has(pin)) || !full) return undefined;
+  const texts = holding.map((clause) => sentenceText(glanced(clause)).replace(STARTS, "").trim());
+  if (holding[0] === clauses[0] && node.title === undefined) return texts.join(", ");
+  const [first = "", ...rest] = texts;
+  return words.written(naming.title(node), [holding[0] === clauses[0] ? `${first.charAt(0).toLowerCase()}${first.slice(1)}` : first, ...rest]);
 }
 
 /**

@@ -25,6 +25,12 @@ describe("one step of a list, said", () => {
     });
   });
 
+  it("says the step a table or a line comes from by the name the rest of the list calls it by: its title, or a trend with none by the figure of the board it works out", () => {
+    const lines = ["n = nights", 'lines "The nights" table: n line: fit.line', "fit = trend table: n y: nights", 'readout "Each decade" value: fit.per-ten'];
+    expect(said(lines, "lines").sentence).toBe("Draw a line of nights along year, with the fitted line from Each decade");
+    expect(said([...lines.slice(0, 2), 'fit = trend "Decade slope" table: n y: nights', lines[3] ?? ""], "lines").sentence).toContain("with the fitted line from Decade slope");
+  });
+
   it("says a figure it works out with the number of the board that shows it, as that number says it, and draws a trend's dots with its line", () => {
     const lines = ["n = nights", "fit = trend table: n y: nights", 'decade = readout "Each decade" value: fit.per-ten'];
     const { gave, trouble, picture } = said(lines, "fit", undefined, new Map([["decade", { title: "Each decade", said: "+20 nights" }]]));

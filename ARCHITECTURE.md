@@ -634,7 +634,13 @@ lines a hand lets go at each line it ends and around each paste
 time, not all at once. Each step is kept with the words it is said in,
 worked out from the blueprint before it and the one it made (`editSaid`),
 over what a reader sees — a dial set, said as the board says it, a station
-by its name; a value written, as its node's row writes it; a node added,
+by its name; a value written on a step, by the parts of its kind's own
+sentence that hold it, as the step now reads (Keep the rows where year is
+at least 2015, filled by `holdsOf` with what was just written, before the
+run it starts has read it, and the rest as the last run left it), after its
+title where a reader gave it one, or else as its node's row writes it,
+where the sentence would say it badly: a value rubbed out, of several
+lines, or one a part of the sentence would leave a hole beside; a node added,
 put in after another, taken out, or put on the board, with the node it
 turns where it is called just as that input is; a wire drawn or taken
 away; a node renamed, moved, or put elsewhere in the order the board
@@ -642,9 +648,10 @@ shows its pictures in — or given by whoever made it, where what changed does
 not name it: Reset, Tidy, an agent's blueprint, a module carried to another
 row of the display, which the blueprint does not hold. So Undo and Redo name
 what they would take back or do again, at both benches, and the line says
-what they did. `editSaid` is handed how the bench names a node and writes a
-value, by `OpenBlueprint`, which knows the kit, so that it needs nothing but
-the blueprint's shape and a value said as its editor says it. Each of the
+what they did. `editSaid` is handed how the bench names a node, writes a
+value and says a step, by `OpenBlueprint`, which knows the kit, so that it
+needs nothing but the blueprint's shape, a value said as its editor says it
+and a sentence read into its parts. Each of the
 page's examples keeps its own steps for as long as the page is open, so
 that one opened again is stepped back through as it was left, and is said
 to be the page's own, as the page wrote it, the reader's own, or as a link

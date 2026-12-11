@@ -166,7 +166,7 @@ describe("what the page counts on of a bench, whichever it is", () => {
       await settle();
       expect([words(), kept.at(-1)], "said under the picture, and kept").toEqual(["Made up: two more each year.", expect.stringContaining('bars "Nights a year" table: n caption: "Made up: two more each year."')]);
       const undo = bench.element.querySelector<HTMLButtonElement>('button[title^="Undo"]')!;
-      expect(undo.title).toBe("Undo: Nights a year: caption Made up: two more each year. (Ctrl+Z)");
+      expect(undo.title, "by the part of the picture's sentence that holds them").toBe("Undo: Nights a year: captioned Made up: two more each year. (Ctrl+Z)");
       undo.click();
       await settle();
       expect([words(), field()?.value, kept.at(-1), undo.disabled], "taken back whole").toEqual([null, "", null, true]);

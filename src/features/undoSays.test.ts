@@ -49,7 +49,8 @@ describe("Undo, on the page's blueprints, names what it would take back, as the 
     expect(open.undoing).toBe("of of Trend put on the board");
   });
 
-  it("names a filter put in after a step by what it follows, a value written on it as its row writes it, and the filter taken out: in One season, year by year", async () => {
+  /** What the review of the blueprints' words found: Undo: Keep rows: value 2015, where the step itself read Keep the rows where year equals 2015. */
+  it("names a filter put in after a step by what it follows, a value written on it by the step's own sentence, as it now reads, and the filter taken out: in One season, year by year", async () => {
     const open = opened("One season, year by year");
     await settle();
     const put = open.putAfter("years", "keep");
@@ -57,9 +58,24 @@ describe("Undo, on the page's blueprints, names what it would take back, as the 
     expect(open.undoing).toBe("Keep rows put after A year a row");
     await settle();
     open.write(put.added, "value", 2015, true);
-    expect(open.undoing).toBe("Keep rows: value 2015");
+    expect([open.undoing, open.report?.done], "Undo, and the line, before the run").toEqual(["Keep the rows where year equals 2015", "Keep the rows where year equals 2015."]);
+    open.write(put.added, "is", "at-least", true);
+    expect(open.undoing, "its test chosen").toBe("Keep the rows where year is at least 2015");
+    open.write(put.added, "is", "has-a-value", true);
+    expect(open.undoing, "a test that asks for no value, which leaves the one written unread").toBe("Keep the rows where year has a value");
+    open.undo();
+    expect([open.redoing, open.notice]).toEqual(["Keep the rows where year has a value", "Undone: Keep the rows where year has a value. Redo does it again."]);
     open.takeOut([put.added]);
     expect(open.undoing).toBe("Keep rows taken out");
+  });
+
+  it("names a value written on a step a reader named, or on a later part of its sentence, by its title and the part of its sentence that holds it", async () => {
+    const open = opened("Nights that do not cool");
+    await settle();
+    open.write("whole", "value", "no", true);
+    expect(open.undoing, "the filter, Only the whole years").toBe("Only the whole years: keep the rows where whole equals no");
+    open.write("bars", "caption", "Made up", true);
+    expect(open.undoing, "the bars, Days a year").toBe("Days a year: captioned Made up");
   });
 
   /** The review of the notes found Undo: Note: text Turn the station, where text, the name no row shows, read as one of the reader's own words. */
