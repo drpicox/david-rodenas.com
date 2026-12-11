@@ -47,10 +47,10 @@ describe("how an input is written by hand", () => {
 describe("the value a filter asks for", () => {
   const seasons = { id: "s", kind: "your-data", x: 0, y: 0, values: { text: "season, month\nwinter, 1\nsummer, 7\nsummer, 8\n, 9" } };
   const keepWith = (values: PlacedNode["values"]): PlacedNode => ({ id: "k", kind: "keep", x: 0, y: 0, values });
-  const filtered = (values: PlacedNode["values"]) => {
+  const filtered = (values: PlacedNode["values"], at?: "node" | "board") => {
     const keep = keepWith(values);
     const evaluation = evaluateBlueprint({ nodes: [seasons, keep], wires: [{ from: { node: "s", pin: "table" }, to: { node: "k", pin: "table" } }] }, aKit, { read });
-    return resolvedEditor(keep, pinOf("keep", "value"), aKit, read, evaluation);
+    return resolvedEditor(keep, pinOf("keep", "value"), aKit, read, evaluation, at);
   };
   /** A filter handed a row a year, from one year to another, as the months of a station are once a row a year. */
   const yearly = (first: number, last: number): Table => ({
@@ -130,6 +130,14 @@ describe("the value a filter asks for", () => {
   it("is, on the board, a number in the column's range wherever numbers are compared, however few, so that a dial that is a slider stays one", () => {
     expect(onYears({ is: "at-least" }, yearly(2007, 2025), "board")).toEqual({ kind: "number", min: 2007, max: 2025, step: 1 });
     expect(onYears({ is: "between" }, yearly(2007, 2025), "board")).toEqual({ kind: "text" });
+  });
+
+  it("is, on the board, one of a few words wherever the filter asks for one of them, where the rows kept start or stop as much as one to be or not to be, as in the node: a dial of the seasons stays a list of them, whatever the filter asks of them", () => {
+    const seasons = { kind: "choice", choices: listed("summer", "winter") };
+    expect(filtered({ column: "season", is: "equals" }, "board")).toEqual(seasons);
+    expect(filtered({ column: "season", is: "at-least" }, "board")).toEqual(seasons);
+    expect(filtered({ column: "season", is: "below" }, "board")).toEqual(seasons);
+    expect(filtered({ column: "season", is: "between" }, "board"), "a stretch, which a dial cannot turn as one").toEqual({ kind: "text" });
   });
 
   describe("where a dial on the board turns what the filter asks", () => {

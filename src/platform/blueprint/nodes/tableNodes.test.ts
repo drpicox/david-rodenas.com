@@ -109,9 +109,10 @@ describe("keeping some rows", () => {
    * added among them is offered its value as it asks, in the node and on the
    * board, with no list of names elsewhere to add it to; and a way of asking
    * no one has said how to offer is caught here. A dial on the board turns
-   * one value: a list only where it is one to be or not to be.
+   * one value: a list where it is one of a few, to be or not to be or an end
+   * among words.
    */
-  it("offers each of its tests the value it asks for, of a few years and of a few words: in the node one of them to be or not, or an end to start or stop at, and two of them for a stretch; on the board a list only of one to be or not, and a slider for an end among numbers; and words to write for several, for some words, and where nothing is asked", () => {
+  it("offers each of its tests the value it asks for, of a few years and of a few words: in the node one of them to be or not, or an end to start or stop at, and two of them for a stretch; on the board a list of one to be or not, or of an end among words, and a slider for an end among numbers; and words to write for several, for some words, and where nothing is asked", () => {
     const value = keepNode.inputs.find((input) => input.name === "value")!;
     const columns = {
       years: { columns: [{ name: "c", kind: "number", key: true }], rows: [{ c: 2007 }, { c: 2008 }, { c: 2009 }] },
@@ -125,7 +126,7 @@ describe("keeping some rows", () => {
     /** In the node, and on the board: of years, and of words. */
     const asks: Record<(typeof ROW_TESTS)[RowTest]["asks"], { readonly years: readonly string[]; readonly words: readonly string[] }> = {
       one: { years: ["choice", "choice"], words: ["choice", "choice"] },
-      end: { years: ["choice", "number"], words: ["choice", "text"] },
+      end: { years: ["choice", "number"], words: ["choice", "choice"] },
       two: { years: ["span", "text"], words: ["span", "text"] },
       several: { years: ["text", "text"], words: ["text", "text"] },
       words: { years: ["text", "text"], words: ["text", "text"] },

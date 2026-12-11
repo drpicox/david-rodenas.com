@@ -84,9 +84,11 @@ function rangeOf(numbers: readonly number[]): { readonly low: number; readonly h
  * between them. What is written there already stays among them, in its
  * place. On the board, where a dial turns one value, it keeps its slider
  * wherever an end of numbers is asked for, however few: turned, it moves
- * along them; it is a list only where the value is one to be or not to be,
- * and words otherwise, an end of words and a stretch among them. Where the
- * column's numbers run is said with it, in the node.
+ * along them; it is a list of a few wherever the value is one of them, to
+ * be or not to be, or an end among words, as in the node, so that a dial
+ * of the seasons stays a list of them whatever the filter asks of them;
+ * and words otherwise, a stretch among them, which a dial cannot turn as
+ * one. Where the column's numbers run is said with it, in the node.
  *
  * The column and the test are the ones the filter's last run took: the
  * column it settled on, which it may have taken for itself, and the test it
@@ -116,7 +118,7 @@ function valuesEditor(node: PlacedNode, pin: string, editor: Extract<Editor, { k
   const list = (values: readonly string[]) => listed(values, numbers !== undefined);
   if (at === "board") {
     if (comparing) return numberEditor();
-    if (asks === "one" && listable) return { kind: "choice", choices: list(distinct) };
+    if ((asks === "one" || asks === "end") && listable) return { kind: "choice", choices: list(distinct) };
     return { kind: "text" };
   }
   const hint = range === undefined ? {} : { hint: rangeSaid(column, range.low, range.high) };
@@ -160,7 +162,7 @@ function listed(values: readonly string[], numeric: boolean): Choice[] {
  * as its type takes. A dial on the board is turned the way the input it is
  * wired into is written, except a filter's value, which it turns one value
  * at a time: sliding along the column's numbers where it is an end of them,
- * a list where it is one to be or not to be, and words otherwise.
+ * a list of a few where it is one of them, and words otherwise.
  */
 export function resolvedEditor(node: PlacedNode, pin: InputPin, kit: Kit, read: (path: string) => string, evaluation?: Evaluation, at: "node" | "board" = "node"): Resolved {
   let editor: Editor | undefined;

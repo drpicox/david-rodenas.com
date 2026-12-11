@@ -77,6 +77,25 @@ reader to, by Find or How is this worked out?, brings the canvas into view
 and looks at the node in its middle, and was seen whole already; it is as
 it was.
 
+### A dial turns a filter's value as its node offers it (11 December 2026)
+A dial on the board turns one value, and where it turns a filter's, that
+value was a list of the column's own only where the filter asks whether a
+row's is the one chosen, equals or differs; where it asks for an end, where
+the rows kept start or stop, a dial among numbers slides along them, and a
+dial among words was a box to type in, while the node itself offered the
+words as a list. In One season, year by year, whose words say the dial is a
+list of the seasons, Only one season turned from equals to is at least made
+the Season dial a box holding summer. The review of the tests a filter puts
+its rows to, in the going-over that is to make the blueprints trivial for
+anyone, as David asked, left it to be decided on purpose; it was never
+chosen, only kept. Now a dial offers a filter's value as the node does
+wherever the value is one value: one of the column's own, in the order the
+filter compares them, wherever it is one of a few, forty or fewer, to be or
+not to be or an end among words, and a slider for an end among numbers,
+however few, as it was. A stretch, the two ends of between, stays words on
+the board, where a dial turns one value and a stretch is two; in the node
+it is two lists. Several values, some words, or nothing to ask, stay words.
+
 ### The help says first how a blueprint is changed, and the keys last (11 December 2026)
 The study of the blueprints, in the going-over that is to make them trivial
 for anyone, as David asked, found the page and the help teaching the desktop
