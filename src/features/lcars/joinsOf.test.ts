@@ -4,7 +4,9 @@ import type { Wire } from "../../platform/blueprint/Blueprint";
 import { kitOf } from "../../platform/blueprint/kitOf";
 import type { NodeKind } from "../../platform/blueprint/NodeKind";
 import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
+import { workbenchSaid } from "../../platform/workbench/workbenchSaid";
 import { joinsOf } from "./joinsOf";
+import { lcarsWords } from "./lcarsWords";
 
 const of = (text: string) => parseBlueprint(text, aKit).blueprint;
 const said = (wires: readonly Wire[]) => wires.map((wire) => `${wire.from.node}.${wire.from.pin} > ${wire.to.node}.${wire.to.pin}`);
@@ -48,6 +50,17 @@ describe("the conduits that could be run from one module into another", () => {
     expect(refused("n = nights\nk = keep table: n", "k", "k").refused).toBe("a node cannot feed itself");
     expect(refused('n = nights\nk = keep "Only the hot ones" table: n\ns = sort table: k', "s", "k").refused).toBe("that would make a circle: Sort needs Only the hot ones already");
     expect(refused("n = nights\nd = dial", "n", "d").refused).toBe("a dial is turned by hand, and takes no wire");
+  });
+
+  /** What the review of the display found: a module pressed during a run on, refused, was said to be a node that cannot feed itself, where the display says module, and conduit for a wire. */
+  it("says why in the words it is given, the display's, where the words a wire is refused in name a part of a blueprint: a module, a conduit", () => {
+    const refused = (text: string, from: string, to: string) => joinsOf(of(text), aKit, { node: from }, { node: to }, workbenchSaid.in(lcarsWords)).refused;
+    expect([refused("n = nights\nk = keep table: n", "k", "k"), refused("n = nights\nd = dial", "n", "d"), refused("n = nights\nwhat", "n", "what"), refused("n = nights\nreadout", "n", "readout")]).toEqual([
+      "a module cannot feed itself",
+      "a dial is turned by hand, and takes no conduit",
+      "there is no kind of module called what",
+      "a table cannot go into value, which takes a number",
+    ]);
   });
 
   it("says a module that gives nothing gives nothing, that one that takes nothing takes nothing, and that a kind there is not is not there", () => {

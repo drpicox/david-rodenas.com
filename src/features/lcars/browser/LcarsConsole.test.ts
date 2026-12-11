@@ -159,8 +159,9 @@ describe("a blueprint on the display of a starship", () => {
     expect([...list.options].map((option) => option.textContent)).toEqual(["Choose…", "Hot nights"]);
     list.selectedIndex = 1;
     list.dispatchEvent(new Event("change"));
-    expect(status()).toBe("Hot nights now feeds table of Keep rows. What could come after Keep rows is offered in turn.");
+    expect(status()).toBe("Hot nights now feeds Keep rows.");
     await settle();
+    expect(status(), "once it has run").toBe("Hot nights now feeds Keep rows. What could come after Keep rows is offered in turn.");
     const chosen = take().querySelector("select");
     expect([chosen?.options[chosen.selectedIndex]?.textContent, take().querySelector(".lc-cut")?.textContent, element.querySelector(".lc-query-said")?.textContent]).toEqual(["Hot nights", "Cut", "changes no answer · 5 of 5 rows · choose a value"]);
     expect(kept.at(-1)).toBe('n = nights "Hot nights"\nbars table: n\nk = keep table: n');
@@ -182,7 +183,7 @@ describe("a blueprint on the display of a starship", () => {
     await settle();
     const reads = () => [...element.querySelectorAll<HTMLElement>(".lc-conduit")].map((conduit) => conduit.dataset["key"]).filter((wire) => wire?.startsWith("wire:k.table:"));
     const shown = () => list.options[list.selectedIndex]?.textContent;
-    expect([element.querySelector('.lc-take[data-pin="table"] select'), document.activeElement, shown(), reads(), status()]).toEqual([list, list, "Warm nights", ["wire:k.table:c.table"], "Warm nights now feeds table of Keep rows. What could come after Keep rows is offered in turn."]);
+    expect([element.querySelector('.lc-take[data-pin="table"] select'), document.activeElement, shown(), reads(), status()]).toEqual([list, list, "Warm nights", ["wire:k.table:c.table"], "Warm nights now feeds Keep rows. What could come after Keep rows is offered in turn."]);
     // Each one chosen is a step Undo takes back, as a value chosen in any list is.
     key("undo").click();
     expect([shown(), reads()]).toEqual(["Cool nights", ["wire:k.table:b.table"]]);
@@ -260,12 +261,14 @@ describe("a blueprint on the display of a starship", () => {
     [...element.querySelectorAll<HTMLButtonElement>(".lc-next button")].find((pad) => pad.textContent === "Keep some years…")?.click();
     expect(kept.at(-1)).toBe("n = nights\nbars table: keep\ntrend table: keep y: nights\nkeep = keep table: n column: year is: at-least value: 2000");
     expect(module("keep")?.getAttribute("aria-pressed")).toBe("true");
-    expect(status(), "called by the title it stands under").toBe("Keep rows: put in after Nights; Bars and Trend now read it. What could come after it is offered in turn.");
+    expect(status(), "called by the title it stands under").toBe("Keep rows: put in after Nights; Bars and Trend now read it.");
+    await settle();
+    expect(status(), "once it has run").toBe("Keep rows: put in after Nights; Bars and Trend now read it. What could come after Keep rows is offered in turn.");
     key("undo").click();
     expect(kept.at(-1)).toBeNull();
     module("n")?.click();
     [...element.querySelectorAll<HTMLButtonElement>(".lc-next button")].find((pad) => pad.textContent === "Summary of nights")?.click();
-    expect([module("summary")?.querySelector(".lc-name")?.textContent, status()], "set beside, called by the title it stands under too").toEqual(["Sum up", "Sum up: added, fed from Nights. What could come after it is offered in turn."]);
+    expect([module("summary")?.querySelector(".lc-name")?.textContent, status()], "set beside, called by the title it stands under too").toEqual(["Sum up", "Sum up: added, fed from Nights."]);
   });
 
   it("puts what ADD adds in after the module chosen, where it takes what that one gives, and says so while its menu is open", async () => {
@@ -276,7 +279,7 @@ describe("a blueprint on the display of a starship", () => {
     expect(status()).toBe("Choose what comes after Nights, typing to narrow it; Escape closes the menu. It goes in after it, as Next puts what it offers.");
     element.querySelector<HTMLElement>('.wb-menu [data-kind="keep"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(kept.at(-1)).toBe("n = nights\nbars table: keep\nkeep = keep table: n");
-    expect(status()).toBe("Keep rows: put in after Nights; Bars now reads it. What could come after it is offered in turn.");
+    expect(status()).toBe("Keep rows: put in after Nights; Bars now reads it.");
     module("bars")?.click();
     key("add").click();
     element.querySelector<HTMLElement>('.wb-menu [data-kind="keep"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -292,7 +295,7 @@ describe("a blueprint on the display of a starship", () => {
     key("add").click();
     element.querySelector<HTMLElement>('.wb-menu [data-kind="group"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(kept.at(-1)).toBe("n = nights\nbars table: n\ntrend table: n y: nights\ngroup table: n");
-    expect(status()).toBe("Group: added beside Nights, fed from it; nothing reads it yet, and Bars and Trend read Nights as before. What could come after it is offered in turn.");
+    expect(status()).toBe("Group: added beside Nights, fed from it; nothing reads it yet, and Bars and Trend read Nights as before.");
   });
 
   /**
@@ -1132,7 +1135,7 @@ describe("a conduit run by hand on the display of a starship", () => {
     expect(keys(element)).toEqual(["wire:bars.table:n.table"]);
     expect(kept.at(-1)).toBe("n = nights\nbars table: n");
     expect(module("bars")?.getAttribute("aria-pressed")).toBe("true");
-    expect(status()).toBe("Nights now feeds table of Bars, which draws on the board.");
+    expect(status()).toBe("Nights now feeds Bars, which draws on the board.");
     expect(element.querySelector(".lc-world")?.classList.contains("joining")).toBe(false);
   });
 
@@ -1207,7 +1210,7 @@ describe("a conduit run by hand on the display of a starship", () => {
     expect([module("n")?.classList.contains("feeds"), module("bars")?.classList.contains("takes")]).toEqual([true, true]);
     point(module("show-table")!, "pointerup", 300, 90);
     expect(keys(element)).toEqual(["wire:show-table.table:n.table"]);
-    expect(status()).toBe("Nights now feeds table of Table, which draws on the board.");
+    expect(status()).toBe("Nights now feeds Table, which draws on the board.");
     key("undo").click();
     expect(keys(element)).toEqual(["wire:bars.table:n.table"]);
   });
@@ -1339,9 +1342,26 @@ describe("a conduit run by hand on the display of a starship", () => {
     const joining = () => element.querySelector(".lc-world")?.classList.contains("joining");
     const feeding = () => element.querySelector('.lc-give[data-pin="table"] .lc-feed')?.getAttribute("aria-pressed");
     expect([keys(element).sort(), joining(), module("k")?.getAttribute("aria-pressed"), feeding(), module("bars")?.classList.contains("takes"), module("n")?.classList.contains("takes")]).toEqual([["wire:bars.table:n.table", "wire:k.table:n.table"], true, "true", "true", true, false]);
-    expect(status()).toBe("Nights now feeds table of Keep rows. Now press the module Keep rows should feed: those that can take it are lit. Escape, or Feed again, lets it go.");
+    expect(status()).toBe("Nights now feeds Keep rows. Press the lit module Keep rows should feed; Escape, or Feed again, lets it go.");
     module("bars")?.click();
-    expect([keys(element).sort(), joining(), module("bars")?.getAttribute("aria-pressed"), status()]).toEqual([["wire:bars.table:k.table", "wire:k.table:n.table"], false, "true", "Keep rows now feeds table of Bars, which draws on the board."]);
+    expect([keys(element).sort(), joining(), module("bars")?.getAttribute("aria-pressed"), status()]).toEqual([["wire:bars.table:k.table", "wire:k.table:n.table"], false, "true", "Keep rows now feeds Bars, which draws on the board."]);
+  });
+
+  /** What the review of the run on found: the module it was run from, pressed again, as a reader does to let go, was refused, a module that cannot feed itself. The canvas lets go of a dot held at a press on its own node. */
+  it("is let go of, asked for at a pad or run on from a step, by a press on the module it is run from, as by Feed pressed again: nothing refused, and the line saying what was done", async () => {
+    const { element, module, status } = display("n = nights\nbars table: n\nk = keep");
+    await settle();
+    const joining = () => element.querySelector(".lc-world")?.classList.contains("joining");
+    const feed = () => element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement;
+    module("n")?.click();
+    feed().click();
+    module("n")?.click();
+    expect([joining(), module("n")?.getAttribute("aria-pressed"), status()], "asked for at Feed").toEqual([false, "true", "Press a module to ask what it takes and gives. Drag the port at its end onto another module to feed it."]);
+    feed().click();
+    module("k")?.click();
+    await settle();
+    module("k")?.click();
+    expect([joining(), module("k")?.getAttribute("aria-pressed"), status()], "run on").toEqual([false, "true", "Nights now feeds Keep rows. What could come after Keep rows is offered in turn."]);
   });
 
   it("is let go of, run on from a step, by Escape, or by Feed pressed again, the line saying what was done; and is not run on from a step a hand dragged it to, nor from one whose output something reads already", async () => {
@@ -1349,27 +1369,172 @@ describe("a conduit run by hand on the display of a starship", () => {
     await settle();
     const joining = () => element.querySelector(".lc-world")?.classList.contains("joining");
     const feed = () => element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement;
+    const done = "Nights now feeds Keep rows. What could come after Keep rows is offered in turn.";
     module("n")?.click();
     feed().click();
     module("k")?.click();
+    await settle();
     expect(joining(), "run on").toBe(true);
     press(element, "Escape");
-    expect([joining(), module("k")?.getAttribute("aria-pressed"), status()], "Escape").toEqual([false, "true", "Nights now feeds table of Keep rows. What could come after Keep rows is offered in turn."]);
+    expect([joining(), module("k")?.getAttribute("aria-pressed"), status()], "Escape").toEqual([false, "true", done]);
     key("undo").click();
     module("n")?.click();
     feed().click();
     module("k")?.click();
+    await settle();
     feed().click();
-    expect([joining(), status()], "Feed again").toEqual([false, "Nights now feeds table of Keep rows. What could come after Keep rows is offered in turn."]);
+    expect([joining(), status()], "Feed again").toEqual([false, done]);
     key("undo").click();
     drag(out(module("n")), module("k")!);
     // A browser sends a click where a drag ends, which is no press.
     element.querySelector<HTMLElement>(".lc-schematic")?.click();
-    expect([keys(element).sort(), joining(), status()], "dragged").toEqual([["wire:bars.table:m.table", "wire:k.table:n.table"], false, "Nights now feeds table of Keep rows. What could come after Keep rows is offered in turn."]);
+    await settle();
+    expect([keys(element).sort(), joining(), status()], "dragged").toEqual([["wire:bars.table:m.table", "wire:k.table:n.table"], false, done]);
     module("n")?.click();
     feed().click();
     module("m")?.click();
-    expect([keys(element).sort(), joining(), status()], "into a step read already").toEqual([["wire:bars.table:m.table", "wire:k.table:n.table", "wire:m.table:n.table"], false, "Nights now feeds table of Keep rows. What could come after Keep rows is offered in turn."]);
+    expect([keys(element).sort(), joining(), status()], "into a step read already").toEqual([["wire:bars.table:m.table", "wire:k.table:n.table", "wire:m.table:n.table"], false, "Nights now feeds Keep rows."]);
+  });
+
+  /**
+   * What the review of the run on found: a conduit run on from a step went
+   * on waiting through Undo, which took the conduit it was run on by away,
+   * the line still saying it fed the step and to press the module the step
+   * should feed; Undo again took the step away, and the press after was
+   * refused in words that named a kind by its id. The canvas lets go of a
+   * dot held at a press off the canvas, and at Ctrl+Z.
+   */
+  it("is let go of, asked for at a pad or run on from a step, once the blueprint changes by anything but the press it waits for — Undo, Redo, Reset, Ctrl+Z, a dial turned — the line saying what was done instead, and the press after choosing, not feeding", async () => {
+    const { element, module, key, status } = display(`${NIGHTS}\nk = keep`);
+    await settle();
+    const joining = () => element.querySelector(".lc-world")?.classList.contains("joining");
+    const feed = () => element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement;
+    const runOn = async () => {
+      module("n")?.click();
+      feed().click();
+      module("k")?.click();
+      // The run the conduit made ends, and draws the display again: the conduit run on from the step is still asked for.
+      await settle();
+      expect([joining(), status()], "run on, through the run it made").toEqual([true, "Nights now feeds Keep rows. Press the lit module Keep rows should feed; Escape, or Feed again, lets it go."]);
+    };
+    const page = ["wire:bars.table:n.table", "wire:n.place:place.value"];
+    await runOn();
+    key("undo").click();
+    expect([joining(), keys(element).sort(), status()], "Undo").toEqual([false, page, "Undone: Nights feeds table of Keep rows. Redo does it again."]);
+    module("bars")?.click();
+    expect([keys(element).sort(), module("bars")?.getAttribute("aria-pressed")], "the press after Undo").toEqual([page, "true"]);
+    key("redo").click();
+    expect([joining(), status()], "Redo, the conduit back and nothing asked for").toEqual([false, "Done again: Nights feeds table of Keep rows. Undo takes it back."]);
+    key("undo").click();
+    await runOn();
+    press(element, "z", { ctrlKey: true });
+    expect([joining(), keys(element).sort()], "Ctrl+Z").toEqual([false, page]);
+    await runOn();
+    key("reset").click();
+    expect([joining(), keys(element).sort(), status()], "Reset").toEqual([false, page, "Back to the blueprint as the page wrote it."]);
+    module("n")?.click();
+    feed().click();
+    const dial = element.querySelector(".wb-dial select") as HTMLSelectElement;
+    dial.value = "WU";
+    dial.dispatchEvent(new Event("change"));
+    expect([joining(), status()], "a dial turned while Feed waits, which the board says").toEqual([false, "Press a module to ask what it takes and gives. Drag the port at its end onto another module to feed it."]);
+    module("k")?.click();
+    expect([keys(element).sort(), module("k")?.getAttribute("aria-pressed")], "the press after the dial").toEqual([page, "true"]);
+  });
+
+  /**
+   * What the review of the line after a conduit found: it said that what
+   * could come after the module fed was offered in turn, where Next under it
+   * offered nothing, a join fed on one side, which still read nothing on the
+   * other; and so did the line after a step put in. Nothing has run on what
+   * a conduit feeds as it is run, so what comes after is said once it has.
+   */
+  it("says, once the module it feeds has run, that what could come after it is offered only where Next under it offers it, or will once the data on its way has come; and where it still reads nothing, to choose where from, as the module asked says", async () => {
+    let arrive = (_: string) => {};
+    const nights = aKit.kinds.get("nights")!;
+    const far: NodeKind = { ...nights, name: "far", title: "Far", run: (values, context) => (context.read("/data/far.json"), nights.run(values, context)) };
+    const kit = kitOf([...aKit.kinds.values(), far], [...aKit.types.values()]);
+    const { element, module, status } = display("n = nights\nj = join\nf = far\nk = keep", { kit, files: new FilesInBrowser(() => new Promise((resolve) => (arrive = resolve))) });
+    await settle();
+    const next = () => element.querySelector<HTMLElement>(".lc-next")!;
+    const list = (pin: string) => element.querySelector<HTMLSelectElement>(`.lc-take[data-pin="${pin}"] select`)!;
+    const choose = (pin: string, title: string) => {
+      list(pin).selectedIndex = [...list(pin).options].findIndex((option) => option.textContent === title);
+      list(pin).dispatchEvent(new Event("change"));
+    };
+    module("n")?.click();
+    (element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement).click();
+    module("j")?.click();
+    element.querySelector<HTMLButtonElement>(".lc-choice button")?.click();
+    expect(status(), "before it has run").toBe("Nights now feeds left of Join.");
+    await settle();
+    expect([status(), next().hidden, element.querySelector(".lc-query-said")?.textContent], "a join fed on one side").toEqual(["Nights now feeds left of Join. Choose where Join reads its right from in the list below.", true, "choose where it reads its right from"]);
+    choose("right", "Nights");
+    await settle();
+    expect([status(), next().hidden], "and on the other").toEqual(["Nights now feeds right of Join. What could come after Join is offered in turn.", false]);
+    module("k")?.click();
+    expect(status(), "another module asked, which Next is under now").toBe("Nights now feeds right of Join.");
+    choose("table", "Far");
+    await settle();
+    expect(status(), "data on its way").toBe("Far now feeds Keep rows. What could come after Keep rows is offered once Far's data has come.");
+    arrive("");
+    await settle();
+    expect(status(), "come").toBe("Far now feeds Keep rows. What could come after Keep rows is offered in turn.");
+  });
+
+  it("says, of a step put in after the module asked, once it has run, what could come after it only where Next under it offers it, and where it still reads nothing, to choose where from", async () => {
+    const { element, module, key, status } = display("n = nights");
+    await settle();
+    const next = () => element.querySelector<HTMLElement>(".lc-next")!;
+    module("n")?.click();
+    key("add").click();
+    element.querySelector<HTMLElement>('.wb-menu [data-kind="join"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await settle();
+    expect([status(), next().hidden], "a join, fed on one side").toEqual(["Join: added, fed from Nights. Choose where Join reads its right from in the list below.", true]);
+    module("n")?.click();
+    [...element.querySelectorAll<HTMLButtonElement>(".lc-next button")].find((pad) => pad.textContent === "Trend of nights")?.click();
+    expect(status(), "before it has run").toBe("Trend: added, fed from Nights.");
+    await settle();
+    expect([status(), next().hidden], "a trend").toEqual(["Trend: added, fed from Nights. What could come after Trend is offered in turn.", false]);
+  });
+
+  it("is let go of when the step it was run on from is taken away by Undo, the press after choosing a module, not refused for one that is gone", async () => {
+    const { element, module, key, status } = display("n = nights\nbars table: n");
+    await settle();
+    key("add").click();
+    element.querySelector<HTMLElement>('.wb-menu [data-kind="keep"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    module("n")?.click();
+    (element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement).click();
+    module("keep")?.click();
+    expect(element.querySelector(".lc-world")?.classList.contains("joining"), "run on from the step added").toBe(true);
+    key("undo").click();
+    key("undo").click();
+    expect([[...element.querySelectorAll<HTMLElement>(".lc-module")].map((each) => each.dataset["node"]), element.querySelector(".lc-world")?.classList.contains("joining"), status()]).toEqual([["n", "bars"], false, "Undone: Keep rows added. Redo does it again."]);
+    module("bars")?.click();
+    expect([module("bars")?.getAttribute("aria-pressed"), status()]).toEqual(["true", "Undone: Keep rows added. Redo does it again."]);
+  });
+
+  /**
+   * What the review of the run on found: a finger pressing a module lit as
+   * one that can take the conduit lands at its middle, on a line written
+   * under it — the column of Keep rows — which was taken for that input,
+   * refused, and the conduit let go.
+   */
+  it("takes a press on a line written under a module, where that input cannot take it, for a press on the module, as a finger at its middle lands; a port of the module's own is that input, which refuses", async () => {
+    const { element, module, status } = display('place = dial "Station" value: X4\nn = nights place: place\nbars table: n\nk = keep column: year\nm = nights');
+    await settle();
+    const feed = () => element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement;
+    const row = (id: string, pin: string) => module(id)!.querySelector<HTMLElement>(`.lc-row[data-pin="${pin}"]`)!;
+    module("n")?.click();
+    feed().click();
+    row("k", "column").click();
+    expect([keys(element).sort(), status()], "the column of Keep rows").toEqual([["wire:bars.table:n.table", "wire:k.table:n.table", "wire:n.place:place.value"], "Nights now feeds Keep rows. Press the lit module Keep rows should feed; Escape, or Feed again, lets it go."]);
+    row("bars", "x").click();
+    expect(keys(element).sort(), "the x of Bars, run on from Keep rows").toEqual(["wire:bars.table:k.table", "wire:k.table:n.table", "wire:n.place:place.value"]);
+    module("m")?.click();
+    feed().click();
+    module("n")!.querySelector<HTMLElement>('.lc-ins .lc-tab[data-pin="place"]')!.click();
+    expect([element.querySelector(".lc-world")?.classList.contains("joining"), status()], "the port of the station of Nights").toEqual([false, "Not wired: a table cannot go into place, which takes some words."]);
   });
 
   it("is taken out by the pad beside the input it feeds", async () => {
@@ -1448,11 +1613,6 @@ describe("a conduit run by hand on the display of a starship", () => {
     expect(keys(element)).toEqual(before);
   });
 
-  /**
-   * Under fingers the menu holds the keyboard, which a phone shows none of
-   * until its search is tapped, and a phone has no Escape: the review found
-   * the display still saying to type, and to press Escape.
-   */
   /** What the review of the display on a phone found, as it had of the menu: the line said to press Escape, which a phone has none of, while a conduit asked for at Feed waited, and while a question asked which input. */
   it("says, of a conduit asked for at Feed under fingers, run on from a step or not, to tap the module it should feed, and that Feed again lets it go; and of a question, that a tap elsewhere lets the conduit go: no Escape", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
@@ -1468,11 +1628,16 @@ describe("a conduit run by hand on the display of a starship", () => {
     said.push(status());
     expect(said).toEqual([
       "Tap the module it should feed: those that can take it are lit. Feed again lets it go.",
-      "Nights now feeds table of Keep rows. Now tap the module Keep rows should feed: those that can take it are lit. Feed again lets it go.",
+      "Nights now feeds Keep rows. Tap the lit module Keep rows should feed; Feed again lets it go.",
       "Say which, at the pads; a tap elsewhere lets the conduit go.",
     ]);
   });
 
+  /**
+   * Under fingers the menu holds the keyboard, which a phone shows none of
+   * until its search is tapped, and a phone has no Escape: the review found
+   * the display still saying to type, and to press Escape.
+   */
   it("says, of the menu of kinds open under fingers, to tap its search to narrow it, and that a tap elsewhere closes it, or lets the conduit go: no typing, and no Escape", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
     const { element, module, key, status } = display("n = nights\nbars table: n");

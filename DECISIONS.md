@@ -891,15 +891,41 @@ on from that step, so that the module pressed next is fed by it, and the
 line says what was done and which module to press: Feed ran the conduit and
 left the reader with nothing to do next. Dragged, it does not run on, as a
 wire dragged on the canvas does not: the hand let go. Once a conduit is
-run, the line says what the module it feeds does now, which it chooses to
-show: what could come after it is offered in turn, under Next, or, of a
-picture, that it draws on the board. And Next, under the module asked, says
+run, the line says what the module it feeds, which it chooses to show, does
+now: of a picture, that it draws on the board; of any other, once it has
+run, what is to be done next there, and only what is so, as the next
+paragraph says. And Next, under the module asked, says
 while the data it would be read off is on its way that it is offered once
 that data has come, and whose, where it said nothing, as the row under the
 canvas says. Under fingers, the line says to tap the module, and that Feed
 again lets the conduit go, and of a question, that a tap elsewhere does,
 where it said to press Escape, which a phone has none of, as the menu's
 line already said.
+
+What the review of that step found was mended in the next. A conduit asked
+for at a pad waited through Undo, Redo and Reset, the line still saying it
+was there and the modules still lit for the press, which then fed a module
+of the blueprint as it was after: it is let go of now once the blueprint
+changes by anything but the press it waits for, as the canvas lets go of a
+dot held at Ctrl+Z; one dragged is the hand's, let go of where the hand
+lets go. The line said that what could come after the module fed was
+offered in turn before the module had run, and where Next offered nothing,
+under a Join fed on one side: it says now, once the module has run and
+while it is the one asked, only what is so — the input still to be chosen,
+from the list under it; that what could come after it is offered, where
+Next offers it; that it will be, once the data on its way has come; or
+nothing — and so of a step put in after it. The input fed is named only
+where another input of the module takes what it takes, which side of a
+join, and not the table of a filter, which takes no other; Undo names it
+always. A press at the middle of a module lands on a line written under
+it, and was taken for that input, refused, and the conduit let go: a line
+whose input cannot take the conduit counts as the module now, while a
+port, which a hand aims at, is still only its input. The module the
+conduit runs from, pressed, lets it go, as the canvas lets go of a dot held
+at a press on its own box, where it was refused as a node that cannot feed
+itself: the display's refusals are in its own words now, a module, a
+conduit (`joinsOf`). And the line after a run on is shorter, Tap the lit
+module Keep rows should feed, since on a phone its three lines cut it.
 
 Under fingers an output's dot is taken by a tap within a fingertip of it,
 22 pixels, however near the canvas is looked at: the stylesheet gives every

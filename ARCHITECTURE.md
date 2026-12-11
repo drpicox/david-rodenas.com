@@ -808,7 +808,8 @@ shows on each module's face what comes into it, by name, what is written on
 it and what leaves it (`faceOf`), and what flows along each conduit, in
 step with the rest (`flowOf`). It is worked by pressing pads, by running a
 conduit from a module's port onto another module — which input takes it is
-the display's to work out, or to ask (`joinsOf`), and pad by pad it runs on
+the display's to work out, or to ask, or to say in its own words why none
+can (`joinsOf`), and pad by pad it runs on
 from a step that gives on what it is fed, as the canvas's two presses do
 (`passedOnOf`) — and by carrying a
 module to another row of its column (`withRow`); a table is chosen at the
