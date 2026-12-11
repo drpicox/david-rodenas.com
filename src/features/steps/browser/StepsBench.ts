@@ -94,6 +94,9 @@ function ownSaid({ node, wire, dial, canvas, board }: WorkbenchSaid["words"]) {
       nothing: "Nothing can come after this step here.",
       back: "← Other steps",
       would: (value: string, answers: string) => `${value} → ${answers}`,
+      cannot: (label: string, why: string) => `“${label}” cannot come here: ${why}.`,
+      gives: (gives: string) => `It would give ${gives}.`,
+      put: "Put it in",
     }),
     /** A step taken out that leaves no chain to join again — a picture, a trend whose line a chart drew — and the dials that turned only it, gone with it: said without the wires the canvas says it with, which a list never shows. */
     takenAway: (what: string, dials: readonly string[]) => `${what} taken out${dials.length > 0 ? `, and with it ${and(dials)}, which ${dial.done} nothing else` : ""}. Undo brings ${dials.length > 0 ? "them" : "it"} back.`,
@@ -532,10 +535,11 @@ export class StepsBench {
     return {
       at: this.said.at(number, this.nameOf(node), this.gaveOf.get(node) ?? ""),
       readers: choosing.readers,
-      offers: (words) => {
-        const { change, look } = choosing.offers(words);
-        return { change: change.map(said), look: look.map(said) };
+      offers: (words, readers) => {
+        const { change, look, refused } = choosing.offers(words, readers);
+        return { change: change.map(said), look: look.map(said), refused };
       },
+      tried: (offer, readers, written) => choosing.tried(offer, readers, written),
       values: (offer, readers) => choosing.values(offer, readers),
       answer: (offer, readers, written) =>
         choosing
@@ -552,11 +556,15 @@ export class StepsBench {
    * A step put in after another, as chosen, as one edit, which one Undo takes
    * back whole: handed on to the steps ticked, its value written. Said, and
    * the reader taken to it, the keyboard on it, its line saying there what
-   * reads it now.
+   * reads it now. Tried first, as the chooser could not try every offer in
+   * time: where it would fail, or make a step that answers now fail, it is
+   * not put in, and why is handed back for the chooser to say.
    */
-  private put(choosing: Choosing, after: string, offer: Offer, readers: readonly string[], written?: Readonly<Record<string, string>>): void {
+  private put(choosing: Choosing, after: string, offer: Offer, readers: readonly string[], written?: Readonly<Record<string, string>>): string | undefined {
+    const tried = choosing.tried(offer, readers, written);
+    if (tried && "cannot" in tried) return tried.cannot;
     const made = choosing.put(offer, readers, written);
-    if (!made) return;
+    if (!made) return undefined;
     this.closeOpen();
     const what = this.kit.kinds.get(offer.kind)?.title ?? offer.kind;
     const reads = choosing.readers.filter((reader) => made.blueprint.wires.some((wire) => wire.from.node === made.node && wire.to.node === reader.node)).map((reader) => reader.name);

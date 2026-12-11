@@ -960,10 +960,16 @@ offer that asks for a value of its column from a list, its values, each
 with what it would keep, and over them what the answers would become with
 the one under a hand, within a time budget. What it is handed is worked out
 in plain node (`choosingAfter`): the offers after each thing the step gives,
-the readers by the names a reader knows them by — a trend by the figures it
-works out, Each decade (`knownAs`) —, the step put in handed on only to the
-readers chosen (`withStepHandedTo`, over `withStepAfter`), the values it asks
-for, run on what it was last handed (`valuesToChoose`), and the answers the
+each tried on the last run within a time budget, what it would give said
+beside it and what could not come there left out, with why, for words that
+ask for it — its own step failing on the rows it would be handed, or a step
+that answers now failing on what it would then be handed (`offerTried`) —;
+the words a step asks to be written before it can run, a formula's, asked
+for first (`wordsToWrite`); the readers by the names a reader knows them by
+— their own titles, or a trend by the figures it works out, Each decade
+(`knownAs`) —, the step put in handed on only to the readers chosen
+(`withStepHandedTo`, over `withStepAfter`), the values it asks for, run on
+what it was last handed (`valuesToChoose`), and the answers the
 board would show, worked out on the last run so that only what the change
 reaches runs again, and nothing is fetched (`answersAfter`). Putting one in
 is one edit, the reader taken to it. A step a reader put in says what it

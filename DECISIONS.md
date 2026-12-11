@@ -134,9 +134,21 @@ is now six actions on a phone, a scroll among them. The decisions:
   same blueprint offers, the words and the ticks kept.
 - **The names of its groups are no headings**: the page's headings are its
   own, and a list of what to add is no part of what the page is about.
-
-Not done: what each offer would give before it is chosen (Mean of tn by
-month: 12 months), which only a value's list says.
+- **Only what can come there is offered, each saying what it would give**:
+  every offer is tried on the last run as the chooser opens, within a tenth
+  of a second, never fetching a file — The ten with the most tn — keeps 10
+  of 19 years — and one is left out where its own step would fail on the
+  rows it would be handed, a season's mean where there is no month, or where
+  a step that answers now would then fail, which would hold back every
+  answer after it with nothing said; words that ask for one are told why. An
+  offer the budget left untried is tried as it is put in, and said there if
+  it cannot come. A step that cannot run without words a reader writes, a
+  formula, asks for them before it is put in, saying as they are written
+  what it would give or why it cannot. A value of a list that would make a
+  later step fail is refused as it is pressed, and why is said over the
+  values while the hand stays on it. Not done: such a value is not marked
+  in the list before it is pressed; the line over the values says it under
+  a pointer, but a finger, choosing as it lifts, is told only once refused.
 
 ### The step a reader is taken to stands clear of what covers the window, and says why (11 December 2026)
 The review of the list of steps, in the going-over that is to make the

@@ -287,7 +287,7 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
     // What can be put in after a step, and what else can be done with one, said in the same words: a figure shown among the answers, a value's answer, what a step applies to.
     element.querySelector<HTMLButtonElement>('.st-step[data-node="trend"] .st-add')?.click();
     listen();
-    expect([...element.querySelectorAll(".st-chooser button.st-offer")].map((button) => button.textContent)).toContain("Among the answers: over it all");
+    expect([...element.querySelectorAll(".st-chooser button.st-offer")].some((button) => button.textContent?.startsWith("Among the answers: over it all — "))).toBe(true);
     element.querySelector<HTMLButtonElement>('.st-step[data-node="days"] .st-add')?.click();
     typeInto(element.querySelector<HTMLInputElement>(".st-chooser input[type=search]"), "qqxzq", false);
     listen();
@@ -675,6 +675,45 @@ describe("a step put in where it reads the steps: One season, year by year", () 
     return element;
   }
 
+  it("offers after A year a row nothing that could not run on the years — no mean of each value's month, which they have none of — each offer saying what it would give, and tells words that ask for it why", async () => {
+    const element = await seasonWithAChooser();
+    const [change = [], look = []] = offersIn(element);
+    expect(change.filter((offer) => offer?.startsWith("Take from each value the mean of its…"))).toEqual([]);
+    expect(change).toContain("The ten with the most tn — keeps 10 of 19 years");
+    expect(look).toContain("Fit a straight line through … along… — +1.12 °C a decade");
+    typeInto(element.querySelector<HTMLInputElement>(".st-chooser input[type=search]"), "season", false);
+    expect(element.querySelector(".st-chooser-none:not([hidden])")?.textContent).toBe("“Take from each value the mean of its…” cannot come here: by: the table has no column month — it has year, tn, rows.");
+  });
+
+  it("puts in at once, after any step of One season, nothing that would hold back a step that answers now with nothing said", async () => {
+    const element = opened(SEASON);
+    await until(() => decadeOf(element) === "+1.12");
+    const troubled = () => [...element.querySelectorAll(".st-step .st-gave.trouble")].map((gave) => `${gave.closest(".st-step")?.getAttribute("data-node")}: ${gave.textContent}`);
+    const held: string[] = [];
+    for (const node of ["months", "only", "whole", "years"]) {
+      for (let at = 0; ; at += 1) {
+        pressOn(element, node, ".st-add");
+        const offer = [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")][at];
+        if (!offer) {
+          pressOn(element, node, ".st-add");
+          break;
+        }
+        const label = offer.textContent;
+        offer.click();
+        // Values to choose, words to write, or why it cannot come: asked or said in the chooser, and nothing put in.
+        if (element.querySelector(".st-chooser")) {
+          pressOn(element, node, ".st-add");
+          continue;
+        }
+        await settle();
+        if (troubled().length > 0) held.push(`after ${node}, ${label}: ${troubled().join("; ")}`);
+        element.querySelector<HTMLButtonElement>("button.st-key-undo")?.click();
+        await until(() => decadeOf(element) === "+1.12" && troubled().length === 0);
+      }
+    }
+    expect(held).toEqual([]);
+  }, 60_000);
+
   it("offers + Add a step here under A year a row, which opens in place, between it and the step after it, in two groups that say what a choice does, and asks which of the two steps that read the years a filter is to hand them on to", async () => {
     const element = await seasonWithAChooser();
     const add = element.querySelector<HTMLButtonElement>('.st-step[data-node="years"] .st-add');
@@ -685,7 +724,7 @@ describe("a step put in where it reads the steps: One season, year by year", () 
     expect([...element.querySelectorAll(".st-chooser-group .st-chooser-title")].map((head) => head.textContent)).toEqual(["Change the rows on their way — what comes after uses them", "Look at them here — nothing after changes"]);
     const [change, look] = offersIn(element);
     expect(change).toContain("Keep some years…");
-    expect(look).toContain("Bars of tn, year by year");
+    expect(look).toContain("Bars of tn, year by year — tn by year, 19 bars");
     expect(element.querySelector(".st-chooser-uses")?.textContent).toBe("Will use them: The season's mean night, year by year Each decade");
     expect([...element.querySelectorAll<HTMLInputElement>(".st-chooser-uses input")].every((box) => box.checked)).toBe(true);
     expect(document.activeElement).toBe(chooser?.querySelector("input[type=search]"));

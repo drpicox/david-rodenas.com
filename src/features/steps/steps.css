@@ -477,6 +477,26 @@
   font-weight: 600;
 }
 
+/* The words a step asks for before it is put in, and the button that puts it in with them, on one line where there is room. */
+.app .st-chooser-writing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin: 0 0 0.35em;
+}
+
+.app .st-chooser-write {
+  flex: 1 1 14rem;
+  margin: 0;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.app .st-chooser-put {
+  font: inherit;
+  font-size: 0.9rem;
+}
+
 /* What the answers would become with the value under a hand: its line kept, so that nothing moves under the hand as it fills. */
 .app .st-chooser-answer {
   min-height: 1lh;
@@ -536,6 +556,8 @@
   .app .st-chooser .st-value,
   .app .st-menu button,
   .app .st-chooser.wb-menu input[type="search"],
+  .app .st-chooser-write,
+  .app .st-chooser-put,
   .app .st-menu-name input {
     min-height: 2.75rem;
   }
@@ -564,6 +586,7 @@
 
   /* A field written in with a finger at less than 16 pixels is zoomed into by a phone, which moves the page under it. */
   .app .st-chooser.wb-menu input[type="search"],
+  .app .st-chooser-write,
   .app .st-menu-name input {
     font-size: 16px;
   }

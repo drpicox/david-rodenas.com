@@ -14,11 +14,16 @@ const SAID: ChooserSaid = {
   nothing: "Nothing can come after this step here.",
   back: "← Other steps",
   would: (value, answers) => `${value} → ${answers}`,
+  cannot: (label, why) => `“${label}” cannot come here: ${why}.`,
+  gives: (gives) => `It would give ${gives}.`,
+  put: "Put it in",
 };
-type Offer = { readonly label: string; readonly kind: string };
+type Offer = { readonly label: string; readonly kind: string; readonly gives?: string; readonly writes?: { readonly pin: string; readonly asks: string; readonly hint?: string } };
 const KEEP: Offer = { label: "Keep some years…", kind: "keep" };
 const SORT: Offer = { label: "Sort the rows by…", kind: "sort" };
 const BARS: Offer = { label: "Bars of tn, year by year", kind: "bars" };
+const FORMULA: Offer = { label: "Add a column called…", kind: "formula", writes: { pin: "formula", asks: "Add a column called result, worked out as", hint: "the names of columns, numbers, + - * / ^" } };
+const SEASON = "Take from each value the mean of its…";
 
 /** A chooser after A year a row of One season, as a list of steps hands it: what each hand did, in order. */
 function handsOf(more: Partial<ChooserHands<Offer>> = {}): { hands: ChooserHands<Offer>; did: unknown[] } {
@@ -42,7 +47,10 @@ function handsOf(more: Partial<ChooserHands<Offer>> = {}): { hands: ChooserHands
           }
         : null,
     answer: (_offer, readers, written) => `Each decade: ${written["value"] === "2015" ? "+1.01" : "+1.12"} °C a decade, for ${readers.join(" and ")}.`,
-    put: (offer, readers, written) => did.push(["put", offer.kind, readers, written]),
+    tried: (_offer, _readers, written) => (/tx/.test(written?.["formula"] ?? "") ? { cannot: "formula: the table has no column tx — it has year, tn, rows" } : { gives: "19 years" }),
+    put: (offer, readers, written) => {
+      did.push(["put", offer.kind, readers, written]);
+    },
     foundNothing: () => did.push("found nothing"),
     closed: () => did.push("closed"),
     ...more,
@@ -259,5 +267,80 @@ describe("what can be put in after a step, chosen where the step stands", () => 
       ["trend", true],
       ["bars", true],
     ]);
+  });
+
+  it("says beside each offer what it would give, where that was told", () => {
+    opened(handsOf({ offers: () => ({ change: [KEEP, { ...SORT, gives: "all 19 years" }], look: [{ ...BARS, gives: "tn by year, 19 bars" }] }) }).hands);
+    expect(buttons("button.st-offer").map((button) => button.textContent)).toEqual(["Keep some years…", "Sort the rows by… — all 19 years", "Bars of tn, year by year — tn by year, 19 bars"]);
+  });
+
+  it("says why what the words ask for cannot come here, where they find it left out, beside what they find that can", () => {
+    const refused = [{ label: SEASON, cannot: "by: the table has no column month — it has year, tn, rows" }];
+    const { hands, did } = handsOf({ offers: (words) => (words.trim() === "" ? { change: [KEEP], look: [] } : /season/.test(words) ? { change: [], look: [], refused } : /mean/.test(words) ? { change: [SORT], look: [], refused } : { change: [], look: [] }) });
+    opened(hands);
+    typed("season");
+    expect([shown(document.querySelector(".st-chooser-none")), document.querySelector(".st-chooser-none")?.textContent]).toEqual([true, "“Take from each value the mean of its…” cannot come here: by: the table has no column month — it has year, tn, rows."]);
+    expect(did).toEqual(["found nothing"]);
+    typed("mean");
+    expect([buttons("button.st-offer").map((button) => button.textContent), shown(document.querySelector(".st-chooser-none")), document.querySelector(".st-chooser-none")?.textContent]).toEqual([["Sort the rows by…"], true, "“Take from each value the mean of its…” cannot come here: by: the table has no column month — it has year, tn, rows."]);
+    typed("zzz");
+    expect(document.querySelector(".st-chooser-none")?.textContent).toBe("Nothing here is called that.");
+    expect(did).toEqual(["found nothing", "found nothing"]);
+  });
+
+  it("keeps saying why a value pressed could not be chosen while a hand stays on it, rather than what it would give", () => {
+    const { hands } = handsOf({ put: (_offer, _readers, written) => (written?.["value"] === "2015" ? "Each decade would then fail: y: two years or more are needed" : undefined) });
+    opened(hands);
+    press("button.st-offer", "Keep");
+    const value = buttons("button.st-value")[1];
+    value?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    value?.click();
+    const refused = "“Keep the rows where year is at least 2015” cannot come here: Each decade would then fail: y: two years or more are needed.";
+    expect(document.querySelector(".st-chooser-answer")?.textContent).toBe(refused);
+    value?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(document.querySelector(".st-chooser-answer")?.textContent).toBe(refused);
+    buttons("button.st-value")[0]?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(document.querySelector(".st-chooser-answer")?.textContent).toBe("2007 → Each decade: +1.12 °C a decade, for lines and trend.");
+  });
+
+  it("offers again, as the steps to hand the rows on to are ticked, what can come with only those", () => {
+    const { hands } = handsOf({ offers: (_words, readers) => ({ change: readers.length === 2 ? [SORT] : [KEEP, SORT], look: [] }) });
+    opened(hands);
+    expect(buttons("button.st-offer").map((button) => button.textContent)).toEqual(["Sort the rows by…"]);
+    document.querySelectorAll<HTMLInputElement>(".st-chooser-uses input")[1]?.click();
+    expect(buttons("button.st-offer").map((button) => button.textContent)).toEqual(["Keep some years…", "Sort the rows by…"]);
+    expect(document.querySelectorAll<HTMLInputElement>(".st-chooser-uses input")[1]?.checked, "the tick kept as the offers are drawn again").toBe(false);
+  });
+
+  it("asks for the words a step needs before it is put in, saying as they are written what it would give or why it cannot, and puts it in with them on Enter or its button", () => {
+    const { hands, did } = handsOf({ offers: () => ({ change: [FORMULA], look: [] }) });
+    opened(hands);
+    press("button.st-offer", "Add a column called…");
+    const field = document.querySelector<HTMLInputElement>(".st-chooser-write");
+    const put = document.querySelector<HTMLButtonElement>(".st-chooser-put");
+    expect([shown(field), document.activeElement === field, field?.placeholder, document.querySelector(".st-chooser-values .st-chooser-asks")?.textContent, put?.disabled]).toEqual([true, true, "the names of columns, numbers, + - * / ^", "Add a column called result, worked out as", true]);
+    if (!field) throw new Error("no field to write in");
+    const write = (words: string) => {
+      field.value = words;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    write("tx - tn");
+    expect([document.querySelector(".st-chooser-values .st-chooser-answer")?.textContent, put?.disabled]).toEqual(["formula: the table has no column tx — it has year, tn, rows", true]);
+    field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    expect(did, "nothing put in that cannot run").toEqual([]);
+    write("tn * 2");
+    expect([document.querySelector(".st-chooser-values .st-chooser-answer")?.textContent, put?.disabled]).toEqual(["It would give 19 years.", false]);
+    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    field.dispatchEvent(enter);
+    expect([did, enter.defaultPrevented]).toEqual([[["put", "formula", ["lines", "trend"], { formula: "tn * 2" }]], true]);
+    put?.click();
+    expect(did.length).toBe(2);
+  });
+
+  it("says why an offer it put in at once could not go in after all, where it is told so as it is put in, and stays open", () => {
+    const { hands } = handsOf({ put: () => "Each decade would then fail: y: the table has no column tn" });
+    opened(hands);
+    press("button.st-offer", "Sort the rows by…");
+    expect([shown(document.querySelector(".st-chooser")), document.querySelector(".st-chooser-none")?.textContent, shown(document.querySelector(".st-chooser-none"))]).toEqual([true, "“Sort the rows by…” cannot come here: Each decade would then fail: y: the table has no column tn.", true]);
   });
 });
