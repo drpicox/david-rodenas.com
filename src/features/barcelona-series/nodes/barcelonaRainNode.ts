@@ -1,11 +1,11 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import type { Column, Table } from "../../../platform/blueprint/Table";
 import { barcelonaRead } from "./barcelonaRead";
 
 const round = (value: number) => Math.round(value * 10) / 10;
 
 /** Barcelona's rain year by year since 1786: the total of each year's twelve months, and none for a year that misses one, which would read as a dry year. */
-export const barcelonaRainNode: NodeKind = {
+export const barcelonaRainNode = defineNode({
   name: "barcelona-rain",
   title: "Barcelona's rain since 1786",
   role: "source",
@@ -28,4 +28,4 @@ export const barcelonaRainNode: NodeKind = {
     ];
     return { outputs: { table: { columns, rows, credits: [credit] } satisfies Table } };
   },
-};
+});

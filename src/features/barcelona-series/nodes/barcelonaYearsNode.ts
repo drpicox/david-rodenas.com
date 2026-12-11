@@ -1,4 +1,4 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import type { Column, Table } from "../../../platform/blueprint/Table";
 import { barcelonaRead } from "./barcelonaRead";
 
@@ -9,7 +9,7 @@ const round = (value: number) => Math.round(value * 100) / 100;
  * year's twelve monthly means. A year missing a month has none, because
  * eleven months without a winter's would read as a warm year.
  */
-export const barcelonaYearsNode: NodeKind = {
+export const barcelonaYearsNode = defineNode({
   name: "barcelona-years",
   title: "Barcelona since 1780",
   role: "source",
@@ -32,4 +32,4 @@ export const barcelonaYearsNode: NodeKind = {
     ];
     return { outputs: { table: { columns, rows, credits: [credit] } satisfies Table } };
   },
-};
+});

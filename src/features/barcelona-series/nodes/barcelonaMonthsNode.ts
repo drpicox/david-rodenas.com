@@ -1,11 +1,11 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import type { Column, Row, Table } from "../../../platform/blueprint/Table";
 import { SEASON_ORDER } from "../../../platform/data/SEASON_ORDER";
 import { seasonOf } from "../../../platform/data/seasonOf";
 import { barcelonaRead } from "./barcelonaRead";
 
 /** Barcelona month by month, its mean temperature since 1780 and its rain since 1786, each month in its season: to keep one season of every year, or to set beside another source's months. */
-export const barcelonaMonthsNode: NodeKind = {
+export const barcelonaMonthsNode = defineNode({
   name: "barcelona-months",
   title: "Barcelona since 1780, by month",
   role: "source",
@@ -34,4 +34,4 @@ export const barcelonaMonthsNode: NodeKind = {
     ];
     return { outputs: { table: { columns, rows, credits: [temperature.credit, rain.credit] } satisfies Table } };
   },
-};
+});
