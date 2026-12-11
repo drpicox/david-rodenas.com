@@ -21,6 +21,7 @@ import { seaFeature } from "./sea/seaFeature";
 import { searchFeature } from "./search/searchFeature";
 import { rocketFeature } from "./rocket/rocketFeature";
 import { stepNamesFeature } from "./step-names/stepNamesFeature";
+import { stepsFeature } from "./steps/stepsFeature";
 import { bowlingKataFeature } from "./bowling-kata/bowlingKataFeature";
 import { testsAsExamplesFeature } from "./tests-as-examples/testsAsExamplesFeature";
 import { gherkinGenieFeature } from "./gherkin-genie/gherkinGenieFeature";
@@ -75,6 +76,7 @@ export const allFeatures: readonly Feature[] = [
   writingsFeature,
   recipesFeature,
   lcarsFeature,
+  stepsFeature,
   plainFeature,
   searchFeature,
 ];

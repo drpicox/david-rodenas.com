@@ -85,6 +85,7 @@ graph LR
     writings["<b>writings</b><br/>the essays and talks the pages list,<br/>as a tool for an agent"]
     recipes["<b>recipes</b><br/>a flag: bigger nodes for the blueprints,<br/>two sources crossed in one"]
     lcars["<b>lcars</b><br/>a flag: the blueprints as a starship's<br/>display, worked by pressing pads"]
+    steps["<b>steps</b><br/>the blueprints as numbered steps:<br/>so far, what such a list is<br/>worked out from, in node"]
     plain["<b>plain</b><br/>a flag: the blueprints in plain words,<br/>box, setting and answer"]
     search["<b>search</b><br/>a page by what it says: the command,<br/>and the header that types it"]
   end
@@ -694,3 +695,25 @@ prompt's, unseen under full screen. And another blueprint opened, or one an
 agent wrote, finds nothing of the last left over it: whatever a hand held
 there — what was chosen, a drag, a conduit asked for, a panel open — is let
 go of first.
+
+`steps` is to bring a bench of its own, behind a flag: the blueprint as a
+list of numbered steps, each a sentence whose words can be changed, with
+what it gave under it, beside the board. So far it brings, in plain node,
+what that list is worked out from, each piece taking at most three of a
+blueprint, a kit, a kind and a run, and plain facts for the rest, so that
+the deepest core of the source stays as deep: the steps in the order the
+data flows (`flowOrderOf`, the text's own wherever it already is, a picture
+written before the trend whose line it draws read after it), a number that
+only shows a figure said with the step that works it out and the dials left
+to the board (`stepsOf`), the steps one answer stands on, the middle of more
+than seven folded (`chainOf`), where a step can take what it works on from,
+never from a step below it nor one it hands anything to (`usesOf`), what can
+come after a step, in two groups, what changes the rows on their way and
+what only looks at them, never what a step after it already does
+(`chooserOf`, from `suggestionsFor`, the kinds' sentences and `kindsFor`),
+the steps a new one would be read by (`appliesTo`, from `withStepAfter`),
+what a step gave, in its table's grain, 19 years, 2007 to 2025, and what it
+kept and left out (`resultOf`, `rowsCalled`, `rowsLeftOut`), what each choice
+of a list would give before it is chosen, running that one step on what it
+was handed, as a hand writes it (`literalAs`), and never fetching a file
+(`choicePreview`), and a trend's dots with the line it fits (`trendPreview`).

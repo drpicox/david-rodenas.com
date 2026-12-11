@@ -7,6 +7,66 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A list of steps is worked out in node first (11 December 2026)
+Of the two ways to be tried first of making the blueprints trivial for
+anyone, as David asked, a list of numbered steps is built first, and what
+it is worked out from comes before any bench draws it, in plain node, each
+piece a file with its own test, in a feature of its own (`steps`) that
+brings no flag and no bench yet. The decisions in it:
+
+- **The order is the flow's, the text's own wherever it already is.** A
+  list is read top to bottom, so every step comes after every step it takes
+  something from; of the steps ready, the first the text writes comes next
+  (`flowOrderOf`). Three of the page's twenty examples write a picture before
+  the trend whose line it draws, so the list reads them after it. The run
+  orders the nodes too, but takes whichever became ready first, which any
+  run may, and a reader should not.
+- **A picture that only shows what a step hands it is said with that step.**
+  A number showing a trend's change each decade, a table shown as a step
+  gives it: shown as Each decade, under the trend (`stepsOf`), where How is
+  this worked out? takes a reader. Shown as, not on the board as: the plain
+  words call the board the answers, and shown as is plain in both. A dial,
+  and a picture of a dial's value, stay on the board, where a dial is
+  turned.
+- **An answer's chain folds its middle beyond seven steps**, keeping the
+  three it starts from and the three that end in it (`chainOf`): the cold of
+  the night in winter stands on nine.
+- **A step takes what it works on only from a step above it**, and never
+  from one it hands anything to, wherever the text put it (`usesOf`), so
+  that no choice in a list can make a circle.
+- **What can come after a step comes in two groups**, steps that change the
+  rows on their way and pictures and figures that only look at them, so a
+  reader knows which a choice is before making it (`chooserOf`). What the
+  canvas offers comes first, its columns chosen; then every other kind that
+  takes what the step gives, blank, by the words its sentence opens with,
+  Sort the rows by…, since a list of steps is a list of sentences. A kind
+  offered with its columns chosen is not offered blank too: its words are
+  changed on the step. Never what a step after it already does: one of the
+  same kind, reading it into the same input, about no other column, a
+  filter of the same column whatever it keeps of it; such a kind is offered
+  blank again only where it can be made about another column, as a filter
+  can and a number showing the same figure cannot. A kind that needs a
+  second table is offered only with one beside it, as a join with it, or
+  when the words typed ask for it.
+- **Under a step is what it gave, in its table's grain** (`resultOf`,
+  `rowsCalled`): 19 years, 2007 to 2025; keeps 20 of 22 years, leaving out
+  2005 and 2026, as the board names them under a picture, from one piece of
+  the frame both use (`rowsLeftOut`, taken out of `leftOutOf` rather than
+  written twice); the years kept, where more than three were left out; all
+  246 years, where a step kept every row; a figure or a picture as its step
+  says it. What a step that gave nothing says is the bench's phrasebook's
+  (`footSaid`), in its own words.
+- **A choice says what it would give before it is chosen** (`choicePreview`):
+  2015: keeps 11 of 19 years. Only that step runs, on what it was handed,
+  the choice written as a hand writes it (`literalAs`, taken out of the run
+  so that both write it alike), within forty milliseconds, and never
+  fetching a file, which would keep a list waiting for what may never be
+  chosen: a step that needs one says nothing of that choice.
+- **CLAUDE.md lists no features any more** (since the going-over of the
+  harness: `allFeatures.ts` lists them and ARCHITECTURE.md draws them), so
+  the feature is named in those two. The filler of S1's sentences stays in
+  its test until a bench first reads the sentences.
+
 ### Words of a reader's own, under a picture and in a note (11 December 2026)
 David asked that words could be put to be shown on the pictures, or on
 the blueprint being made, in the going-over that is to make the blueprints

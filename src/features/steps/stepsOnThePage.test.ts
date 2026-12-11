@@ -1,0 +1,206 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
+import type { Blueprint } from "../../platform/blueprint/Blueprint";
+import type { Done, Evaluation } from "../../platform/blueprint/Evaluation";
+import { evaluateBlueprint } from "../../platform/blueprint/evaluateBlueprint";
+import { examplesOf } from "../../platform/blueprint/examplesOf";
+import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
+import type { Table } from "../../platform/blueprint/Table";
+import { blueprintKitOf } from "../../platform/plugin/blueprintKitOf";
+import { allFeatures } from "../allFeatures";
+import { chainOf } from "./chainOf";
+import { choicePreview } from "./choicePreview";
+import { chooserOf } from "./chooserOf";
+import { flowOrderOf } from "./flowOrderOf";
+import { resultOf } from "./resultOf";
+import { stepsOf } from "./stepsOf";
+import { trendPreview } from "./trendPreview";
+import { usesOf } from "./usesOf";
+
+const ROOT = new URL("../../..", import.meta.url).pathname;
+const kit = blueprintKitOf(allFeatures);
+/** The files the site serves, as the page reads them; and every path asked for, to know what was fetched. */
+const asked: string[] = [];
+const read = (path: string) => {
+  asked.push(path);
+  return readFileSync(join(ROOT, "public", path), "utf8");
+};
+
+interface Example {
+  readonly title: string;
+  readonly blueprint: Blueprint;
+  readonly evaluation: Evaluation;
+}
+
+/** The page's twenty examples, each read and run with the site's own kinds and data, once. */
+let examples: readonly Example[] = [];
+beforeAll(() => {
+  const page = readFileSync(join(ROOT, "content/projects/blueprints.md"), "utf8");
+  examples = examplesOf(/^```::blueprint\n([\s\S]*?)^```/m.exec(page)?.[1] ?? "").map((example) => {
+    const { blueprint } = parseBlueprint(example.text, kit);
+    return { title: example.title, blueprint, evaluation: evaluateBlueprint(blueprint, kit, { read }) };
+  });
+}, 60_000);
+
+function example(title: string): Example {
+  const found = examples.find((each) => each.title === title);
+  if (!found) throw new Error(`the page of blueprints writes none called ${title}`);
+  return found;
+}
+const kindOf = ({ blueprint }: Example, id: string) => kit.kinds.get(blueprint.nodes.find((node) => node.id === id)?.kind ?? "");
+const titled = ({ blueprint }: Example, title: string) => blueprint.nodes.find((node) => node.title === title)?.id ?? "";
+const done = ({ evaluation }: Example, id: string): Done => {
+  const result = evaluation.get(id);
+  if (result?.state !== "done") throw new Error(`${id} gave nothing`);
+  return result;
+};
+/** The words the canvas has that the plain words do not, and a list of steps never says. */
+const JARGON = /\b(node|pin|wire|canvas|dial|board|readout|output|input)s?\b/i;
+
+describe("the page of blueprints read as lists of steps", () => {
+  it("has twenty examples, every one run", () => {
+    expect(examples).toHaveLength(20);
+    for (const each of examples) expect([...each.evaluation.values()].some((result) => result.state === "done")).toBe(true);
+  });
+
+  it("lists every example's steps in the order its data flows, each after every step it takes something from", () => {
+    for (const each of examples) {
+      const steps = stepsOf(each.blueprint, kit);
+      const at = new Map(steps.flatMap((step, index) => [step.node, ...step.shown].map((id) => [id, index] as const)));
+      for (const wire of each.blueprint.wires) {
+        const [from, to] = [at.get(wire.from.node), at.get(wire.to.node)];
+        if (from !== undefined && to !== undefined) expect(from, `${each.title}: ${wire.from.node} before ${wire.to.node}`).toBeLessThanOrEqual(to);
+      }
+    }
+  });
+
+  it("reads three examples in another order than their text's, each of which writes a picture before the trend whose line it draws, and every other as it is written", () => {
+    const reordered = examples.filter((each) => flowOrderOf(each.blueprint).join() !== each.blueprint.nodes.map((node) => node.id).join());
+    expect(reordered.map((each) => each.title)).toEqual(["Nights that do not cool", "One season, year by year", "Barcelona since 1780"]);
+    for (const each of reordered) {
+      const written = each.blueprint.nodes.map((node) => node.id);
+      const early = each.blueprint.wires.filter((wire) => kindOf(each, wire.from.node)?.name === "trend" && wire.from.pin === "line" && written.indexOf(wire.to.node) < written.indexOf(wire.from.node));
+      expect(early.map((wire) => kindOf(each, wire.to.node)?.role), each.title).toEqual(["paint"]);
+    }
+  });
+
+  it("lists the first example in the order its data flows, the bars after the trend whose line they draw, as the text does not", () => {
+    const nights = example("Nights that do not cool");
+    expect(nights.blueprint.nodes.map((node) => node.id)).toEqual(["station", "kind", "days", "bars", "whole", "trend", "readout"]);
+    expect(stepsOf(nights.blueprint, kit)).toEqual([
+      { node: "days", shown: [] },
+      { node: "whole", shown: [] },
+      { node: "trend", shown: ["readout"] },
+      { node: "bars", shown: [] },
+    ]);
+  });
+
+  it("says every number that shows a figure with the step that works it out, and leaves every dial to the board, in every example", () => {
+    let folded = 0;
+    for (const each of examples) {
+      const steps = stepsOf(each.blueprint, kit);
+      const listed = steps.flatMap((step) => [step.node, ...step.shown]);
+      for (const node of each.blueprint.nodes) {
+        const kind = kit.kinds.get(node.kind);
+        if (kind?.role === "dial") expect(listed, `${each.title}: ${node.id}`).not.toContain(node.id);
+        else expect(listed.filter((id) => id === node.id), `${each.title}: ${node.id}`).toHaveLength(1);
+        const from = each.blueprint.wires.find((wire) => wire.to.node === node.id && wire.to.pin === "value")?.from.node;
+        if (node.kind === "readout" && from !== undefined && kindOf(each, from)?.role !== "dial") {
+          expect(steps.find((step) => step.node === from)?.shown, `${each.title}: ${node.title}`).toContain(node.id);
+          folded += 1;
+        }
+      }
+    }
+    expect(folded).toBeGreaterThanOrEqual(20);
+  });
+
+  it("chains the change each decade of the first example to the days counted, the whole years kept and the trend", () => {
+    const nights = example("Nights that do not cool");
+    expect(chainOf(nights.blueprint, kit, titled(nights, "Each decade"))).toEqual([
+      { node: "days", shown: [] },
+      { node: "whole", shown: [] },
+      { node: "trend", shown: ["readout"] },
+    ]);
+  });
+
+  it("chains the winters' cold of the night in the patterns of heat and NO2 with its middle folded: the two sources and their join, three folded, and the three that end in it", () => {
+    const patterns = example("Patterns of heat and NO2");
+    const links = chainOf(patterns.blueprint, kit, titled(patterns, "Winters: the cold of the night"));
+    expect(links.map((link) => ("folded" in link ? link.folded.map((step) => step.node) : link.node))).toEqual(["heat", "air", "both", ["whole", "seasonless", "odd"], "spanned", "winters", "cold"]);
+  });
+
+  it("never offers a step the steps below it, nor one it hands anything to, to take what it works on from, in any example", () => {
+    let offered = 0;
+    for (const each of examples) {
+      const order = stepsOf(each.blueprint, kit).map((step) => step.node);
+      for (const id of order)
+        for (const use of usesOf(each.blueprint, kit, id))
+          for (const from of use.from) {
+            expect(order.indexOf(from.node), `${each.title}: ${id}.${use.input} from ${from.node}`).toBeLessThan(order.indexOf(id));
+            expect(each.blueprint.wires.some((wire) => wire.from.node === id && wire.to.node === from.node), `${each.title}: ${id} feeds ${from.node}`).toBe(false);
+            offered += 1;
+          }
+    }
+    expect(offered).toBeGreaterThan(100);
+  });
+
+  it("says under A year a row, in One season, the years it made and which", () => {
+    const season = example("One season, year by year");
+    const years = titled(season, "A year a row");
+    const kind = kindOf(season, years);
+    if (!kind) throw new Error("no kind");
+    expect(resultOf(kind, done(season, years))).toBe("19 years, 2007 to 2025");
+  });
+
+  it("says, before a year is chosen to keep the years from, what each would keep: 2015, 11 of the 19 years; and fetches nothing to say it", () => {
+    const season = example("One season, year by year");
+    const years = done(season, titled(season, "A year a row")).outputs["table"] as Table;
+    const keep = kit.kinds.get("keep");
+    if (!keep) throw new Error("no keep");
+    asked.length = 0;
+    const said = choicePreview(keep, { table: years, column: "year", is: "at-least" }, "value", years.rows.map((row) => Number(row["year"])));
+    expect(said.get(2015)).toBe("keeps 11 of 19 years");
+    expect(said.size).toBe(19);
+    const days = kit.kinds.get("weather-days");
+    if (!days) throw new Error("no weather-days");
+    expect(choicePreview(days, { station: "WU" }, "kind", ["torrid-nights", "tropical-nights"]).size).toBe(0);
+    expect(asked).toEqual([]);
+  });
+
+  it("draws under every trend of the page the line the trend fits, its slope the trend's own", () => {
+    let trends = 0;
+    for (const each of examples)
+      for (const node of each.blueprint.nodes.filter((one) => one.kind === "trend")) {
+        const fitted = done(each, node.id);
+        const { picture, fit } = trendPreview(fitted.inputs["table"] as Table, String(fitted.settled["x"]), String(fitted.settled["y"]));
+        expect(fit.slope, `${each.title}: ${node.id}`).toBe(fitted.outputs["slope"]);
+        expect(picture.html).toContain('<line class="fit"');
+        trends += 1;
+      }
+    expect(trends).toBeGreaterThanOrEqual(4);
+  });
+
+  it("offers nothing after the first example's days that a step after them already does: they are drawn as bars and kept whole", () => {
+    const nights = example("Nights that do not cool");
+    const { change, look } = chooserOf(nights.blueprint, kit, nights.evaluation, { node: "days", pin: "table" });
+    expect(look.map((offer) => offer.label)).not.toContain("Bars of days, year by year");
+    expect(change.map((offer) => offer.label)).not.toContain("Only what was measured whole");
+    expect(look.map((offer) => offer.label)).toContain("Trend of days");
+  });
+
+  /** The plain words call the parts of a blueprint box, setting and answer: what a list of steps says is said in neither words, so it is plain in both. */
+  it("says what each step of every example gave, and what can come after it, without a word of the canvas's", () => {
+    for (const each of examples)
+      for (const step of stepsOf(each.blueprint, kit)) {
+        const result = each.evaluation.get(step.node);
+        const kind = kindOf(each, step.node);
+        if (result?.state === "done" && kind) expect(resultOf(kind, result, { title: "Its title", shown: step.shown.map(() => "A picture") }), `${each.title}: ${step.node}`).not.toMatch(JARGON);
+        for (const pin of kind?.outputs ?? []) {
+          const { change, look } = chooserOf(each.blueprint, kit, each.evaluation, { node: step.node, pin: pin.name });
+          // A figure put among the answers is said by the bench in its own words, as the canvas says it.
+          for (const offer of [...change, ...look].filter((one) => one.kind !== "readout")) expect(offer.label, `${each.title}: after ${step.node}`).not.toMatch(JARGON);
+        }
+      }
+  });
+});
