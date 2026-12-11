@@ -168,6 +168,15 @@ at, as a link is. A chart pressed asks nothing: a reader presses one to
 read it, and how it is worked out is under it. The button stays, for the
 keyboard and for whoever reads it first.
 
+The review of it found a reader choosing the figures, to copy them, taken
+to the canvas, the page scrolled from under the hand; the underline left
+on by a finger's tap, as if still pointed at; and the help saying only the
+button asks. A drag across the figures chooses them and asks nothing, nor
+does the press that lets go of them, nor a double-click's second click;
+its first asks, as a link's does, since waiting to see whether a second
+comes would slow every press. The underline is drawn only under a pointer
+that hovers, and the help says a press on the figure asks too.
+
 ### A finger renames a node and takes it out from under the canvas (11 December 2026)
 The going-over that is to make the blueprints trivial for anyone, as David
 asked, found that a finger could not take a node out: a phone has no

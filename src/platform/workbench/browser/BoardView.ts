@@ -24,6 +24,20 @@ function howOfNumber(target: EventTarget | null): string | undefined {
   return number?.closest<HTMLElement>("[data-key^='card:']")?.dataset["key"]?.slice("card:".length);
 }
 
+/**
+ * Whether a click on a number ends its figures being chosen, to be copied,
+ * as anywhere on a page: by a drag across them, which leaves some of them
+ * chosen, or by a double-click, whose second click it is. A press asks how
+ * the number is worked out; a choice asks nothing, nor takes the page from
+ * under the hand. The first click of a double-click asks, as a link's does.
+ */
+function choosingFigures(event: MouseEvent): boolean {
+  const number = event.target instanceof Element ? event.target.closest(".bp-readout") : null;
+  const chosen = number?.ownerDocument.getSelection();
+  // Intersecting, not containing it: figures chosen within it do not contain the number, even in part, as a range counts it.
+  return event.detail > 1 || (number !== null && !!chosen && !chosen.isCollapsed && chosen.rangeCount > 0 && chosen.getRangeAt(0).intersectsNode(number));
+}
+
 /** What the board asks of whoever holds the blueprint. */
 export interface BoardHands {
   turn(node: string, value: Literal, done: boolean): void;
@@ -95,7 +109,7 @@ export class BoardView {
     this.element = el("aside", { class: "wb-board", "aria-label": phrases.board.label }, this.dials, this.report, this.cards, this.empty);
     this.cards.addEventListener("click", (event) => {
       const button = (event.target as Element | null)?.closest<HTMLElement>("button[data-trace], button[data-node]");
-      const number = howOfNumber(event.target);
+      const number = choosingFigures(event) ? undefined : howOfNumber(event.target);
       if (button?.dataset["trace"]) this.hands.trace(button.dataset["trace"]);
       else if (button?.dataset["node"]) this.hands.find(button.dataset["node"]);
       else if (number) this.hands.trace(number);

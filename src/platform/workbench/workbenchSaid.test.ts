@@ -133,6 +133,12 @@ describe("what the workbench says", () => {
     expect(new Map<string, string>(workbenchSaid.in(BOXES).help).get("＋ Box")).toBe("to add any box, which it puts in after the one chosen, as what comes next is, unless that is a picture or a Setting box: type what it is called, or what it does in your own words — filter, chart, average.");
   });
 
+  /** What the review of the number pressed found: the help said only the button under a picture asks how it is worked out, where a press on its figure does too. */
+  it("in its help, that a press on a figure asks how it is worked out, as the button under its picture does", () => {
+    expect(new Map<string, string>(workbenchSaid.help).get("How is this worked out?")).toMatch(/^under a picture on the board, as a press on its figure does, chooses the node that works it out/);
+    expect(new Map<string, string>(workbenchSaid.in(BOXES).help).get("How is this worked out?")).toMatch(/^under a picture among the answers, as a press on its figure does, chooses the box that works it out/);
+  });
+
   it("in its help, what a dial turned does, and what is said under the dials of what the last thing done did, until the next", () => {
     expect(new Map<string, string>(workbenchSaid.help).get("Turn a dial on the board")).toBe(
       "and the pictures are drawn again with the value chosen. Under the dials is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. A tag that says changed marks each node on the canvas and each picture whose answer it changed, and a figure it changed says under it what it was. ↶ Undo there takes it back, and Redo, there in its place, does it again.",

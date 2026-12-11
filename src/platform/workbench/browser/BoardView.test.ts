@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { aKit } from "../../blueprint/aKit";
+import { el } from "../../browser/el";
 import type { Dial } from "../../blueprint/dialsOf";
 import { evaluateBlueprint } from "../../blueprint/evaluateBlueprint";
 import type { Literal } from "../../blueprint/NodeKind";
@@ -233,6 +236,53 @@ describe("the board beside the canvas", () => {
     expect([traced.splice(0), found.splice(0)], "the number, the last one there was, and the chart pressed").toEqual([["r", "s"], []]);
     view.element.querySelector(".bp-readout .value")?.dispatchEvent(new Event("pointerover", { bubbles: true }));
     expect(pointed.splice(0)).toEqual(["how r is worked out"]);
+  });
+
+  /**
+   * What the review of the number pressed found: a reader choosing its
+   * figures, to copy them, by a drag across them or a double-click, was
+   * taken to the canvas, the page scrolled from under the hand. A drag that
+   * leaves some of them chosen, and the second click of a double-click, ask
+   * nothing; its first asks, as a link's would. Words chosen elsewhere on the
+   * page keep no press on the number from asking.
+   */
+  it("asks nothing of a number whose figures are being chosen, by a drag across them or the second click of a double-click, and asks where it is pressed once, whatever is chosen elsewhere", () => {
+    const view = board();
+    const elsewhere = el("p", {}, "Words of the page");
+    document.body.replaceChildren(view.element, elsewhere);
+    view.show([], [{ node: "r", title: "Each decade", painting: NUMBER(20) }]);
+    const value = view.element.querySelector(".bp-readout .value")!;
+    /** What is chosen on the page: the whole of something, or, collapsed, the caret where a press left it. */
+    const choose = (what: Node | null, collapsed = false) => {
+      document.getSelection()!.removeAllRanges();
+      if (!what) return;
+      const range = document.createRange();
+      range.selectNodeContents(what);
+      if (collapsed) range.collapse(true);
+      document.getSelection()!.addRange(range);
+    };
+    const press = (detail: number) => value.dispatchEvent(new MouseEvent("click", { bubbles: true, detail }));
+    choose(value.firstChild);
+    press(1);
+    expect(traced.splice(0), "its figures chosen by a drag").toEqual([]);
+    choose(value.firstChild, true);
+    press(2);
+    expect(traced.splice(0), "a second click").toEqual([]);
+    press(1);
+    expect(traced.splice(0), "pressed once, the caret left in it, as a browser leaves it").toEqual(["r"]);
+    choose(elsewhere);
+    press(1);
+    expect(traced.splice(0), "pressed once, words chosen elsewhere").toEqual(["r"]);
+    choose(null);
+    document.body.replaceChildren();
+  });
+
+  /** What the review of the number pressed found too: the underline that tells a hand pointing at it that it can be pressed stayed on after a finger's tap, which leaves the pointer over it. */
+  it("underlines a number on the board only under a pointer that hovers", () => {
+    const sheet = readFileSync(join(__dirname, "workbench.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const hovering = [...sheet.matchAll(/@media \(hover: hover\) \{([\s\S]*?)\n\}/g)].map(([, inside = ""]) => inside).join("\n");
+    const underlined = (text: string) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selector = "", body = ""]) => selector.includes(".bp-readout:hover") && /text-decoration/.test(body)).length;
+    expect([underlined(sheet), underlined(hovering)]).toEqual([1, 1]);
   });
 
   /** A card's parts are matched by where they stand as it is drawn again: the button would be made anew, and the keyboard lost with the one it was on, where the picture before it goes. */

@@ -310,14 +310,21 @@
   overflow-x: auto;
 }
 
-/* A number on the bench's board is pressed to ask how it is worked out, as the button under it is: a hand pointing at it is told so, the figure underlined as a link is. */
+/*
+ * A number on the bench's board is pressed to ask how it is worked out, as
+ * the button under it is: a hand pointing at it is told so, the figure
+ * underlined as a link is; only under a pointer that hovers, since a
+ * finger's tap leaves the pointer over it, and the underline on.
+ */
 .app .wb-cards .bp-card[data-key] .bp-readout {
   cursor: pointer;
 }
 
-.app .wb-cards .bp-card[data-key] .bp-readout:hover .value {
-  text-decoration: underline 1px;
-  text-underline-offset: 0.12em;
+@media (hover: hover) {
+  .app .wb-cards .bp-card[data-key] .bp-readout:hover .value {
+    text-decoration: underline 1px;
+    text-underline-offset: 0.12em;
+  }
 }
 
 .app .bp-board > .bp-dials,

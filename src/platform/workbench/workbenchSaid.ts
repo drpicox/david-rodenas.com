@@ -38,7 +38,7 @@ function saidIn(words: Vocabulary) {
     ],
     [
       "How is this worked out?",
-      `under a picture ${board.on} chooses the ${node.one} that works it out — the trend, for the change each decade, not the number that shows it — brings it into the middle of ${canvas.the}, near enough to read, and lights what the picture stands on, back to where its data comes in, while the rest stands back, for as long as that ${node.one} is the one chosen.`,
+      `under a picture ${board.on}, as a press on its figure does, chooses the ${node.one} that works it out — the trend, for the change each decade, not the number that shows it — brings it into the middle of ${canvas.the}, near enough to read, and lights what the picture stands on, back to where its data comes in, while the rest stands back, for as long as that ${node.one} is the one chosen.`,
     ],
     [
       `Choose ${node.a}`,
