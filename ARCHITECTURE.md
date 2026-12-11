@@ -745,8 +745,13 @@ step of the browser's history, so that Back leaves it as it leaves a page —
 a dialog named after the blueprint, the tab too, the rest of the page out of
 reach under it, its way back first among its buttons, and the reader brought
 back where they were, the keyboard on what took them there. So are the
-promises to the page around them, which no import states and
-`benchContract.test.ts` holds of both. Escape lets go of one thing at a
+promises to the page around them, which no import states: what the page
+counts on of any bench — the keys pressed on it its own, the keyboard never
+left nowhere, nothing of one blueprint left over the next — is held of
+every bench the site has, the canvas and each a feature brings, beside the
+list of features (`benchPromises.test.ts`), each check shown a bench that
+breaks it; what these two do alike besides, `benchContract.test.ts` holds
+of both. Escape lets go of one thing at a
 time, in one order on both — a menu or a panel, a drag, the keyboard in a
 field of what is worked on, given back to it, what is chosen — each bench
 saying what it held (`dismiss`); then the browser's own full screen, where
