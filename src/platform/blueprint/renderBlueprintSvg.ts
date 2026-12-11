@@ -10,6 +10,7 @@ import { resolvedEditor } from "./resolvedEditor";
 import { saidBy } from "./saidBy";
 import { type Markup, tag } from "./tag";
 import { wirePath } from "./wirePath";
+import { wrapped } from "./wrapped";
 
 const MARGIN = 24;
 /** About how many letters fit beside an input's label, and in a node's foot. */
@@ -17,18 +18,6 @@ const ROOM = { value: 18, foot: 36, note: 34 } as const;
 
 const cut = (text: string, room: number) => (text.length > room ? `${text.slice(0, room - 1)}…` : text);
 const colourOf = (kit: Kit, type: string) => `var(${kit.types.get(type)?.colour ?? "--dim"})`;
-
-/** Words wrapped to lines of about so many letters. */
-function wrapped(text: string, room: number): string[] {
-  return text.split("\n").flatMap((paragraph) =>
-    paragraph.split(" ").reduce<string[]>((lines, word) => {
-      const last = lines.at(-1);
-      if (last !== undefined && `${last} ${word}`.length <= room) lines[lines.length - 1] = `${last} ${word}`;
-      else lines.push(word);
-      return lines;
-    }, []),
-  );
-}
 
 /**
  * A blueprint drawn as the canvas draws it, for the page before any script:
