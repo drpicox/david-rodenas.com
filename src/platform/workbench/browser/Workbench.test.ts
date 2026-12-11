@@ -1340,6 +1340,23 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-next")?.textContent, "after a step held back by one that failed, which no data mends").toBe("Next:nothing is offered after Keep rows.");
   });
 
+  /** The review of the row found it cut on a phone, beside Rename and Take out, at offered once Days of a kinc: the words saying the data is on its way were never seen. */
+  it("says what it says in the row under the canvas whole, its words wrapping within the row where its offers scroll sideways", async () => {
+    // Not from import.meta.url: in a page made by jsdom, Vite makes new URL(…, import.meta.url) an address on the page, which node's files refuse. Selectors parted at the commas between them, not those inside :is().
+    const rules = [...readFileSync(join(__dirname, "workbench.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector = "", body = ""]) => ({ selectors: selector.trim().split(/,(?![^(]*\))\s*/), body }));
+    const { element } = bench("n = nights @ 0 0\nb = bars table: n @ 300 0");
+    // On the site's page, as every bench stands, whose stylesheet names it so.
+    const page = document.createElement("div");
+    page.className = "app";
+    element.replaceWith(page);
+    page.append(element);
+    await settle();
+    chooseNode(element, "b");
+    const words = element.querySelector(".wb-next-rest")!;
+    const said = (property: string) => rules.filter((rule) => rule.selectors.some((selector) => words.matches(selector))).flatMap((rule) => [...rule.body.matchAll(new RegExp(`${property}:\\s*([^;]+);`, "g"))].map(([, value]) => value?.trim()));
+    expect([words.textContent, said("white-space")]).toEqual(["nothing is offered after Bars.", ["normal"]]);
+  });
+
   it("offers first to keep some of the rows of a table, which, taken, keeps every one of them until a value is chosen", async () => {
     const { element } = bench("n = nights @ 0 0");
     await settle();

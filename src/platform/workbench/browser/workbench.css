@@ -1262,10 +1262,11 @@
 
 /*
  * What can be done with the node chosen alone, a click away: a row under
- * the canvas, where it covers nothing on it, and one line, so the canvas
- * keeps its size whatever is chosen. Rename and Take out first, then what
- * could come after it, which scrolls sideways where there are more offers
- * than it holds, the two staying where they are. As tall whatever it holds,
+ * the canvas, where it covers nothing on it, and one row of buttons high,
+ * so the canvas keeps its size whatever is chosen. Rename and Take out
+ * first, then what could come after it, which scrolls sideways where there
+ * are more offers than it holds, the two staying where they are, or, where
+ * nothing is offered, why, in words that wrap. As tall whatever it holds,
  * with room under the offers for the thin bar some systems draw to scroll
  * them by, which takes from the row, not from the canvas.
  */
@@ -1308,8 +1309,11 @@
   color: var(--dim);
 }
 
+/* What the row says, where it offers nothing, wraps within it, where the offers scroll: on a phone, beside Rename and Take out, a sentence cut at its first words hid what it said, that the data was on its way. */
 .app .wb-next-rest {
   font-size: 0.74rem;
+  line-height: 1.2;
+  white-space: normal;
   color: var(--dim);
 }
 
