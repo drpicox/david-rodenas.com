@@ -22,7 +22,12 @@ because the run already took it so, because a reader who has written
 programs, or an agent, may well write yes as 1, and because reading it
 refuses nothing that was read before: the text still writes yes and no, and
 every blueprint the pages write reads as it did. Words in capitals are
-still neither, as they were to both.
+still neither, as they were to both. What shows a yes or no reads it by the
+same rule: a box for yes or no, and the words a value is said in, on the
+board, on the canvas and at the display. A dial typed 1, or yes, while it
+turned nothing, then wired into a fitted line, drew the line while its box
+was left empty and its words said no; it is ticked now, and said yes, as
+the run hands it on.
 
 ### The menu of kinds opens where it is seen, and under fingers leaves the keyboard alone (11 December 2026)
 Pere, at 150 %, pressed ＋ Node with most of the canvas under the window's

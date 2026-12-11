@@ -7,7 +7,7 @@ import { dialsOf } from "./dialsOf";
 import type { Evaluation } from "./Evaluation";
 import { evaluateBlueprint } from "./evaluateBlueprint";
 import { kitOf } from "./kitOf";
-import type { NodeKind } from "./NodeKind";
+import type { Literal, NodeKind } from "./NodeKind";
 import { parseBlueprint } from "./parseBlueprint";
 
 describe("the dials on a blueprint's board", () => {
@@ -101,6 +101,29 @@ describe("the dials on a blueprint's board", () => {
     expect(offered(["where = dial value: X4", "n = nights place: where", "scatter table: n"]), "a scatter draws every place's dots apart").toEqual(["Badalona", "el Raval", "every place"]);
     expect(offered(["where = dial value: all", "n = nights place: where", 'bars "Nights" table: n'])).toEqual(["Badalona", "el Raval", "every place"]);
     expect(offered(["where = dial value: X4", "a = nights place: where", "b = nights place: where", "scatter table: a", 'bars "Nights" table: b']), "wired into two, the second drawn as bars").toEqual(["Badalona", "el Raval"]);
+  });
+
+  /** Typed 1 while it turned nothing, then wired into a fitted line, a dial drew the line while it said no, and its box was left empty. */
+  it("say yes or no as the run hands it on, where they are wired into yes or no holding what was written while they turned nothing", () => {
+    const fitting = (value: Literal): Blueprint => ({
+      nodes: [
+        { id: "n", kind: "nights", x: 0, y: 0, values: {} },
+        { id: "d", kind: "dial", x: 0, y: 200, values: { value } },
+        { id: "s", kind: "scatter", x: 300, y: 0, values: {} },
+      ],
+      wires: [
+        { from: { node: "n", pin: "table" }, to: { node: "s", pin: "table" } },
+        { from: { node: "d", pin: "value" }, to: { node: "s", pin: "fit" } },
+      ],
+    });
+    const values: Literal[] = ["1", 1, "yes", true, "0", 0, "maybe", false];
+    const said = values.map((value) => {
+      const blueprint = fitting(value);
+      const scatter = evaluateBlueprint(blueprint, aKit, { read: () => "" }).get("s");
+      const dial = dialsOf(blueprint, aKit, () => "")[0];
+      return [dial?.editor.kind, dial?.said, scatter?.state === "done" && scatter.inputs["fit"] === true ? "yes" : "no"];
+    });
+    expect(said).toEqual(values.map((_, at) => ["flag", ...(at < 4 ? ["yes", "yes"] : ["no", "no"])]));
   });
 
   it("are none, on a blueprint without one", () => {

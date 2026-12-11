@@ -52,6 +52,18 @@ describe("the control that sets one input", () => {
     expect(told.splice(0)).toEqual([[false, true]]);
   });
 
+  /** A dial typed 1 while it turned nothing, then wired into a fitted line, drew the line with its box left empty. */
+  it("ticks its box for yes or no wherever a run hands yes on: yes, true, on and 1, written as words or not; and shown another value, ticks it as a run would", () => {
+    const ticked = (value: Literal) => (controlFor({ kind: "flag" }, value, { style: "dial", label: "fit", changed }).element as HTMLInputElement).checked;
+    expect([true, "yes", "on", "1", 1].map(ticked)).toEqual([true, true, true, true, true]);
+    expect([false, "no", "0", 0, "maybe"].map(ticked)).toEqual([false, false, false, false, false]);
+    const control = controlFor({ kind: "flag" }, false, { style: "dial", label: "fit", changed });
+    control.show("1");
+    const shown = [(control.element as HTMLInputElement).checked];
+    control.show("maybe");
+    expect([...shown, (control.element as HTMLInputElement).checked]).toEqual([true, false]);
+  });
+
   it("is, on the board, a slider for a number with a range, saying the value as its editor says it while it moves", () => {
     const control = controlFor({ kind: "number", min: 0, max: 10, step: 1, show: (value) => `day ${value}` }, 3, { style: "dial", label: "commit", changed });
     const slider = control.element.querySelector("input") as HTMLInputElement;

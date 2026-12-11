@@ -377,7 +377,10 @@ a bench puts in is, a column a join brings beside one of the same name, and
 a blueprint a reader begins or a link brings among their own (`uniqueName`).
 Yes and no are read one way by the text and by a run, 1 and 0 among them
 (`flagOf`): the text says what is wrong with a value that is neither, and a
-run, which must hand a node yes or no, takes it for no. One place
+run, which must hand a node yes or no, takes it for no; and so do a box for
+yes or no and the words a value is said in (`saidBy`), so that a dial typed
+1 while it turned nothing, and wired since into yes or no, is ticked and said
+yes where it draws what yes draws. One place
 can hold many, each under a `## Title` line with what it is about in `#`
 lines — remarks to the language, so each one's lines are a blueprint as they
 stand (`examplesOf`): the still draws the first and writes out every one, and

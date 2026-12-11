@@ -1,4 +1,5 @@
 import { el } from "../../browser/el";
+import { flagOf } from "../../blueprint/flagOf";
 import type { Literal } from "../../blueprint/NodeKind";
 import { numberSaid } from "../../blueprint/numberSaid";
 import type { Resolved } from "../../blueprint/resolvedEditor";
@@ -170,7 +171,8 @@ function made(editor: Resolved, value: Literal | undefined, options: ControlOpti
     const box = el("input", { type: "checkbox", "aria-label": label });
     box.addEventListener("change", () => changed(box.checked, true));
     const show = (shown: Literal | undefined) => {
-      box.checked = shown === true;
+      // Ticked where a run hands yes on: a dial typed 1 while it turned nothing, then wired in here, draws what yes draws.
+      box.checked = flagOf(shown) === true;
     };
     show(value);
     return { element: box, show };
