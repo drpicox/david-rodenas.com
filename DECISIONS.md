@@ -7,6 +7,23 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### The space bar is the page's, and a letter typed on it leaves it where it is (11 December 2026)
+The study of the blueprints, in the going-over that is to make them trivial
+for anyone, as David asked, saw Anna's first key on the page, the space bar,
+pressed to read on, throw the page to its end, past the first example, and
+type a space into the prompt; j did the same. The prompt took every key of
+one character typed where nothing else answered it, and the first key of a
+line brought the paper to its end, as it has since David saw it on 12
+September, so that the line is seen where it lands. Now the space bar is
+left to the page, which it scrolls a screen on, as on any page of the web,
+and as PageDown did there all along: before the script arrives too, where
+the head keeps what is typed for the prompt. A letter typed on the page
+still goes to the prompt, since the site is a terminal, but the prompt takes
+it where it stands, at the foot of the window, where it is seen as it is
+typed, and the page stays where it was being read; the paper follows once
+the line runs, as it did. The first key of a line typed at the prompt
+itself, or pasted there, still brings the paper to its end.
+
 ### A step goes through its rows once (11 December 2026)
 In the going-over David asked for of the blueprints, to make them trivial
 for anyone, with as much of what they answer as can be in real time, a

@@ -169,8 +169,11 @@ export function mountTerminal(site: Site, route: string, options: TerminalOption
 
   // The last kill, waiting to be put back somewhere else.
   let killed = "";
+  // Whether the key the prompt is about to be given was typed on the page, which it took: the page stays where it was read.
+  let fromThePage = false;
 
   input.addEventListener("keydown", (event) => {
+    fromThePage = false;
     // Tab completes, as in a shell; Shift+Tab is left to the browser, so that the keyboard always has a way out of the prompt.
     if (event.key === "Tab" && !event.shiftKey) {
       event.preventDefault();
@@ -199,11 +202,14 @@ export function mountTerminal(site: Site, route: string, options: TerminalOption
 
   for (const type of ["input", "keyup", "click", "focus", "select"]) input.addEventListener(type, refreshLine);
 
-  // The first key of a line brings the paper to where the line is appearing, so the typing is seen where it lands.
+  // The first key of a line typed at the prompt brings the paper to where the line is appearing, so the typing is seen
+  // where it lands. One typed on the page, which the prompt takes, is seen in the prompt at the foot of the window, and
+  // leaves the page where it was being read: the paper follows once the line runs.
   let wasEmpty = true;
   input.addEventListener("input", () => {
-    if (wasEmpty && input.value !== "") window.scrollTo({ top: document.documentElement.scrollHeight });
+    if (wasEmpty && input.value !== "" && !fromThePage) window.scrollTo({ top: document.documentElement.scrollHeight });
     wasEmpty = input.value === "";
+    fromThePage = false;
   });
   document.addEventListener("selectionchange", () => {
     if (document.activeElement === input) refreshLine();
@@ -221,13 +227,16 @@ export function mountTerminal(site: Site, route: string, options: TerminalOption
   // One already answered is answered, and one pressed on a bench is the bench's, whether it answers it or not:
   // the space bar there asks for a node, and the name typed next is the node's, not a command. Nor does the
   // prompt take a letter while something else stands over it, as a bench on the whole window does: what is
-  // typed would go in unseen, and the next Enter would run it.
+  // typed would go in unseen, and the next Enter would run it. The space bar is the page's, which it scrolls on,
+  // as on any page of the web: a reader's first key, taken, threw the page to its end. And the prompt takes a
+  // letter where it stands, at the foot of the window, without moving the page.
   window.addEventListener("keydown", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     const typing = target?.matches("input, textarea, select, [contenteditable]") ?? false;
-    const plain = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
-    if (typing || !plain || event.defaultPrevented || target?.closest("[data-bench]") || isCovered(input, section)) return;
-    input.focus({ preventScroll: false });
+    const letter = event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (typing || !letter || event.defaultPrevented || target?.closest("[data-bench]") || isCovered(input, section)) return;
+    fromThePage = true;
+    input.focus({ preventScroll: true });
   });
 
   // A click on the prompt's line, not only on the input, is a click into the prompt — and so is one on the paper's.
@@ -248,7 +257,8 @@ export function mountTerminal(site: Site, route: string, options: TerminalOption
       }
     }
     setLine(typed.unfinished);
-    input.focus();
+    // Typed on the page, as a letter the prompt takes from it is: it shows where the prompt stands, and the page stays.
+    input.focus({ preventScroll: true });
   }
 
   const moveTo = (to: string) => {

@@ -30,7 +30,10 @@ describe("the prompt, which takes what is typed anywhere on the page", () => {
     // jsdom lays nothing out, so it has nowhere to scroll to.
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   });
-  afterEach(() => Reflect.deleteProperty(document, "elementFromPoint"));
+  afterEach(() => {
+    Reflect.deleteProperty(document, "elementFromPoint");
+    vi.restoreAllMocks();
+  });
 
   it("takes a letter typed where nothing else answers it", () => {
     const { prompt, standing } = page();
@@ -89,5 +92,105 @@ describe("the prompt, which takes what is typed anywhere on the page", () => {
     press(document.body, "l");
     document.body.removeEventListener("keydown", answer);
     expect(document.activeElement).not.toBe(prompt);
+  });
+
+  /** What the study of the blueprints found: Anna's first key on the page, the space bar, to read on, threw the page to its end and typed a space into the prompt. */
+  it("leaves the space bar to the page, which it scrolls a screen on, as anywhere on the web, with Shift a screen back", () => {
+    const { prompt, standing } = page();
+    standing("the prompt");
+    expect(press(document.body, " "), "left to the browser, which scrolls").toBe(true);
+    expect(document.activeElement).not.toBe(prompt);
+    expect(document.body.dispatchEvent(new KeyboardEvent("keydown", { key: " ", shiftKey: true, bubbles: true, cancelable: true }))).toBe(true);
+    expect([document.activeElement === prompt, prompt.value]).toEqual([false, ""]);
+    expect(window.scrollTo, "nor the paper moved to its end").not.toHaveBeenCalled();
+  });
+
+  it("leaves the space bar to the page before this script arrives too, where the page keeps what is typed for the prompt", () => {
+    const home = site.at("/");
+    if (!home) throw new Error("no page at /");
+    const head = new DOMParser().parseFromString(renderDocument(site, home, { origin: "https://example.com" }), "text/html").querySelector("head script")?.textContent ?? "";
+    expect(head, "the page's first script keeps what is typed").toContain("window.__typed");
+    new Function(head)();
+    try {
+      expect([press(document.body, " "), press(document.body, "l"), window.__typed]).toEqual([true, false, ["l"]]);
+    } finally {
+      window.__stopTyped?.();
+    }
+  });
+
+  it("gives the prompt what was typed on the page before this script arrived, without moving the page", () => {
+    const focus = HTMLElement.prototype.focus;
+    const asked: (FocusOptions | undefined)[] = [];
+    vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+      if (this.isConnected && this.matches(".terminal form.prompt input")) asked.push(options);
+      focus.call(this, options);
+    });
+    window.__typed = ["l", "s"];
+    const { prompt } = page();
+    expect([prompt.value, document.activeElement === prompt, asked]).toEqual(["ls", true, [{ preventScroll: true }]]);
+    expect(window.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("takes a letter typed on the page without moving the page: the prompt at the foot of the window shows the line, and the paper follows once it runs", () => {
+    const { prompt, standing } = page();
+    standing("the prompt");
+    const focus = HTMLElement.prototype.focus;
+    const asked: (FocusOptions | undefined)[] = [];
+    // The prompts of the pages written before this one are still wired to the window, and asked about nothing that is here.
+    vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+      if (this === prompt) asked.push(options);
+      focus.call(this, options);
+    });
+    press(document.body, "l");
+    expect([document.activeElement, asked]).toEqual([prompt, [{ preventScroll: true }]]);
+    // The letter lands where the keyboard now is, as a browser types it.
+    prompt.value = "l";
+    prompt.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(window.scrollTo, "the page where it was read").not.toHaveBeenCalled();
+    prompt.dispatchEvent(new KeyboardEvent("keydown", { key: "s", bubbles: true, cancelable: true }));
+    prompt.value = "ls";
+    prompt.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(window.scrollTo, "nor as the line goes on").not.toHaveBeenCalled();
+  });
+
+  it("brings the paper to its end at the first key of a line typed at the prompt itself, where the line appears", () => {
+    const { prompt } = page();
+    prompt.focus();
+    prompt.dispatchEvent(new KeyboardEvent("keydown", { key: "l", bubbles: true, cancelable: true }));
+    prompt.value = "l";
+    prompt.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: document.documentElement.scrollHeight });
+  });
+
+  it("brings the paper to its end at the first key of a line typed at the prompt once the line taken from the page is wiped", () => {
+    const { prompt, standing } = page();
+    standing("the prompt");
+    press(document.body, "l");
+    prompt.value = "l";
+    prompt.dispatchEvent(new Event("input", { bubbles: true }));
+    for (const [key, value] of [["Backspace", ""], ["c", "c"]] as const) {
+      prompt.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      prompt.value = value;
+      prompt.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it("brings the paper to its end at a line pasted into the prompt with no key pressed, as at one typed there, however its last line came", () => {
+    const { prompt, standing } = page();
+    const given = (value: string) => {
+      prompt.value = value;
+      prompt.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    given("ls");
+    expect(window.scrollTo, "pasted first").toHaveBeenCalledTimes(1);
+    given("");
+    standing("the prompt");
+    press(document.body, "l");
+    given("l");
+    // Cut and pasted again with the mouse, at the prompt itself.
+    given("");
+    given("ls");
+    expect(window.scrollTo, "pasted after a line taken from the page").toHaveBeenCalledTimes(2);
   });
 });
