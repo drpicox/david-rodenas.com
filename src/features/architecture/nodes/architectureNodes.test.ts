@@ -128,6 +128,10 @@ describe("measures of the graph, a column each", () => {
     expect(graphTableOf(grouped).columns.at(-1)).toMatchObject({ name: "group", kind: "text" });
     expect(() => run(measureNode, { graph: graphOf(), what: "beauty" })).toThrow("what: there is no measure beauty");
   });
+
+  it("knows no measure by a name every object answers to, toString or constructor, and says so as of any name there is no measure of", () => {
+    for (const what of ["toString", "valueOf", "constructor", "hasOwnProperty", "__proto__"]) expect(() => run(measureNode, { graph: graphOf(), what }), what).toThrow(`what: there is no measure ${what}: there are `);
+  });
 });
 
 describe("steps on a graph", () => {

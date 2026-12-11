@@ -234,6 +234,10 @@ describe("grouping rows, and summing each group up", () => {
     expect(evenings.rows[1]).toEqual({ year: 2024, hottest: 32, rows: 2 });
   });
 
+  it("knows no way of summing up by a name every object answers to, toString or constructor, and says so as of any name there is none of", () => {
+    for (const how of ["toString", "valueOf", "constructor", "hasOwnProperty", "__proto__"]) expect(() => out(groupNode, { table: heat, by: "year", value: "tx", how }), how).toThrow(`as its: there is no ${how}: there are mean, sum, median, lowest, highest, count`);
+  });
+
   it("counts, with nothing to sum up", () => {
     expect(out(groupNode, { table: heat, by: "month", how: "count" }).rows).toEqual([{ month: 1, rows: 2 }, { month: 7, rows: 2 }]);
   });

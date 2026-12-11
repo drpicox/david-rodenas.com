@@ -32,4 +32,8 @@ describe("a formula over the columns of a row", () => {
     expect(() => formulaOf("tx $ 2")).toThrow("the formula has a $, which it cannot read");
     expect(() => formulaOf("cube(2)")).toThrow("there is no function cube: there are abs, sqrt, log, log10, exp, round, floor, ceil, min, max");
   });
+
+  it("knows no function by a name every object answers to, toString or constructor, and says so as of any name there is no function of", () => {
+    for (const name of ["toString", "valueOf", "constructor", "hasOwnProperty", "__proto__"]) expect(() => formulaOf(`${name}(tx)`), name).toThrow(`there is no function ${name}: there are abs, sqrt`);
+  });
 });

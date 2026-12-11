@@ -44,7 +44,8 @@ export const groupNode: NodeKind = {
     const how = String(inputs["how"]);
     const counting = how === "count";
     const value = counting ? undefined : pickColumn(table, inputs["value"] as string | undefined, "summing up", { numeric: true, measured: true, besides: [by.name, and?.name ?? ""] });
-    const sum = HOW[how];
+    // Only a way of the list's own: looked up by its name alone, toString or constructor found what every object has.
+    const sum = Object.hasOwn(HOW, how) ? HOW[how] : undefined;
     if (!counting && !sum) throw new Error(`as its: there is no ${how}: there are ${[...Object.keys(HOW), "count"].join(", ")}`);
     const keys = [by, ...(and ? [and] : [])];
     const called = String(inputs["name"] ?? "").trim() || undefined;

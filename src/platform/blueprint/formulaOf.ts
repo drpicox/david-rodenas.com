@@ -101,7 +101,8 @@ export function formulaOf(text: string): Formula {
     throw new Error(`the formula has a ${token} where a value was expected`);
   };
   const call = (name: string): Value => {
-    const apply = FUNCTIONS[name];
+    // Only a function of the list's own: looked up by its name alone, toString or constructor found what every object has.
+    const apply = Object.hasOwn(FUNCTIONS, name) ? FUNCTIONS[name] : undefined;
     if (!apply) throw new Error(`there is no function ${name}: there are ${Object.keys(FUNCTIONS).join(", ")}`);
     take();
     const args: Value[] = [];

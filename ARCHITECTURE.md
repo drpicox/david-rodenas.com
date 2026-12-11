@@ -486,7 +486,9 @@ starts at, the one the next step offers, the one a filter given another
 column asks. A name a blueprint writes, or a dial hands, means a test only
 where it is that test's own (`rowTestOf`), never what every object answers
 to, toString or constructor, which the filter refuses as it refuses any
-name there is no test of, naming the tests there are. The
+name there is no test of, naming the tests there are; a formula's
+functions, a group's ways of summing up and the source's measures are
+looked up the same way, each only among its list's own. The
 pictures are markup, the same at build time and in the browser, keyed so
 that the browser can change them in place and a bar that grows is seen to;
 what the keyboard is in is never moved as they are (`morphInto`), so that

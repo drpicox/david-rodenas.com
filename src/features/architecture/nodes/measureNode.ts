@@ -64,7 +64,8 @@ export const measureNode: NodeKind = {
   run: (inputs) => {
     const graph = inputs["graph"] as CodeGraph;
     const what = String(inputs["what"]);
-    const measure = MEASURES[what];
+    // Only a measure of the list's own: looked up by its name alone, toString or constructor found what every object has.
+    const measure = Object.hasOwn(MEASURES, what) ? MEASURES[what] : undefined;
     if (!measure) throw new Error(`what: there is no measure ${what}: there are ${Object.keys(MEASURES).join(", ")}`);
     const column: Column = { name: what, kind: measure.kind ?? "number", about: measure.about };
     const values = new Map(graph.snapshot.modules.map((module) => [module.id, measure.of(graph).get(module.id) ?? null]));
