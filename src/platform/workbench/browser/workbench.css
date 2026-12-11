@@ -1692,6 +1692,30 @@ body.focus-mode {
   }
 }
 
+/*
+ * And it is pressed as far around it as a fingertip covers, however near
+ * the canvas is looked at, where drawn as near as the node's words it is a
+ * few pixels across: a reach drawn nowhere, from the foot of the node's
+ * head up, over the node's top rather than over its first row, whose dot a
+ * finger drags. Sized by the zoom the bench writes on the canvas, as the ＋
+ * on a wire is placed by it.
+ */
+@media (pointer: coarse) {
+  .app .wb-node.selected .wb-rename {
+    position: relative;
+    align-self: stretch;
+  }
+
+  .app .wb-node.selected .wb-rename::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 22px / var(--wb-zoom, 1));
+    bottom: 0;
+    width: calc(44px / var(--wb-zoom, 1));
+    height: calc(44px / var(--wb-zoom, 1));
+  }
+}
+
 .app .wb-rename:hover {
   color: var(--accent) !important;
 }

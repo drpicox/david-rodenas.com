@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aKit } from "../../blueprint/aKit";
 import type { Example } from "../../blueprint/examplesOf";
@@ -755,6 +757,33 @@ describe("a blueprint worked on in the page", () => {
       tappedTwice();
       expect([looking(element).zoom > before, title().getAttribute("contenteditable"), element.querySelector(".wb-menu"), keyboard()], where).toEqual([true, null, null, false]);
     }
+  });
+
+  /**
+   * Two taps on a title come nearer, so a finger renames a node with ✎,
+   * which the review of that step measured 7.4 pixels across on a phone, at
+   * the zoom the canvas opens at there. Under fingers, the chosen node's ✎
+   * reaches as far around it as a fingertip, however near the canvas is
+   * looked at: a reach the stylesheet draws nowhere, sized by the zoom the
+   * canvas is drawn at, as the bench writes it on the canvas.
+   */
+  it("gives the chosen node's ✎ a reach as big as a fingertip under fingers, however near the canvas is looked at: what the stylesheet sizes so meets that ✎ and nothing else, by the zoom the canvas is drawn at", () => {
+    // Not from import.meta.url: in a page made by jsdom, Vite makes new URL(…, import.meta.url) an address on the page, which node's files refuse.
+    const sheet = readFileSync(join(__dirname, "workbench.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const coarse = [...sheet.matchAll(/@media \(pointer: coarse\) \{([\s\S]*?)\n\}/g)].map(([, rules = ""]) => rules).join("\n");
+    /** What is given a fingertip's reach: sized by the canvas's zoom, to stand 44 pixels across on the screen whatever it is. */
+    const reaching = [...coarse.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body = ""]) => /44px \/ var\(--wb-zoom/.test(body)).map(([, selector = ""]) => selector.trim().replace(/::(?:before|after)$/, ""));
+    const { workbench, element } = bench("n = nights @ 0 0\nbars table: n @ 400 0");
+    sized(element, 360, 480);
+    workbench.placed();
+    // On the site's page, as every bench stands, whose stylesheet names it so.
+    const page = document.createElement("div");
+    page.className = "app";
+    element.replaceWith(page);
+    page.append(element);
+    chooseNode(element, "n");
+    expect(reaching.flatMap((selector) => [...document.querySelectorAll(selector)])).toEqual([element.querySelector('.wb-node[data-node="n"] .wb-rename')]);
+    expect(Number(element.querySelector<HTMLElement>(".wb-canvas")!.style.getPropertyValue("--wb-zoom")), "the zoom it is sized by").toBe(looking(element).zoom);
   });
 
   /**

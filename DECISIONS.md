@@ -55,7 +55,11 @@ takes, the point under it staying there, in the page as on the whole
 window, and on a node too, but for a field or a button on it. A hand's
 double-click on a title still renames the node; two taps there come nearer,
 since a name being written takes the keyboard, and a finger renames with ✎,
-shown on the node chosen where nothing hovers. The menu of kinds opens from
+shown on the node chosen where nothing hovers, and pressed under fingers
+anywhere a fingertip covers around it, however near the canvas is looked
+at: drawn as near as the node's words, it was 7.4 pixels across at the zoom
+a phone opens the canvas at. Its reach rises over the node's top rather than
+over its first row, whose dot a finger drags. The menu of kinds opens from
 ＋ Node and the space bar, which its title names, from a ＋ on a wire, and
 from a wire let go in empty space: each is a reader asking to add. A right
 click, which a finger held down says too, opens none, and a node is no
