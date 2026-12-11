@@ -350,6 +350,8 @@ function saidIn(words: Vocabulary) {
       said: "Next:",
       rest: `choose ${node.a}, and what could come after it is offered here.`,
       nothingAfter: (title: string) => `nothing is offered after ${title}.`,
+      /** A node whose data, its own or what a node before it reads, is on its way: nothing is offered yet, and the rest will be once it has come. */
+      coming: (title: string) => `offered once ${whose(title)} data has come.`,
       take: (kind: string) => `Add it, ${wire.done} ${wire.from} what is chosen: ${kind}`,
       /** A number of the chosen node offered as a picture of its own: one number, large. */
       shown: (what: string) => `${first(board.on)}: ${what}`,

@@ -17,7 +17,8 @@ export interface ChosenHands {
  * by a finger meaning something there: a Take out over the node chosen,
  * and ✎'s reach, rising over its top, were found taking it out and renaming
  * it at a tap on the node above. The row stays when there is nothing to
- * offer, saying so, so the canvas above it keeps its size.
+ * offer, saying so, or that it is coming, where the node's data is on its
+ * way, so the canvas above it keeps its size.
  */
 export class NextRowView {
   readonly element: HTMLElement;
@@ -52,24 +53,26 @@ export class NextRowView {
 
   /**
    * The offers after the node chosen, each by its label and the kind of node it adds; built again only when they change, so a button is never pulled from under a hand.
+   * @param chosen the node chosen, by its title, and, where what could come after it is still to come, the title of the node whose data is on its way: itself, or one before it
    * @param worked whether the canvas is worked on here, where the node chosen is offered to be renamed and taken out: not under fingers in the page, which scroll it
    */
-  show(chosen: { readonly id: string; readonly title: string } | null, offered: readonly { readonly label: string; readonly kind: string }[], worked = false): void {
+  show(chosen: { readonly id: string; readonly title: string; readonly coming?: string } | null, offered: readonly { readonly label: string; readonly kind: string }[], worked = false): void {
     this.chosen = chosen && worked ? chosen.id : null;
     for (const { button, label } of this.own) {
       button.hidden = this.chosen === null;
       if (chosen) button.setAttribute("aria-label", label(chosen.title));
     }
-    const rest = chosen ? this.phrases.next.nothingAfter(chosen.title) : this.phrases.next.rest;
+    const { next } = this.phrases;
+    const rest = chosen ? (chosen.coming === undefined ? next.nothingAfter(chosen.title) : next.coming(chosen.coming)) : next.rest;
     const now = JSON.stringify([chosen, rest, offered]);
     if (now === this.shown) return;
     this.shown = now;
     this.offers.replaceChildren(
-      el("span", { class: "wb-next-said" }, this.phrases.next.said),
+      el("span", { class: "wb-next-said" }, next.said),
       ...(!chosen || offered.length === 0
         ? [el("span", { class: "wb-next-rest" }, rest)]
         : offered.map(({ label, kind }) => {
-            const button = el("button", { type: "button", title: this.phrases.next.take(kind) }, label);
+            const button = el("button", { type: "button", title: next.take(kind) }, label);
             button.addEventListener("click", () => this.take(chosen.id, label));
             return button;
           })),

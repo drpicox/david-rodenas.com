@@ -78,6 +78,7 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   nothingWorksOut: [["Each decade"]],
   "foot.unknown": [["weather"]],
   "next.nothingAfter": [["Nights"]],
+  "next.coming": [["Nights"]],
   "next.take": [["Bar chart"]],
   "next.shown": [["for each ten"]],
   "bench.dialFoot": [["Badalona"]],

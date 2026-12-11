@@ -200,8 +200,10 @@ describe("what the workbench says", () => {
     expect(help.get("Text")).toMatch(/kept, not applied, when it is put away, until Apply writes it or Throw away lets it go; a press elsewhere leaves it open/);
   });
 
-  it("of what could come next: that nothing is chosen, or nothing comes after what is", () => {
+  it("of what could come next: that nothing is chosen, or nothing comes after what is, or that it will once the data on its way has come", () => {
     expect(workbenchSaid.next.nothingAfter("Days a year")).toBe("nothing is offered after Days a year.");
+    expect(workbenchSaid.next.coming("Days of a kind")).toBe("offered once Days of a kind's data has come.");
+    expect(workbenchSaid.next.coming("Bars")).toBe("offered once Bars' data has come.");
     expect(workbenchSaid.next.rest).toMatch(/^choose a node/);
   });
 

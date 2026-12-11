@@ -1122,6 +1122,43 @@ describe("a blueprint of the reader's own, begun at a bench", () => {
     expect(ids(open), "left for another").toEqual(["m", "bars"]);
   });
 
+  /** The review of New found nothing offered after a source whose file was still on its way, and the row under the canvas saying nothing is. */
+  it("says that what could come after a node is still to come while the file it reads, or a node before it reads, is on its way, and whose file that is; not after a picture, after which nothing comes, nor once the file has come", async () => {
+    let here = false;
+    let arrived = () => {};
+    const waiting: NodeKind = { ...aKit.kinds.get("nights")!, name: "far", title: "Far", run: (values, context) => (context.read("/data/far.json"), aKit.kinds.get("nights")!.run(values, context)) };
+    const kit = { kinds: new Map([...aKit.kinds, ["far", waiting]]), types: aKit.types };
+    const files = {
+      read: (path: string) => {
+        if (!here) throw new Pending(path);
+        return "";
+      },
+      listen: (listener: () => void) => {
+        arrived = listener;
+        return () => {};
+      },
+    };
+    const { open } = opened("f = far\nk = keep table: f\nb = bars table: k\nn = nights", { kit, files });
+    open.wake();
+    await settle();
+    const coming = () => ["f", "k", "b", "n"].map((id) => [id, open.nextFor(id).length > 0, open.nextComing(id)]);
+    expect(coming(), "on its way").toEqual([
+      ["f", false, "f"],
+      ["k", false, "f"],
+      ["b", false, undefined],
+      ["n", true, undefined],
+    ]);
+    here = true;
+    arrived();
+    await settle();
+    expect(coming(), "come").toEqual([
+      ["f", true, undefined],
+      ["k", true, undefined],
+      ["b", false, undefined],
+      ["n", true, undefined],
+    ]);
+  });
+
   it("is renamed, kept so, what was typed without the spaces round it; a name of nothing, or a blueprint of the page's, is left as it is", () => {
     const { yours, written } = keptList();
     const { open } = opened(MANY, { yours });

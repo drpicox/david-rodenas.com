@@ -692,7 +692,8 @@ export class Workbench implements Bench {
   }
 
   /**
-   * What could come after the one node chosen, read off what it gave; and
+   * What could come after the one node chosen, read off what it gave, or,
+   * while its data is on its way, that it is coming; and
    * Rename and Take out, but not under fingers on a canvas in the page,
    * which scroll the page there and work on the blueprint only on the whole
    * window: a node chosen there from the board is shown, not offered to be
@@ -701,7 +702,8 @@ export class Workbench implements Bench {
   private offerNext(): void {
     const [chosen] = this.selection.size === 1 ? [...this.selection] : [];
     const offered = chosen ? this.work.nextFor(chosen).map((offer) => ({ label: this.offerSaid(chosen, offer), kind: this.setting.kit.kinds.get(offer.kind)?.title ?? offer.kind })) : [];
-    this.next.show(chosen ? { id: chosen, title: this.scene.title(chosen) } : null, offered, this.focus.open || !this.touching());
+    const coming = chosen && offered.length === 0 ? this.work.nextComing(chosen) : undefined;
+    this.next.show(chosen ? { id: chosen, title: this.scene.title(chosen), ...(coming !== undefined && { coming: this.scene.title(coming) }) } : null, offered, this.focus.open || !this.touching());
   }
 
   /** A next step taken, written as offered: put in after the node it follows, a column to its right, and chosen — so what could come after it is offered in turn. */

@@ -913,6 +913,21 @@ export class OpenBlueprint {
     return suggestionsFor(this.history.now, id, kit, this.evaluation).filter((offer) => this.offers(kit.kinds.get(offer.kind)));
   }
 
+  /**
+   * The node whose data, on its way, what could come after a node waits
+   * for, there being nothing to read the next steps off until it has come:
+   * the node itself, where the file is its own, or the one before it that
+   * reads it; nothing, where nothing is on its way, or where the node gives
+   * nothing on, as a picture does not.
+   */
+  nextComing(id: string): string | undefined {
+    const node = this.history.now.nodes.find((each) => each.id === id);
+    if ((this.setting.kit.kinds.get(node?.kind ?? "")?.outputs.length ?? 0) === 0) return undefined;
+    const result = this.evaluation.get(id);
+    if (result?.state === "waiting") return id;
+    return result?.state === "blocked" && result.fetching !== undefined ? result.by : undefined;
+  }
+
   /** Whether a kind is offered to be added: every kind, but one on trial while its flag is off. */
   offers(kind: NodeKind | undefined): boolean {
     return kind !== undefined && (kind.flag === undefined || this.setting.isOn?.(kind.flag) === true);

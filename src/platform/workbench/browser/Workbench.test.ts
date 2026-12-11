@@ -1320,6 +1320,22 @@ describe("a blueprint worked on in the page", () => {
     expect(element.querySelector(".wb-next")?.textContent, "the row stays, under the canvas, saying so, of the node as the canvas names it").toBe("Next:nothing is offered after Number.");
   });
 
+  /** The review of New found the row saying nothing is offered after a source just begun, whose file was still on its way: the offers came a moment later, unannounced. */
+  it("says under the canvas that what could come after a node is offered once its data, on its way, has come; and offers it then", async () => {
+    let arrive = (_: string) => {};
+    const nights = aKit.kinds.get("nights")!;
+    const far: NodeKind = { ...nights, name: "far", title: "Far", run: (values, context) => (context.read("/data/far.json"), nights.run(values, context)) };
+    const { element } = bench("f = far @ 0 0\nk = keep table: f @ 400 0", { kit: kitOf([...aKit.kinds.values(), far], [...aKit.types.values()]), files: new FilesInBrowser(() => new Promise<string>((resolve) => (arrive = resolve))) });
+    await settle();
+    chooseNode(element, "f");
+    expect([element.querySelector(".wb-next")?.textContent, element.querySelectorAll(".wb-next button").length]).toEqual(["Next:offered once Far's data has come.", 0]);
+    chooseNode(element, "k");
+    expect(element.querySelector(".wb-next")?.textContent, "of the step after it, by the source whose data it is").toBe("Next:offered once Far's data has come.");
+    arrive("");
+    await settle();
+    expect([...element.querySelectorAll(".wb-next button")].map((button) => button.textContent)[0], "once it has come").toBe("Bars of nights, year by year");
+  });
+
   it("offers first to keep some of the rows of a table, which, taken, keeps every one of them until a value is chosen", async () => {
     const { element } = bench("n = nights @ 0 0");
     await settle();

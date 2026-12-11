@@ -33,6 +33,17 @@ describe("the row under the canvas of what could come next", () => {
     expect(nextSaid(row)).toBe("Next:nothing is offered after Each decade.");
   });
 
+  /** The review of New found the row saying nothing is offered after a source whose file was still on its way: nothing is offered yet, and the rest is coming. */
+  it("says of a node whose data is on its way that what could come after it is offered once it has come, not that nothing is", () => {
+    const row = new NextRowView(() => {});
+    row.show({ id: "f", title: "Days of a kind", coming: "Days of a kind" }, []);
+    expect(nextSaid(row)).toBe("Next:offered once Days of a kind's data has come.");
+    row.show({ id: "k", title: "Only the whole years", coming: "Days of a kind" }, []);
+    expect(nextSaid(row), "of a node after the one whose data it is").toBe("Next:offered once Days of a kind's data has come.");
+    row.show({ id: "f", title: "Days of a kind" }, OFFERS);
+    expect([...row.element.querySelectorAll(".wb-next button")].map((button) => button.textContent), "once it has come").toEqual(OFFERS.map((offer) => offer.label));
+  });
+
   it("is built again only when what it offers changed, so a button is never pulled from under a hand", () => {
     const row = new NextRowView(() => {});
     row.show({ id: "n", title: "Nights" }, OFFERS);
