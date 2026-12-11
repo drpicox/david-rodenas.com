@@ -1,4 +1,5 @@
 import { ROW_TESTS } from "./ROW_TESTS";
+import { rowTestOf } from "./rowTestOf";
 import type { Row } from "./Table";
 
 /**
@@ -10,7 +11,7 @@ import type { Row } from "./Table";
  * in words that name the ones there are.
  */
 export function keptRows(rows: readonly Row[], column: string, is: unknown, value: unknown): { readonly rows: readonly Row[]; readonly asked: boolean } {
-  const test = ROW_TESTS[String(is)];
+  const test = rowTestOf(is);
   if (!test) throw new Error(`is: there is no test ${String(is)}: there are ${Object.keys(ROW_TESTS).join(", ")}`);
   const written = String(value ?? "");
   if (test.asks !== "nothing" && written.trim() === "") return { rows, asked: false };

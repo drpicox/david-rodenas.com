@@ -51,6 +51,10 @@ describe("a filter's test and value, written again for a column chosen anew", ()
   it("are left as they are for a column the table has not got, which the filter will say", () => {
     expect(givenColumn("rain")).toBeUndefined();
   });
+
+  it("are left as they are where the filter's test is one there is none of, which the filter will say, a name every object answers to among them", () => {
+    for (const is of ["near", "toString", "constructor"]) expect(givenColumn("year", { ...asked, is }), is).toBeUndefined();
+  });
 });
 
 describe("a filter's value, written again for a test chosen anew", () => {
@@ -77,6 +81,7 @@ describe("a filter's value, written again for a test chosen anew", () => {
   it("is left as it is for a column the table has not got, a test there is none of, or a table with no rows", () => {
     expect(givenTest("below", { ...fromTheFirst, column: "rain" })).toBeUndefined();
     expect(givenTest("near", fromTheFirst)).toBeUndefined();
+    expect(givenTest("toString", fromTheFirst), "a name every object answers to").toBeUndefined();
     expect(filterRefit({ ...months, rows: [] }, "is", { ...fromTheFirst, is: "below" }, fromTheFirst, pick)).toBeUndefined();
   });
 

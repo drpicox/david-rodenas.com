@@ -2,6 +2,7 @@ import { keptRows } from "./keptRows";
 import { lowestOf } from "./lowestOf";
 import type { Refit } from "./NodeKind";
 import { ROW_TESTS } from "./ROW_TESTS";
+import { rowTestOf } from "./rowTestOf";
 import type { Column, Table } from "./Table";
 
 /** The column a name means to a filter, or none, where the table has no such column. */
@@ -50,7 +51,7 @@ export function filterRefit(table: Table, pin: string, values: Readonly<Record<s
 }
 
 function forColumn(table: Table, column: unknown, before: Readonly<Record<string, unknown>>, pick: (name: string | undefined) => Column): Refit | undefined {
-  const test = ROW_TESTS[String(before["is"])];
+  const test = rowTestOf(before["is"]);
   const value = String(before["value"] ?? "").trim();
   if (!test || test.asks === "nothing" || value === "") return undefined;
   const was = picked(before["column"], pick);
@@ -65,7 +66,7 @@ function forColumn(table: Table, column: unknown, before: Readonly<Record<string
 }
 
 function forTest(table: Table, values: Readonly<Record<string, unknown>>, before: Readonly<Record<string, unknown>>, pick: (name: string | undefined) => Column): Refit | undefined {
-  const test = ROW_TESTS[String(values["is"])];
+  const test = rowTestOf(values["is"]);
   const written = String(values["value"] ?? "").trim();
   if (!test || test.asks === "nothing" || written === "" || table.rows.length === 0) return undefined;
   const column = picked(values["column"], pick);
@@ -79,7 +80,8 @@ function forTest(table: Table, values: Readonly<Record<string, unknown>>, before
 
 /** What a filter asks, in its tests' own words: whole equals yes, year is between 2008 and 2009, year is from 2008 on, whole has a value. */
 function saidAs(column: string, test: string, value = ""): string {
-  const ends = ROW_TESTS[test]?.asks === "two" ? value.split(/[\s,]+/).filter(Boolean) : [];
+  const asked = rowTestOf(test);
+  const ends = asked?.asks === "two" ? value.split(/[\s,]+/).filter(Boolean) : [];
   if (ends.length === 1) return `${column} is from ${ends[0]} on`;
-  return [column, ROW_TESTS[test]?.label ?? test, ends.length > 1 ? ends.slice(0, 2).join(" and ") : value].filter((word) => word !== "").join(" ");
+  return [column, asked?.label ?? test, ends.length > 1 ? ends.slice(0, 2).join(" and ") : value].filter((word) => word !== "").join(" ");
 }

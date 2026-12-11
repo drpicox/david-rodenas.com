@@ -35,4 +35,10 @@ describe("the rows a filter keeps", () => {
   it("are refused, in words that say the tests there are, for a test there is none of", () => {
     expect(() => keptRows(rows, "year", "near", "2008")).toThrow("is: there is no test near: there are equals, differs, below");
   });
+
+  /** Looked up by its name alone, such a name found what every object has, and the filter failed in words no reader could read: test.test is not a function. */
+  it("are refused in the same words for a name every object answers to, which is no test either, even while no value is written", () => {
+    for (const is of ["toString", "constructor", "__proto__", "hasOwnProperty"]) expect(() => keptRows(rows, "year", is, "2008"), is).toThrow(`is: there is no test ${is}: there are equals, differs, below`);
+    expect(() => keptRows(rows, "year", "constructor", "")).toThrow("is: there is no test constructor: there are equals");
+  });
 });

@@ -3,7 +3,7 @@ import type { Evaluation } from "./Evaluation";
 import type { Kit } from "./kitOf";
 import type { Choice, Editor, InputPin } from "./NodeKind";
 import { numberSaid } from "./numberSaid";
-import { ROW_TESTS } from "./ROW_TESTS";
+import { rowTestOf } from "./rowTestOf";
 import type { Cell, Column, Table } from "./Table";
 
 /**
@@ -101,7 +101,7 @@ function valuesEditor(node: PlacedNode, pin: string, editor: Extract<Editor, { k
   const fractions = numbers?.some((number) => !Number.isInteger(number)) === true;
   const numberEditor = (): Resolved => (range === undefined ? { kind: "number" } : { kind: "number", min: Math.floor(range.low), max: Math.ceil(range.high), step: fractions ? Number(((range.high - range.low) / 100).toPrecision(1)) || 1 : 1 });
   const distinct = [...new Set(cells.map(String))];
-  const asks = ROW_TESTS[test]?.asks;
+  const asks = rowTestOf(test)?.asks;
   const comparing = COMPARING.has(test) && numbers !== undefined;
   const listable = distinct.length > 0 && distinct.length <= MOST_VALUES;
   const list = (values: readonly string[]) => listed(values, numbers !== undefined);
