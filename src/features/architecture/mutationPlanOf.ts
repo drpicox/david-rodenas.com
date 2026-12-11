@@ -1,7 +1,7 @@
-/** The small changes a run of the mutation tool makes, file by file; how many the files named offer, made or not; and the names that named no file. */
+/** The small changes a run of the mutation tool makes, file by file; how many the files named offer, made or not, and in how many files; and the names that named no file. */
 export interface MutationPlan<Change> {
   readonly tried: readonly { readonly file: string; readonly changes: readonly Change[] }[];
-  readonly offered: number;
+  readonly offered: { readonly changes: number; readonly files: number };
   readonly unnamed: readonly string[];
 }
 
@@ -37,7 +37,7 @@ export function mutationPlanOf<Change>(offered: readonly { readonly file: string
   }
   return {
     tried: named.map(({ file, changes }, at) => ({ file, changes: evenly(changes, shares[at] ?? 0) })).filter(({ changes }) => changes.length > 0),
-    offered: named.reduce((sum, { changes }) => sum + changes.length, 0),
+    offered: { changes: named.reduce((sum, { changes }) => sum + changes.length, 0), files: named.filter(({ changes }) => changes.length > 0).length },
     unnamed: asked.only.filter((name) => !offered.some(({ file }) => names(name, file))),
   };
 }

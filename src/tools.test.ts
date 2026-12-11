@@ -494,6 +494,46 @@ describe("the tools", () => {
     }
   }, 30_000);
 
+  // No test ran the tool past its command line, so what it hands the plan and the report, and what it makes of their answers, could part from them unseen: a name changed in the plan alone ended the tool on an error.
+  it("break the lines asked for one small change at a time, in a copy, and say in markdown which no test caught, leaving the checkout as it was", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tools-mutate-"));
+    try {
+      const { repo, git } = repositoryWithWork(dir);
+      // A file git knows, changed, and one it does not know yet, every line of it new.
+      const kept = "export const same = (a: number, b: number) => a === b || b === 0;\n";
+      const added = "export const yes = true;\n";
+      writeFileSync(join(repo, "src/kept.ts"), kept);
+      writeFileSync(join(repo, "src/new.ts"), added);
+      // A vitest of the test's own, which passes whatever it is handed, so that no change is caught, and writes down the file it is handed and the source as it finds it.
+      const seen = join(dir, "seen.txt");
+      writeFileSync(join(repo, "node_modules/.bin/vitest"), `#!/bin/sh\n{ echo "$2"; cat src/kept.ts src/new.ts; } >> "${seen}"\nexit 0\n`, { mode: 0o755 });
+      const status = git("status", "--porcelain");
+      const run = running([join(TOOLS, "mutate.mjs"), "--only", "kept.ts,new.ts,nothing.ts", "--most", "2"], withoutGit(), repo);
+      expect({ ended: await run.ended, complained: run.heard.complained }).toEqual({ ended: 0, complained: "" });
+      expect(run.heard.said.split("\n")).toEqual([
+        "### Broken on purpose: the lines not committed yet changed in `kept.ts`, `new.ts` and `nothing.ts`",
+        "",
+        "`nothing.ts` named no file of the source whose lines changed, tests aside.",
+        "",
+        "Those lines offer 4 small changes in 2 files; 2 were made, shared out among them, and `--most 4` makes every one.",
+        "",
+        "0 of 2 small changes to those lines made a test fail. These did not:",
+        "",
+        "| file | line | change | |",
+        "| --- | ---: | --- | --- |",
+        "| `src/kept.ts` | 1 | `===` → `!==` | no test failed |",
+        "| `src/new.ts` | 1 | `true` → `false` | no test failed |",
+        "",
+      ]);
+      // One change at a time, the file broken before it put back as it was.
+      expect(readFileSync(seen, "utf8")).toBe(`src/kept.ts\n${kept.replace("===", "!==")}${added}src/new.ts\n${kept}${added.replace("true", "false")}`);
+      expect(readFileSync(join(repo, "src/kept.ts"), "utf8")).toBe(kept);
+      expect(git("status", "--porcelain")).toBe(status);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
   // A run of the mutation tool stopped halfway could leave, in the source, a change made on purpose that no test catches: node, stopped by a signal, runs nothing on its way out.
   it("take the copy of the working tree away when they end, by exiting or stopped by SIGINT, SIGTERM or SIGHUP", async () => {
     const dir = mkdtempSync(join(tmpdir(), "tools-copy-"));

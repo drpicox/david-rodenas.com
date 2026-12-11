@@ -91,9 +91,9 @@ since the tests run with the types taken out. Now the compiler finds the
 code, as it finds the graph of the source, so the tool needs nothing it did
 not have.
 
-It made a thirtieth of its thirty changes in each file the push changed,
+It gave each file the push changed an even share of its thirty changes,
 and one at least, however many the files: a file with fewer to offer than
-its part left the rest unmade, and a push of a hundred files had a hundred
+its share left the rest unmade, and a push of a hundred files had a hundred
 changes made, with no bound on the time they took, though the deploy gives
 them three quarters of an hour and then cuts them off with nothing said.
 Now it makes thirty at most in all, shared out one at a time to each file in
@@ -112,6 +112,16 @@ the tool still falls back on the last commit's lines, since a push may
 start from a commit the clone cannot hold: nothing, for a push that made a
 branch, and a whole name the clone does not hold, for one that wrote over
 the history, which the report says.
+
+What the report says is decided apart from the tool, in node, with a test
+of its own (`mutationReportOf`), as the command line and the plan are: no
+test ran the tool past its command line, and its sentences had drifted
+from what they counted, 1 were made, shared out among the files where
+there was one file, or where most of thirty files had none, and nothing on
+those lines to break where no name had named a file, so that no line had
+been looked at. A test runs the whole tool besides, in a repository of its
+own with a vitest of its own, so that what the tool hands the plan and
+the report cannot part from them unseen.
 
 ### A picture with no rows to draw says which step left it none (11 December 2026)
 The going-over that is to make the blueprints trivial for anyone, as David
@@ -166,7 +176,6 @@ node chosen stands over the others, so that a node drawn after it, above
 it in the same column, does not cover the button. Nodes chosen together
 have none: Delete takes them all at once. It is offered at a desk too, where it teaches what Delete does by its title;
 the help says it, among the node's own buttons.
-
 
 ### The list of steps reads a blueprint beside its board, a flag (11 December 2026)
 The first of the two ways to be tried of making the blueprints trivial for

@@ -139,15 +139,15 @@ function relatedRun(copy, file) {
 }
 
 /** Breaks what was asked for, in a copy of the working tree, and says in markdown which changes no test caught. */
-async function broken(asked, { mutationPlanOf, mutantsOf }) {
+async function broken(asked, { mutationPlanOf, mutantsOf, mutationReportOf }) {
   const { range } = asked;
-  const { plan, tried } = await inACopyOfTheWorkingTree(process.cwd(), async (copy) => {
+  const { plan, runs } = await inACopyOfTheWorkingTree(process.cwd(), async (copy) => {
     const files = [...changedLines(range), ...(range === "HEAD" ? untracked() : [])].filter(([file]) => file.endsWith(".ts") && !/\.(test|d)\.ts$/.test(file) && existsSync(join(copy, file)));
     const plan = mutationPlanOf(
       files.map(([file, lines]) => ({ file, changes: mutantsOf(readFileSync(join(copy, file), "utf8"), lines) })),
       asked,
     );
-    const tried = [];
+    const runs = [];
     for (const { file, changes } of plan.tried) {
       const original = readFileSync(join(copy, file), "utf8");
       for (const mutant of changes) {
@@ -158,52 +158,30 @@ async function broken(asked, { mutationPlanOf, mutantsOf }) {
         } finally {
           writeFileSync(join(copy, file), original);
         }
-        const none = /No test files found/.test(run.output);
-        tried.push({ file, line: mutant.line, from: mutant.from, to: mutant.to, caught: (run.hung || run.status !== 0) && !none, none, hung: run.hung });
+        runs.push({ file, line: mutant.line, from: mutant.from, to: mutant.to, ...run });
       }
     }
-    return { plan, tried };
+    return { plan, runs };
   });
-  const missed = tried.filter(({ caught }) => !caught);
-  const code = (text) => `\`${text.replaceAll("|", "\\|")}\``;
-  const listed = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
-  const named = asked.only.length > 0 ? ` in ${listed(asked.only.map(code))}` : "";
-  const lines = [`### Broken on purpose: the lines ${range === "HEAD" ? "not committed yet" : range} changed${named}`, ""];
-  if (asked.notInClone) lines.push(`The commit the lines were to be counted from, ${code(asked.notInClone.slice(0, 7))}, is not in this clone, as one a push wrote over is not: these are the last commit's lines.`, "");
-  // A name that named nothing would otherwise read as a file with nothing on its lines to break.
-  if (plan.unnamed.length > 0) lines.push(`${listed(plan.unnamed.map(code))} named no file of the source whose lines changed, tests aside.`, "");
-  if (tried.length === 0) lines.push("Nothing on those lines to break.");
-  else {
-    if (tried.length < plan.offered) lines.push(`Those lines offer ${plan.offered} small changes; ${tried.length} were made, shared out among the files, and \`--most ${plan.offered}\` makes every one.`, "");
-    const hung = tried.filter((one) => one.hung).length;
-    const stopped = hung > 0 ? ` (${hung} by making the tests run on past ${HANG / 60_000} minutes, and were stopped)` : "";
-    lines.push(`${tried.length - missed.length} of ${tried.length} small changes to those lines made a test fail${stopped}.${missed.length > 0 ? " These did not:" : ""}`);
-    // The same change on the same line, more than once, is one row, counted.
-    const rows = new Map();
-    for (const { file, line, from, to, none } of missed) {
-      const key = `| ${code(file)} | ${line} | ${code(from)} → ${code(to)} | ${none ? "no test imports it" : "no test failed"}`;
-      rows.set(key, (rows.get(key) ?? 0) + 1);
-    }
-    if (missed.length > 0) lines.push("", "| file | line | change | |", "| --- | ---: | --- | --- |", ...[...rows].map(([row, times]) => `${row}${times > 1 ? `, ${times} times` : ""} |`));
-  }
-  return `${lines.join("\n")}\n`;
+  return mutationReportOf({ asked, plan, runs, hang: HANG });
 }
 
 // Through vite, which reads the source as it is, but without the site's own config, which loads every feature: slower, broken whenever any of them is, and, ended before the dependencies it scans meanwhile are read, a page of errors on the way out.
 // The tool's own source, wherever it is run: the lines it breaks are those of the checkout it is run in.
 const vite = await createServer({ configFile: false, root: fileURLToPath(new URL("..", import.meta.url)), optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom", logLevel: "warn" });
 try {
-  const [{ mutationAskedOf }, { mutationPlanOf }, { mutantsOf }] = await Promise.all([
+  const [{ mutationAskedOf }, { mutationPlanOf }, { mutantsOf }, { mutationReportOf }] = await Promise.all([
     vite.ssrLoadModule("/src/features/architecture/mutationAskedOf.ts"),
     vite.ssrLoadModule("/src/features/architecture/mutationPlanOf.ts"),
     vite.ssrLoadModule("/src/features/architecture/mutantsOf.ts"),
+    vite.ssrLoadModule("/src/features/architecture/mutationReportOf.ts"),
   ]);
   const asked = mutationAskedOf(process.argv.slice(2), MOST, checkout);
   if (asked.help) process.stdout.write(`${USAGE}\n`);
   else if (asked.problem) {
     process.stderr.write(`${asked.problem}\n\n${USAGE}\n`);
     process.exitCode = 2;
-  } else process.stdout.write(await broken(asked, { mutationPlanOf, mutantsOf }));
+  } else process.stdout.write(await broken(asked, { mutationPlanOf, mutantsOf, mutationReportOf }));
 } finally {
   await vite.close();
 }

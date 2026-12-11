@@ -13,7 +13,7 @@ describe("which of the small changes the changed lines offer a run of the mutati
       { file: "src/a.ts", changes: ["src/a.ts 1", "src/a.ts 2"] },
       { file: "src/b.ts", changes: ["src/b.ts 1", "src/b.ts 2", "src/b.ts 3"] },
     ]);
-    expect(plan.offered).toBe(5);
+    expect(plan.offered).toEqual({ changes: 5, files: 2 });
   });
 
   /** Thirty were shared evenly among the files, each its part of them, so that what a file with fewer could not use was never made. */
@@ -55,12 +55,13 @@ describe("which of the small changes the changed lines offer a run of the mutati
     const plan = mutationPlanOf(offering({ "src/platform/blueprint/parseBlueprint.ts": 3, "src/features/steps/stepsOf.ts": 0 }), { only: ["stepsOf.ts", "Blueprint.ts", "blueprint/parse", "steps"], most: 30 });
     expect(plan.unnamed).toEqual(["Blueprint.ts", "blueprint/parse"]);
     expect(plan.tried).toEqual([]);
-    expect(plan.offered).toBe(0);
+    expect(plan.offered).toEqual({ changes: 0, files: 0 });
   });
 
-  it("counts what the files named offer, made or not, and what makes them all", () => {
-    const plan = mutationPlanOf(offering({ "src/a.ts": 20, "src/b.ts": 37, "src/c.ts": 5 }), { only: ["a.ts", "b.ts"], most: 30 });
-    expect(plan.offered).toBe(57);
+  /** The report says how many the lines offer, and in how many files, where fewer are made. */
+  it("counts what the files named offer, made or not, and the files that offer any", () => {
+    const plan = mutationPlanOf(offering({ "src/a.ts": 20, "src/b.ts": 37, "src/c.ts": 5, "src/d.ts": 0 }), { only: ["a.ts", "b.ts", "d.ts"], most: 30 });
+    expect(plan.offered).toEqual({ changes: 57, files: 2 });
     expect(shares(plan)).toEqual({ "src/a.ts": 15, "src/b.ts": 15 });
   });
 });
