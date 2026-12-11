@@ -113,22 +113,28 @@ describe("the control that sets one input", () => {
     expect(told.splice(0)).toEqual([[7, false]]);
   });
 
-  it("plays a dial with a range from where it stands to its end, step by step, and pauses when asked", async () => {
-    const control = controlFor({ kind: "number", min: 0, max: 3, step: 1 }, 1, { style: "dial", label: "commit", changed });
-    document.body.append(control.element);
-    const play = control.element.querySelector("button.wb-play") as HTMLButtonElement;
-    play.click();
-    expect(play.textContent).toBe("❚❚");
-    await new Promise((resolve) => setTimeout(resolve, 1300));
-    expect(told.splice(0)).toEqual([[2, false], [3, true]]);
-    expect(play.textContent).toBe("▶");
-    play.click();
-    play.click();
-    expect(told.splice(0), "paused: the hand that played it let go, where it stood").toEqual([
-      [0, false],
-      [0, true],
-    ]);
-    control.element.remove();
+  it("plays a dial with a range from where it stands to its end, step by step, and pauses when asked", () => {
+    // The browser's timers, moved on by the test rather than waited for: a second and a third of waiting, which a busy machine stretched past the step it waited for.
+    vi.useFakeTimers();
+    try {
+      const control = controlFor({ kind: "number", min: 0, max: 3, step: 1 }, 1, { style: "dial", label: "commit", changed });
+      document.body.append(control.element);
+      const play = control.element.querySelector("button.wb-play") as HTMLButtonElement;
+      play.click();
+      expect(play.textContent).toBe("❚❚");
+      vi.advanceTimersByTime(1300);
+      expect(told.splice(0)).toEqual([[2, false], [3, true]]);
+      expect(play.textContent).toBe("▶");
+      play.click();
+      play.click();
+      expect(told.splice(0), "paused: the hand that played it let go, where it stood").toEqual([
+        [0, false],
+        [0, true],
+      ]);
+      control.element.remove();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   /** Each step it plays runs the blueprint again: scrolled away, that would be every node it turns run for nobody, as a planet scrolled past is still drawn. */

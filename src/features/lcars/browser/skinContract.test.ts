@@ -149,7 +149,10 @@ async function shown(): Promise<{ met: Set<string>; properties: Set<string> }> {
   const met = new Set<string>();
   const properties = new Set<string>();
   const look = () => {
-    for (const rule of FRAME_RULES) if (document.querySelector(rule)) met.add(rule);
+    // Asked once for every rule not met yet, rather than once a rule each time: a query of the whole display for each of seventy rules, twenty times over, took most of the walk, and ran it out of its time on a busy machine.
+    const unmet = FRAME_RULES.filter((rule) => !met.has(rule));
+    const found = unmet.length > 0 ? [...document.querySelectorAll(unmet.join(", "))] : [];
+    for (const rule of unmet) if (found.some((element) => element.matches(rule))) met.add(rule);
     for (const element of document.querySelectorAll<HTMLElement>("*")) {
       for (let at = 0; at < (element.style?.length ?? 0); at += 1) properties.add(element.style.item(at));
     }

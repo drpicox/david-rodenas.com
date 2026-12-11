@@ -3,15 +3,13 @@ import { dirname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { boxCycles } from "./features/architecture/boxCycles";
 import { COMPOSITION } from "./features/architecture/COMPOSITION";
-import { importsOf as importsWrittenIn } from "./features/architecture/importsOf";
-import { readGraph } from "./features/architecture/readGraph";
+import { type Reading, readGraph } from "./features/architecture/readGraph";
 import { readHistory } from "./features/architecture/readHistory";
 import { readSources } from "./features/architecture/readSources";
 import { shapeFilesOf } from "./features/architecture/shapeFilesOf";
 import { type Shape, shapeOf } from "./features/architecture/shapeOf";
 import { shapeWorseSaid } from "./features/architecture/shapeWorseSaid";
 import { snapshotOf } from "./features/architecture/snapshotOf";
-import { sourceFileOf } from "./features/architecture/sourceFileOf";
 import { stronglyConnectedOf } from "./features/architecture/stronglyConnectedOf";
 import { unheldCouplingsOf } from "./features/architecture/unheldCouplingsOf";
 import { valueExportsOf } from "./features/architecture/valueExportsOf";
@@ -21,7 +19,9 @@ const ROOT = dirname(SRC);
 
 /** The source as the compiler reads it: the same graph the architecture page draws. */
 const every = readSources(SRC);
-const graph = readGraph(every);
+/** What the compiler found in each text as it read the graph, kept to be asked again: reading every file a second time took most of a test's time. */
+const readings = new Map<string, Reading>();
+const graph = readGraph(every, readings);
 const textOf = new Map(every.map((source) => [source.path, source.text]));
 const sources = every.filter((source) => !source.path.endsWith(".test.ts")).map((source) => source.path);
 /** The shipped source only: a test may reach wherever it has to, and its arrows are not the architecture's. */
@@ -245,7 +245,7 @@ describe("the stylesheets", () => {
   /** The folder of src/platform, or the feature, a file belongs to; the list belongs to neither. */
   const boxOf = (path: string) => /^(?:features|platform)\/[^/]+/.exec(path)?.[0] ?? path;
   const cssImportsOf = (text: string) =>
-    importsWrittenIn(sourceFileOf(text))
+    (readings.get(text)?.imports ?? [])
       .map(({ specifier }) => specifier)
       .filter((specifier) => /\.css($|\?)/.test(specifier));
 

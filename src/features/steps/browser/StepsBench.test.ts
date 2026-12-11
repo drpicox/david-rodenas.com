@@ -122,6 +122,8 @@ const ranWhole = (element: HTMLElement) =>
 beforeEach(() => {
   // jsdom lays nothing out, so it has nowhere to scroll to.
   Element.prototype.scrollIntoView ??= () => {};
+  // Time stands still for the list's budgets, what trying the offers and working out a value's answers may take before the rest is left: on a busy machine a first answer ran past its budget, and the next one hovered was never said. What a budget leaves is held where it is kept, each with a clock of its own.
+  vi.spyOn(performance, "now").mockReturnValue(0);
 });
 
 afterEach(() => {
@@ -130,6 +132,7 @@ afterEach(() => {
   window.localStorage.clear();
   window.history.replaceState(null, "", "/");
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 /**

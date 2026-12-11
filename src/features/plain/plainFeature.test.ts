@@ -140,10 +140,27 @@ function sentencesOf(value: unknown, path = "", out: { said: [string, string][];
 
 /** Everything an element says to a reader: its words, and what it is called where they are not seen — titles, names, placeholders. */
 function wordsOf_(root: Element): string[] {
-  const named = [root, ...root.querySelectorAll("*")].flatMap((element) => ["title", "aria-label", "placeholder"].map((name) => element.getAttribute(name) ?? ""));
-  const shown = [...root.querySelectorAll("*:not(textarea)")].flatMap((element) => [...element.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent ?? ""));
+  const words: string[] = [];
+  // One walk over the elements and the words between them, where a list of every element was made and read twice over: the hands listen over a hundred times a walk, and the lists took a third of it.
+  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  for (let node: Node | null = root; node; node = walker.nextNode()) {
+    if (node instanceof Element) for (const name of ["title", "aria-label", "placeholder"]) words.push(node.getAttribute(name) ?? "");
+    // What a box for text holds is the reader's own, or the page's, and not what the workbench says.
+    else if (!(node.parentNode instanceof HTMLTextAreaElement)) words.push(node.textContent ?? "");
+  }
   // The space between words and a button after them is no word.
-  return [...named, ...shown].map((words) => words.trim()).filter((words) => words !== "");
+  return words.map((said) => said.trim()).filter((said) => said !== "");
+}
+
+/**
+ * What a place the hands reach was known to say there and was not heard,
+ * each as the place and the words. Looked up among what was heard rather than
+ * searched for in it: a walk hears some fifty thousand words, and searching
+ * them through for each of fifty took longer than the walk itself.
+ */
+function unheard(heard: readonly (readonly [string, string])[], reached: readonly (readonly [string, string])[]): string[] {
+  const said = new Set(heard.map((pair) => JSON.stringify(pair)));
+  return reached.filter((pair) => !said.has(JSON.stringify(pair))).map(([at, words]) => `${at}: ${words}`);
 }
 
 /**
@@ -558,12 +575,12 @@ describe("the blueprints in plain words", () => {
   it("are what the workbench says under the flag, wherever a hand goes on it; the blueprint's own text, and its examples, are the page's", { timeout: WALK }, async () => {
     const heard = [...(await heardAt(isOn)), ...(await heardUnderFingers(isOn))];
     expect([...new Set(heard.filter(([, words]) => jargonIn(words)).map(([what, words]) => `${what}: ${words}`))]).toEqual([]);
-    for (const { at, plain } of REACHED) expect(heard, at).toContainEqual([at, plain]);
+    expect(unheard(heard, REACHED.map(({ at, plain }) => [at, plain] as const))).toEqual([]);
   });
 
   it("are heard only under the flag: the same hands, without it, hear the canvas's own words where they are said", { timeout: WALK }, async () => {
     const heard = [...(await heardAt(() => false)), ...(await heardUnderFingers(() => false))];
     for (const word of ["node", "pin", "wire", "canvas", "dial", "board", "input", "output"]) expect(heard.some(([, words]) => new RegExp(`\\b${word}s?\\b`, "i").test(words)), word).toBe(true);
-    for (const { at, canvas } of REACHED) expect(heard, at).toContainEqual([at, canvas]);
+    expect(unheard(heard, REACHED.map(({ at, canvas }) => [at, canvas] as const))).toEqual([]);
   });
 });
