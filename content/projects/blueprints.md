@@ -96,7 +96,9 @@ picture.
   on the blueprint. A **note**, added as any node is — type note, text or
   comment — holds words of several lines, with no wire: they stand on the
   canvas where you put it, and on the board among the pictures, where the
-  blueprint has it.
+  blueprint has it. With a picture chosen, the space bar and ＋ Node put a
+  note under it, and on the board right after it, and what you type goes
+  into it at once.
 - **The line along the top of the canvas** says what was just done, or why
   it could not be — a node added, a wire refused, a filter set to keep
   every row when it is given another column, or a test its value keeps no

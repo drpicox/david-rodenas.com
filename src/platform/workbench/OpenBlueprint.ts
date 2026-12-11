@@ -546,10 +546,16 @@ export class OpenBlueprint {
     if (done) this.history.close();
   }
 
-  /** A node of a kind added, standing where the bench says, with nothing wired into it — or with one input fed from an output there is, which is what a wire let go of in empty space asks for. What it is called. */
-  add(kind: string, at: { readonly x: number; readonly y: number }, fed?: { readonly pin: string; readonly from: PinRef }): string {
+  /**
+   * A node of a kind added, standing where the bench says, with nothing wired
+   * into it — or with one input fed from an output there is, which is what a
+   * wire let go of in empty space asks for; last, or right after a node it is
+   * about, as a note is, so that the board and the text have it beside it.
+   * What it is called.
+   */
+  add(kind: string, at: { readonly x: number; readonly y: number }, fed?: { readonly pin: string; readonly from: PinRef }, beside?: string): string {
     const node: PlacedNode = { id: freshId(this.history.now, kind), kind, x: at.x, y: at.y, values: {} };
-    const added = withNode(this.history.now, node);
+    const added = withNode(this.history.now, node, beside);
     this.edit(fed ? withWire(added, { from: fed.from, to: { node: node.id, pin: fed.pin } }) : added);
     return node.id;
   }

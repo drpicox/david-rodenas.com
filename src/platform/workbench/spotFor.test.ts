@@ -61,6 +61,14 @@ describe("where a node about to be added stands", () => {
     expect(spotFor(scene, { at: { x: 900, y: 60 } }, nights)).toEqual({ x: 900, y: 60 - NODE.header / 2 });
   });
 
+  /** A note added with a node chosen is about that node: the review of the notes found one standing wherever the menu was, far from it. */
+  it("under a node it is about, as a note added with that node chosen is: from its left edge, a row of a node below it; where it is not there, where a hand asked", () => {
+    const note = shape("note");
+    const box = scene.around(["n"])!;
+    expect(spotFor(scene, { below: "n", at: { x: 900, y: 60 } }, note)).toEqual({ x: 300, y: box.y + box.height + NODE.row });
+    expect(spotFor(scene, { below: "gone", at: { x: 900, y: 60 } }, note)).toEqual({ x: 900, y: 60 - NODE.header / 2 });
+  });
+
   it("never on another node: down its column, or up, to the nearest place with room", () => {
     const crowded = sceneOf({ nodes: [...TWO.nodes, { id: "there", kind: "nights", x: 300 + NODE.width + 80, y: 30, values: {} }], wires: [] }, aKit);
     const spot = spotFor(crowded, { after: [{ node: "n", pin: "table" }], into: "table" }, bars);

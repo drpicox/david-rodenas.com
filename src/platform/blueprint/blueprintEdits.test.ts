@@ -41,6 +41,12 @@ describe("a blueprint, changed one step at a time, each step a new blueprint", (
     expect(withNode(blueprint, node("x", "half")).nodes.map((each) => each.id)).toEqual(["s", "c", "h", "x"]);
   });
 
+  /** The board shows its pictures, and the text its lines, in the order of the nodes: a note about a picture is read beside it there. */
+  it("adds a node right after another, where it is to stand beside it; last, where that one is not there", () => {
+    expect(withNode(blueprint, node("x", "note"), "c").nodes.map((each) => each.id)).toEqual(["s", "c", "x", "h"]);
+    expect(withNode(blueprint, node("x", "note"), "gone").nodes.map((each) => each.id)).toEqual(["s", "c", "h", "x"]);
+  });
+
   it("takes nodes away with every wire to and from them", () => {
     expect(withoutNodes(blueprint, ["c"])).toEqual({ nodes: [blueprint.nodes[0], blueprint.nodes[2]], wires: [] });
   });

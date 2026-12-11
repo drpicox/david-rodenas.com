@@ -12,12 +12,14 @@ const BESIDE = 48;
 /**
  * What a node about to be added is to stand beside: after what feeds it,
  * wired from these outputs into one of its inputs; before the input it
- * feeds, wired from one of its outputs; or where a hand asked, with no wire.
- * A hand that let a wire go in empty space says where too.
+ * feeds, wired from one of its outputs; under a node it is about, as a note
+ * is, with no wire; or where a hand asked, with no wire. A hand that let a
+ * wire go in empty space says where too.
  */
 export type Placing =
   | { readonly after: readonly PinRef[]; readonly into: string; readonly at?: Point }
   | { readonly before: PinRef; readonly out: string; readonly at?: Point }
+  | { readonly below: string; readonly at: Point }
   | { readonly at: Point };
 
 /**
@@ -25,9 +27,11 @@ export type Placing =
  * right: after what feeds it, a column to its right, the wire from the first
  * running level; before the input it feeds, to its left, its wire level —
  * where a dial stands beside the input it turns; where a hand let a wire go,
- * the wire's end there, but on the side of the wire the data flows from; or
- * where a hand asked, its title under the pointer. Wherever that is, never on
- * another node: down its column, or up, to the nearest place with room.
+ * the wire's end there, but on the side of the wire the data flows from;
+ * under a node it is about, from its left edge, a row of a node below it,
+ * close enough to be read with it; or where a hand asked, its title under
+ * the pointer. Wherever that is, never on another node: down its column, or
+ * up, to the nearest place with room.
  */
 export function spotFor(scene: Scene, placing: Placing, shape: NodeShape): Point {
   return freeSpot(scene, wished(scene, placing, shape), shape);
@@ -37,6 +41,8 @@ export function spotFor(scene: Scene, placing: Placing, shape: NodeShape): Point
 function wished(scene: Scene, placing: Placing, shape: NodeShape): Point {
   if ("after" in placing) return after(scene, placing, shape);
   if ("before" in placing) return before(scene, placing, shape);
+  const about = "below" in placing ? scene.around([placing.below]) : null;
+  if (about) return { x: about.x, y: about.y + about.height + NODE.row };
   return { x: placing.at.x, y: placing.at.y - NODE.header / 2 };
 }
 

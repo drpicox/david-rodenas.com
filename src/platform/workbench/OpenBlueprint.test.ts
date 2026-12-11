@@ -523,6 +523,12 @@ describe("a blueprint open at a bench", () => {
     expect(open.now.nodes.at(-1)).toEqual({ id: "nights-2", kind: "nights", x: 12, y: 34, values: {} });
   });
 
+  it("adds a node right after one it is about, as a note added with a picture chosen is, so that the board and the text have it beside it", () => {
+    const { open } = opened("n = nights\nb = bars table: n\nreadout value: 1");
+    expect(open.add("note", { x: 0, y: 0 }, undefined, "b")).toBe("note");
+    expect(ids(open)).toEqual(["n", "b", "note", "readout"]);
+  });
+
   it("adds a node with one of its inputs fed at once from an output there is, as the one step Undo takes back", () => {
     const { open } = opened("n = nights");
     expect(open.add("bars", { x: 0, y: 0 }, { pin: "table", from: { node: "n", pin: "table" } })).toBe("bars");

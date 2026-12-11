@@ -153,6 +153,16 @@ the still's canvas wraps them, under no name: the words are all a note is.
 The menu finds it first by note, text, comment, label and explain, which
 are what a reader calls words put on a drawing.
 
+A note is mostly about a picture, and the review of the notes found one
+added with a picture chosen standing wherever the menu was, and on the
+board after the last picture, far from the one it was about; and its box,
+from the keyboard, forty-six Tab presses away. Added with a node chosen,
+at either bench, a note now stands right after it in the blueprint's order
+(`withNode`, given the node it goes after), so the board and the text have
+it beside it, and on the canvas under it, from its left edge (`spotFor`,
+`below`); and the keyboard goes into its box, where its words are written,
+since they are all a note is.
+
 ### Every kind of step says what it does, in a sentence (10 December 2026)
 Of the ways weighed, after the study of the blueprints, of making them
 trivial for anyone, as David asked, the two to be tried first both list a

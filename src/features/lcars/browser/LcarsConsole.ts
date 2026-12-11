@@ -64,7 +64,7 @@ const HELP: readonly (readonly [string, string])[] = [
   ["Feed", "beside an output does the same pad by pad: the module pressed next is fed. Cut, beside an input, takes its conduit out."],
   ["Next", "offers what could come after the module chosen: a press puts it in after it, wired and written. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the flow: whatever read the module reads it, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, is fed beside it."],
   ["Dial", "beside a value puts it on the board; a dial is turned there, or where it is chosen."],
-  ["Words of your own", "go under a picture in its caption, written where its module is asked, and in a note, added by Add: type note. Both are said on the board as you write them, a note among the pictures, where the blueprint has it; its module shows the first of its words."],
+  ["Words of your own", "go under a picture in its caption, written where its module is asked, and in a note, added by Add: type note. Both are said on the board as you write them, a note among the pictures, where the blueprint has it: right after the picture chosen as you add it, if one is, and the keyboard in its box; its module shows the first of its words."],
   ["A module ringed in dashes", "changes no answer: what it gives goes to no picture on the board, so nothing done to it changes one until a conduit takes it on the way to one."],
   ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives, unless that is a picture or a dial; Remove, or Delete, takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it; Undo, or Ctrl+Z, brings it back."],
   ["Undo, or Ctrl+Z,", "takes back the last thing done, which it names, pointed at, and the line says once it has; Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Redo, or Ctrl+Shift+Z, does it again."],
@@ -649,13 +649,16 @@ export class LcarsConsole implements Bench {
    * on — and, for a conduit let go where nothing stands, only those it could
    * feed. The one chosen is added, fed by the conduit if there is one, or put
    * in after the module chosen, where something can come after it and it
-   * takes something that module gives, as Next puts what it offers; and
-   * chosen: where it stands is the schematic's to say.
+   * takes something that module gives, as Next puts what it offers — a note,
+   * which takes nothing, right after the module chosen, which it is about,
+   * so that the board has it beside it; and chosen: where it stands is the
+   * schematic's to say.
    */
   private offer(fed?: { readonly node: string; readonly pin: string; readonly type: string }): void {
     const { kit } = this.setting;
     const box = this.body.getBoundingClientRect();
-    const after = !fed && this.chosen !== null && this.work.followable(this.chosen) ? this.chosen : null;
+    const about = fed ? null : this.chosen;
+    const after = about !== null && this.work.followable(about) ? about : null;
     this.say(
       fed
         ? "Choose what it feeds, typing to narrow it; Escape lets the conduit go."
@@ -673,7 +676,10 @@ export class LcarsConsole implements Bench {
           const put = this.work.putAfter(after, kind.name);
           if (put) return this.stepPut(put, after);
         }
-        this.addedAlone(this.work.add(kind.name, { x: 0, y: 0 }, fed && pin !== undefined ? { pin, from: { node: fed.node, pin: fed.pin } } : undefined), kind.title);
+        const note = kind.role === "note";
+        this.addedAlone(this.work.add(kind.name, { x: 0, y: 0 }, fed && pin !== undefined ? { pin, from: { node: fed.node, pin: fed.pin } } : undefined, note && about !== null ? about : undefined), kind.title);
+        // A note's words are all it is: the keyboard goes into its box, to write them at once, and the box into view, on a phone a screen below the schematic.
+        if (note) this.query.element.querySelector<HTMLTextAreaElement>('.lc-take[data-pin="text"] textarea')?.focus();
       },
       () => {
         this.closeMenu = null;

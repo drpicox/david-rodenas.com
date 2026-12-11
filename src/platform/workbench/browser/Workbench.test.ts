@@ -1026,6 +1026,18 @@ describe("a blueprint worked on in the page", () => {
       }
     });
 
+    /** A note is mostly about a picture: the review of the notes found one added with the picture chosen standing wherever the menu was, far from it. */
+    it("puts a note, taken with a node chosen, under it, from its left edge, and right after it in the text", async () => {
+      const { element, kept } = bench(READ_TWICE);
+      await settle();
+      chooseNode(element, "bars");
+      (element.querySelector(".wb-add") as HTMLButtonElement).click();
+      (element.querySelector('.wb-menu [data-kind="note"]') as HTMLElement).click();
+      const [bars, note] = ["bars", "note"].map((id) => element.querySelector<HTMLElement>(`.wb-node[data-node="${id}"]`)!);
+      expect([note?.style.left, Number.parseFloat(note!.style.top) > Number.parseFloat(bars!.style.top) + Number.parseFloat(bars!.style.height)]).toEqual([bars?.style.left, true]);
+      expect(kept.at(-1)?.split("\n").map((line) => line.split(" ")[0])).toEqual(["n", "bars", "note", "trend"]);
+    });
+
     it("stands where it was asked for, on its own, asked for there with a right click, whatever node is chosen", async () => {
       const { element, kept } = bench(READ_TWICE);
       await settle();

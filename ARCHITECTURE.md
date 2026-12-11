@@ -606,8 +606,10 @@ decides in node as well: where everything of the blueprint shown stands
 wire is let go on (`pinAt`) and says what a rectangle takes in, and what each
 node and pin is called there, for whatever names them; where a node
 added stands (`spotFor`) — a column to the right of what feeds it, or to the
-left of the input it turns, then down or up to the nearest place where it
-stands on no other (`freeSpot`); and how far the view moves to bring it in
+left of the input it turns, or, for a note added with a node chosen, under
+that node, which it is about, and right after it in the blueprint's order
+(`withNode`), then down or up to the nearest place where it stands on no
+other (`freeSpot`); and how far the view moves to bring it in
 sight, no further than it has to (`Camera`), and, for a node the board takes
 a reader to, how near it comes for its title to be read, never further than
 `LEGIBLE` (`Camera.lookAt`). What was just done is told to

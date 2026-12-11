@@ -927,8 +927,9 @@ export class Workbench implements Bench {
     // Beside the list, what a kind does has room to be said whole; on a narrow canvas, it is said under it.
     const side = box.width >= MENU.side + 16;
     let taken = false;
-    // Asked for by ＋ Node, or the space bar, with one node chosen that something can come after, or by a ＋ on a wire: what is taken is put in after it, as what comes next is.
-    const [after] = on ? [on.node] : at === null && !dragged && this.selection.size === 1 ? [...this.selection].filter((id) => this.work.followable(id)) : [];
+    // Asked for by ＋ Node, or the space bar, with one node chosen, or by a ＋ on a wire: what is taken is put in after it, as what comes next is, where something can come after it; a note, about it, beside it.
+    const [chosen] = on ? [on.node] : at === null && !dragged && this.selection.size === 1 ? [...this.selection] : [];
+    const after = chosen !== undefined && (on !== undefined || this.work.followable(chosen)) ? chosen : undefined;
     this.menuSaid = after ? this.phrases.choosingAfter(this.scene.title(after)) : dragged ? this.phrases.choosingNext : this.phrases.choosing;
     this.showSigns();
     this.closeMenu = openKindMenu(
@@ -938,9 +939,10 @@ export class Workbench implements Bench {
       dragged,
       (offer) => {
         taken = true;
-        this.add(offer, world, end, after, on?.pin);
-        // The node added stands on the canvas, chosen: the keyboard goes there, to work on it. Put away, the menu gave it back where it was.
-        this.canvas.focus({ preventScroll: true });
+        const added = this.add(offer, world, { end, after, output: on?.pin, about: chosen });
+        // The node added stands on the canvas, chosen: the keyboard goes there, to work on it — into a note's box, since its words are all a note is, as the pen hands it the title. Put away, the menu gave it back where it was.
+        const box = offer.kind.role === "note" ? this.canvas.querySelector<HTMLTextAreaElement>(`.wb-node[data-node="${added}"] textarea`) : null;
+        (box ?? this.canvas).focus({ preventScroll: true });
       },
       (by) => {
         this.closeMenu = null;
@@ -978,20 +980,26 @@ export class Workbench implements Bench {
    * after, where it takes something that node gives — through the output a
    * ＋ on a wire out of it asked for, if one did — as a next step is; or
    * its node standing where nothing else does — beside what feeds it, or what
-   * it feeds, the end of the wire dragged there where it was let go; or where
-   * the menu was asked for — wired to that wire, if one was dragged, and
-   * chosen.
+   * it feeds, the end of the wire dragged there where it was let go; a note,
+   * under the node chosen when it was asked for, which it is about, and
+   * right after it in the blueprint's order, so that the board, and the
+   * text, have it beside it; or where the menu was asked for — wired to that
+   * wire, if one was dragged, and chosen. What was added.
    */
-  private add(offer: Offer, at: { x: number; y: number }, end?: PinFound, after?: string, output?: string): void {
+  private add(offer: Offer, at: { x: number; y: number }, { end, after, output, about }: { readonly end?: PinFound | undefined; readonly after?: string | undefined; readonly output?: string | undefined; readonly about?: string | undefined } = {}): string {
     if (after !== undefined) {
       const put = this.work.putAfter(after, offer.kind.name, this.stood, output);
-      if (put) return this.stepPut(put, after, []);
+      if (put) {
+        this.stepPut(put, after, []);
+        return put.added;
+      }
     }
     const now = this.work.now;
     const id = freshId(now, offer.kind.name);
-    const placing: Placing = end && offer.pin ? (end.side === "output" ? { after: [end], into: offer.pin, at } : { before: end, out: offer.pin, at }) : { at };
+    const beside = offer.kind.role === "note" && !end ? about : undefined;
+    const placing: Placing = end && offer.pin ? (end.side === "output" ? { after: [end], into: offer.pin, at } : { before: end, out: offer.pin, at }) : beside !== undefined ? { below: beside, at } : { at };
     const node: PlacedNode = { id, kind: offer.kind.name, ...spotFor(this.scene, placing, nodeShapeOf(offer.kind)), values: {} };
-    let next = withNode(now, node);
+    let next = withNode(now, node, beside);
     if (end && offer.pin) next = withWire(next, end.side === "output" ? { from: { node: end.node, pin: end.pin }, to: { node: id, pin: offer.pin } } : { from: { node: id, pin: offer.pin }, to: { node: end.node, pin: end.pin } });
     const wired = end && offer.pin ? end : undefined;
     const said = this.phrases.added(offer.kind.title, wired?.side === "output" ? [this.scene.title(wired.node)] : [], wired?.side === "input" ? this.pinSaid(wired.node, wired.pin, "input") : undefined);
@@ -999,6 +1007,7 @@ export class Workbench implements Bench {
     this.edit(next);
     this.reveal([id]);
     this.work.tell(said);
+    return id;
   }
 
   /** Some nodes brought into view, the canvas moved no more than it has to: a node added out of sight is a node not added, for whoever is looking. */

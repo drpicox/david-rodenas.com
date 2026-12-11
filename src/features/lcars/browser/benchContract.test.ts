@@ -68,6 +68,14 @@ const far: NodeKind = {
 };
 const FAR: Example = { title: "Far", slug: "far", about: "", text: 'at = dial "At" value: seven\nv = far at: at\nreadout "The number" value: v' };
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+const Pointer = (window.PointerEvent ?? MouseEvent) as typeof MouseEvent;
+/** A node chosen as a hand chooses it: at the canvas, its title pressed and let go of where it was pressed; at the display, its module pressed. */
+function chooseNode(bench: Bench, node: string): void {
+  const module = bench.element.querySelector<HTMLElement>(`.lc-module[data-node="${node}"]`);
+  if (module) return module.click();
+  bench.element.querySelector(`.wb-node[data-node="${node}"] .wb-head`)?.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0 }));
+  bench.element.querySelector(".wb-canvas")?.dispatchEvent(new Pointer("pointerup", { bubbles: true, button: 0 }));
+}
 /** The first dial of a bench's board turned to a value, as a hand does. */
 function turn(bench: Bench, value: string): void {
   const control = bench.element.querySelector<HTMLInputElement | HTMLSelectElement>(".wb-dial select, .wb-dial input");
@@ -203,6 +211,35 @@ describe("what the page counts on of a bench, whichever it is", () => {
       undo.click();
       await settle();
       expect([words(), box()?.value, bench.element.querySelectorAll(".bp-card.note").length], "taken back whole").toEqual([null, "", 0]);
+      bench.stop();
+    });
+
+  /** The review of the notes found one meant for the first picture standing after the last, and its box, from the keyboard, forty-six Tab presses away. */
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} puts a note added with a picture chosen right after it, on the board and in the text, and hands the keyboard to its box, to be written in at once`, async () => {
+      const kept: (string | null)[] = [];
+      const two: Example = { ...NIGHTS, text: `${NIGHTS.text}\nt = trend table: n y: nights\nreadout "Each decade" value: t.per-ten` };
+      const { bench } = onAPage(make, [two], { own: { get: () => null, set: (_, text) => void kept.push(text) } });
+      bench.wake();
+      await settle();
+      chooseNode(bench, "bars");
+      const add = bench.element.querySelector<HTMLButtonElement>('button[title^="Add a"]')!;
+      add.focus();
+      add.click();
+      const search = document.activeElement as HTMLInputElement;
+      search.value = "note";
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+      search.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      await settle();
+      const box = bench.element.querySelector<HTMLTextAreaElement>('.wb-node[data-node="note"] textarea, .lc-take[data-pin="text"] textarea');
+      expect([box !== null, document.activeElement === box], "the keyboard in its box").toEqual([true, true]);
+      box!.value = "The bars: a year each.";
+      box!.dispatchEvent(new Event("input", { bubbles: true }));
+      box!.dispatchEvent(new Event("change", { bubbles: true }));
+      await settle();
+      expect([...bench.element.querySelectorAll(".bp-card")].map((card) => card.getAttribute("data-key")), "on the board, right after the picture chosen").toEqual(["card:bars", "card:note", "card:readout"]);
+      const lines = (kept.at(-1) ?? "").split("\n");
+      expect(lines.findIndex((line) => line.startsWith("note")), "in the text, under its line").toBe(lines.findIndex((line) => line.startsWith("bars")) + 1);
       bench.stop();
     });
 
