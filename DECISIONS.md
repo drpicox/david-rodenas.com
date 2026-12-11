@@ -7,6 +7,47 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### An output wired by two presses (11 December 2026)
+Marta, on a phone, could not drag from a dot 2.8 pixels across to another,
+and David sometimes found the LCARS display's Feed, a press beside an output
+and then one on a module, easier to use than the canvas. In the going-over
+that is to make the blueprints trivial for anyone, an output's dot pressed
+and let go where it came down is held now, on the canvas, with a mouse and
+with a finger: the nodes that can read it are lit, the rest step back, and
+the line says to press the one that should read it. The node pressed next
+reads it through the one input of it that takes what the dot gives, in place
+of whatever fed it (`landingOf`). Where more than one does, a join's two
+sides or a filter's words, they are offered by name at the node, each with
+what it would read in place of (`openWhich`), rather than chosen for the
+reader, as the display chooses the only one nothing feeds yet: which side of
+a join is which is the reader's to say. A press elsewhere, Escape, another
+key, or a press off the canvas lets it go; +, − and Fit do not, nor F, nor a
+drag across the canvas, which moves about, so that a phone finds the node a
+screen away. A press anywhere on a node is a press on the node, on a field
+of it too, which it does not open. A drag is told from a press by how far
+the hand wandered before it let go: 4 pixels for a mouse, 10 for a finger,
+which shakes.
+
+A step a press handed what it gives on, one table in and the same out, a
+filter, a sort, a group, which nothing reads yet, is held next, so that the
+press after puts it in the chain: Marta put a Keep rows standing on its own
+between two steps with three presses, the dot before, the Keep rows, the
+step after. A join, which takes a table through another input too, is not
+held, since what comes next there is its other side; nor is a picture or a
+statistic. It is no splice, as a step put in after a node is: the press
+after takes the place of what fed the step it lands on, as a drag onto its
+input does, and the line says which input reads what now. Said in full, that
+and what to press next were cut off on a phone, so the line says then only
+that the step reads it now, and the name of the step to be read.
+
+Under fingers a dot is taken by a tap within a fingertip of it, 22 pixels,
+however near the canvas is looked at: the stylesheet gives every dot a reach
+drawn nowhere, 44 pixels across, over the name of its output beside it
+though not over a field, and the bench takes the nearest dot within it, so
+that rows a few pixels apart on a phone are not taken for one another. A tap
+further off on the name looks at what the output gives, as before; a wire a
+finger drags finds a dot as far off as a tap does.
+
 ### A node is the one it was, through the text (11 December 2026)
 In the going-over David asked for of the blueprints, to make them trivial
 for anyone, a reading of the engine's code found that a node did not stay

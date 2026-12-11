@@ -345,14 +345,14 @@ describe("a blueprint worked on in the page", () => {
     expect([status(element), element.querySelector(".wb-status")?.classList.contains("resting")], "the next press: how to begin, with a hand, said quieter").toEqual([workbenchSaid.begin.hand, true]);
   });
 
-  it("says, of a pin under the pointer, what it is and what dragging it does, and, once the blueprint has run, what flows along it", async () => {
+  it("says, of a pin under the pointer, what it is and what dragging it, or pressing it, does, and, once the blueprint has run, what flows along it", async () => {
     const { element } = bench("n = nights @ 0 0");
     const pin = element.querySelector('.wb-node[data-node="n"] .wb-pin[data-side="output"]')!;
     pin.dispatchEvent(new Event("pointerover", { bubbles: true }));
-    expect(element.querySelector(".wb-pointed")?.textContent, "before it has run").toBe("table, a table. Drag it to an input, or into empty space for what comes next.");
+    expect(element.querySelector(".wb-pointed")?.textContent, "before it has run").toBe("table, a table. Drag it to an input, or into empty space for what comes next; or press it, then a node.");
     await settle();
     pin.dispatchEvent(new Event("pointerover", { bubbles: true }));
-    expect(element.querySelector(".wb-pointed")?.textContent).toBe("table, a table: 5 rows · year, nights. Drag it to an input, or into empty space for what comes next.");
+    expect(element.querySelector(".wb-pointed")?.textContent).toBe("table, a table: 5 rows · year, nights. Drag it to an input, or into empty space for what comes next; or press it, then a node.");
   });
 
   it("says, of an input under the pointer whose kind says how it is written, that too, as a sentence of its own", () => {
@@ -765,9 +765,10 @@ describe("a blueprint worked on in the page", () => {
    * the zoom the canvas opens at there. Under fingers, the chosen node's ✎
    * reaches as far around it as a fingertip, however near the canvas is
    * looked at: a reach the stylesheet draws nowhere, sized by the zoom the
-   * canvas is drawn at, as the bench writes it on the canvas.
+   * canvas is drawn at, as the bench writes it on the canvas. So does every
+   * dot, which a finger taps to hold, and Marta found 2.8 pixels across.
    */
-  it("gives the chosen node's ✎ a reach as big as a fingertip under fingers, however near the canvas is looked at: what the stylesheet sizes so meets that ✎ and nothing else, by the zoom the canvas is drawn at", () => {
+  it("gives the chosen node's ✎, and every dot, a reach as big as a fingertip under fingers, however near the canvas is looked at: what the stylesheet sizes so meets them and nothing else, by the zoom the canvas is drawn at", () => {
     // Not from import.meta.url: in a page made by jsdom, Vite makes new URL(…, import.meta.url) an address on the page, which node's files refuse.
     const sheet = readFileSync(join(__dirname, "workbench.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const coarse = [...sheet.matchAll(/@media \(pointer: coarse\) \{([\s\S]*?)\n\}/g)].map(([, rules = ""]) => rules).join("\n");
@@ -782,7 +783,9 @@ describe("a blueprint worked on in the page", () => {
     element.replaceWith(page);
     page.append(element);
     chooseNode(element, "n");
-    expect(reaching.flatMap((selector) => [...document.querySelectorAll(selector)])).toEqual([element.querySelector('.wb-node[data-node="n"] .wb-rename')]);
+    const reached = reaching.flatMap((selector) => [...document.querySelectorAll(selector)]);
+    expect(new Set(reached)).toEqual(new Set([element.querySelector('.wb-node[data-node="n"] .wb-rename'), ...element.querySelectorAll(".wb-pin")]));
+    expect(reached.length, "each once").toBe(1 + element.querySelectorAll(".wb-pin").length);
     expect(Number(element.querySelector<HTMLElement>(".wb-canvas")!.style.getPropertyValue("--wb-zoom")), "the zoom it is sized by").toBe(looking(element).zoom);
   });
 
@@ -1983,6 +1986,215 @@ describe("the whole window, to work on it", () => {
     workOn.click();
     expect([element.classList.contains("full"), said()]).toEqual([true, workbenchSaid.begin.taps]);
     expect(said()).toContain(`Tap ${element.querySelector(".wb-add")?.textContent}`);
+  });
+});
+
+/**
+ * Marta, on a phone, could not drag from a dot 2.8 pixels across to another;
+ * and David sometimes found the LCARS display's Feed, a press and then a
+ * press, easier than the canvas. So an output's dot pressed and let go where it came down
+ * is held, the boxes that can read it lit, and the box pressed next reads it.
+ */
+describe("an output wired by two presses: its dot, then a box", () => {
+  /** Where a dot of a node of a kind is drawn, on a canvas looked at as it is. */
+  const dotAt = (element: HTMLElement, node: string, kind: string, pin: string, side: "inputs" | "outputs" = "outputs") => {
+    const view = element.querySelector<HTMLElement>(`.wb-node[data-node="${node}"]`)!;
+    const at = nodeShapeOf(aKit.kinds.get(kind))[side].get(pin)!;
+    return { clientX: Number.parseFloat(view.style.left) + at.x, clientY: Number.parseFloat(view.style.top) + at.y };
+  };
+  const dot = (element: HTMLElement, node: string, pin: string, side = "output") => element.querySelector(`.wb-node[data-node="${node}"] .wb-pin[data-pin="${pin}"][data-side="${side}"]`)!;
+  /** A press let go where it came down: a click, or a finger's tap. */
+  const tap = (element: HTMLElement, target: Element, point: { clientX: number; clientY: number }, extra: PointerEventInit = {}) => {
+    target.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0, ...point, ...extra } as PointerEventInit));
+    element.querySelector(".wb-canvas")!.dispatchEvent(new Pointer("pointerup", { bubbles: true, button: 0, ...point, ...extra } as PointerEventInit));
+  };
+  /** A box pressed where its title stands. */
+  const onBox = (element: HTMLElement, node: string, extra: PointerEventInit = {}) => {
+    const view = element.querySelector<HTMLElement>(`.wb-node[data-node="${node}"]`)!;
+    tap(element, view.querySelector(".wb-title")!, { clientX: Number.parseFloat(view.style.left) + 20, clientY: Number.parseFloat(view.style.top) + 10 }, extra);
+  };
+  const holding = (element: HTMLElement) => element.querySelector(".wb-canvas")!.classList.contains("holding");
+  const lit = (element: HTMLElement) => [...element.querySelectorAll(".wb-pin.fits")].map((pin) => `${pin.closest(".wb-node")?.getAttribute("data-node")}.${pin.getAttribute("data-pin")}`);
+  const wires = (element: HTMLElement) => [...element.querySelectorAll<SVGElement>(".wb-wire-hit")].map((hit) => hit.dataset["to"]?.replace("\u0000", "."));
+  const undoSays = (element: HTMLElement) => element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Undo"]')?.title;
+
+  it("holds an output whose dot is pressed and let go where it came down, lighting what can read it, and wires it into the box pressed next, into the one input of it that takes it, saying each step", async () => {
+    const { element } = bench("n = nights @ 0 0\nb = bars @ 400 0\nr = readout @ 400 300");
+    tap(element, dot(element, "n", "table"), dotAt(element, "n", "nights", "table"));
+    expect([holding(element), lit(element), wires(element), status(element)]).toEqual([true, ["b.table"], [], "Now press the node that should read Nights; a press elsewhere, or Escape, lets it go."]);
+    expect(element.querySelector('.wb-node[data-node="n"] .wb-pin.held')?.getAttribute("data-pin"), "the dot held").toBe("table");
+    onBox(element, "b");
+    expect([holding(element), lit(element), wires(element), status(element)]).toEqual([false, [], ["b.table"], "Bars' table now reads Nights."]);
+    expect(undoSays(element)).toBe("Undo: Nights wired into Bars (Ctrl+Z)");
+    await settle();
+    expect(element.querySelector(".wb-board .bp-painting svg")).not.toBeNull();
+  });
+
+  it("says what reads what by the output held, where its node gives several, and goes in place of what fed that input", () => {
+    const { element, kept } = bench('n = nights @ 0 0\nm = nights "Hours" @ 0 300\nt = trend table: n @ 400 0\nb = bars table: m line: t.line @ 800 0');
+    tap(element, dot(element, "n", "table"), dotAt(element, "n", "nights", "table"));
+    onBox(element, "b");
+    expect([wires(element).sort(), status(element)]).toEqual([["b.line", "b.table", "t.table"], "Bars' table now reads Nights."]);
+    expect(kept.at(-1), "in place of Hours").toMatch(/^b = bars table: n line: t\.line @/m);
+    key(element.querySelector(".wb-canvas")!, "z", { ctrlKey: true });
+    const trend = { clientX: 400 + NODE.width, clientY: NODE.header + NODE.row / 2 + 3 * NODE.row };
+    tap(element, dot(element, "t", "line"), trend);
+    expect(status(element)).toBe("Now press the node that should read fitted line of Trend; a press elsewhere, or Escape, lets it go.");
+  });
+
+  it("lets go of what it holds, changing nothing, at a press on empty space, on the box it is on, at Escape, at a key, or at a press off the canvas, but on +, − and Fit, or F; a drag across the canvas moves about and keeps holding it", () => {
+    const { element } = bench("n = nights @ 0 0\nb = bars @ 400 0");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    const hold = () => {
+      tap(element, dot(element, "n", "table"), dotAt(element, "n", "nights", "table"));
+      expect(holding(element)).toBe(true);
+    };
+    const letGo = (how: string) => expect([holding(element), lit(element), wires(element), status(element), can(element, "Undo")], how).toEqual([false, [], [], workbenchSaid.begin.hand, false]);
+    hold();
+    tap(element, canvas, { clientX: 300, clientY: 500 });
+    letGo("a press on empty space");
+    hold();
+    onBox(element, "n");
+    letGo("a press on its own box");
+    hold();
+    key(canvas, "Escape");
+    letGo("Escape");
+    hold();
+    for (const button of element.querySelectorAll<HTMLButtonElement>(".wb-zoom button")) {
+      button.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0 }));
+      button.click();
+    }
+    expect(holding(element), "+, − and Fit pressed").toBe(true);
+    key(canvas, "f");
+    expect(holding(element), "F, which fits as Fit does").toBe(true);
+    element.querySelector(".wb-bar button")!.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0 }));
+    letGo("a press on the bar over the canvas");
+    hold();
+    const keeping = document.body.appendChild(document.createElement("button"));
+    keeping.addEventListener("pointerdown", (event) => event.stopPropagation());
+    keeping.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0 }));
+    keeping.remove();
+    letGo("a press on something beside it on the page that keeps its presses to itself");
+    hold();
+    key(canvas, "a", { ctrlKey: true });
+    expect(holding(element), "a key that does something else").toBe(false);
+    element.querySelector(".wb-canvas")!.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0, clientX: 300, clientY: 500 }));
+    release(canvas, { clientX: 300, clientY: 500 });
+    hold();
+    const before = looking(element);
+    press(canvas, { clientX: 100, clientY: 500 });
+    move(canvas, { clientX: 150, clientY: 520 });
+    release(canvas, { clientX: 150, clientY: 520 });
+    expect([holding(element), looking(element).x - before.x, looking(element).y - before.y], "a drag across the canvas").toEqual([true, 50, 20]);
+    onBox(element, "b");
+    expect(wires(element)).toEqual(["b.table"]);
+  });
+
+  it("takes a press anywhere on a box, on a field of it too, which it does not open, as a press on that box", () => {
+    const { element } = bench("n = nights @ 0 0\nk = keep @ 400 0");
+    tap(element, dot(element, "n", "table"), dotAt(element, "n", "nights", "table"));
+    const field = element.querySelector<HTMLElement>('.wb-node[data-node="k"] .wb-edit select, .wb-node[data-node="k"] .wb-edit input')!;
+    tap(element, field, { clientX: 500, clientY: NODE.header + NODE.row * 2 });
+    expect([wires(element), status(element)]).toEqual([["k.table"], "Keep rows reads it now. Now press the node that should read Keep rows."]);
+  });
+
+  it("asks at a box where more than one input takes what is held which one is to read it, each by name and what it would read in place of; the one chosen reads it, and Escape lets go of both the question and what is held", () => {
+    const { element, kept } = bench('a = nights "Hours" @ 0 0\nb = nights @ 0 300\nj = join left: a @ 400 0');
+    tap(element, dot(element, "b", "table"), dotAt(element, "b", "nights", "table"));
+    onBox(element, "j");
+    const which = element.querySelector<HTMLElement>(".wb-canvas .wb-which")!;
+    expect(which.querySelector("p")?.textContent).toBe("Which input of Join should read Nights?");
+    expect([...which.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["leftin place of Hours", "right"]);
+    expect([holding(element), status(element)]).toEqual([true, "Choose the input of Join that should read it; Escape lets it go."]);
+    [...which.querySelectorAll<HTMLButtonElement>("button")][0]!.click();
+    expect([element.querySelector(".wb-which"), holding(element), wires(element), status(element)]).toEqual([null, false, ["j.left"], "Join's left now reads Nights."]);
+    expect(kept.at(-1), "in place of Hours").toMatch(/^j = join left: b @/m);
+    tap(element, dot(element, "a", "table"), dotAt(element, "a", "nights", "table"));
+    onBox(element, "j");
+    onBox(element, "b");
+    expect([element.querySelector(".wb-which"), holding(element), wires(element), [...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"))], "a press on another box, which is chosen as it is with nothing held").toEqual([null, false, ["j.left"], ["b"]]);
+    tap(element, dot(element, "b", "table"), dotAt(element, "b", "nights", "table"));
+    onBox(element, "j");
+    expect([element.querySelector(".wb-which"), wires(element).sort(), status(element)], "the one left that does not read it already").toEqual([null, ["j.left", "j.right"], "Join's right now reads Nights."]);
+
+    const other = bench("d = dial value: 3 @ 0 0\nk = keep @ 400 0").element;
+    tap(other, dot(other, "d", "value"), dotAt(other, "d", "dial", "value"));
+    onBox(other, "k");
+    expect([...other.querySelectorAll(".wb-which button strong")].map((name) => name.textContent)).toEqual(["column", "is", "value"]);
+    key(other.querySelector(".wb-which button")!, "Escape");
+    expect([other.querySelector(".wb-which"), holding(other), wires(other), status(other), other.classList.contains("full")]).toEqual([null, false, [], workbenchSaid.begin.hand, false]);
+  });
+
+  it("draws no ＋ on a wire while a dot is held, where one stands on the wires of the node chosen, and draws it again once it is let go", () => {
+    const { element } = bench("n = nights @ 0 0\nb = bars table: n @ 400 0\nc = bars @ 400 300");
+    chooseNode(element, "n");
+    expect(element.querySelectorAll(".wb-plus").length).toBe(1);
+    tap(element, dot(element, "n", "table"), dotAt(element, "n", "nights", "table"));
+    expect([holding(element), element.querySelectorAll(".wb-plus").length]).toEqual([true, 0]);
+    key(element.querySelector(".wb-canvas")!, "Escape");
+    expect([holding(element), element.querySelectorAll(".wb-plus").length]).toEqual([false, 1]);
+  });
+
+  it("refuses, in words, a box that cannot read what is held, and lets go", () => {
+    const { element } = bench("n = nights @ 0 0\nr = readout @ 400 0");
+    tap(element, dot(element, "n", "table"), dotAt(element, "n", "nights", "table"));
+    onBox(element, "r");
+    expect([holding(element), wires(element), status(element)]).toEqual([false, [], "Not wired: Number cannot take a table."]);
+  });
+
+  it("holds next the step it was pressed into, where that gives on what it was handed and nothing reads it yet, so that a third press puts it in the chain: Marta put a Keep rows standing on its own between two steps so", () => {
+    const { element, kept } = bench("n = nights @ 0 0\ng = group table: n @ 400 0\nb = bars table: g @ 800 0\nk = keep @ 400 300");
+    tap(element, dot(element, "n", "table"), dotAt(element, "n", "nights", "table"));
+    onBox(element, "k");
+    expect([holding(element), lit(element), status(element)]).toEqual([true, ["g.table", "b.table"], "Keep rows reads it now. Now press the node that should read Keep rows."]);
+    expect([...element.querySelectorAll(".wb-pin.held")].map((pin) => `${pin.closest(".wb-node")?.getAttribute("data-node")}.${pin.getAttribute("data-pin")} ${pin.getAttribute("data-side")}`), "its output, not its input of the same name").toEqual(["k.table output"]);
+    onBox(element, "g");
+    expect([holding(element), wires(element).sort(), status(element)], "the third press").toEqual([false, ["b.table", "g.table", "k.table"], "Group's table now reads Keep rows."]);
+    expect(kept.at(-1)).toMatch(/^k = keep table: n\b/m);
+    expect(kept.at(-1)).toMatch(/^g = group table: k\b/m);
+  });
+
+  it("says, of a step held next and let go, what its press did", () => {
+    const { element } = bench("n = nights @ 0 0\nk = keep @ 400 300");
+    tap(element, dot(element, "n", "table"), dotAt(element, "n", "nights", "table"));
+    onBox(element, "k");
+    key(element.querySelector(".wb-canvas")!, "Escape");
+    expect([holding(element), wires(element), status(element)]).toEqual([false, ["k.table"], "Keep rows' table now reads Nights."]);
+  });
+
+  it("changes nothing at a click on an input's dot, nor at a drag from a dot that comes back to it; a drag from one dot to another still wires them", () => {
+    const { element } = bench("n = nights @ 0 0\nb = bars table: n @ 400 0\nc = bars @ 400 300");
+    const canvas = element.querySelector(".wb-canvas")!;
+    tap(element, dot(element, "b", "table", "input"), dotAt(element, "b", "bars", "table", "inputs"));
+    expect([holding(element), wires(element), status(element), can(element, "Undo")], "an input's dot").toEqual([false, ["b.table"], workbenchSaid.begin.hand, false]);
+    const from = dotAt(element, "n", "nights", "table");
+    press(dot(element, "n", "table"), from);
+    move(canvas, { clientX: from.clientX + 120, clientY: from.clientY + 60 });
+    release(canvas, from);
+    expect([holding(element), wires(element), element.querySelector(".wb-menu")], "a drag back to its dot").toEqual([false, ["b.table"], null]);
+    press(dot(element, "n", "table"), from);
+    release(canvas, dotAt(element, "c", "bars", "table", "inputs"));
+    expect([holding(element), wires(element).sort(), status(element)], "a drag to another dot").toEqual([false, ["b.table", "c.table"], "Wired: table of Nights into table of Bars."]);
+  });
+
+  it("under fingers, on the whole window, does it by taps, a dot taken by a finger that comes down within a fingertip of it, the nearest; in the page, where a finger scrolls the page, a tap holds nothing", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
+    const { element } = bench("n = nights @ 0 0\nb = bars @ 400 0");
+    const finger = { pointerType: "touch", pointerId: 4 } as PointerEventInit;
+    const at = dotAt(element, "n", "nights", "table");
+    tap(element, dot(element, "n", "table"), at, finger);
+    expect(holding(element), "in the page").toBe(false);
+    element.querySelector<HTMLButtonElement>(".wb-work-on")!.click();
+    tap(element, element.querySelector('.wb-node[data-node="n"]')!, { clientX: at.clientX - 12, clientY: at.clientY + 16 }, finger);
+    expect([holding(element), element.querySelector(".wb-pin.held")?.getAttribute("data-pin"), status(element)], "20 pixels from the dot").toEqual([true, "table", "Now tap the node that should read Nights; a tap elsewhere lets it go."]);
+    tap(element, element.querySelector(".wb-canvas")!, { clientX: 400 - 14, clientY: dotAt(element, "b", "bars", "table", "inputs").clientY + 10 }, finger);
+    expect([holding(element), wires(element), status(element)], "a tap beside the box's dot").toEqual([false, ["b.table"], "Bars' table now reads Nights."]);
+    tap(element, element.querySelector('.wb-node[data-node="n"]')!, { clientX: at.clientX - 30, clientY: at.clientY + 20 }, finger);
+    const chosen = () => [...element.querySelectorAll(".wb-node.selected")].map((node) => node.getAttribute("data-node"));
+    expect([holding(element), chosen()], "36 pixels from it, a tap on its box, which chooses it").toEqual([false, ["n"]]);
+    tap(element, dot(element, "n", "table"), at, finger);
+    key(element.querySelector(".wb-canvas")!, "Escape");
+    expect([holding(element), chosen(), element.classList.contains("full")], "Escape lets go of the dot held, and of nothing else").toEqual([false, ["n"], true]);
   });
 });
 

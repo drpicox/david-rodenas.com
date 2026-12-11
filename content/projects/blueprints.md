@@ -56,6 +56,14 @@ picture.
   empty space to choose what comes next, from what fits: it stands where the
   wire was let go, though never to the left of what feeds it nor to the right
   of what it feeds, and on no other node.
+- **Press an output's pin, then a node**, or tap them, to wire them without
+  dragging: the pin is held while the nodes that can read it are lit, and
+  the wire goes into the input of the node pressed that takes it, or, where
+  more than one does, the ones that do are offered there by name. A step
+  handed what it gives on, with nothing reading it yet, is held next, so a
+  Keep rows standing on its own goes between two steps with three presses.
+  A press elsewhere, or Escape, lets go. Under fingers a pin is taken by a
+  tap a fingertip from it.
 - **＋ Node**, or the space bar, adds any node. Type what it is called, or
   what it does in your own words: filter finds Keep rows, chart the
   pictures, average Group. With a node chosen, either puts what you choose
@@ -135,7 +143,8 @@ picture.
   browser keeps it, and **Examples** lists it among yours, to rename or to
   throw away. **← Back to the page**, Escape or
   the browser's Back gives the page back, where you were: Escape lets go of
-  one thing at a time first — a menu or a panel, a drag, what is chosen.
+  one thing at a time first — a menu or a panel, a drag or a pin held, what
+  is chosen.
   Where the browser can, **⤢** hides its own frame too, and Escape gives
   that back before the whole window, or first of all in a browser that
   keeps Escape to itself.

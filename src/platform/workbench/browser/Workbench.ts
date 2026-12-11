@@ -30,6 +30,7 @@ import { Camera, type Fitting } from "../Camera";
 import { footSaid } from "../footSaid";
 import { type KeyCommand, keyCommandOf, type KeyedOn } from "../keyCommandOf";
 import type { Dragged, Offer } from "../kindsFor";
+import { landingOf } from "../landingOf";
 import { menuPlacement } from "../menuPlacement";
 import { OpenBlueprint, type Put, type StepPlaced } from "../OpenBlueprint";
 import { PanelSlot } from "../PanelSlot";
@@ -51,6 +52,7 @@ import { openNew } from "./openNew";
 import { openKindMenu } from "./openKindMenu";
 import { openPeek, type Peek } from "./openPeek";
 import { openTextPanel } from "./openTextPanel";
+import { openWhich } from "./openWhich";
 import { seenRoomOf } from "./seenRoomOf";
 import { SignLineView } from "./SignLineView";
 
@@ -60,14 +62,36 @@ export type WorkbenchSetting = BenchSetting;
 type Gesture =
   | { readonly kind: "pan"; readonly x: number; readonly y: number; readonly from: { x: number; y: number }; moved: boolean }
   | { readonly kind: "move"; readonly ids: readonly string[]; readonly from: { x: number; y: number }; readonly before: Blueprint; moved: boolean }
-  | { readonly kind: "wire"; readonly end: PinFound; readonly type: string; at: { x: number; y: number }; readonly detached: Wire | null; readonly before: Blueprint }
+  | {
+      readonly kind: "wire";
+      readonly end: PinFound;
+      readonly type: string;
+      at: { x: number; y: number };
+      readonly detached: Wire | null;
+      readonly before: Blueprint;
+      /** The pin pressed, where on the screen, and whether the hand has gone from there since: one let go where it came down was pressed, not dragged. */
+      readonly pressed: PinFound;
+      readonly x: number;
+      readonly y: number;
+      moved: boolean;
+    }
+  /** A press while a dot is held: on a box, which then reads it, or anywhere else, which lets it go; or, once it moves, the canvas moved about, the dot still held. */
+  | { readonly kind: "aim"; readonly x: number; readonly y: number; readonly from: { x: number; y: number }; moved: boolean; readonly on: string | null }
   | { readonly kind: "marquee"; readonly from: { x: number; y: number }; at: { x: number; y: number }; readonly base: ReadonlySet<string> };
 
 const SVG = "http://www.w3.org/2000/svg";
 /** What Fit does: no further than its titles can be read, so the whole of a big blueprint is not seen. */
 const FIT = "Fit as much of the blueprint into view as can be read (F)";
-/** What on the canvas takes a press of its own, a field, a button, the menu, a name being written: the canvas hears nothing of it. */
-const PRESSED_APART = ".wb-menu, .wb-edit, .wb-promote, .wb-rename, .wb-peek, .wb-peek-panel, .wb-plus, [contenteditable]";
+/** What on the canvas takes a press of its own, a field, a button, the menu, a question, a name being written: the canvas hears nothing of it. */
+const PRESSED_APART = ".wb-menu, .wb-which, .wb-edit, .wb-promote, .wb-rename, .wb-peek, .wb-peek-panel, .wb-plus, [contenteditable]";
+/** Half a fingertip, in pixels on the screen: under fingers a dot is taken by a tap that far from it, the nearest, as a phone sizes what a finger presses, 44 pixels across. */
+const FINGERTIP = 22;
+/** How far, in pixels on the screen, a press may wander and still be let go where it came down, a click or a tap: a finger's further than a mouse's. */
+const STILL = { finger: 10, hand: 4 };
+/** How far from a pin, in the blueprint's units, a wire let go still finds it, as pinAt has it: under fingers, a fingertip on the screen, where that is further. */
+const PIN_REACH = 14;
+/** How much room the question of which input takes, in pixels, as its stylesheet draws it: its width, its words, and each answer, a fingertip tall. */
+const WHICH = { width: 240, head: 52, row: 46 };
 /** How much nearer + or a double-click comes, and − goes further: from as far as Fit looks, two presses of + draw a title more than twice as big, and two of − show more than twice as much across. */
 const STEP = 1.5;
 /** How long the wheel rests, in milliseconds, before its next turn is a train of its own: a hand's turns, and the glide after them, come far closer. */
@@ -96,6 +120,8 @@ export class Workbench implements Bench {
   private traced: { readonly picture: string; readonly by: string; readonly said: string } | null = null;
   private chosenWire: Wire | null = null;
   private gesture: Gesture | null = null;
+  /** The output whose dot was pressed and let go, held for the box pressed next to read, and what the line says meanwhile. */
+  private held: { readonly from: PinRef; readonly said: string } | null = null;
   /** When the wheel last turned on the bench, and whether that train of turns began over the canvas. */
   private wheeling = { at: Number.NEGATIVE_INFINITY, onCanvas: false };
   private readonly camera = new Camera();
@@ -283,8 +309,8 @@ export class Workbench implements Bench {
   /**
    * The last thing opened or taken on the bench let go of, one at a time, in
    * the order every bench keeps: the menu, a look at an output, a panel; what
-   * a hand is dragging; the keyboard in a node's field, given back to the
-   * canvas it is on; the nodes, or the wire, chosen. Says whether there was
+   * a hand is dragging, or a dot it holds; the keyboard in a node's field,
+   * given back to the canvas it is on; the nodes, or the wire, chosen. Says whether there was
    * anything: with nothing left, Escape gives the page back.
    */
   dismiss(): boolean {
@@ -299,6 +325,10 @@ export class Workbench implements Bench {
     if (this.panels.close()) return true;
     if (this.gesture) {
       this.stopGesture();
+      return true;
+    }
+    if (this.held) {
+      this.letGo();
       return true;
     }
     const active = document.activeElement;
@@ -320,8 +350,8 @@ export class Workbench implements Bench {
 
   /**
    * Whatever a hand held in the blueprint open, let go of before another
-   * takes its place: nodes or a wire chosen, a drag under way, the menu, a
-   * look at an output, a panel open over it. None of it means anything in
+   * takes its place: nodes or a wire chosen, a drag under way, a dot held,
+   * the menu, a look at an output, a panel open over it. None of it means anything in
    * the next: a wire still chosen there was taken away by the next Delete,
    * and a drag let go of there wrote the last blueprint back over it.
    */
@@ -330,6 +360,7 @@ export class Workbench implements Bench {
     this.peeked?.peek.close();
     this.closePanel();
     this.dropGesture();
+    this.letGo();
     this.selection.clear();
     this.chosenWire = null;
   }
@@ -352,14 +383,16 @@ export class Workbench implements Bench {
    * The whole window given back, what was opened there to work is put away:
    * the menu and a look at an output stand where that canvas had them, past
    * the edges of the page's; the help and the examples would stand over the
-   * page's board; a drag is stopped where it is. What is chosen stays, and so
-   * does the text, with whatever was typed in it.
+   * page's board; a drag is stopped where it is, and a dot held let go of,
+   * since a finger there scrolls the page. What is chosen stays, and so does
+   * the text, with whatever was typed in it.
    */
   private putAway(): void {
     this.closeMenu?.();
     this.peeked?.peek.close();
     if (this.panels.kind !== "text") this.panels.close();
     if (this.gesture) this.stopGesture();
+    this.letGo();
   }
 
   /**
@@ -375,7 +408,7 @@ export class Workbench implements Bench {
     this.gesture = null;
     this.preview = null;
     this.marquee.hidden = true;
-    this.clearFits();
+    if (!this.held) this.clearFits();
   }
 
   /** What the example open is called, and what it is about, above the canvas. */
@@ -437,8 +470,8 @@ export class Workbench implements Bench {
    * Told by the blueprint open here that it changed, or that a run of it
    * ended: what is no longer there is no longer chosen — a node, or a wire
    * that Undo, Reset or the text took away, which was still said to be
-   * chosen, and which Delete then said it took away — and all of it is drawn
-   * again.
+   * chosen, and which Delete then said it took away — nor held, a dot whose
+   * node has gone; and all of it is drawn again.
    */
   private drawn(): void {
     const { nodes, wires } = this.work.now;
@@ -446,6 +479,8 @@ export class Workbench implements Bench {
     this.selection = new Set([...this.selection].filter((id) => ids.has(id)));
     const chosen = this.chosenWire;
     if (chosen && !wires.some(({ from, to }) => from.node === chosen.from.node && from.pin === chosen.from.pin && to.node === chosen.to.node && to.pin === chosen.to.pin)) this.chosenWire = null;
+    const { held } = this;
+    if (held && !this.scene.declared(held.from.node, held.from.pin, "output")) this.letGo();
     this.followPeek();
     this.render();
   }
@@ -523,6 +558,8 @@ export class Workbench implements Bench {
         this.views.delete(id);
       }
     this.drawWires(traced?.lit);
+    // Drawn again, a node may have drawn its pins anew: what can read a dot held is lit again.
+    if (this.held) this.markFits({ ...this.held.from, side: "output" });
     if (!this.gesture) this.offerNext();
     if (this.work.ran || !this.work.still) this.board.show(this.work.dials(), this.work.cards(), traced?.picture, report);
     this.canvas.classList.toggle("blank", blueprint.nodes.length === 0);
@@ -571,7 +608,8 @@ export class Workbench implements Bench {
   /**
    * A ＋ halfway along each wire a step can be put in on — every wire out of
    * the one node chosen, the wire chosen, the wire under the pointer — and
-   * none while a hand drags something, which it would only be in the way of,
+   * none while a hand drags something, or holds a dot, which it would only
+   * be in the way of,
    * nor under fingers on a canvas in the page, which scroll the page there
    * and work on the blueprint only on the whole window: a node chosen there
    * by How is this worked out? is shown, not offered to be worked on.
@@ -580,7 +618,7 @@ export class Workbench implements Bench {
    */
   private drawPluses(): void {
     const [chosen = null] = this.selection.size === 1 ? [...this.selection] : [];
-    const offered = !this.gesture && (this.focus.open || !this.touching());
+    const offered = !this.gesture && !this.held && (this.focus.open || !this.touching());
     const pluses = offered ? plusesOf(this.scene.wires, { chosen, wire: this.chosenWire, pointed: this.pointedWire }, (id) => this.work.followable(id)) : [];
     const drawn = pluses.map(({ wire, at }) => ({ wire, at, said: this.plusSaid(wire.from) }));
     const key = JSON.stringify(drawn);
@@ -776,9 +814,9 @@ export class Workbench implements Bench {
     this.showSigns();
   }
 
-  /** The line along the top of the canvas: what a hand is in the middle of, or what was just done or refused, or what can be done with a wire chosen, or how to begin. */
+  /** The line along the top of the canvas: what a hand is in the middle of, a menu or a question open, a dot held, or what was just done or refused, or what can be done with a wire chosen, or how to begin. */
   private showSigns(): void {
-    this.signs.show({ told: this.work.notice, guide: this.menuSaid, chosen: this.wireChosenSaid(), fingers: this.touching(), focused: this.focus.open }, this.work.tellings);
+    this.signs.show({ told: this.work.notice, guide: this.menuSaid ?? this.held?.said ?? null, chosen: this.wireChosenSaid(), fingers: this.touching(), focused: this.focus.open }, this.work.tellings);
   }
 
   /** What can be done with the wire chosen: the ＋ on it among the rest, where one stands, as it does on every wire but a dial's. */
@@ -969,6 +1007,7 @@ export class Workbench implements Bench {
    */
   private openMenu(at: { x: number; y: number } | null, dragged: Dragged | undefined, end?: PinFound, detached?: Wire | null, on?: PinRef): void {
     this.closeMenu?.();
+    this.letGo();
     const box = this.canvas.getBoundingClientRect();
     /** Where it stands, inside the part of the canvas a reader sees, and where what is taken from it stands: where it was asked for, or, from ＋ Node, in the middle of that part, a quarter of the way down. */
     const placed = () => {
@@ -1279,7 +1318,9 @@ export class Workbench implements Bench {
 
   private pressed(event: PointerEvent): void {
     const target = event.target as Element;
-    if (target.closest(PRESSED_APART)) return;
+    // While a dot is held, a box is pressed whole: a field on it, or a name, is a press on the box, which the stylesheet keeps from opening.
+    const box = this.held ? target.closest<HTMLElement>(".wb-node") : null;
+    if (!box && target.closest(PRESSED_APART)) return;
     // On a phone, the page scrolls over a canvas in the page; the blueprint is worked on on the whole window.
     if (event.pointerType === "touch" && !this.focus.open) return;
     if (event.pointerType === "touch") {
@@ -1295,11 +1336,21 @@ export class Workbench implements Bench {
     // What was said of the last thing done is said until the next: a press begins it, unless it was said putting the menu away.
     if (this.work.notice && event !== this.saidBy) this.work.tell("");
     const at = this.pointOf(event);
+    // Under fingers a dot is taken by a tap a fingertip from it, the nearest: it is drawn a few pixels across, and a box that reads a dot held by one it stands beside.
+    const reached = event.pointerType === "touch" ? pinAt(this.scene, at, FINGERTIP / this.camera.zoom) : null;
+    if (this.held) {
+      this.gesture = { kind: "aim", x: event.clientX, y: event.clientY, from: { x: this.camera.x, y: this.camera.y }, moved: false, on: box?.dataset["node"] ?? reached?.node ?? null };
+      this.canvas.setPointerCapture?.(event.pointerId);
+      this.canvas.focus({ preventScroll: true });
+      return;
+    }
     const pin = target.closest<HTMLElement>(".wb-pin");
     const nodeElement = target.closest<HTMLElement>(".wb-node");
     const hit = target.closest<SVGElement>(".wb-wire-hit");
     this.chosenWire = null;
-    if (pin && nodeElement?.dataset["node"]) {
+    if (reached) {
+      this.grabPin(event, reached, at);
+    } else if (pin && nodeElement?.dataset["node"]) {
       this.grabPin(event, { node: nodeElement.dataset["node"], pin: pin.dataset["pin"] ?? "", side: pin.dataset["side"] === "input" ? "input" : "output" }, at);
     } else if (nodeElement?.dataset["node"]) {
       const id = nodeElement.dataset["node"];
@@ -1330,11 +1381,12 @@ export class Workbench implements Bench {
       return;
     }
     const existing = end.side === "input" ? now.wires.find((wire) => wire.to.node === end.node && wire.to.pin === end.pin) : undefined;
+    const pressed = { pressed: end, x: event.clientX, y: event.clientY, moved: false };
     if (existing) {
       const from: PinFound = { node: existing.from.node, pin: existing.from.pin, side: "output" };
       this.preview = withoutWires(now, existing.to, "input");
-      this.gesture = { kind: "wire", end: from, type: typeOf(from), at, detached: existing, before: now };
-    } else this.gesture = { kind: "wire", end, type: typeOf(end), at, detached: null, before: now };
+      this.gesture = { kind: "wire", end: from, type: typeOf(from), at, detached: existing, before: now, ...pressed };
+    } else this.gesture = { kind: "wire", end, type: typeOf(end), at, detached: null, before: now, ...pressed };
     this.markFits(this.gesture.end);
   }
 
@@ -1349,7 +1401,8 @@ export class Workbench implements Bench {
         const side = pin.dataset["side"];
         const wire = end.side === "output" && side === "input" ? { from: { node: end.node, pin: end.pin }, to: { node: id, pin: name } } : end.side === "input" && side === "output" ? { from: { node: id, pin: name }, to: { node: end.node, pin: end.pin } } : null;
         pin.classList.toggle("fits", wire !== null && wireRefused(blueprint, kit, wire) === null);
-        pin.classList.toggle("held", id === end.node && name === end.pin);
+        // Held on its own side: a filter's table goes in and comes out under the same name.
+        pin.classList.toggle("held", id === end.node && name === end.pin && side === end.side);
       }
   }
 
@@ -1375,8 +1428,8 @@ export class Workbench implements Bench {
     const gesture = this.gesture;
     if (!gesture) return;
     const at = this.pointOf(event);
-    if (gesture.kind === "pan") {
-      gesture.moved ||= Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 3;
+    if (gesture.kind === "pan" || gesture.kind === "aim") {
+      gesture.moved ||= Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > (gesture.kind === "aim" ? this.stillOf(event) : 3);
       this.camera.moveTo(gesture.from.x + event.clientX - gesture.x, gesture.from.y + event.clientY - gesture.y);
       this.applyCamera();
     } else if (gesture.kind === "move") {
@@ -1388,7 +1441,8 @@ export class Workbench implements Bench {
       }
     } else if (gesture.kind === "wire") {
       gesture.at = at;
-      const target = pinAt(this.scene, at);
+      gesture.moved ||= Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > this.stillOf(event);
+      const target = pinAt(this.scene, at, this.reachOf(event));
       const wire = target && this.wireBetween(gesture.end, target);
       const refused = wire && refusedSaid(this.blueprint, this.setting.kit, wire, this.phrases);
       this.signs.point(!wire ? this.phrases.letGo : refused ? this.phrases.notHere(refused) : this.phrases.letGoInto(this.pinSaid(wire.to.node, wire.to.pin, "input")));
@@ -1416,9 +1470,21 @@ export class Workbench implements Bench {
     const gesture = this.gesture;
     this.gesture = null;
     this.marquee.hidden = true;
-    this.clearFits();
+    // What can read a dot held stays lit while it is held.
+    if (!this.held) this.clearFits();
     if (!gesture) return;
-    if (gesture.kind === "pan" && !gesture.moved) {
+    // Let go where it came down, however it moved on the way: a click, or a tap.
+    const still = gesture.kind !== "pan" && gesture.kind !== "move" && gesture.kind !== "marquee" && !gesture.moved && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) <= this.stillOf(event);
+    if (gesture.kind === "aim") {
+      if (!still) this.render();
+      else if (gesture.on === null || gesture.on === this.held?.from.node) this.letGo();
+      else this.land(gesture.on);
+    } else if (gesture.kind === "wire" && still) {
+      // A dot pressed, not dragged: an output's is held, for the box pressed next to read; an input's changes nothing.
+      this.preview = null;
+      if (gesture.pressed.side === "output") this.hold(gesture.pressed);
+      else this.render();
+    } else if (gesture.kind === "pan" && !gesture.moved) {
       this.selection.clear();
       this.render();
     } else if (gesture.kind === "move" && gesture.moved) {
@@ -1427,7 +1493,7 @@ export class Workbench implements Bench {
       // Where the wire would go is said no longer: the hand has let go of it.
       this.signs.point(null);
       const at = this.pointOf(event);
-      const target = pinAt(this.scene, at);
+      const target = pinAt(this.scene, at, this.reachOf(event));
       const wire = target && this.wireBetween(gesture.end, target);
       if (wire) {
         const refused = refusedSaid(this.blueprint, this.setting.kit, wire, this.phrases);
@@ -1446,11 +1512,146 @@ export class Workbench implements Bench {
     } else this.render();
   }
 
+  /** How far a press may wander and still be let go where it came down: a finger's, or a hand's. */
+  private stillOf(event: PointerEvent): number {
+    return event.pointerType === "touch" ? STILL.finger : STILL.hand;
+  }
+
+  /** How far from a pin a wire let go still finds it: under fingers, a fingertip on the screen, however near the canvas is looked at. */
+  private reachOf(event: PointerEvent): number {
+    return event.pointerType === "touch" ? Math.max(PIN_REACH, FINGERTIP / this.camera.zoom) : PIN_REACH;
+  }
+
+  /**
+   * An output's dot pressed and let go where it came down: held, as the
+   * LCARS display's FEED holds a conduit, the boxes that can read it lit and
+   * the rest stepping back, until a box pressed reads it, or a press
+   * anywhere else, or Escape, lets it go. Marta could not drag from a dot a
+   * few pixels across to another with a finger, and David sometimes found
+   * two presses easier. What to do next is said meanwhile; of a step a press just handed
+   * what it gives on, that it reads it now, first.
+   */
+  private hold(from: PinRef, passedOn = false): void {
+    const name = this.outputSaid(from);
+    const hands = this.touching() ? "fingers" : "hand";
+    this.held = { from, said: passedOn ? this.phrases.holdingOn[hands](this.scene.title(from.node), name) : this.phrases.holding[hands](name) };
+    this.canvas.classList.add("holding");
+    document.addEventListener("pointerdown", this.pressedAway, true);
+    this.render();
+  }
+
+  /** A press off the canvas, on the bar, the board or the page, lets go of a dot held, as a press on its empty space does: but + , − and Fit, over it, help to find the box. */
+  private readonly pressedAway = (event: Event): void => {
+    const target = event.target as Node;
+    if (!this.canvas.contains(target) && !this.zoomGroup.contains(target)) this.letGo();
+  };
+
+  /** A dot held let go of, nothing done with it, and the question of which input, if one was open. */
+  private letGo(): void {
+    if (!this.held) return;
+    this.held = null;
+    this.canvas.classList.remove("holding");
+    document.removeEventListener("pointerdown", this.pressedAway, true);
+    this.closeMenu?.();
+    this.clearFits();
+    this.render();
+  }
+
+  /** A box pressed with a dot held: it reads it, through the one input of it that takes it, or the one asked for where several do; or nothing is done, and why is said. */
+  private land(on: string): void {
+    const { held } = this;
+    if (!held) return;
+    const landing = landingOf(this.work.now, this.setting.kit, held.from, on, this.phrases);
+    if (landing.kind === "which") return this.askWhich(on, held.from, landing.wires);
+    this.letGo();
+    if (landing.kind === "refused") return this.work.tell(this.phrases.notWired(landing.why));
+    if (landing.kind === "there") return this.work.tell(this.phrases.readsAlready(this.scene.title(on), this.intoSaid(landing.wire), this.outputSaid(held.from)));
+    this.reads(landing.wire);
+  }
+
+  /**
+   * Which of a box's inputs is to read the dot held, asked at the box, under
+   * its title, inside the part of the canvas seen: each by name, and what it
+   * would read in place of. Answered, that one reads it; put away, the dot
+   * is let go of too.
+   */
+  private askWhich(on: string, from: PinRef, wires: readonly Wire[]): void {
+    const title = this.scene.title(on);
+    const placed = this.scene.around([on]);
+    const box = this.canvas.getBoundingClientRect();
+    const seen = seenRoomOf(this.canvas);
+    const choices = wires.map((wire) => {
+      const fed = this.work.now.wires.find((each) => each.to.node === wire.to.node && each.to.pin === wire.to.pin);
+      return { label: this.intoSaid(wire), ...(fed && { said: this.phrases.which.inPlaceOf(this.outputSaid(fed.from)) }) };
+    });
+    const left = (placed?.x ?? 0) * this.camera.zoom + this.camera.x;
+    const top = ((placed?.y ?? 0) + NODE.header) * this.camera.zoom + this.camera.y;
+    const where = { left: Math.max(4, Math.min(left, box.width - WHICH.width - 4)), top: Math.max(seen.top + 4, Math.min(top, seen.bottom - WHICH.head - choices.length * WHICH.row)) };
+    this.menuSaid = this.phrases.which[this.touching() ? "fingers" : "hand"](title);
+    this.closeMenu = openWhich(
+      this.canvas,
+      where,
+      this.phrases.which.asked(title, this.outputSaid(from)),
+      choices,
+      (at) => {
+        const wire = wires[at];
+        if (wire) this.reads(wire);
+      },
+      () => {
+        this.closeMenu = null;
+        this.menuSaid = null;
+        this.letGo();
+      },
+    );
+    this.showSigns();
+  }
+
+  /**
+   * A box made to read a dot held, through one of its inputs, in place of
+   * whatever fed it, and said. A step handed what it gives on, which nothing
+   * reads yet, is held next, so that the press after puts it in the chain:
+   * Marta put a Keep rows standing on its own between two steps by three.
+   */
+  private reads(wire: Wire): void {
+    const from = this.outputSaid(wire.from);
+    this.edit(withWire(this.work.now, wire));
+    this.work.tell(this.phrases.readsNow(this.scene.title(wire.to.node), this.intoSaid(wire), from));
+    const next = this.passedOn(wire);
+    if (next) this.hold(next, true);
+  }
+
+  /**
+   * The output of a step a wire hands what it gives on, which nothing reads
+   * yet: held next. None of a step that takes the same through another
+   * input too, a join, whose other side is what comes next; nor of a
+   * picture, a statistic, or anything else.
+   */
+  private passedOn(wire: Wire): PinRef | null {
+    const node = this.work.now.nodes.find((each) => each.id === wire.to.node);
+    const kind = node && this.setting.kit.kinds.get(node.kind);
+    const type = kind?.inputs.find((pin) => pin.name === wire.to.pin)?.type;
+    if (!kind || kind.role !== "step" || kind.inputs.filter((pin) => pin.type === type).length !== 1) return null;
+    const out = kind.outputs.find((pin) => pin.type === type && !this.scene.wiredOutOf(wire.to.node).has(pin.name));
+    return out ? { node: wire.to.node, pin: out.name } : null;
+  }
+
+  /** What an output is called where a box is to read it: its node's title, or, where the node gives more than one, the output of it. */
+  private outputSaid(from: PinRef): string {
+    const outputs = this.scene.nodes.find((standing) => standing.id === from.node)?.shape.outputs.size ?? 0;
+    return outputs > 1 ? this.pinSaid(from.node, from.pin, "output") : this.scene.title(from.node);
+  }
+
+  /** The input a wire goes into, as its row calls it. */
+  private intoSaid(wire: Wire): string {
+    return this.scene.declared(wire.to.node, wire.to.pin, "input")?.label ?? wire.to.pin;
+  }
+
   /**
    * A key pressed on the bench, done if it means anything there. One pressed
    * while a hand drags is done to the blueprint as it is, and stops the drag
    * where it is, which would otherwise write back, when let go, what the key
-   * changed. Escape lets go of one thing, the drag first among what a hand
+   * changed; one pressed while a dot is held lets it go, as a press elsewhere
+   * does, but F. Escape lets go of one thing, the drag first among what a hand
    * holds; with nothing to let go of it is not the bench's, and is left to
    * the whole window, which it gives back.
    */
@@ -1465,6 +1666,8 @@ export class Workbench implements Bench {
       this.dropGesture();
       this.render();
     }
+    // F fits, as Fit's button does, which helps to find the box a dot held is for.
+    if (command !== "fit") this.letGo();
     event.preventDefault();
     this.keyDoes[command]();
   }

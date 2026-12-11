@@ -40,6 +40,17 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   dialled: [["place"]],
   wired: [["table of Nights", "table of Bar chart"]],
   notWired: [["a table cannot go into place, which takes some words"]],
+  readsNow: [["Straight-line trend", "table", "Days of a kind"], ["Bar chart", "fitted line", "fitted line of Straight-line trend"]],
+  readsAlready: [["Keep some rows", "table", "Nights"]],
+  cannotTake: [["Number", "a table"]],
+  "holding.hand": [["Nights"]],
+  "holding.fingers": [["Nights"]],
+  "holdingOn.hand": [["Keep some rows", "Keep some rows"]],
+  "holdingOn.fingers": [["Keep some rows", "Keep some rows"]],
+  "which.asked": [["Combine two tables", "Nights"]],
+  "which.inPlaceOf": [["Hours"]],
+  "which.hand": [["Combine two tables"]],
+  "which.fingers": [["Combine two tables"]],
   takenAway: [[["Nights"]], [["Nights", "Bar chart"]], [["Nights"], ["Place"]], [["Nights", "Bar chart"], ["Place", "From"]]],
   takenOut: [
     [["Keep some rows"], [{ from: "A year a row", readers: ["Line chart", "Straight-line trend"] }]],
@@ -183,8 +194,10 @@ function mounted(isOn: (flag: string) => boolean) {
  * where they cannot go, Undo, a node taken away, what a node with nothing to
  * work on gives, a picture with nothing to paint, a wire drawn, chosen and
  * taken away, a wire let go in empty space and what comes next taken, a
- * filter put in after the node chosen from the menu, another example, which
- * paints nothing, and the whole window; there, New asked where the data
+ * filter put in after the node chosen from the menu, a dot pressed and a
+ * box after it, which holds the next, the question of which input reads it,
+ * a box that reads it, one that cannot and one that does already, another
+ * example, which paints nothing, and the whole window; there, New asked where the data
  * comes from, a blueprint of the reader's own begun, found among the
  * blueprints, renamed where it stands, and thrown away once asked again.
  */
@@ -309,6 +322,7 @@ async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [stri
   inMenu("Enter");
   await settle();
   listen("what comes next taken");
+  const next = bench.querySelector<HTMLElement>(".wb-node.selected")!.dataset["node"]!;
   choose("n");
   click("Add a");
   listen("the menu, a node chosen");
@@ -320,6 +334,31 @@ async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [stri
   listen("a filter put in after the node chosen");
   key("Delete");
   listen("a filter taken out");
+  /** A dot of a node of a kind pressed and let go where it came down: held, for the box pressed next to read. */
+  const tapDot = (id: string, kind: string, pin: string) => {
+    const at = nodeShapeOf(aKit.kinds.get(kind)).outputs.get(pin)!;
+    const point = placed(id, at.x, at.y);
+    node(id).querySelector(`.wb-pin[data-pin="${pin}"][data-side="output"]`)!.dispatchEvent(new Pointer("pointerdown", { bubbles: true, button: 0, ...point }));
+    canvas.dispatchEvent(new Pointer("pointerup", { bubbles: true, button: 0, ...point }));
+  };
+  tapDot(next, "keep", "table");
+  listen("a dot pressed");
+  choose("o");
+  listen("a box pressed, a step that gives on what it is handed");
+  key("Escape");
+  tapDot("v", "dial", "value");
+  choose("k");
+  listen("which setting asked");
+  key("Escape");
+  tapDot("t", "trend", "line");
+  choose(lone);
+  listen("a box pressed that reads it");
+  tapDot("n", "nights", "table");
+  choose([...bench.querySelectorAll<HTMLElement>(".wb-node")].find((each) => each.querySelector(".wb-title")?.textContent === "Number")!.dataset["node"]!);
+  listen("a box pressed that cannot read it");
+  tapDot(next, "keep", "table");
+  choose("o");
+  listen("a box pressed that reads it already");
   click("Open another");
   [...bench.querySelectorAll<HTMLElement>(".wb-examples button")].find((button) => button.querySelector("strong")?.textContent === "Alone")!.click();
   await settle();
@@ -349,7 +388,7 @@ async function heardAt(isOn: (flag: string) => boolean): Promise<(readonly [stri
   return heard;
 }
 
-/** What the workbench says to fingers, which scroll the page over a canvas in it: on the page, on an empty canvas, and on the whole window, and there of the menu of kinds, which holds the keyboard. */
+/** What the workbench says to fingers, which scroll the page over a canvas in it: on the page, on an empty canvas, and on the whole window, there of a dot tapped, and of the menu of kinds, which holds the keyboard. */
 async function heardUnderFingers(isOn: (flag: string) => boolean): Promise<(readonly [string, string])[]> {
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query }));
   const { bench, heard, listen } = mounted(isOn);
@@ -357,6 +396,20 @@ async function heardUnderFingers(isOn: (flag: string) => boolean): Promise<(read
   await settle();
   bench.querySelector<HTMLElement>(".wb-work-on")!.click();
   listen("worked on with fingers, on the whole window");
+  const canvas = bench.querySelector<HTMLElement>(".wb-canvas")!;
+  const finger = { bubbles: true, button: 0, pointerType: "touch", pointerId: 9 } as PointerEventInit;
+  // The nights of the blueprint the hands before left open, whatever it is called there.
+  const dot = bench.querySelector<HTMLElement>('.wb-node .wb-pin[data-side="output"]')!;
+  const view = dot.closest<HTMLElement>(".wb-node")!;
+  const at = nodeShapeOf(aKit.kinds.get("nights")).outputs.get("table")!;
+  const [dx = 0, dy = 0, zoom = 1] = (/translate\((-?[\d.e-]+)px, (-?[\d.e-]+)px\) scale\(([\d.e-]+)\)/.exec(bench.querySelector<HTMLElement>(".wb-world")!.style.transform) ?? []).slice(1).map(Number);
+  const tapped = (target: Element, point: { clientX: number; clientY: number }) => {
+    target.dispatchEvent(new Pointer("pointerdown", { ...finger, ...point }));
+    canvas.dispatchEvent(new Pointer("pointerup", { ...finger, ...point }));
+  };
+  tapped(dot, { clientX: dx + (Number.parseFloat(view.style.left) + at.x) * zoom, clientY: dy + (Number.parseFloat(view.style.top) + at.y) * zoom });
+  listen("a dot tapped with a finger");
+  tapped(canvas, { clientX: dx - 3000, clientY: dy - 3000 });
   bench.querySelector<HTMLElement>(".wb-add")!.click();
   listen("the menu, under fingers");
   document.body.dispatchEvent(new Pointer("pointerdown", { bubbles: true, pointerType: "touch" } as PointerEventInit));
@@ -407,8 +460,17 @@ const REACHED: readonly { readonly at: string; readonly plain: string; readonly 
   { at: "a filter put in after the node chosen", plain: "Keep some rows put after Nights: Keep some rows now reads it.", canvas: "Keep rows put after Nights: Keep rows now reads it." },
   { at: "a filter taken out", plain: "Keep some rows taken out: Keep some rows now reads Nights. Undo brings it back.", canvas: "Keep rows taken out: Keep rows now reads Nights. Undo brings it back." },
   { at: "another opened, which paints nothing", plain: "The pictures a blueprint paints come here. Add a box from the shelf called Paint — Bar chart, Line chart, Scatter chart — and connect a table to it.", canvas: "The pictures a blueprint paints come here. Add a node from the shelf called Paint — Bars, Lines, Scatter — and wire a table into it." },
+  { at: "a dot pressed", plain: "Now press the box that should read Keep some rows; a press elsewhere, or Escape, lets it go.", canvas: "Now press the node that should read Keep rows; a press elsewhere, or Escape, lets it go." },
+  { at: "a box pressed, a step that gives on what it is handed", plain: "The others reads it now. Now press the box that should read The others.", canvas: "The others reads it now. Now press the node that should read The others." },
+  { at: "which setting asked", plain: "Which setting of Some years should read Setting?", canvas: "Which input of Some years should read Dial?" },
+  { at: "which setting asked", plain: "Choose the setting of Some years that should read it; Escape lets it go.", canvas: "Choose the input of Some years that should read it; Escape lets it go." },
+  { at: "which setting asked", plain: "in place of From", canvas: "in place of From" },
+  { at: "a box pressed that reads it", plain: "Bar chart's fitted line now reads fitted line of Straight-line trend.", canvas: "Bars' fitted line now reads fitted line of Trend." },
+  { at: "a box pressed that cannot read it", plain: "Not connected: Number cannot take a table.", canvas: "Not wired: Number cannot take a table." },
+  { at: "a box pressed that reads it already", plain: "The others' table reads Keep some rows already.", canvas: "The others' table reads Keep rows already." },
+  { at: "a dot tapped with a finger", plain: "Now tap the box that should read Nights; a tap elsewhere lets it go.", canvas: "Now tap the node that should read Nights; a tap elsewhere lets it go." },
   { at: "opened under fingers", plain: "An empty blueprint. Tap ＋ Box to add a box.", canvas: "An empty blueprint. Tap ＋ Node to add a node." },
-  { at: "worked on with fingers, on the whole window", plain: "Drag a dot to connect it, or into empty space for what comes next. Tap ＋ Box to add a box.", canvas: "Drag a pin to wire it, or into empty space for what comes next. Tap ＋ Node to add a node." },
+  { at: "worked on with fingers, on the whole window", plain: "Tap a dot, then a box, to connect them, or drag it for what comes next. Tap ＋ Box to add one.", canvas: "Tap a pin, then a node, to wire them, or drag it for what comes next. Tap ＋ Node to add one." },
   { at: "the menu, under fingers", plain: "Choose a box, tapping the search to narrow it; a tap elsewhere closes the menu.", canvas: "Choose a node, tapping the search to narrow it; a tap elsewhere closes the menu." },
 ];
 

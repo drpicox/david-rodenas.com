@@ -647,9 +647,13 @@ display's query agree on of it, which no import between them says,
 it, with a canvas and wires to drag, and what it decides about the canvas it
 decides in node as well: where everything of the blueprint shown stands
 (`sceneOf`, once for each blueprint), which draws the wires, finds the pin a
-wire is let go on (`pinAt`) and says what a rectangle takes in, and what each
-node and pin is called there, for whatever names them; where a node
-added stands (`spotFor`) — a column to the right of what feeds it, or to the
+wire is let go on (`pinAt`), or a finger's tap takes, a fingertip from it,
+and says what a rectangle takes in, and what each node and pin is called
+there, for whatever names them; which input of the node pressed next reads
+an output whose pin was pressed and is held, where only one takes it, which
+are to be asked for, where several do, or why none can (`landingOf`), the
+asking done at the node, each by name, in the browser (`openWhich`); where a
+node added stands (`spotFor`) — a column to the right of what feeds it, or to the
 left of the input it turns, or, for a note added with a node chosen, under
 that node, which it is about, and right after it in the blueprint's order
 (`withNode`), then down or up to the nearest place where it stands on no

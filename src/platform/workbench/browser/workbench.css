@@ -949,6 +949,28 @@
   transform: scale(1.4);
 }
 
+/*
+ * Under fingers, a dot is pressed as far around it as a fingertip covers,
+ * 44 pixels across however near the canvas is looked at, where drawn it is
+ * a few: over the name of its output beside it, and the rows around it,
+ * though not over a field, which stays the field's. A reach drawn nowhere,
+ * sized by the zoom the bench writes on the canvas; where two dots reach
+ * the same place, the bench takes the nearer.
+ */
+@media (pointer: coarse) {
+  .app .wb-pin::after {
+    content: "";
+    position: absolute;
+    inset: calc((7px - 44px / var(--wb-zoom, 1)) / 2);
+    border-radius: 50%;
+  }
+
+  .app .wb-edit {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 .app .wb-foot {
   position: absolute;
   left: 0;
@@ -1530,6 +1552,77 @@ body.focus-mode {
 
 .app .wb-canvas.wiring .wb-node:not(:has(.wb-pin.fits, .wb-pin.held)) {
   opacity: 0.55;
+}
+
+/*
+ * While a dot is held, a box is pressed whole, wherever it is pressed: its
+ * fields, its names and its dots do nothing of their own, so that a finger
+ * that comes down on a field of the box that is to read the dot does not
+ * open it.
+ */
+.app .wb-canvas.holding .wb-node * {
+  pointer-events: none;
+}
+
+.app .wb-canvas.holding .wb-node {
+  cursor: pointer;
+}
+
+/* Which input of a box is to read the dot held, asked at the box: each by name, and what it would read in place of, a fingertip tall under fingers. */
+.app .wb-which {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 15rem;
+  max-width: calc(100% - 8px);
+  box-sizing: border-box;
+  padding: 0.5em;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+  font: 12px var(--mono);
+  cursor: default;
+}
+
+.app .wb-which p {
+  margin: 0 0 0.3em;
+  font: 12.5px/1.35 var(--text);
+  color: var(--ink);
+}
+
+.app .wb-which button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8em;
+  min-height: 2.2em;
+  padding: 0.3em 0.6em;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app .wb-which button:hover,
+.app .wb-which button:focus-visible {
+  background: color-mix(in srgb, var(--accent) 14%, var(--paper));
+}
+
+.app .wb-which button span {
+  color: var(--dim);
+}
+
+@media (pointer: coarse) {
+  .app .wb-which button {
+    min-height: 44px;
+    align-items: center;
+  }
 }
 
 /* While a picture's way is lit, what it does not stand on stands back: the way from where its data comes in to the picture, seen whole. */

@@ -6,6 +6,8 @@ const and = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, 
 const sentence = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}.`;
 /** Words that begin a sentence. */
 const first = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+/** A name that something belongs to: Trend's, and Bars', whose s would be said twice. */
+const whose = (name: string) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
 
 /** The canvas's own words, which are Unreal's: what the workbench says while no feature asks for others. */
 const CANVAS: Vocabulary = {
@@ -35,6 +37,10 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     [`Press ${output.a}'s name`, `to look at what it gives: a table's first rows, and what its columns are, as they are now while it is open, ${dial.a} played or a file come.`],
     [`Drag from ${pin.a}`, `to ${wire.verb} it: let go on another ${pin.one}, or in empty space to choose what comes next.`],
     [
+      `Press ${output.a}'s ${pin.one}`,
+      `and then ${node.a}, or tap them, to ${wire.verb} them without dragging: the ${wire.one} goes ${wire.into} the ${input.one} of it that takes what the ${pin.one} gives, and where more than one does, you choose which. A step handed what it gives on, which nothing reads yet, is held next, so that a third press puts it in the chain. A press elsewhere, or Escape, lets go; under fingers, a ${pin.one} is taken by a tap a fingertip from it.`,
+    ],
+    [
       "How is this worked out?",
       `under a picture ${board.on} chooses the ${node.one} that works it out, and lights ${canvas.on} what the picture stands on, while the rest stands back, for as long as that ${node.one} is the one chosen.`,
     ],
@@ -56,14 +62,15 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     ],
     ["The line along the top", "says what was just done, or why it could not be, until the next thing is; and, on its right, what is under the pointer."],
     ["Full screen", "gives it the whole window to work in, as Work on it does under fingers; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
-    ["Escape", `lets go of one thing at a time: a menu or a panel, then a drag, then the keyboard in ${node.a}'s field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first.`],
+    ["Escape", `lets go of one thing at a time: a menu or a panel, then a drag or ${pin.a} held, then the keyboard in ${node.a}'s field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first.`],
   ];
   return {
     /** How to begin, while there is nothing else to say: with a hand; with fingers on a canvas in the page, which scroll the page there, the button over it; and with fingers on the whole window, with taps. */
     begin: {
       hand: `Drag ${pin.a} to ${wire.verb} it; drop ${wire.a} in empty space to add what comes next. ${add}, or the space bar, adds ${node.a}.`,
       fingers: "Tap Work on it to work on it with your fingers.",
-      taps: `Drag ${pin.a} to ${wire.verb} it, or into empty space for what comes next. Tap ${add} to add ${node.a}.`,
+      // Two lines of a phone 360 pixels across hold it whole.
+      taps: `Tap ${pin.a}, then ${node.a}, to ${wire.verb} them, or drag it for what comes next. Tap ${add} to add one.`,
     },
     /** What an empty canvas says: to a hand, and to fingers. */
     blank: {
@@ -171,6 +178,12 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     dialled: (name: string) => `${name} is ${board.on} now, as ${dial.a} — and ${canvas.on}, beside the ${node.one} it ${dial.does}.`,
     wired: (from: string, into: string) => `${first(wire.done)}: ${from} ${wire.into} ${into}.`,
     notWired: (why: string) => `Not ${wire.done}: ${why}.`,
+    /** An output held, and a box pressed: which of its inputs reads it now, and what that is, by its title, or by the output, where its node gives several. */
+    readsNow: (box: string, input: string, from: string) => `${whose(box)} ${input} now reads ${from}.`,
+    /** A box pressed whose every input that takes what is held reads it already. */
+    readsAlready: (box: string, input: string, from: string) => `${whose(box)} ${input} reads ${from} already.`,
+    /** Why a box pressed with an output held cannot read it: it takes nothing of what flows out of it. */
+    cannotTake: (box: string, what: string) => `${box} cannot take ${what}`,
     /** Some nodes taken away, with their wires, and the dials that went with them, having turned nothing else. */
     takenAway: (what: readonly string[], dials: readonly string[] = []) => {
       const went = dials.length > 0 ? `, and ${and(dials)}, which ${dial.done} nothing else` : "";
@@ -220,6 +233,31 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       hand: (title: string) => `Choose what comes after ${title}, typing to narrow it; Escape closes the menu.`,
       fingers: (title: string) => `Choose what comes after ${title}, tapping the search to narrow it; a tap elsewhere closes the menu.`,
     },
+    /**
+     * An output's dot pressed and let go where it came down: held, until a
+     * node pressed reads it, or a press anywhere else lets it go — to a
+     * hand, and to fingers, which have no Escape.
+     */
+    holding: {
+      hand: (from: string) => `Now press the ${node.one} that should read ${from}; a press elsewhere, or Escape, lets it go.`,
+      fingers: (from: string) => `Now tap the ${node.one} that should read ${from}; a tap elsewhere lets it go.`,
+    },
+    /**
+     * A step a press handed what it gives on, held next, so that the press
+     * after puts it in the chain: that it reads it now, then what to do,
+     * short enough for the two lines of a phone to hold the name it asks for.
+     */
+    holdingOn: {
+      hand: (step: string, from: string) => `${step} reads it now. Now press the ${node.one} that should read ${from}.`,
+      fingers: (step: string, from: string) => `${step} reads it now. Now tap the ${node.one} that should read ${from}.`,
+    },
+    /** A node pressed with more than one input that takes what is held: which, asked at it, each by name, and what each would read in place of; and what the line says meanwhile. */
+    which: {
+      asked: (box: string, from: string) => `Which ${input.one} of ${box} should read ${from}?`,
+      inPlaceOf: (title: string) => `in place of ${title}`,
+      hand: (box: string) => `Choose the ${input.one} of ${box} that should read it; Escape lets it go.`,
+      fingers: (box: string) => `Tap the ${input.one} of ${box} that should read it; a tap elsewhere lets it go.`,
+    },
     /** The menu a wire let go in empty space opens, which lets the wire go as it closes, taking nothing. */
     choosingNext: {
       hand: `Choose what comes next, typing to narrow it; Escape lets the ${wire.one} go.`,
@@ -238,9 +276,9 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     node: (title: string, summary: string) => `${title}: ${summary}`,
     /** What the data says an input can be: where a filter's numbers run. */
     canBe: (name: string, hint: string) => `${name}: ${hint}.`,
-    /** A pin: its name, what flows along it — and what flows now, once the blueprint has run — what dragging it does, and how its input is written. */
+    /** A pin: its name, what flows along it — and what flows now, once the blueprint has run — what dragging it does, or pressing it, and how its input is written. */
     pin: ({ name, type, flowing, side, hint }: { readonly name: string; readonly type: string; readonly flowing?: string; readonly side: "input" | "output"; readonly hint?: string }) =>
-      `${name}, ${type}${flowing ? `: ${flowing}` : ""}. ${side === "output" ? `Drag it to ${input.a}, or into empty space for what comes next.` : `Drag ${wire.a} into it, or out of it for what could feed it.`}${hint ? ` ${sentence(hint)}` : ""}`,
+      `${name}, ${type}${flowing ? `: ${flowing}` : ""}. ${side === "output" ? `Drag it to ${input.a}, or into empty space for what comes next; or press it, then ${node.a}.` : `Drag ${wire.a} into it, or out of it for what could feed it.`}${hint ? ` ${sentence(hint)}` : ""}`,
     /** A wire: what it carries, and, where the input reads it as something else, as what. */
     carries: (type: string, described: string, readAs?: string) => `${type}: ${described}${readAs ? `, read here as ${readAs}` : ""}`,
     letGoInto: (into: string) => `Let go to ${wire.verb} it ${wire.into} ${into}.`,
