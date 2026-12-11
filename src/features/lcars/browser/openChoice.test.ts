@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { openChoice } from "./openChoice";
 
 const CHOICES = [{ label: "left", said: "from Nights", colour: "--bp-table" }, { label: "right" }];
@@ -14,7 +14,10 @@ function asked() {
   return { host, chosen, closed: () => closed, close, pads };
 }
 
-afterEach(() => document.body.replaceChildren());
+afterEach(() => {
+  document.body.replaceChildren();
+  vi.restoreAllMocks();
+});
 
 describe("a question the display asks, answered by a pad", () => {
   it("is asked where it is told to, with a pad for each answer, saying what the answer is and what there is to say of it", () => {
@@ -27,6 +30,24 @@ describe("a question the display asks, answered by a pad", () => {
       ["right", null, ""],
     ]);
     expect(document.activeElement).toBe(pads()[0]);
+  });
+
+  /** What the review of the display's question found: asked where a finger pressed a module near the foot of a phone's window, it opened there, its pads under the site's prompt and past the window's foot. */
+  it("stands inside the room it is given, however tall it is: its foot at the room's foot, where it was asked lower, and its head at the room's top, where it was asked higher, or is taller than the room", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const was = Element.prototype.getBoundingClientRect;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      return this.matches(".lc-choice") ? new DOMRect(0, 0, 256, 133) : was.call(this);
+    });
+    const standing = (top: number, room: { readonly top: number; readonly bottom: number }) => {
+      const close = openChoice(host, { left: 8, top, room }, "Which input of Join?", CHOICES, () => {}, () => {});
+      const at = host.querySelector<HTMLElement>(".lc-choice")?.style.top;
+      close();
+      return at;
+    };
+    const room = { top: 60, bottom: 787 };
+    expect([standing(700, room), standing(300, room), standing(20, room), standing(300, { top: 60, bottom: 150 })]).toEqual(["654px", "300px", "60px", "60px"]);
   });
 
   it("gives the answer pressed, once it has closed", () => {

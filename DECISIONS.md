@@ -927,6 +927,19 @@ itself: the display's refusals are in its own words now, a module, a
 conduit (`joinsOf`). And the line after a run on is shorter, Tap the lit
 module Keep rows should feed, since on a phone its three lines cut it.
 
+On a phone, where the schematic shows a column of it at a time, the module
+a conduit fed was brought into view where it stood before the conduit
+moved it: the stylesheet glides a module to where it now stands, and the
+browser measured it on its way, so that neither it nor any module lit for
+the next press was in view. A stand-in, which nothing glides, is put where
+it will stand and brought into view in its place; and, of a conduit asked
+for at a pad or run on, the module nearest the one it runs from that can
+take it, its column first. The question of which input, asked where a
+finger let go near the foot of the window, opened there, under the site's
+prompt and past the window's foot: it stands now inside what is seen of
+the decks, below the line held at their top, which says how to answer it,
+and above the prompt, as the menu of kinds stands.
+
 Under fingers an output's dot is taken by a tap within a fingertip of it,
 22 pixels, however near the canvas is looked at: the stylesheet gives every
 output's dot a reach drawn nowhere, 44 pixels across, over the name of its

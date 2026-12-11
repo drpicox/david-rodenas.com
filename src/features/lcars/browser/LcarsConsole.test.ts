@@ -666,15 +666,16 @@ describe("a blueprint on the display of a starship", () => {
      * view, or that a conduit run lets go of what was lit.
      */
     it("brings the module it chose into view, and says it is lit only while it is: what the line said goes with what was lit, by Escape, or by a conduit run", async () => {
-      const brought: (string | undefined)[] = [];
+      /** Where what was brought into view stands on the schematic. */
+      const brought: string[] = [];
       Element.prototype.scrollIntoView = function (this: Element) {
-        brought.push((this as HTMLElement).dataset["node"]);
+        brought.push(`${(this as HTMLElement).style.left} ${(this as HTMLElement).style.top}`);
       };
       try {
         const { element, module, status } = display(TRACED);
         await settle();
         asked(element, "readout").click();
-        expect(brought, "the trend, brought into view").toContain("t");
+        expect(brought, "the trend, brought into view where it stands").toContain(`${module("t")?.style.left} ${module("t")?.style.top}`);
         press(module("t")!, "Escape");
         expect([module("t")?.getAttribute("aria-pressed"), aside(element), status()], "Escape").toEqual(["false", [], "Press a module to ask what it takes and gives. Drag the port at its end onto another module to feed it."]);
         asked(element, "readout").click();
@@ -1333,6 +1334,42 @@ describe("a conduit run by hand on the display of a starship", () => {
     expect(keys(element)).toEqual(["wire:join.left:b.table"]);
   });
 
+  /**
+   * What the review of the question found, which the display asks at more
+   * presses now: asked where a finger pressed a module near the foot of a
+   * phone's window, it opened there, its first pad half under the site's
+   * prompt and its second past the window's foot.
+   */
+  it("asks which input inside what is seen of the decks, below the line held at their top and above the site's prompt, however near the window's foot the module was pressed", async () => {
+    vi.stubGlobal("innerHeight", 844);
+    const { element, module } = display("a = nights\nb = nights\njoin left: a");
+    await settle();
+    const decks = element.querySelector<HTMLElement>(".lc-body")!;
+    const prompt = document.createElement("section");
+    prompt.append(document.createElement("span"));
+    document.body.append(prompt);
+    const was = Element.prototype.getBoundingClientRect;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this === decks) return new DOMRect(107, -300, 255, 1400);
+      // Held at the top of the window, as a line held sticky is, the decks having run past it.
+      if (this.matches(".lc-status")) return new DOMRect(120, 0, 240, 60);
+      if (this.matches(".lc-choice")) return new DOMRect(0, 0, 256, 133);
+      if (this === prompt) return new DOMRect(0, 787, 390, 57);
+      return was.call(this);
+    });
+    document.elementFromPoint = (_, y) => (y >= 787 ? prompt.firstElementChild : decks);
+    try {
+      module("b")?.click();
+      (element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement).click();
+      module("join")?.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 243, clientY: 756 }));
+      const question = element.querySelector<HTMLElement>(".lc-choice")!;
+      const top = -300 + Number.parseFloat(question.style.top) - decks.scrollTop;
+      expect({ top, foot: top + 133 }).toEqual({ top: 787 - 8 - 133, foot: 787 - 8 });
+    } finally {
+      Reflect.deleteProperty(document, "elementFromPoint");
+    }
+  });
+
   it("is run on, pad by pad, from a step it feeds that gives on what it is fed, where nothing reads that yet, as the canvas's two presses are: the line says what was done and which module to press next, and that press puts the step in the flow", async () => {
     const { element, module, status } = display("n = nights\nbars table: n\nk = keep");
     await settle();
@@ -1535,6 +1572,46 @@ describe("a conduit run by hand on the display of a starship", () => {
     feed().click();
     module("n")!.querySelector<HTMLElement>('.lc-ins .lc-tab[data-pin="place"]')!.click();
     expect([element.querySelector(".lc-world")?.classList.contains("joining"), status()], "the port of the station of Nights").toEqual([false, "Not wired: a table cannot go into place, which takes some words."]);
+  });
+
+  /**
+   * What the review of the run on found on a phone, where the schematic shows
+   * a column of it at a time: the module a conduit fed was brought into view
+   * where it stood before the conduit moved it to its column, the stylesheet
+   * gliding it there, and measured on its way it is where it was; neither it
+   * nor any module lit to be pressed next was in view.
+   */
+  it("brings the module it feeds into view where it stands once it has glided there, and, asked for at a pad or run on from a step, the nearest module that can take it, to be pressed next", async () => {
+    const { element, module, modules } = display("n = nights\nbars table: n\nk = keep\nlate = nights");
+    await settle();
+    /** Where each module stood as the action began: a browser measures one on its way where the glide has it, which is there. */
+    let stood = new Map<string, string>();
+    const was = Element.prototype.getBoundingClientRect;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const left = (this as HTMLElement).dataset?.["node"] === undefined ? (this as HTMLElement).style?.left : stood.get((this as HTMLElement).dataset["node"] ?? "");
+      return left ? new DOMRect(Number.parseFloat(left), 0, 100, 40) : was.call(this);
+    });
+    const brought: number[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      brought.push(this.getBoundingClientRect().left);
+    };
+    /** Where each module stands now, the glide over. */
+    const standing = (id: string) => Number.parseFloat(module(id)?.style.left ?? "");
+    const begin = () => {
+      stood = new Map(modules().map((id) => [id ?? "", module(id ?? "")?.style.left ?? ""]));
+      brought.length = 0;
+    };
+    try {
+      module("n")?.click();
+      begin();
+      (element.querySelector('.lc-give[data-pin="table"] .lc-feed') as HTMLButtonElement).click();
+      expect(brought, "Feed: Keep rows, the nearest that can take it").toEqual([standing("k")]);
+      begin();
+      module("k")?.click();
+      expect([standing("k") !== Number.parseFloat(stood.get("k") ?? ""), brought], "run on from Keep rows, moved to its column: it, and then Bars").toEqual([true, [standing("k"), standing("bars")]]);
+    } finally {
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+    }
   });
 
   it("is taken out by the pad beside the input it feeds", async () => {

@@ -14,8 +14,17 @@ export interface Choice {
  * answer, given once the question is put away; Escape, or a press anywhere
  * else, puts it away with none. Arrows move from pad to pad. Put away, it
  * gives the keyboard back to where it was. Returns how to put it away.
+ *
+ * @param where where it is asked, in the host's pixels, and the room it is to stand whole in there, where it is given one: as high as it must be for its foot to stand in it, and no higher than its top
  */
-export function openChoice(host: HTMLElement, where: { readonly left: number; readonly top: number }, asked: string, choices: readonly Choice[], chose: (at: number) => void, closed: () => void): () => void {
+export function openChoice(
+  host: HTMLElement,
+  where: { readonly left: number; readonly top: number; readonly room?: { readonly top: number; readonly bottom: number } },
+  asked: string,
+  choices: readonly Choice[],
+  chose: (at: number) => void,
+  closed: () => void,
+): () => void {
   const pads = choices.map((choice) => el("button", { type: "button", ...(choice.colour && { style: `--pin: var(${choice.colour})` }) }, el("strong", {}, choice.label), ...(choice.said ? [el("span", {}, choice.said)] : [])));
   const menu = el("div", { class: "lc-choice", role: "dialog", "aria-label": asked, style: `left: ${Math.round(where.left)}px; top: ${Math.round(where.top)}px` }, el("p", {}, asked), el("ul", {}, ...pads.map((pad) => el("li", {}, pad))));
   let open = true;
@@ -48,6 +57,9 @@ export function openChoice(host: HTMLElement, where: { readonly left: number; re
     event.preventDefault();
   });
   host.append(menu);
+  // How tall it is is the stylesheet's, which only the laid-out question says: asked near the foot of a phone's window, its pads ran under the site's prompt.
+  const { room } = where;
+  if (room) menu.style.top = `${Math.round(Math.max(room.top, Math.min(where.top, room.bottom - menu.getBoundingClientRect().height)))}px`;
   pads[0]?.focus();
   host.ownerDocument.addEventListener("pointerdown", outside, true);
   return close;

@@ -622,9 +622,32 @@ export class LcarsConsole implements Bench {
     if (id !== null) this.inView(id);
   }
 
-  /** A module brought into view, the schematic and the page moved no more than they have to. */
+  /**
+   * A module brought into view where it stands, the schematic and the page
+   * moved no more than they have to. The stylesheet glides a module to where
+   * it now stands, and measured on its way it is where it was: on a phone,
+   * which shows a column of the schematic at a time, the schematic was moved
+   * to the column a module fed had just left. So a stand-in, which nothing
+   * glides, is put where it stands, and brought into view in its place.
+   */
   private inView(id: string): void {
-    this.padOf(id)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    const module = this.padOf(id);
+    if (!module?.parentElement) return;
+    const stand = el("i", { "aria-hidden": "true", style: `position: absolute; left: ${module.style.left}; top: ${module.style.top}; width: ${module.offsetWidth}px; height: ${module.offsetHeight}px; visibility: hidden` });
+    module.parentElement.append(stand);
+    stand.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    stand.remove();
+  }
+
+  /** Of the modules a conduit asked for at a pad could feed, the one standing nearest the module it is run from, brought into view: the line says to press one, and on a phone none was in view. */
+  private nearestTaker(): void {
+    const joining = this.joining();
+    const { modules } = this.laid();
+    const from = modules.find((module) => module.id === joining?.from.node);
+    if (!joining || !from) return;
+    const far = (module: (typeof modules)[number]) => [Math.abs(module.column - from.column), Math.abs(module.row - from.row)] as const;
+    const [nearest] = modules.filter((module) => joining.into.has(module.id)).sort((a, b) => far(a)[0] - far(b)[0] || far(a)[1] - far(b)[1]);
+    if (nearest) this.inView(nearest.id);
   }
 
   /**
@@ -1111,6 +1134,7 @@ export class LcarsConsole implements Bench {
     const next = onward ? passedOnOf(this.work.now, this.setting.kit, wire) : null;
     if (next) this.running = { from: { ...next, port: next.pin }, lifted: null, held: false, asked: this.work.now, said: `${this.nowFeeds(wire)}. ${this.pressSaid(this.titleOf(next.node))}` };
     this.choose(wire.to.node);
+    if (next) this.nearestTaker();
     this.told(wire.to.node, this.fedSaid(wire));
   }
 
@@ -1151,12 +1175,15 @@ export class LcarsConsole implements Bench {
   private askWhich(base: OpenBlueprint["now"], wires: readonly Wired[], lifted: Wired | null, where: { readonly x: number; readonly y: number }, onward: boolean): void {
     const { asked, choices } = questionOf(base, this.setting.kit, wires);
     const box = this.body.getBoundingClientRect();
+    const seen = this.seenOfDecks();
+    const { scrollLeft, scrollTop } = this.body;
     this.say(`Say which, at the pads; ${this.hands() === "fingers" ? "a tap elsewhere" : "Escape"} lets the conduit go.`);
     this.panels.toggle("which", (closed) =>
       openChoice(
         this.body,
-        // Where the hand let go, in the body's own pixels, which may have been moved up under its frame.
-        { left: Math.max(8, Math.min(where.x - box.left, box.width - 260)) + this.body.scrollLeft, top: Math.max(8, where.y - box.top) + this.body.scrollTop },
+        // Where the hand let go, in the decks' own pixels, which on the whole window scroll inside them; whole inside what is seen of
+        // them, below the line held at their top, which says how to answer it, and above the site's prompt, as the menu of kinds.
+        { left: Math.max(8, Math.min(where.x - box.left, box.width - 260)) + scrollLeft, top: where.y - box.top + scrollTop, room: { top: seen.top + 6 + scrollTop, bottom: seen.bottom - 8 + scrollTop } },
         asked,
         choices,
         (at) => {
@@ -1177,6 +1204,7 @@ export class LcarsConsole implements Bench {
     this.closeMenu();
     this.running = running && !running.held && running.from.node === node && running.from.pin === pin ? null : { from: { node, pin, port: pin }, lifted: null, held: false, asked: this.work.now };
     this.render();
+    if (this.running) this.nearestTaker();
   }
 
   /** The conduit into an input, taken out: the input is written by hand again, or, where no hand writes it, a table, its list asks again where it reads from. */
