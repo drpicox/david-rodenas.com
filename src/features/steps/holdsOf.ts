@@ -21,14 +21,11 @@ function said(value: unknown, node: PlacedNode, pin: Pin, kit: Kit, results: Eva
  * What an input of a step holds once the blueprint has run, said: what it
  * was handed, written or brought, or what it settled on itself; and, where
  * a wire brings what no hand writes — a table, a line — the step it comes
- * from, by the name a reader sees it by.
+ * from, by the name it is called by.
  */
-function heldBy(node: PlacedNode, pin: Pin, blueprint: Blueprint, kit: Kit, results: Evaluation, read: (path: string) => string): string {
+function heldBy(node: PlacedNode, pin: Pin, blueprint: Blueprint, kit: Kit, results: Evaluation, read: (path: string) => string, nameOf: (id: string) => string): string {
   const wire = blueprint.wires.find((each) => each.to.node === node.id && each.to.pin === pin.name);
-  if (wire && kit.types.get(pin.type)?.writable !== true) {
-    const from = blueprint.nodes.find((each) => each.id === wire.from.node);
-    return from?.title ?? kit.kinds.get(from?.kind ?? "")?.title ?? wire.from.node;
-  }
+  if (wire && kit.types.get(pin.type)?.writable !== true) return nameOf(wire.from.node);
   const result = results.get(node.id);
   const value = result?.state === "done" ? (result.inputs[pin.name] ?? result.settled[pin.name]) : undefined;
   return value === undefined ? "" : said(value, node, pin, kit, results, read);
@@ -38,12 +35,14 @@ function heldBy(node: PlacedNode, pin: Pin, blueprint: Blueprint, kit: Kit, resu
  * What each input of a step holds, by its name, said as a reader reads it,
  * for the blanks of its kind's sentence (`sentenceOf`): Count the torrid
  * nights each year at Badalona - Museu, not at WU; Keep the rows where year
- * is between 2017 and 2021; with the fitted line from Trend. Said once the
- * blueprint has run, since what a step was handed is what it holds, and what
- * it settled on itself, the column a trend runs along, is known only then:
- * before, and of a kind there is none of, nothing.
+ * is between 2017 and 2021; with the fitted line from Each decade. Said once
+ * the blueprint has run, since what a step was handed is what it holds, and
+ * what it settled on itself, the column a trend runs along, is known only
+ * then: before, and of a kind there is none of, nothing.
+ *
+ * @param nameOf a step by the name the rest of the list calls it by, for the step a table or a line comes from: the trend, which works out Each decade, as Each decade
  */
-export function holdsOf(node: PlacedNode, blueprint: Blueprint, kit: Kit, results: Evaluation, read: (path: string) => string): Record<string, string> {
+export function holdsOf(node: PlacedNode, blueprint: Blueprint, kit: Kit, results: Evaluation, read: (path: string) => string, nameOf: (id: string) => string): Record<string, string> {
   const kind = kit.kinds.get(node.kind);
-  return Object.fromEntries((kind?.inputs ?? []).map((pin) => [pin.name, heldBy(node, pin, blueprint, kit, results, read)]));
+  return Object.fromEntries((kind?.inputs ?? []).map((pin) => [pin.name, heldBy(node, pin, blueprint, kit, results, read, nameOf)]));
 }

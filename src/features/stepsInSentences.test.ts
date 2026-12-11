@@ -13,6 +13,7 @@ import type { Table } from "../platform/blueprint/Table";
 import { blueprintKitOf } from "../platform/plugin/blueprintKitOf";
 import { allFeatures } from "./allFeatures";
 import { holdsOf } from "./steps/holdsOf";
+import { knownAs } from "./steps/knownAs";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 const read = (path: string) => readFileSync(join(ROOT, "public", path), "utf8");
@@ -55,7 +56,7 @@ let trials: readonly Ran[] = [];
 function partsOf(node: PlacedNode, blueprint: Blueprint, results: Evaluation): SentencePart[] {
   const kind = kit.kinds.get(node.kind);
   if (!kind) throw new Error(`no kind ${node.kind}`);
-  return sentenceOf(sentenceTemplateOf(kind, kit.types), holdsOf(node, blueprint, kit, results, read));
+  return sentenceOf(sentenceTemplateOf(kind, kit.types), holdsOf(node, blueprint, kit, results, read, (id) => knownAs(blueprint, kit, id)));
 }
 
 /** The blanks a sentence says, in its brackets too where they are said. */
@@ -130,7 +131,7 @@ describe("the steps of every blueprint a page writes, each said in its kind's se
       days: "Count the torrid nights each year at Badalona - Museu",
       whole: "Keep the rows where whole equals yes",
       trend: "Fit a straight line through days along year",
-      bars: "Draw a bar for each year, as tall as days, faint unless whole, with the fitted line from Trend where they stand one year after another",
+      bars: "Draw a bar for each year, as tall as days, faint unless whole, with the fitted line from Each decade where they stand one year after another",
       readout: expect.stringMatching(/^Show −?\d+(\.\d+)? days, the change along the straight line fitted through the whole years$/),
     });
   });
@@ -140,7 +141,7 @@ describe("the steps of every blueprint a page writes, each said in its kind's se
       months: "Take the weather at Barcelona - el Raval, month by month",
       only: "Keep the rows where season equals summer",
       years: "Group the rows by year, with the mean of tn",
-      lines: "Draw a line of tn along year, with the fitted line from Trend",
+      lines: "Draw a line of tn along year, with the fitted line from Each decade",
     });
   });
 

@@ -20,7 +20,7 @@ export interface StepShown {
   readonly stale?: boolean;
   /** Why a reader was taken to it, said over its sentence while they are: an answer asked how it is worked out, or a picture it holds back. */
   readonly told?: string;
-  /** Its own title, said over its sentence: the name the steps after it, the board and what a step applies to call it by. */
+  /** Its own title, where the page or a reader wrote one, said over its sentence: the name the list then calls it by wherever it names it. */
   readonly name?: string;
   /** What a step a reader put in hands what it gives on to: the line's words, and each step that reads it, by name. */
   readonly applies?: { readonly said: string; readonly to: readonly Applied[] };

@@ -422,13 +422,13 @@ export class StepsBench {
     this.cards.get(step)?.element.focus({ preventScroll: true });
   }
 
-  /** A node by its own title, or its kind's: what a picture is drawn under, and what renaming a step writes over. */
+  /** A picture by the title it is drawn under: its own, or its kind's. */
   private titleOf(id: string): string {
     const node = this.work.now.nodes.find((each) => each.id === id);
     return node?.title ?? this.kit.kinds.get(node?.kind ?? "")?.title ?? id;
   }
 
-  /** A step by the name a reader knows it by (`knownAs`), the one its chips and what can come after a step call it: a trend by the figures it works out. */
+  /** A step by the name a reader knows it by (`knownAs`), the one the list calls it by wherever it names it, and the one renaming it writes over: its own title, or, with none, a trend by the figures it works out. */
   private nameOf(id: string): string {
     return knownAs(this.work.now, this.kit, id);
   }
@@ -570,13 +570,15 @@ export class StepsBench {
     const { node } = card;
     const number = this.steps.findIndex((step) => step.node === node) + 1;
     const gives = this.kit.kinds.get(this.work.now.nodes.find((each) => each.id === node)?.kind ?? "")?.outputs.some((output) => output.type === "table") === true;
+    const name = this.nameOf(node);
     const menu = new StepMenu(
       card.under,
-      this.titleOf(node),
+      name,
       {
         rename: (title) => {
           this.closeOpen();
-          this.work.edit(withTitle(this.work.now, node, title));
+          // A name written as it was, the one it is already called by, changes nothing: no edit, which Undo would take back to no end.
+          if (title.trim() !== name) this.work.edit(withTitle(this.work.now, node, title));
           this.cards.get(node)?.element.focus({ preventScroll: true });
         },
         takeOut: () => this.takeOut(node),
@@ -587,7 +589,7 @@ export class StepsBench {
         },
         closed: () => this.closeOpen(),
       },
-      this.said.menu(number, this.nameOf(node), gives ? this.rowsShown.has(node) : undefined),
+      this.said.menu(number, name, gives ? this.rowsShown.has(node) : undefined),
     );
     this.opened = { node, menu, blueprint: this.work.now, evaluation: this.work.evaluation };
     card.more.setAttribute("aria-expanded", "true");
@@ -733,12 +735,12 @@ export class StepsBench {
         if (!event.defaultPrevented && !event.isComposing && this.dismiss()) event.preventDefault();
         return;
       }
-      // Undo and Redo are the list's wherever the keyboard is on it, a field among them: what was typed there is one step, which Undo takes back whole. A panel over it keeps every key.
+      // Undo and Redo are the list's wherever the keyboard is on it, a field among them: what was typed there is one step, which Undo takes back whole. A panel over it, and a form — a step's new name being written — keep every key: what is written there is not the blueprint until it is applied.
       const within = (selector: string) => {
         const found = (event.target as Element).closest(selector);
         return found !== null && found !== this.element;
       };
-      const command = keyCommandOf(event, within("[role=dialog]") ? "panel" : within("input, select, textarea, [contenteditable]") ? "field" : "canvas");
+      const command = keyCommandOf(event, within("[role=dialog], form") ? "panel" : within("input, select, textarea, [contenteditable]") ? "field" : "canvas");
       if (command === "undo") this.work.undo();
       else if (command === "redo") this.work.redo();
       else return;

@@ -146,7 +146,7 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
       "Count the torrid nights each year at Badalona - Museu",
       "Keep the rows where whole equals yes",
       "Fit a straight line through days along year",
-      "Draw a bar for each year, as tall as days, faint unless whole, with the fitted line from Trend where they stand one year after another",
+      "Draw a bar for each year, as tall as days, faint unless whole, with the fitted line from Each decade where they stand one year after another",
     ]);
     const gave = [...element.querySelectorAll(".st-step .st-gave")].map((line) => line.textContent);
     expect(gave[2]).toBe(`${decadeOf(element)} days a decade, shown as Each decade.`);
@@ -307,7 +307,9 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
     expect([...said].filter((words) => JARGON.test(words))).toEqual([]);
     expect(said).toContain("Work on it as boxes and connections");
     expect(said).toContain("As boxes and connections");
-    expect(stepOf(element, "bars"), "a step another hands its line called by the plain title of its kind").toContain(", with the fitted line from Straight-line trend");
+    const put = [...element.querySelectorAll<HTMLElement>(".st-step")].find((step) => !["days", "whole", "trend", "bars"].includes(step.dataset["node"] ?? ""));
+    expect(put?.querySelector(".st-add")?.getAttribute("title"), "a step with no title of its own, nor a figure it works out, called by the plain title of its kind").toBe("Add a step here, after step 2: Keep some rows");
+    expect(stepOf(element, "bars"), "a step another hands its line called as everywhere in the list: the trend by the figure it works out").toContain(", with the fitted line from Each decade");
   });
 });
 
@@ -776,16 +778,70 @@ describe("a step put in where it reads the steps: One season, year by year", () 
     await until(() => element.querySelector('.st-step[data-node="whole"]') !== null && decadeOf(element) === "+1.12");
   });
 
-  it("names a step the same wherever it is named: the trend by the figure it works out, where what comes after it opens and in its menu, its own title in the field that renames it", async () => {
+  it("names a step the same wherever it is named: the trend, which has no title of its own, by the figure it works out, where what comes after it opens, in its menu, in the field that renames it and in the step that draws its line", async () => {
     const element = opened(SEASON);
     await until(() => decadeOf(element) === "+1.12");
     expect(element.querySelector('.st-step[data-node="trend"] .st-add')?.getAttribute("title")).toBe("Add a step here, after step 5: Each decade");
+    expect(stepOf(element, "lines")).toBe("Draw a line of tn along year, with the fitted line from Each decade");
     pressOn(element, "trend", ".st-add");
     expect(element.querySelector(".st-chooser-at")?.textContent).toMatch(/^After step 5, Each decade — /);
     pressOn(element, "trend", ".st-more");
     expect(element.querySelector(".st-menu")?.getAttribute("aria-label")).toBe("Step 5, Each decade");
     element.querySelector<HTMLButtonElement>(".st-menu .st-menu-rename")?.click();
-    expect(element.querySelector<HTMLInputElement>(".st-menu-name input")?.value).toBe("Trend");
+    expect(element.querySelector<HTMLInputElement>(".st-menu-name input")?.value).toBe("Each decade");
+  });
+
+  it("calls a step renamed by its new name wherever the list names it: the trend renamed Decade slope, in the step that draws its line, what opens after it, its menu, what asks which steps use the rows, what a step put in applies to, and the line that says it was taken out", async () => {
+    const element = opened(SEASON);
+    await until(() => decadeOf(element) === "+1.12");
+    pressOn(element, "trend", ".st-more");
+    element.querySelector<HTMLButtonElement>(".st-menu .st-menu-rename")?.click();
+    const field = element.querySelector<HTMLInputElement>(".st-menu-name input");
+    if (field) field.value = "Decade slope";
+    element.querySelector("form.st-menu-name")?.dispatchEvent(new Event("submit", { cancelable: true }));
+    expect(element.querySelector('.st-step[data-node="trend"] .st-name')?.textContent).toBe("Decade slope");
+    expect(stepOf(element, "lines")).toBe("Draw a line of tn along year, with the fitted line from Decade slope");
+    expect(element.querySelector('.st-step[data-node="trend"] .st-add')?.getAttribute("title")).toBe("Add a step here, after step 5: Decade slope");
+    pressOn(element, "trend", ".st-more");
+    expect(element.querySelector(".st-menu")?.getAttribute("aria-label")).toBe("Step 5, Decade slope");
+    pressOn(element, "years", ".st-add");
+    expect(element.querySelector(".st-chooser-uses")?.textContent).toBe("Will use them: The season's mean night, year by year Decade slope");
+    [...element.querySelectorAll<HTMLButtonElement>(".st-chooser button.st-offer")].find((button) => button.textContent === "Keep some years…")?.click();
+    value(element, "2015")?.click();
+    await until(() => decadeOf(element) === "+1.01");
+    const kept = keptBy(element);
+    expect([...element.querySelectorAll(`.st-step[data-node="${kept}"] .st-applies .st-chip`)].map((chip) => chip.textContent)).toEqual(["The season's mean night, year by year✕", "Decade slope✕"]);
+    expect(element.querySelector(`.st-step[data-node="${kept}"] .st-told`)?.textContent).toBe("Keep rows put after A year a row: The season's mean night, year by year and Decade slope now read it.");
+    pressOn(element, "trend", ".st-more");
+    element.querySelector<HTMLButtonElement>(".st-menu .st-menu-out")?.click();
+    await until(() => element.querySelector('.st-step[data-node="trend"]') === null);
+    expect(element.querySelector(".st-status")?.textContent).toMatch(/^Decade slope taken /);
+  });
+
+  it("writes nothing where a step is renamed what it is already called: nothing to undo, and no name said over it that was not", async () => {
+    const element = opened(SEASON);
+    await until(() => decadeOf(element) === "+1.12");
+    pressOn(element, "trend", ".st-more");
+    element.querySelector<HTMLButtonElement>(".st-menu .st-menu-rename")?.click();
+    element.querySelector("form.st-menu-name")?.dispatchEvent(new Event("submit", { cancelable: true }));
+    expect(element.querySelector(".st-menu")).toBeNull();
+    expect(element.querySelector<HTMLButtonElement>("button.st-key-undo")?.disabled).toBe(true);
+    expect(element.querySelector('.st-step[data-node="trend"] .st-name:not([hidden])')).toBeNull();
+    expect(document.activeElement, "the keyboard back on the step").toBe(element.querySelector('.st-step[data-node="trend"]'));
+  });
+
+  it("leaves Ctrl+Z to the field a step's new name is written in: the name is not written until Enter, and the change before it stays", async () => {
+    const element = await keptFrom("2015");
+    const kept = keptBy(element);
+    pressOn(element, kept, ".st-more");
+    element.querySelector<HTMLButtonElement>(".st-menu .st-menu-rename")?.click();
+    const field = element.querySelector<HTMLInputElement>(".st-menu-name input");
+    if (field) field.value = "From 2015";
+    const undo = new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true, cancelable: true });
+    field?.dispatchEvent(undo);
+    await settle();
+    expect([undo.defaultPrevented, keptBy(element), decadeOf(element)]).toEqual([false, kept, "+1.01"]);
+    expect(element.querySelector<HTMLInputElement>(".st-menu-name input")?.value).toBe("From 2015");
   });
 
   it("takes the last step out, the keyboard on the one then last, said there", async () => {

@@ -17,8 +17,13 @@ const SEASON = parseBlueprint(
 ).blueprint;
 
 describe("a step, by the name a reader knows it by", () => {
-  it("is the figures of the board it works out, as the board titles them: a trend is known by its change each decade", () => {
+  it("is, where it has no title of its own, the figures of the board it works out, as the board titles them: a trend is known by its change each decade", () => {
     expect(knownAs(SEASON, aKit, "fit")).toBe("Each decade and Again");
+  });
+
+  it("is its own title wherever the page or a reader wrote one, before any figure it works out: a trend renamed is called what it was named", () => {
+    const renamed = { ...SEASON, nodes: SEASON.nodes.map((node) => (node.id === "fit" ? { ...node, title: "Decade slope" } : node)) };
+    expect(knownAs(renamed, aKit, "fit")).toBe("Decade slope");
   });
 
   it("is its own title where it has one, and its kind's where it has none: a picture by the title it is drawn under", () => {

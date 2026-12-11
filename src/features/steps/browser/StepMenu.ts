@@ -24,10 +24,11 @@ export interface MenuSaid {
 
 /**
  * What else can be done with a step of a list, opened in place under its
- * sentence: give it another name, which is what the steps after it, the
- * board and the chips call it by; take it out, the steps after it reading
- * what it was handed; or see the rows it gave. Renaming writes the name in a
- * field where the menu stood, Enter keeping it.
+ * sentence: give it another name, which the list then calls it by wherever
+ * it names it — the steps that read it, what opens after it, what a step
+ * applies to, its menu; take it out, the steps after it reading what it was
+ * handed; or see the rows it gave. Renaming writes the name in a field where
+ * the menu stood, holding the name it is called by, Enter keeping it.
  */
 export class StepMenu {
   readonly element: HTMLElement;

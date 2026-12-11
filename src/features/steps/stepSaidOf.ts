@@ -4,6 +4,7 @@ import { rowTestOf } from "../../platform/blueprint/rowTestOf";
 import { type SentencePart, sentenceOf } from "../../platform/blueprint/sentenceOf";
 import { sentenceTemplateOf } from "../../platform/blueprint/sentenceTemplateOf";
 import { holdsOf } from "./holdsOf";
+import { knownAs } from "./knownAs";
 import { resultOf } from "./resultOf";
 import type { Step } from "./stepsOf";
 import { trendPreview } from "./trendPreview";
@@ -69,9 +70,10 @@ export function stepSaidOf(step: Step, blueprint: Read[1], kit: Read[2], results
   };
   if (!node || !kind) return { parts: [{ words: node?.title ?? node?.kind ?? step.node }], gave: sentence(footOf(result, node?.kind ?? step.node).said), trouble: true };
   const unasked = unaskedOf(kind, result);
-  const parts = sentenceOf(sentenceTemplateOf(kind, kit.types), holdsOf(node, blueprint, kit, results, read)).filter((part) => !("run" in part && part.run.some((each) => "blank" in each && unasked.has(each.blank))));
+  const nameOf = (id: string) => knownAs(blueprint, kit, id);
+  const parts = sentenceOf(sentenceTemplateOf(kind, kit.types), holdsOf(node, blueprint, kit, results, read, nameOf)).filter((part) => !("run" in part && part.run.some((each) => "blank" in each && unasked.has(each.blank))));
   if (result?.state !== "done") {
-    const foot = footOf(result, node.kind, result?.state === "blocked" ? titleOf(result.by) : undefined);
+    const foot = footOf(result, node.kind, result?.state === "blocked" ? nameOf(result.by) : undefined);
     const said = { parts, gave: sentence(foot.said), trouble: foot.trouble };
     if (node.kind !== "trend") return said;
     // Its last picture kept, faint, while it cannot answer anew, as the board keeps its last answer; before it has ever answered, the room it will take kept for it until a run says it cannot, while its first file comes too: a list does not jump as its answers come.

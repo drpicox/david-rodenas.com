@@ -46,12 +46,18 @@ is now six actions on a phone, a scroll among them. The decisions:
   one edit; nothing of the kind is said of a step the page wrote, which would
   say it of every one.
 - **A step's ⋯ renames it, takes it out, or shows its rows**: its own title
-  is said over its sentence, since the chips, the chooser and the steps after
-  it call it by that name; taking it out joins the chain again, as the canvas
-  does, and is said as the canvas says it, at the step that then stands where
-  it stood too, the keyboard on it; its rows are the canvas's peek, in
-  the list, following each run until put away, and forgotten when another
-  blueprint opens.
+  is said over its sentence, and is the one name the list calls it by
+  wherever it names it — the steps that read it, what opens after it, the
+  chips, the chooser, its menu, the line that says it was taken out — a
+  trend with none by the figures it works out, the name its field starts
+  with. Renamed as it was called, it is no edit, for Undo to take back with
+  nothing to show; and while the new name is written, Ctrl+Z is the field's,
+  as in any form, since the name is not the blueprint until it is applied.
+  Taking it out joins the chain again, as the canvas does, and is said as the
+  canvas says it, at the step that then stands where it stood too, the
+  keyboard on it; its
+  rows are the canvas's peek, in the list, following each run until put
+  away, and forgotten when another blueprint opens.
 - **What is open under a step closes once the blueprint changes**, by any
   hand — Undo, a dial, an agent — and offers again what a newer run of the
   same blueprint offers, the words and the ticks kept.

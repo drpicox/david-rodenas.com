@@ -3,13 +3,14 @@ import { aKit } from "../../platform/blueprint/aKit";
 import { evaluateBlueprint } from "../../platform/blueprint/evaluateBlueprint";
 import { parseBlueprint } from "../../platform/blueprint/parseBlueprint";
 import { holdsOf } from "./holdsOf";
+import { knownAs } from "./knownAs";
 
 /** A blueprint run with the made-up nights, and what each input of one of its steps holds, said. */
 function holds(lines: readonly string[], id: string, run = true): Record<string, string> {
   const { blueprint } = parseBlueprint(lines.join("\n"), aKit);
   const node = blueprint.nodes.find((each) => each.id === id);
   if (!node) throw new Error(`no ${id}`);
-  return holdsOf(node, blueprint, aKit, run ? evaluateBlueprint(blueprint, aKit, { read: () => "" }) : new Map(), () => "");
+  return holdsOf(node, blueprint, aKit, run ? evaluateBlueprint(blueprint, aKit, { read: () => "" }) : new Map(), () => "", (step) => knownAs(blueprint, aKit, step));
 }
 
 describe("what each input of a step holds, said as a reader reads it in the step's sentence", () => {
@@ -28,6 +29,12 @@ describe("what each input of a step holds, said as a reader reads it in the step
   it("says where a table comes from by the title of the step it comes from, or else by what its kind is called", () => {
     expect(holds(["n = nights", "k = keep table: n column: year is: at-least value: 2002"], "k")).toMatchObject({ table: "Nights", column: "year", value: "2002" });
     expect(holds(['n = nights "Hot ones"', "k = keep table: n column: year is: at-least value: 2002"], "k")).toMatchObject({ table: "Hot ones" });
+  });
+
+  it("says the step a line comes from by the name it is called by, as the rest of the list calls it: a trend with no title of its own, by the figure of the board it works out", () => {
+    const lines = ["n = nights", 'lines "The nights" table: n line: fit.line', "fit = trend table: n y: nights", 'readout "Each decade" value: fit.per-ten'];
+    expect(holds(lines, "lines")).toMatchObject({ table: "Nights", line: "Each decade" });
+    expect(holds([...lines.slice(0, 2), 'fit = trend "Decade slope" table: n y: nights', lines[3] ?? ""], "lines")).toMatchObject({ line: "Decade slope" });
   });
 
   it("says the two ends of a stretch joined, as a sentence says them", () => {

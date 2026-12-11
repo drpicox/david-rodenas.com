@@ -62,6 +62,8 @@ describe("one step of a list, said", () => {
     expect(said(["k = keep column: year is: at-least value: 2002"], "k")).toMatchObject({ gave: "Choose where it reads its table from.", trouble: true });
     const held = said(['n = nights "Hot ones"', "k = keep table: n column: year is: at-least value: 2002"], "k", (results) => new Map<string, NodeResult>([...results, ["k", { state: "blocked", by: "n" }]]));
     expect(held).toMatchObject({ gave: "Held back by Hot ones.", trouble: false });
+    const lines = ["n = nights", 'lines "The nights" table: n line: fit.line', "fit = trend table: n y: nights", 'readout "Each decade" value: fit.per-ten'];
+    expect(said(lines, "lines", (results) => new Map<string, NodeResult>([...results, ["lines", { state: "blocked", by: "fit" }]])).gave, "a trend by the figure it works out, as the rest of the list calls it").toBe("Held back by Each decade.");
     expect(said(["n = nights"], "n", () => new Map<string, NodeResult>([["n", { state: "waiting", path: "/data/x.json" }]]))).toMatchObject({ gave: "Fetching its data…", trouble: false });
   });
 
