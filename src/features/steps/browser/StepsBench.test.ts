@@ -237,6 +237,28 @@ describe("Nights that do not cool, read as a list of steps beside its board", ()
     expect(element.querySelectorAll(".st-step.st-dim, .st-step.st-landed")).toHaveLength(0);
   });
 
+  it("lets go of one thing at each Escape, and leaves the next to the page once there is nothing left to let go of", async () => {
+    const element = opened(NIGHTS);
+    await until(() => ranWhole(element));
+    card(element, "Each decade")?.querySelector<HTMLButtonElement>(".wb-how[data-trace]")?.click();
+    const pressed: boolean[] = [];
+    for (let presses = 0; presses < 4 && pressed.at(-1) !== false; presses += 1) {
+      const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+      (element.contains(document.activeElement) ? document.activeElement : element)?.dispatchEvent(escape);
+      pressed.push(escape.defaultPrevented);
+    }
+    expect([pressed.at(-1), pressed.slice(0, -1).every(Boolean), element.querySelectorAll(".st-step.st-dim, .st-step.st-landed").length]).toEqual([false, true, 0]);
+  });
+
+  it("names in its help the way to the canvas only where there is one", () => {
+    const helped = (more: Partial<BenchSetting>) => {
+      const { element } = benchOf("n = nights", more);
+      element.querySelector<HTMLButtonElement>(".st-key-help")?.click();
+      return element.querySelector(".wb-help")?.textContent ?? "";
+    };
+    expect([helped({ instead: () => {} }).includes("Work on it as nodes and wires"), helped({}).includes("Work on it as nodes and wires")]).toEqual([true, false]);
+  });
+
   it("draws, unfolded, the blueprint as boxes and wires as it now is: the station chosen in a step is the one drawn", async () => {
     const element = opened(NIGHTS);
     await until(() => ranWhole(element));
