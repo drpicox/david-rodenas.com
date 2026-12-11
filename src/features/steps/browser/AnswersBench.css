@@ -28,6 +28,11 @@
   max-width: 42rem;
 }
 
+/* Its steps read from the start of the line, as the list's do: the card centres what it shows, a number and what it is, which would leave each line of a step starting somewhere else. */
+.app .an-bench .wb-unfolded {
+  text-align: start;
+}
+
 /* Its button says it is open, as what it unfolded stands right under it. */
 .app .an-bench .wb-how[aria-expanded="true"] {
   font-weight: 600;
