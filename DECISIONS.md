@@ -151,7 +151,10 @@ out. It needs no wire, and a note of no words is not on the board. Its
 module at the display shows the first four lines of its words, wrapped as
 the still's canvas wraps them, under no name: the words are all a note is.
 The menu finds it first by note, text, comment, label and explain, which
-are what a reader calls words put on a drawing.
+are what a reader calls words put on a drawing; and by caption, since its
+line says where a picture's own words go: in its caption, the last of its
+inputs. Not by title: a title is given to a node already there, not
+added as one.
 
 A note is mostly about a picture, and the review of the notes found one
 added with a picture chosen standing wherever the menu was, and on the

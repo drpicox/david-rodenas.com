@@ -201,6 +201,13 @@ describe("the kinds of node a blueprint on the site can name", () => {
     expect(["note", "text", "comment", "label", "explain"].map(first)).toEqual(["note", "note", "note", "note", "note"]);
   });
 
+  /** The help says a reader's own words go under a picture in its caption; the review of the notes found caption, typed into the menu, finding nothing. */
+  it("find a note, on the site, by a caption too, which says where a picture's own words go: in its caption, the last of its inputs", () => {
+    const { kit } = site();
+    const [found] = kindsFor(kit, "caption");
+    expect([found?.kind.name, found?.kind.summary]).toEqual(["note", expect.stringContaining("a picture's own go in its caption, the last of its inputs")]);
+  });
+
   /** What a reader who began to type a kind's own title was offered first, and added with Enter: the season taken out for sea, Your numbers for number. */
   it("are found first, on the site, by the start of their own titles, before a kind whose name only begins with the word: the sea, the Number, Barcelona's rain; and the bars are not Barcelona's", () => {
     const { kit } = site();
