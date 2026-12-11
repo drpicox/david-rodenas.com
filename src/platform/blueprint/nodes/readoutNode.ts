@@ -23,7 +23,8 @@ export const readoutNode: NodeKind = {
   inputs: [
     { name: "value", label: "value", type: "number" },
     { name: "unit", label: "unit", type: "text", optional: true, editor: { kind: "text" } },
-    { name: "about", label: "what it is", type: "text", optional: true, editor: { kind: "text" } },
+    // Beside the caption, another row of words: each says, where a reader points, which it is.
+    { name: "about", label: "what it is", type: "text", optional: true, editor: { kind: "text" }, hint: "what the number is, said small under it, as part of it; words of your own about it go in its caption" },
     CAPTION.pin,
   ],
   outputs: [],

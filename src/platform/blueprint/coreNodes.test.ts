@@ -29,6 +29,12 @@ describe("the nodes every blueprint has", () => {
     expect([CAPTION.pin.type, CAPTION.pin.optional, CAPTION.pin.editor]).toEqual(["text", true, { kind: "text" }]);
   });
 
+  /** The review of the words a reader puts on a blueprint found the number with two rows of words, what it is and its caption, and nothing telling them apart. */
+  it("say, where a reader points at a number's rows of words, which is which: what it is, said small with the number, and its caption, words of the reader's own under it", () => {
+    const hintOf = (name: string) => coreNodes.find((kind) => kind.name === "readout")?.inputs.find((pin) => pin.name === name)?.hint ?? "";
+    expect([hintOf("about"), hintOf("caption")]).toEqual([expect.stringMatching(/^what the number is, said small under it.*caption/), CAPTION.pin.hint]);
+  });
+
   it("pick a column only of an input of their own that takes a table", () => {
     const astray = coreNodes.flatMap((kind) =>
       kind.inputs.flatMap((pin) => (typeof pin.editor === "object" && pin.editor.kind === "column" && kind.inputs.find((other) => other.name === (pin.editor as { of: string }).of)?.type !== "table" ? [`${kind.name}.${pin.name}`] : [])),
