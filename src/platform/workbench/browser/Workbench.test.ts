@@ -1325,7 +1325,9 @@ describe("a blueprint worked on in the page", () => {
     let arrive = (_: string) => {};
     const nights = aKit.kinds.get("nights")!;
     const far: NodeKind = { ...nights, name: "far", title: "Far", run: (values, context) => (context.read("/data/far.json"), nights.run(values, context)) };
-    const { element } = bench("f = far @ 0 0\nk = keep table: f @ 400 0", { kit: kitOf([...aKit.kinds.values(), far], [...aKit.types.values()]), files: new FilesInBrowser(() => new Promise<string>((resolve) => (arrive = resolve))) });
+    // The second filter is put to a test there is none of: once the data has come it fails, and the step after it waits for nothing that will come.
+    const lines = ["f = far @ 0 0", "k = keep table: f @ 400 0", 'x = keep "No such test" table: f is: nonesuch value: 3 @ 0 200', "y = keep table: x @ 400 200"];
+    const { element } = bench(lines.join("\n"), { kit: kitOf([...aKit.kinds.values(), far], [...aKit.types.values()]), files: new FilesInBrowser(() => new Promise<string>((resolve) => (arrive = resolve))) });
     await settle();
     chooseNode(element, "f");
     expect([element.querySelector(".wb-next")?.textContent, element.querySelectorAll(".wb-next button").length]).toEqual(["Next:offered once Far's data has come.", 0]);
@@ -1334,6 +1336,8 @@ describe("a blueprint worked on in the page", () => {
     arrive("");
     await settle();
     expect([...element.querySelectorAll(".wb-next button")].map((button) => button.textContent)[0], "once it has come").toBe("Bars of nights, year by year");
+    chooseNode(element, "y");
+    expect(element.querySelector(".wb-next")?.textContent, "after a step held back by one that failed, which no data mends").toBe("Next:nothing is offered after Keep rows.");
   });
 
   it("offers first to keep some of the rows of a table, which, taken, keeps every one of them until a value is chosen", async () => {

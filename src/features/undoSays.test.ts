@@ -69,6 +69,14 @@ describe("Undo, on the page's blueprints, names what it would take back, as the 
     expect(open.undoing).toBe("Keep rows taken out");
   });
 
+  /** What breaking Undo's sentences found no test noticing: the steps a wire brings a step its tables from said by the names the text gives them, heat and air, which the canvas shows nowhere. */
+  it("names the steps a value written on a step reads its tables from by their titles, as the canvas does, not by the names the text gives them", async () => {
+    const open = opened("Does the heat bring the NO2?");
+    await settle();
+    open.write("both", "on", "month", true);
+    expect(open.undoing).toBe("Set the rows of Weather by month beside those of NO2 by month that agree with them on month");
+  });
+
   it("names a value written on a step a reader named, or on a later part of its sentence, by its title and the part of its sentence that holds it", async () => {
     const open = opened("Nights that do not cool");
     await settle();

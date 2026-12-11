@@ -1138,15 +1138,19 @@ describe("a blueprint of the reader's own, begun at a bench", () => {
         return () => {};
       },
     };
-    const { open } = opened("f = far\nk = keep table: f\nb = bars table: k\nn = nights", { kit, files });
+    // A filter put to a test there is none of fails, and holds back the step after it: whose data never comes, since none is on its way.
+    const { open } = opened("f = far\nk = keep table: f\nb = bars table: k\nn = nights\nx = keep table: n is: nonesuch value: 3\ny = keep table: x", { kit, files });
     open.wake();
     await settle();
-    const coming = () => ["f", "k", "b", "n"].map((id) => [id, open.nextFor(id).length > 0, open.nextComing(id)]);
+    const coming = () => ["f", "k", "b", "n", "x", "y"].map((id) => [id, open.nextFor(id).length > 0, open.nextComing(id)]);
+    expect(open.evaluation.get("y")).toMatchObject({ state: "blocked", by: "x" });
     expect(coming(), "on its way").toEqual([
       ["f", false, "f"],
       ["k", false, "f"],
       ["b", false, undefined],
       ["n", true, undefined],
+      ["x", false, undefined],
+      ["y", false, undefined],
     ]);
     here = true;
     arrived();
@@ -1156,6 +1160,8 @@ describe("a blueprint of the reader's own, begun at a bench", () => {
       ["k", true, undefined],
       ["b", false, undefined],
       ["n", true, undefined],
+      ["x", false, undefined],
+      ["y", false, undefined],
     ]);
   });
 
