@@ -37,7 +37,7 @@ async function marked(edit: (open: OpenBlueprint) => void) {
   await settle();
   const { report, now: blueprint, evaluation } = open;
   const canvas = blueprint.nodes.flatMap((node) => {
-    const view = new NodeView(aKit, node.id, { write: nothing, promote: nothing, rename: nothing, peek: nothing }, workbenchSaid);
+    const view = new NodeView(aKit, node.id, { write: nothing, promote: nothing, rename: nothing, peek: nothing, takeOut: nothing }, workbenchSaid);
     view.show({ node, result: evaluation.get(node.id), wiredIn: new Set(), wiredOut: new Set(), editors: new Map(), selected: false, changed: report?.changed.has(node.id) === true });
     return view.element.classList.contains("changed") ? [node.id] : [];
   });

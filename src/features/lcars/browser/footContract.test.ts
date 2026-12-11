@@ -76,7 +76,7 @@ async function atTheDisplay(): Promise<string[]> {
 function drawnAlone(): string[] {
   const { blueprint } = parseBlueprint(TEXT, aKit);
   const evaluation = evaluateBlueprint(blueprint, aKit, { read });
-  const hands = { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {} };
+  const hands = { write: () => {}, promote: () => {}, rename: () => {}, peek: () => {}, takeOut: () => {} };
   const views = new Map(blueprint.nodes.map((node) => [node.id, new NodeView(aKit, node.id, hands, workbenchSaid)]));
   const quiet = noAnswerOf(blueprint, aKit);
   const show = (holder?: (id: string) => string) =>

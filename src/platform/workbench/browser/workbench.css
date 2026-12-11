@@ -1952,6 +1952,46 @@ body.focus-mode {
   color: var(--accent) !important;
 }
 
+/*
+ * Over the node chosen alone, at its left, a button of the site's as small
+ * as the node's words: Take out, which does what Delete does, for a hand
+ * that has no Delete key. Over the node's top edge, clear of its title,
+ * which a hand drags it by, of its first row's dots, and of ✎, at its
+ * right; the node chosen stands over the others, so that none drawn after
+ * it covers the button.
+ */
+.app .wb-node .wb-take-out {
+  position: absolute;
+  left: 0.9em;
+  bottom: calc(100% + 4px);
+  padding: 0 0.6em;
+  border-radius: 0.8em;
+  background: var(--paper);
+  font: 10px/1.6 var(--mono);
+  white-space: nowrap;
+}
+
+.app .wb-node .wb-take-out:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.app .wb-node.selected {
+  z-index: 1;
+}
+
+/* Under fingers it is pressed as far around it as a fingertip covers, however near the canvas is looked at: a reach drawn nowhere, from the node's top edge up, never over the title under it. */
+@media (pointer: coarse) {
+  .app .wb-node.selected .wb-take-out::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 22px / var(--wb-zoom, 1));
+    bottom: -4px;
+    width: calc(44px / var(--wb-zoom, 1));
+    height: calc(44px / var(--wb-zoom, 1));
+  }
+}
+
 .app .wb-head .wb-rename {
   flex: none;
 }

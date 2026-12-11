@@ -17,6 +17,8 @@ export interface NodeShown {
   readonly wiredOut: ReadonlySet<string>;
   readonly editors: ReadonlyMap<string, Resolved>;
   readonly selected: boolean;
+  /** Whether it is the one node chosen, which a hand takes out by a button of its own: a finger has no Delete key. */
+  readonly alone?: boolean;
   /** What the foot says instead of what came out, when the holder knows better: a dial says its value by name. */
   readonly foot?: string;
   /** The title of the node that holds it back, where one does: the foot names it, as a reader knows it. */
@@ -36,6 +38,8 @@ export interface NodeHands {
   rename(node: string, title: string): void;
   /** A look asked for at what an output gives, beside what was pressed. */
   peek(node: string, pin: string, anchor: Element): void;
+  /** The node taken out, as Delete takes what is chosen out. */
+  takeOut(node: string): void;
 }
 
 /** A primitive that a dial can stand for: numbers, words, yes and no. */
@@ -48,7 +52,15 @@ const DIALLED = new Set(["number", "text", "flag"]);
  */
 interface NodeSaid {
   pin(pin: { readonly name: string; readonly type: string; readonly flowing?: string; readonly side: "input" | "output"; readonly hint?: string }): string;
-  readonly nodes: { readonly rename: string; readonly promote: string; promoteLabel(name: string): string; unknown(kind: string): string };
+  readonly nodes: {
+    readonly rename: string;
+    readonly promote: string;
+    promoteLabel(name: string): string;
+    readonly takeOut: string;
+    takeOutLabel(title: string): string;
+    readonly takeOutTitle: string;
+    unknown(kind: string): string;
+  };
   readonly foot: { unknown(kind: string): string };
 }
 
@@ -65,6 +77,8 @@ export class NodeView {
   /** The kind, said beside a title of the node's own, so a node called "Station" is still seen to be a dial. */
   private readonly kindSaid: HTMLElement;
   private readonly foot: HTMLElement;
+  /** Over the node while it is the one chosen, at its left, where nothing of it is pressed: takes it out. */
+  private readonly takeOut: HTMLButtonElement;
   private readonly rows = new Map<string, { row: HTMLElement; pin: HTMLElement; input: InputRow }>();
   private readonly outs = new Map<string, HTMLElement>();
   private kind = "";
@@ -78,11 +92,13 @@ export class NodeView {
     this.title = el("span", { class: "wb-title" });
     this.kindSaid = el("span", { class: "wb-kind" });
     this.foot = el("footer", { class: "wb-foot" });
+    this.takeOut = el("button", { type: "button", class: "wb-take-out", title: phrases.nodes.takeOutTitle, hidden: true }, phrases.nodes.takeOut);
+    this.takeOut.addEventListener("click", () => this.hands.takeOut(this.id));
     this.element = el("div", { class: "wb-node", "data-node": id });
     this.title.addEventListener("dblclick", () => this.rename());
   }
 
-  show({ node, result, wiredIn, wiredOut, editors, selected, foot: said, holder, changesNoAnswer = false, changed = false }: NodeShown): void {
+  show({ node, result, wiredIn, wiredOut, editors, selected, alone = false, foot: said, holder, changesNoAnswer = false, changed = false }: NodeShown): void {
     const kind = this.kit.kinds.get(node.kind);
     if (this.kind !== node.kind) this.build(node);
     const shape = nodeShapeOf(kind);
@@ -94,6 +110,8 @@ export class NodeView {
     this.element.style.height = `${shape.height}px`;
     if (this.title.getAttribute("contenteditable") !== "true") this.title.textContent = node.title ?? kind?.title ?? node.kind;
     this.kindSaid.textContent = node.title !== undefined && kind && node.title !== kind.title ? kind.title : "";
+    this.takeOut.hidden = !(selected && alone);
+    this.takeOut.setAttribute("aria-label", this.phrases.nodes.takeOutLabel(node.title ?? kind?.title ?? node.kind));
     this.foot.textContent = foot.said;
     this.foot.title = foot.said;
     for (const [pin, out] of this.outs) out.classList.toggle("open", !wiredOut.has(pin));
@@ -135,7 +153,7 @@ export class NodeView {
     const rename = el("button", { type: "button", class: "wb-rename", title: "Give it a name of its own (or double-click its title)", "aria-label": this.phrases.nodes.rename }, "✎");
     rename.addEventListener("click", () => this.rename());
     const header = el("header", { class: "wb-head", title: kind?.summary ?? this.phrases.nodes.unknown(node.kind) }, el("span", { class: "wb-glyph", "aria-hidden": "true" }), this.title, this.kindSaid, rename);
-    this.element.replaceChildren(header, ...outputs, ...inputs, this.foot);
+    this.element.replaceChildren(header, ...outputs, ...inputs, this.foot, this.takeOut);
   }
 
   /** The control of one input, and beside it, where a dial can stand for it, a button that puts it on the board. */

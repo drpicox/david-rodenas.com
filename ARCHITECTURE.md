@@ -427,7 +427,8 @@ what takes what the wire carries, and what is taken is put in after that
 output (`putAfter`, the output named) by the same rule: into the chain
 where it changes nothing yet, whatever read the output reading it, not only
 the node the wire went into; beside it otherwise. Taken out again, by Delete
-on the canvas or Remove at the display, as one step
+or the Take out over the node chosen alone on the canvas, which a finger
+presses for want of a Delete key, or Remove at the display, as one step
 (`OpenBlueprint.takeOut`), a node leaves what read it reading what fed it
 (`withoutStep`), through the one input of the node whose feed fits where it
 went — a table for a table, the graph of the source for the table of its

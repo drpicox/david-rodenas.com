@@ -684,6 +684,27 @@ describe("a blueprint worked on in the page", () => {
       expect([kept.at(-1), element.querySelectorAll(".wb-wire").length]).toEqual([null, 3]);
     });
 
+    /**
+     * A phone has no Delete key, and the canvas had no other way to take a
+     * node out: the node chosen alone has a button of its own, which does
+     * what Delete does, and a press on it is its own, never a drag.
+     */
+    it("and with its own Take out, which the node chosen alone has: the chain joined again, said on the line, one Undo bringing it back, the keyboard kept on the bench; a press on it drags nothing", () => {
+      const { element, kept } = bench("n = nights @ 0 0\nkeep table: n @ 316 0\nbars table: keep @ 632 0");
+      const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+      chooseNode(element, "keep");
+      const button = () => element.querySelector<HTMLButtonElement>('.wb-node[data-node="keep"] .wb-take-out')!;
+      const at = { clientX: 330, clientY: -10 };
+      press(button(), at);
+      move(canvas, { clientX: 400, clientY: 60 });
+      release(canvas, { clientX: 400, clientY: 60 });
+      expect([element.querySelector<HTMLElement>('.wb-node[data-node="keep"]')?.style.left, kept], "pressed and dragged off it").toEqual(["316px", []]);
+      pressAsABrowserDoes(button());
+      expect([readFrom(kept.at(-1)), status(element), document.activeElement === canvas]).toEqual([["bars ← n"], "Keep rows taken out: Bars now reads Nights. Undo brings it back.", true]);
+      element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Undo"]')!.click();
+      expect([kept.at(-1), element.querySelectorAll(".wb-wire").length], "one Undo").toEqual([null, 2]);
+    });
+
     it("takes away what stood in no chain, with its wires, and says so as before", () => {
       const { element, kept } = bench("n = nights @ 0 0\nkeep table: n @ 316 0\nbars table: keep @ 632 0");
       chooseNode(element, "n");
@@ -793,9 +814,10 @@ describe("a blueprint worked on in the page", () => {
    * reaches as far around it as a fingertip, however near the canvas is
    * looked at: a reach the stylesheet draws nowhere, sized by the zoom the
    * canvas is drawn at, as the bench writes it on the canvas. So does every
-   * dot, which a finger taps to hold, and Marta found 2.8 pixels across.
+   * dot, which a finger taps to hold, and Marta found 2.8 pixels across; and
+   * the chosen node's Take out, which a finger presses for want of Delete.
    */
-  it("gives the chosen node's ✎, and every dot, a reach as big as a fingertip under fingers, however near the canvas is looked at: what the stylesheet sizes so meets them and nothing else, by the zoom the canvas is drawn at", () => {
+  it("gives the chosen node's ✎ and Take out, and every dot, a reach as big as a fingertip under fingers, however near the canvas is looked at: what the stylesheet sizes so meets them and nothing else, by the zoom the canvas is drawn at", () => {
     // Not from import.meta.url: in a page made by jsdom, Vite makes new URL(…, import.meta.url) an address on the page, which node's files refuse.
     const sheet = readFileSync(join(__dirname, "workbench.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const coarse = [...sheet.matchAll(/@media \(pointer: coarse\) \{([\s\S]*?)\n\}/g)].map(([, rules = ""]) => rules).join("\n");
@@ -811,8 +833,8 @@ describe("a blueprint worked on in the page", () => {
     page.append(element);
     chooseNode(element, "n");
     const reached = reaching.flatMap((selector) => [...document.querySelectorAll(selector)]);
-    expect(new Set(reached)).toEqual(new Set([element.querySelector('.wb-node[data-node="n"] .wb-rename'), ...element.querySelectorAll(".wb-pin")]));
-    expect(reached.length, "each once").toBe(1 + element.querySelectorAll(".wb-pin").length);
+    expect(new Set(reached)).toEqual(new Set([element.querySelector('.wb-node[data-node="n"] .wb-rename'), element.querySelector('.wb-node[data-node="n"] .wb-take-out'), ...element.querySelectorAll(".wb-pin")]));
+    expect(reached.length, "each once").toBe(2 + element.querySelectorAll(".wb-pin").length);
     expect(Number(element.querySelector<HTMLElement>(".wb-canvas")!.style.getPropertyValue("--wb-zoom")), "the zoom it is sized by").toBe(looking(element).zoom);
   });
 

@@ -83,6 +83,7 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   "bench.dialFoot": [["Badalona"]],
   "bench.plus": [["A year a row"], ["Straight-line trend", "for each ten"]],
   "nodes.promoteLabel": [["place"]],
+  "nodes.takeOutLabel": [["Nights"]],
   "nodes.unknown": [["weather"]],
   "board.empty": [[["Bar chart", "Line chart", "Scatter chart"]]],
   "board.heldBack": [["Straight-line trend", "a trend needs tn for at least two different years, and has none"], ["Straight-line trend", ""]],

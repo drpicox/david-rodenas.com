@@ -86,7 +86,7 @@ type PanelKind = (typeof PANELS)[number];
 /** What Fit does: no further than its titles can be read, so the whole of a big blueprint is not seen. */
 const FIT = "Fit as much of the blueprint into view as can be read (F)";
 /** What on the canvas takes a press of its own, a field, a button, the menu, a question, a name being written: the canvas hears nothing of it. */
-const PRESSED_APART = ".wb-menu, .wb-which, .wb-edit, .wb-promote, .wb-rename, .wb-peek, .wb-peek-panel, .wb-plus, [contenteditable]";
+const PRESSED_APART = ".wb-menu, .wb-which, .wb-edit, .wb-promote, .wb-rename, .wb-take-out, .wb-peek, .wb-peek-panel, .wb-plus, [contenteditable]";
 /** Half a fingertip, in pixels on the screen: under fingers a dot is taken by a tap that far from it, the nearest, as a phone sizes what a finger presses, 44 pixels across. */
 const FINGERTIP = 22;
 /** How far, in pixels on the screen, a press may wander and still be let go where it came down, a click or a tap: a finger's further than a mouse's. */
@@ -550,6 +550,7 @@ export class Workbench implements Bench {
             promote: (id, pin) => this.promote(id, pin),
             rename: (id, title) => this.edit(withTitle(this.work.now, id, title)),
             peek: (id, pin, anchor) => this.peek(id, pin, anchor),
+            takeOut: (id) => this.takeOut([id]),
           },
           this.phrases,
         );
@@ -565,6 +566,7 @@ export class Workbench implements Bench {
         wiredOut: this.scene.wiredOutOf(node.id),
         editors: dial ? new Map([["value", dial.editor]]) : this.work.editorsOf(node),
         selected: this.selection.has(node.id),
+        alone: this.selection.size === 1,
         // A dial says what it is set to as the board does: a station by its name, not its code.
         ...(dial && { foot: this.phrases.bench.dialFoot(dial.said) }),
         ...(result?.state === "blocked" && { holder: this.scene.title(result.by) }),
@@ -880,31 +882,35 @@ export class Workbench implements Bench {
     this.fit();
   }
 
-  /**
-   * The nodes chosen taken out, each where it stood in a chain, the chain
-   * joined again, and with them the dials that turned nothing else, and
-   * said: which reads what now in its place, or, where none stood in one,
-   * that they went with their wires, and which dials went too. Or else the
-   * wire chosen taken away.
-   */
+  /** Delete, or Backspace: the nodes chosen taken out, or else the wire chosen taken away. */
   private remove(): void {
-    if (this.selection.size > 0) {
-      this.preview = null;
-      // Named as the blueprint stood before: what goes is not there to be named once it has gone.
-      const scene = this.scene;
-      const title = (id: string) => scene.title(id);
-      const gone = [...this.selection].map(title);
-      const { joined, dials } = this.work.takeOut([...this.selection]);
-      this.work.tell(
-        joined.length > 0
-          ? this.phrases.takenOut(gone, joined.map(({ from, readers }) => ({ from: title(from), readers: readers.map(title) })), dials.map(title))
-          : this.phrases.takenAway(gone, dials.map(title)),
-      );
-    } else if (this.chosenWire) {
+    if (this.selection.size > 0) this.takeOut([...this.selection]);
+    else if (this.chosenWire) {
       const { to } = this.chosenWire;
       this.chosenWire = null;
       this.unwire(to);
     }
+  }
+
+  /**
+   * Some nodes taken out, by Delete or by the button over the one chosen,
+   * each where it stood in a chain, the chain joined again, and with them
+   * the dials that turned nothing else, as one edit; and said: which reads
+   * what now in its place, or, where none stood in one, that they went with
+   * their wires, and which dials went too.
+   */
+  private takeOut(ids: readonly string[]): void {
+    this.preview = null;
+    // Named as the blueprint stood before: what goes is not there to be named once it has gone.
+    const scene = this.scene;
+    const title = (id: string) => scene.title(id);
+    const gone = ids.map(title);
+    const { joined, dials } = this.work.takeOut(ids);
+    this.work.tell(
+      joined.length > 0
+        ? this.phrases.takenOut(gone, joined.map(({ from, readers }) => ({ from: title(from), readers: readers.map(title) })), dials.map(title))
+        : this.phrases.takenAway(gone, dials.map(title)),
+    );
   }
 
   /**

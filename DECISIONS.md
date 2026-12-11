@@ -7,6 +7,26 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A finger takes a node out by Take out, over the node chosen (11 December 2026)
+The going-over that is to make the blueprints trivial for anyone, as David
+asked, found that a finger could not take a node out: a phone has no
+Delete key, and the canvas had no other way. The node chosen alone has a
+button of its own now, Take out, which does what Delete does, through the
+same step (`OpenBlueprint.takeOut`): the chain the node stood in joined
+again, a dial that turned nothing else gone with it, said on the line, one
+Undo bringing it back, the keyboard kept on the bench. It stands over the
+node's top edge, at its left, small as the node's words, where nothing of
+the node is pressed: not on its title, which a hand drags it by, nor among
+its rows, whose dots a finger holds, nor by ✎, at the head's right, which
+under fingers is pressed from the head's foot up; and under fingers it is
+pressed as far around it as a fingertip covers, 44 pixels on the screen
+however near the canvas is looked at, from the node's top edge up, as ✎
+and the dots are. A press on it is its own, never a drag of the node. The
+node chosen stands over the others, so that a node drawn after it, above
+it in the same column, does not cover the button. Nodes chosen together
+have none: Delete takes them all at once. It is offered at a desk too, where it teaches what Delete does by its title;
+the help says it, among the node's own buttons.
+
 ### The list of steps reads a blueprint beside its board, a flag (11 December 2026)
 The first of the two ways to be tried of making the blueprints trivial for
 anyone, as David asked, is now a bench a reader can choose (`?steps=on`,
