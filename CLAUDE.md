@@ -67,10 +67,13 @@ the reviewer has read it, and says in its report what it changed there.
 - `node tools/unrun.mjs` — after `npm run coverage`, what no test runs, under
   the question each file asks, and what to do about it. Coverage is not a
   target; a line no test runs is a question
-- `node tools/mutate.mjs [sha]` — the lines changed since a commit, broken one
-  small change at a time in a copy of the tree, and what no test caught:
-  coverage says a line was run; this says whether running it was checked. It
-  takes minutes, so run it in the background
+- `node tools/mutate.mjs [sha] [--only <files>] [--most <n>]` — the lines
+  changed since a commit, broken one small change at a time in a copy of the
+  tree, and what no test caught: coverage says a line was run; this says
+  whether running it was checked. `--only` breaks the files named alone, by
+  their paths or the end of them (`--only parseBlueprint.ts,platform/workbench`),
+  and `--most` makes more or fewer changes than its 30, shared out among the
+  files; `--help` says the rest. It takes minutes, so run it in the background
 - `node tools/look.mjs <route>` — a page as a reader sees it, in headless
   Chrome, failing on an error the page logs or throws; the `look` skill says
   when to look and how. Never the Chrome extension: its tab is hidden, so what

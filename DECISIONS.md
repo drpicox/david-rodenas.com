@@ -7,6 +7,30 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### The changed lines are broken where the compiler finds code, thirty times at most (11 December 2026)
+The mutation tool, which breaks the lines a push changed one small change at
+a time to see whether a test notices, found the code it breaks by reading
+the characters alone, and they cannot always say where code is: a slash
+after a parenthesis may begin a pattern or divide, and a backtick may end a
+template or begin one nested in it. It guessed, and left unbroken the code
+inside every template's `${…}`, where much of what a page says is decided,
+while it broke a `true` that only a type says, which no test can catch,
+since the tests run with the types taken out. Now the compiler finds the
+code, as it finds the graph of the source, so the tool needs nothing it did
+not have.
+
+It made a thirtieth of its thirty changes in each file the push changed,
+and one at least, however many the files: a file with fewer to offer than
+its part left the rest unmade, and a push of a hundred files had a hundred
+changes made, with no bound on the time they took, though the deploy gives
+them three quarters of an hour and then cuts them off with nothing said.
+Now it makes thirty at most in all, shared out one at a time to each file in
+turn while it has any left, and, where the files are more, one each in files
+spread evenly over them; the report says how many the lines offered. A step
+that changed many files for the sake of a few breaks those alone, as often
+as it likes, with `--only` and `--most`: the steps of the going-over David
+asked for had kept a copy of the tool of their own to do so.
+
 ### A picture with no rows to draw says which step left it none (11 December 2026)
 The going-over that is to make the blueprints trivial for anyone, as David
 asked, found a picture that ran with no rows drawing empty axes and saying
@@ -60,6 +84,7 @@ node chosen stands over the others, so that a node drawn after it, above
 it in the same column, does not cover the button. Nodes chosen together
 have none: Delete takes them all at once. It is offered at a desk too, where it teaches what Delete does by its title;
 the help says it, among the node's own buttons.
+
 
 ### The list of steps reads a blueprint beside its board, a flag (11 December 2026)
 The first of the two ways to be tried of making the blueprints trivial for

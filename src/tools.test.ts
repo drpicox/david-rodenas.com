@@ -455,6 +455,16 @@ describe("the tools", () => {
     }
   });
 
+  // The mutation tool took the first word that is not a flag for the commit to count from, --help among them, and its help was a run of minutes over the last commit.
+  it("answer the mutation tool's help, or what is wrong with its command line, at once, breaking nothing", async () => {
+    const help = running([join(TOOLS, "mutate.mjs"), "--help"], withoutGit(), ROOT);
+    expect(await help.ended).toBe(0);
+    expect(help.heard.said).toMatch(/^Usage:\n {2}node tools\/mutate\.mjs \[sha\] \[--only <files>\] \[--most <n>\]\n/);
+    const wrong = running([join(TOOLS, "mutate.mjs"), "--most", "lots"], withoutGit(), ROOT);
+    expect(await wrong.ended).toBe(2);
+    expect({ said: wrong.heard.said, complained: wrong.heard.complained.split("\n")[0] }).toEqual({ said: "", complained: "--most needs a whole number of changes, one or more, not lots." });
+  }, 30_000);
+
   // A run of the mutation tool stopped halfway could leave, in the source, a change made on purpose that no test catches: node, stopped by a signal, runs nothing on its way out.
   it("take the copy of the working tree away when they end, by exiting or stopped by SIGINT, SIGTERM or SIGHUP", async () => {
     const dir = mkdtempSync(join(tmpdir(), "tools-copy-"));

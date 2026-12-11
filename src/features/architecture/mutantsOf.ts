@@ -44,10 +44,9 @@ const isOne = (node: ts.Expression) => (ts.isNumericLiteral(node) && node.text =
  * cannot say where it is: a slash after a parenthesis may begin a pattern or
  * divide, and a backtick may end a template or begin one nested in it; a
  * reader of them that guessed wrong broke words, and left lines of code
- * unbroken without a word. Only on the `lines` asked for, if any; and at
- * most `most` of them, the first, the last, and evenly between.
+ * unbroken without a word. Only on the `lines` asked for, if any.
  */
-export function mutantsOf(source: string, lines: ReadonlySet<number> | null = null, most = Number.POSITIVE_INFINITY): Mutant[] {
+export function mutantsOf(source: string, lines: ReadonlySet<number> | null = null): Mutant[] {
   const file = sourceFileOf(source);
   const found: { at: number; from: string; to: string }[] = [];
   const visit = (node: ts.Node): void => {
@@ -72,7 +71,5 @@ export function mutantsOf(source: string, lines: ReadonlySet<number> | null = nu
   // An operator is met before what it joins is read, so the order they stand in is found again.
   found.sort((one, other) => one.at - other.at);
   const lineOf = (at: number) => file.getLineAndCharacterOfPosition(at).line + 1;
-  const asked = found.filter(({ at }) => !lines || lines.has(lineOf(at)));
-  const kept = asked.length <= most ? asked : Array.from({ length: most }, (_, index) => asked[most === 1 ? 0 : Math.round((index * (asked.length - 1)) / (most - 1))]).filter((one) => one !== undefined);
-  return kept.map(({ at, from, to }) => ({ line: lineOf(at), from, to, text: source.slice(0, at) + to + source.slice(at + from.length) }));
+  return found.filter(({ at }) => !lines || lines.has(lineOf(at))).map(({ at, from, to }) => ({ line: lineOf(at), from, to, text: source.slice(0, at) + to + source.slice(at + from.length) }));
 }

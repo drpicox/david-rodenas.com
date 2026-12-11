@@ -61,11 +61,6 @@ describe("the mutants of a source: each one small change a test should catch", (
     expect(mutantsOf("const a = true;\nconst b = false;", new Set([2])).map(({ line }) => line)).toEqual([2]);
   });
 
-  it("makes at most as many as asked, spread over what there is: the first, the last, and evenly between", () => {
-    const many = Array.from({ length: 10 }, (_, index) => `const v${index} = true;`).join("\n");
-    expect(mutantsOf(many, null, 3).map(({ line }) => line)).toEqual([1, 6, 10]);
-  });
-
   it("leaves a shift alone, which only looks like a bound", () => {
     expect(mutantsOf("x >>= 1; y <<= 2;")).toEqual([]);
   });
