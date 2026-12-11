@@ -6,6 +6,9 @@ import type { NodeKind } from "../../blueprint/NodeKind";
 import { type Dragged, kindsFor, type Offer } from "../kindsFor";
 import { type WorkbenchSaid, workbenchSaid } from "../workbenchSaid";
 
+/** How far the menu stands clear of the edges of what holds it, where it would run past the right one: as far as its stylesheet keeps it narrower than that, each side. */
+const CLEAR = 4;
+
 /** The shelves in the order the menu shows them: the features' first, where the data comes in, then the ones every blueprint has, as the kit calls them. */
 function shelvesOf(offers: readonly Offer[], kit: Kit): string[] {
   const core = new Set(coreNodes.map((kind) => kit.kinds.get(kind.name)?.shelf ?? kind.shelf));
@@ -148,9 +151,10 @@ export function openKindMenu(
   host.append(menu);
   // Its width is its type's, which the one who asks for it can only reckon: on a phone, a ＋ halfway along a wire near the
   // right edge asked for it where it ran past the edge. Where it would, it opens as far to the left as it must, and no
-  // further; where what holds it has no width yet, laid out nowhere, it stands where it was asked for.
-  const over = Math.round(where.left) + menu.offsetWidth - host.clientWidth;
-  if (host.clientWidth > 0 && over > 0) menu.style.left = `${Math.max(0, Math.round(where.left) - over)}px`;
+  // further, as clear of the edge as its stylesheet, which keeps it no wider than what holds it less that each side, keeps
+  // it of both; where what holds it has no width yet, laid out nowhere, it stands where it was asked for.
+  const over = Math.round(where.left) + menu.offsetWidth - (host.clientWidth - CLEAR);
+  if (host.clientWidth > 0 && over > 0) menu.style.left = `${Math.max(CLEAR, Math.round(where.left) - over)}px`;
   fill();
   if (host.ownerDocument.defaultView?.matchMedia?.("(pointer: coarse)").matches) menu.focus();
   else search.focus();

@@ -49,7 +49,13 @@ asks for it. At the LCARS display, which opens the same menu, so does its
 search. What the line along the top says while the menu is open says so
 too: under fingers, to tap the search to narrow it, and that a tap
 elsewhere closes the menu, where it went on telling a phone to type, and to
-press Escape, which a phone has none of; and so does the display.
+press Escape, which a phone has none of; and so does the display. The
+display opens it at the top of its decks inside the part of them seen, as
+the canvas does, where on a phone it ran under the prompt, and out of
+sight once the decks were scrolled past the window's top; and at either,
+the menu is never wider than what it opens on, less 4 pixels each side,
+where it was 18rem across, wider than the canvas on a phone 320 pixels
+wide and than the display's decks on any phone, and ran off the window.
 
 ### A double-click comes nearer; the menu opens from ＋ Node (11 December 2026)
 On her phone, on the whole window, Marta tapped twice on the canvas to see

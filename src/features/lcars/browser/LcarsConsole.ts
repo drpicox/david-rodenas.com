@@ -17,7 +17,9 @@ import { openHelp } from "../../../platform/workbench/browser/openHelp";
 import { openNew } from "../../../platform/workbench/browser/openNew";
 import { openKindMenu } from "../../../platform/workbench/browser/openKindMenu";
 import { openTextPanel } from "../../../platform/workbench/browser/openTextPanel";
+import { seenRoomOf } from "../../../platform/workbench/browser/seenRoomOf";
 import { keyCommandOf } from "../../../platform/workbench/keyCommandOf";
+import { menuPlacement } from "../../../platform/workbench/menuPlacement";
 import { OpenBlueprint, type Put } from "../../../platform/workbench/OpenBlueprint";
 import { PanelSlot } from "../../../platform/workbench/PanelSlot";
 import { joinsOf } from "../joinsOf";
@@ -41,8 +43,6 @@ const ALONE = {
   below: "Already alone on the last row: there is no row below it to put it on.",
   above: "Already alone on the first row: there is no row above it to put it on.",
 };
-/** How wide the menu of kinds is with its words beside its list. */
-const MENU_SIDE = 580;
 /** How far a hand moves before what it pressed is being dragged: nearer, it was a press. */
 const SLACK = 4;
 /** How near an end of the schematic a hand running a conduit moves it along, and by how much each time it moves there. */
@@ -657,6 +657,14 @@ export class LcarsConsole implements Bench {
   private offer(fed?: { readonly node: string; readonly pin: string; readonly type: string }): void {
     const { kit } = this.setting;
     const box = this.body.getBoundingClientRect();
+    // At the top of the decks, inside the part of them a reader sees, as the canvas places it: at the decks' own top, a
+    // phone ran it under the site's prompt, and past the window's top once they were scrolled up past it. Where too little
+    // of them is seen to open it in, they are brought into view first, as little as they must be.
+    let where = menuPlacement({ left: 8, top: 8 }, box.width, seenRoomOf(this.body));
+    if (where.cramped && box.height > 0) {
+      this.body.scrollIntoView?.({ block: "nearest", behavior: "instant" });
+      where = menuPlacement({ left: 8, top: 8 }, box.width, seenRoomOf(this.body));
+    }
     const about = fed ? null : this.chosen;
     const after = about !== null && this.work.followable(about) ? about : null;
     // Said as the hands at it choose: under fingers the menu holds the keyboard, which a phone shows none of until its
@@ -673,7 +681,7 @@ export class LcarsConsole implements Bench {
     this.closeMenu = openKindMenu(
       this.body,
       { kinds: new Map([...kit.kinds].filter(([, kind]) => this.work.offers(kind))), types: kit.types },
-      { left: 8, top: 8, ...(box.height > 0 && { height: Math.max(200, Math.min(420, box.height - 16)) }), side: box.width >= MENU_SIDE + 16 },
+      { left: where.left, top: where.top, ...(box.height > 0 && { height: where.height }), side: where.side },
       fed && { type: fed.type, side: "output" },
       ({ kind, pin }) => {
         if (after !== null) {

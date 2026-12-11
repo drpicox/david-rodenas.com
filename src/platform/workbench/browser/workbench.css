@@ -1003,13 +1003,19 @@
   color: var(--dim);
 }
 
-/* The menu a node is added from, where it was asked for. */
+/*
+ * The menu a node is added from, where it was asked for: never wider than what
+ * it opens on, less the 4 pixels it stands clear of each edge by, where a
+ * phone 320 pixels wide has a canvas narrower than 18rem, and the display's
+ * decks are on any phone; its search and what a kind does ran off the window.
+ */
 .app .wb-menu {
   position: absolute;
   z-index: 5;
   display: flex;
   flex-direction: column;
   width: 18rem;
+  max-width: calc(100% - 8px);
   max-height: 26rem;
   overflow: hidden;
   border: 1px solid var(--rule);

@@ -346,6 +346,44 @@ describe("the display's look, and the frame it restyles", () => {
     }
   });
 
+  /**
+   * What the review of the step that put the menu of kinds in the part of
+   * the canvas seen found: on a phone 320 pixels wide the menu, 18rem across,
+   * was wider than the canvas, and its search and what a kind does ran past
+   * the window's edge; and at the display, on any phone, wider than its
+   * decks, where it ran off the window too. The menu stands 4 pixels clear
+   * of each edge of what holds it, wherever it would run past the right one.
+   */
+  it("keeps the menu of kinds no wider than what it opens on, less 4 pixels each side, its borders counted, at the display and on the canvas", async () => {
+    const sheet = document.createElement("style");
+    sheet.textContent = touched;
+    document.head.append(sheet);
+    try {
+      const seen: Record<string, unknown> = {};
+      for (const [name, make, add] of [
+        ["the display", (setting: ConstructorParameters<typeof LcarsConsole>[0]) => new LcarsConsole(setting), ".lc-key-add"],
+        ["the canvas", (setting: ConstructorParameters<typeof Workbench>[0]) => new Workbench(setting), ".wb-add"],
+      ] as const) {
+        const page = document.createElement("div");
+        page.className = "app";
+        const bench = make({ kit, files: new FilesInBrowser(async () => ""), examples: [BARS], own: { get: () => null, set: () => {} }, linkTo: String, copy: async () => {} });
+        benches.push(bench as LcarsConsole);
+        page.append(bench.element);
+        document.body.replaceChildren(page);
+        bench.wake();
+        await settle();
+        bench.element.querySelector<HTMLElement>(add)!.click();
+        const menu = getComputedStyle(bench.element.querySelector(".wb-menu")!);
+        seen[name] = [menu.getPropertyValue("max-width"), menu.getPropertyValue("box-sizing")];
+        bench.stop();
+      }
+      const whole = ["calc(100% - 8px)", "border-box"];
+      expect(seen).toEqual({ "the display": whole, "the canvas": whole });
+    } finally {
+      sheet.remove();
+    }
+  });
+
   it("gives again every colour the blueprints give what flows and what a node is for, and none they no longer give, since its glass is black whatever the page's paper", () => {
     const given = setIn(read(BLUEPRINTS), "--bp-");
     const givenAgain = setIn(display, "--bp-");

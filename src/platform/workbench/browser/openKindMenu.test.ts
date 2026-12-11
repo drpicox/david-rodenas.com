@@ -77,9 +77,11 @@ describe("the menu a node is added from", () => {
    * What a ＋ on a wire showed on a phone: asked for halfway along a wire near
    * the right edge of the canvas, the menu opened as wide as its type makes
    * it there, wider than it was reckoned, and ran past the edge, its search
-   * and what a kind does cut off.
+   * and what a kind does cut off. It stands as far from the right edge as
+   * its stylesheet keeps it from both, on what is narrower than it: on a
+   * phone 320 pixels wide, the canvas.
    */
-  it("stands inside what holds it, however wide its type makes it: asked for nearer the right edge than it is wide, it opens as far to the left as it must, and no further", () => {
+  it("stands inside what holds it, a little clear of its edges, however wide its type makes it: asked for nearer the right edge than it is wide, it opens as far to the left as it must, and no further", () => {
     const sized = (width: number, room: number) => {
       const host = document.createElement("div");
       Object.defineProperty(host, "clientWidth", { value: room });
@@ -97,7 +99,7 @@ describe("the menu a node is added from", () => {
     openKindMenu(roomy, aKit, { left: 87, top: 0 }, undefined, () => {}, () => {});
     const narrow = sized(317, 300);
     openKindMenu(narrow, aKit, { left: 87, top: 0 }, undefined, () => {}, () => {});
-    expect([leftOf(near), leftOf(roomy), leftOf(narrow)]).toEqual(["50px", "87px", "0px"]);
+    expect([leftOf(near), leftOf(roomy), leftOf(narrow)]).toEqual(["46px", "87px", "4px"]);
   });
 
   it("is no taller than it is told, and keeps the wheel to itself", () => {

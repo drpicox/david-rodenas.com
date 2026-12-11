@@ -644,7 +644,8 @@ page as on the whole window (`Camera.fit`), a whole fitted clear of +, −
 and Fit over the canvas's right edge (`Fitting.aside`); and where the menu of kinds
 stands, inside the part of the canvas a reader sees (`menuPlacement`),
 which only the browser can measure, clear of the window's edges and of the
-site's prompt over its foot (`seenRoomOf`). What was just done is told to
+site's prompt over its foot (`seenRoomOf`), at either bench, the LCARS
+display's decks measured as the canvas is. What was just done is told to
 the blueprint open (`OpenBlueprint.tell`), by either bench, and kept until
 the next edit, so a run that ends a moment later does not wipe it. A value
 written by hand is written through it too (`OpenBlueprint.write`), with

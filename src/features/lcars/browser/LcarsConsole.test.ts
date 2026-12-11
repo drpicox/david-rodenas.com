@@ -275,6 +275,57 @@ describe("a blueprint on the display of a starship", () => {
     }
   });
 
+  /**
+   * What the review of the step that put the canvas's menu of kinds in the
+   * part of it seen found at the display on a phone: ADD opened the menu at
+   * the top of the decks whatever was seen of them, where it ran under the
+   * site's prompt at the window's foot; and once the decks were scrolled up
+   * past the window's top, it opened there, out of sight.
+   */
+  it("opens the menu of kinds inside the part of the decks a reader sees, clear of the site's prompt, at the top of the window where they run past it; where too little of them is seen, it brings them into view first, as little as it must", async () => {
+    vi.stubGlobal("innerHeight", 844);
+    const { element, key } = display(NIGHTS);
+    await settle();
+    const decks = element.querySelector<HTMLElement>(".lc-body")!;
+    let top = 375;
+    vi.spyOn(decks, "getBoundingClientRect").mockImplementation(() => new DOMRect(107, top, 255, 1144));
+    const prompt = document.createElement("section");
+    prompt.append(document.createElement("span"));
+    document.body.append(prompt);
+    vi.spyOn(prompt, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 787, 390, 57));
+    document.elementFromPoint = (_, y) => (y >= 787 ? prompt.firstElementChild : decks);
+    const brought: ScrollIntoViewOptions[] = [];
+    decks.scrollIntoView = (options) => {
+      brought.push(options as ScrollIntoViewOptions);
+      top = 0;
+    };
+    /** Whether the menu stands on the window, below its top and the decks', above the prompt. */
+    const seen = () => {
+      const menu = element.querySelector<HTMLElement>(".wb-menu")!;
+      const from = top + Number.parseFloat(menu.style.top);
+      return from >= Math.max(top, 0) && from + Number.parseFloat(menu.style.maxHeight) <= 787;
+    };
+    try {
+      const said: unknown[] = [];
+      for (const [at, decksTop] of [["the decks' top in view, their foot under the prompt", 375], ["the decks run past the window's top", -600], ["the decks' top just above the prompt", 700]] as const) {
+        top = decksTop;
+        key("add").click();
+        said.push([at, seen()]);
+        key("add").click();
+      }
+      expect([said, brought]).toEqual([
+        [
+          ["the decks' top in view, their foot under the prompt", true],
+          ["the decks run past the window's top", true],
+          ["the decks' top just above the prompt", true],
+        ],
+        [{ block: "nearest", behavior: "instant" }],
+      ]);
+    } finally {
+      Reflect.deleteProperty(document, "elementFromPoint");
+    }
+  });
+
   it("takes the module chosen away, with Remove or with Delete, and brings it back with Undo", async () => {
     const { element, module, modules, key } = display(NIGHTS);
     await settle();
