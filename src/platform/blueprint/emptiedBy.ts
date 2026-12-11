@@ -3,7 +3,8 @@ import type { Evaluation } from "./Evaluation";
 import type { Kit } from "./kitOf";
 import type { Table } from "./Table";
 
-const isTable = (value: unknown): value is Table => typeof value === "object" && value !== null && Array.isArray((value as Table).rows) && Array.isArray((value as Table).columns);
+/** Only a table has rows to count: a number, words, or nothing handed at all, have none. */
+const isTable = (value: unknown): value is Table => Array.isArray((value as Partial<Table> | null | undefined)?.rows);
 
 /** The step before a picture that left it no rows to draw: where it stands, and how many rows it was handed, none where it is where the rows come from. */
 export interface Emptied {

@@ -2,11 +2,28 @@ import { describe, expect, it } from "vitest";
 import { aKit } from "./aKit";
 import { emptiedBy } from "./emptiedBy";
 import { evaluateBlueprint } from "./evaluateBlueprint";
+import { type Kit, kitOf } from "./kitOf";
+import type { NodeKind } from "./NodeKind";
 import { parseBlueprint } from "./parseBlueprint";
 
-const emptied = (lines: readonly string[], picture: string) => {
-  const { blueprint } = parseBlueprint(lines.join("\n"), aKit);
-  return emptiedBy(blueprint, aKit, evaluateBlueprint(blueprint, aKit, { read: () => "" }), picture);
+const emptied = (lines: readonly string[], picture: string, kit: Kit = aKit) => {
+  const { blueprint } = parseBlueprint(lines.join("\n"), kit);
+  return emptiedBy(blueprint, kit, evaluateBlueprint(blueprint, kit, { read: () => "" }), picture);
+};
+
+/** A picture of two tables side by side, as the recipes' cross of one with the other is. */
+const pair: NodeKind = {
+  name: "pair",
+  title: "Pair",
+  role: "paint",
+  shelf: "Test",
+  summary: "two tables drawn side by side",
+  inputs: [
+    { name: "one", label: "one", type: "table" },
+    { name: "other", label: "the other", type: "table" },
+  ],
+  outputs: [],
+  run: () => ({ outputs: {}, painting: { html: "<svg></svg>" } }),
 };
 
 /**
@@ -30,6 +47,13 @@ describe("the step that left a picture no rows to draw", () => {
 
   it("is where the rows come from, where that gives none, handed nothing", () => {
     expect(emptied(['d = your-data text: "year, value"', 'b = bars "Mine" table: d'], "b")).toEqual({ node: "d", handed: 0 });
+  });
+
+  it("is none for a picture of two tables where one has rows, which it draws, though a step left the other none", () => {
+    const kit = kitOf([...aKit.kinds.values(), pair], [...aKit.types.values()]);
+    const lines = ["n = nights", 'k = keep "From 3000" table: n column: year is: at-least value: 3000'];
+    expect(emptied([...lines, "p = pair one: n other: k"], "p", kit), "one with rows").toBeUndefined();
+    expect(emptied([...lines, "p = pair one: k other: k"], "p", kit), "both left none").toEqual({ node: "k", handed: 5 });
   });
 
   it("is none for a picture that draws rows, nor for a number, which draws no table", () => {
