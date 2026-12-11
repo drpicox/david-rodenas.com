@@ -46,6 +46,15 @@ describe("blueprints, as a tool an agent writes them for", () => {
     expect(nodes[2]).toMatchObject({ title: "Nights", table: { columns: ["year", "nights (nights)"], totalRows: 5 } });
   });
 
+  /** The review of the words a reader puts on a blueprint found the tool saying nothing of them: an agent could neither write them nor read them back. */
+  it("says how words of one's own are put on a blueprint, under a picture and in a note, and answers with them, as the board says them", async () => {
+    expect(tool.description).toContain('caption: "');
+    expect(tool.description).toContain('note text: "');
+    const reply = await tool.answer({ text: 'n = nights\nbars "Nights" table: n caption: "Faint: not measured whole."\nnote text: "Turn the station.\\nSee the line move."\nplain = bars table: n' }, nothing);
+    const nodes = (reply as { data: { nodes: Record<string, unknown>[] } }).data.nodes;
+    expect(nodes.map((node) => node["words"])).toEqual([undefined, "Faint: not measured whole.", "Turn the station.\nSee the line move.", undefined]);
+  });
+
   it("fetches the files a blueprint asks for, as it finds it needs them", async () => {
     const withFiles = blueprintTool(kitOf([...coreNodes, kept], coreTypes));
     const reply = await withFiles.answer({ text: "k = kept\nsummary table: k column: y" }, { ...nothing, read: async (path) => files[path] ?? Promise.reject(new Error("404")) });

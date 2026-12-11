@@ -45,7 +45,8 @@ async function evaluatedFetching(text: string, kit: Kit, read: (path: string) =>
 /**
  * Blueprints as a tool: an agent writes one as text — the way the page
  * writes its examples — and is answered with what every node said, the
- * numbers it worked out, and the tables its pictures were drawn from. Shown,
+ * numbers it worked out, the tables its pictures were drawn from, and the
+ * words of its own said under them and in its notes. Shown,
  * the blueprint is put on the page's first canvas, where the reader can
  * change it, or reset it to the page's own.
  */
@@ -56,7 +57,8 @@ export function blueprintTool(kit: Kit): AgentTool {
       "Runs a blueprint: a small dataflow program over this site's data — the Meteocat's weather stations, the Generalitat's NO2 measuring points, this site's own source code as a graph and its history, and its simulations — written as text, one node a line: `name = kind \"Title\" input: value input: value`. " +
       "A value that names another node, or `node.output`, is a wire from it; other values are written as they are, quoted if they have spaces. Tables flow along most wires, so the steps, statistics and pictures work on every source alike. " +
       "For example: `heat = weather-months station: WU` / `air = no2-months station: 08015021` / `both = join left: heat right: air` / `season = season table: both by: month` / `correlation table: season x: tx y: no2`. " +
-      "Answers with what each node said, the numbers it gave, and the tables it drew, and can show it to the reader on the blueprints page. " +
+      'Words of your own go on it as on the page: under a picture, as its last input, `caption: "Faint: not measured whole."`; and anywhere among the pictures, where the blueprint has it, in a note, `note text: "Turn the station: the bars move."`. ' +
+      "Answers with what each node said, the numbers it gave, the tables it drew and the words said under its picture, and can show it to the reader on the blueprints page. " +
       `The kinds: ${kindsSaid(kit)}.`,
     inputSchema: {
       type: "object",
@@ -84,12 +86,15 @@ export function blueprintTool(kit: Kit): AgentTool {
         const foot = footAt(node.id, node.kind);
         const numbers = result?.state === "done" ? Object.fromEntries(Object.entries(result.outputs).filter(([, value]) => typeof value === "number").map(([pin, value]) => [pin, rounded(value)])) : {};
         const drawn = kind?.role === "paint" && result?.state === "done" ? (result.inputs["table"] as Table | undefined) : undefined;
+        // What the board says under a picture, or of a note, in the reader's own words: an agent that wrote them reads them back as said.
+        const words = result?.state === "done" ? result.painting?.words : undefined;
         return {
           id: node.id,
           kind: node.kind,
           ...(node.title && { title: node.title }),
           [foot.trouble ? "problem" : "said"]: foot.said,
           ...(Object.keys(numbers).length > 0 && { numbers }),
+          ...(words && { words }),
           ...(drawn?.columns && { table: { columns: drawn.columns.map((column) => (column.unit ? `${column.name} (${column.unit})` : column.name)), rows: drawn.rows.slice(0, MOST_ROWS).map((row) => drawn.columns.map((column) => rounded(row[column.name] ?? null))), totalRows: drawn.rows.length } }),
         };
       });
