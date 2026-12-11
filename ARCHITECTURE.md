@@ -389,7 +389,11 @@ the workbench opens on the first, or on the one the address names, and offers
 the rest in its Examples menu, keeping the reader's changes to each apart.
 What could come next after a node (`suggestionsFor`) and what an output gives
 (`peekOf`) are read off its result in node, where they are tested; the
-workbench only offers them — under the canvas, and beside an output's name.
+workbench only offers them — under the canvas, and beside an output's name,
+where the look stays open as the blueprint runs again (`openPeek` gives back
+a `Peek` the canvas shows each run in, in place) and closes once what it
+looked at is gone; the display's look, under the module chosen, is drawn
+again with it at every run.
 After a table, what comes first is keeping some of its rows — the years
 measured whole, and some of each key that holds more than one value, the
 season speaking for the months, every row at first, so that nothing changes

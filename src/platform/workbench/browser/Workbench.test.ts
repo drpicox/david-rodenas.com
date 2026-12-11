@@ -1176,6 +1176,19 @@ describe("a blueprint worked on in the page", () => {
       expect([kept.at(-1), element.querySelector('.wb-node[data-node="keep"]'), leftOf(element, "bars")]).toEqual([null, null, `${NODE.width + 80}px`]);
     });
 
+    it("takes away a look open at what it gives once Undo takes it out, rather than leave a look at nothing", async () => {
+      const { element } = bench(READ_TWICE);
+      await settle();
+      chooseNode(element, "n");
+      offerTaken(element, "Keep some years");
+      await settle();
+      element.querySelector<HTMLButtonElement>('.wb-node[data-node="keep"] .wb-peek')?.click();
+      expect(element.querySelector(".wb-peek-panel .bp-peek-said")?.textContent).toMatch(/^a table: /);
+      element.querySelector<HTMLButtonElement>('.wb-bar button[title^="Undo"]')?.click();
+      await settle();
+      expect(element.querySelector(".wb-peek-panel")).toBeNull();
+    });
+
     it("is set beside what it follows where it only looks at it, as a picture does: wired from it, and said so", async () => {
       const { element, kept } = bench(READ_TWICE);
       await settle();

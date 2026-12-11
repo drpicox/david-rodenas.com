@@ -20,6 +20,25 @@ describe("a look at what an output gives", () => {
     expect(host.querySelector(".wb-peek-panel")).toBeNull();
   });
 
+  /** What it looks at runs again while it is open: a dial played, a file come, Undo pressed with the keyboard. */
+  it("shows what it is handed in place while it is open, the keyboard where it was, and nothing once it is closed", () => {
+    const host = document.createElement("div");
+    const anchor = document.createElement("button");
+    document.body.append(host, anchor);
+    const peek = openPeek(host, "Keep gives table", '<p class="bp-peek-said">a table: 5 rows</p>', anchor);
+    const panel = host.querySelector(".wb-peek-panel");
+    const said = panel?.querySelector(".bp-peek-said");
+    const close = panel?.querySelector<HTMLButtonElement>(".wb-help-close");
+    close?.focus();
+    peek.show('<p class="bp-peek-said">a table: 3 rows</p>');
+    expect([host.querySelector(".wb-peek-panel"), panel?.querySelector(".bp-peek-said"), said?.textContent, document.activeElement, peek.open]).toEqual([panel, said, "a table: 3 rows", close, true]);
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    peek.show('<p class="bp-peek-said">a table: 2 rows</p>');
+    expect([peek.open, host.querySelector(".wb-peek-panel"), said?.textContent]).toEqual([false, null, "a table: 3 rows"]);
+    host.remove();
+    anchor.remove();
+  });
+
   it("gives the keyboard back to what was pressed once its ✕ is", () => {
     const host = document.createElement("div");
     const anchor = document.createElement("button");

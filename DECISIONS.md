@@ -7,6 +7,18 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### A look open at an output follows the run (11 December 2026)
+A look at what an output gives, opened by pressing its name on the canvas,
+showed what it gave when it was opened: with a dial played, a file come or
+an edit undone with the keyboard, it went on showing rows the blueprint no
+longer had. The study of the blueprints asked that it follow the run, in
+the going-over that is to make them trivial for anyone: it is shown again,
+in place, each time the blueprint runs, the keyboard and the scroll where
+they were, and closed once the node or the output it looked at is gone,
+rather than left as a look at nothing. The display's look, under the module
+chosen, was drawn again at every run already. A press anywhere else still
+closes it, so a reader who turns a dial with a hand closes it as before.
+
 ### What the last edit did, under the dials (11 December 2026)
 Pere, at 150 %, chose el Raval on the board of the first example, and the
 number it changed stood further down the board, out of sight: he scrolled to

@@ -1,5 +1,15 @@
 import { el } from "../../browser/el";
 import { keyboardBack } from "../../browser/keyboardBack";
+import { morphInto } from "./morphInto";
+
+/** A look open at what an output gives, which whoever opened it keeps up with what the output gives. */
+export interface Peek {
+  /** What it gives now, in place of what it gave: the look stays where it stands, scrolled where it was, with the keyboard where it is. */
+  show(html: string): void;
+  close(): void;
+  /** Whether it is still open: its ✕, Escape or a press anywhere else close it of themselves. */
+  readonly open: boolean;
+}
 
 /**
  * A look at what an output gives, beside it on the canvas: what it is
@@ -8,7 +18,7 @@ import { keyboardBack } from "../../browser/keyboardBack";
  * closes it before anything else it would do. Closed, it gives the keyboard
  * back to where it was.
  */
-export function openPeek(host: HTMLElement, title: string, html: string, anchor: Element): () => void {
+export function openPeek(host: HTMLElement, title: string, html: string, anchor: Element): Peek {
   const close = el("button", { type: "button", class: "wb-help-close", "aria-label": "Close" }, "✕");
   const body = el("div", { class: "wb-peek-body" });
   body.innerHTML = html;
@@ -19,7 +29,11 @@ export function openPeek(host: HTMLElement, title: string, html: string, anchor:
   panel.style.top = `${Math.round(Math.max(4, Math.min(at.top - box.top - 10, box.height - 240)))}px`;
   const page = host.ownerDocument;
   const back = keyboardBack(page);
+  let open = true;
+  let shown = html;
   const shut = () => {
+    if (!open) return;
+    open = false;
     back(panel);
     panel.remove();
     page.removeEventListener("pointerdown", outside, true);
@@ -39,5 +53,15 @@ export function openPeek(host: HTMLElement, title: string, html: string, anchor:
   host.append(panel);
   page.addEventListener("pointerdown", outside, true);
   page.addEventListener("keydown", escape, true);
-  return shut;
+  return {
+    show: (next) => {
+      if (!open || next === shown) return;
+      shown = next;
+      morphInto(body, next);
+    },
+    close: shut,
+    get open() {
+      return open;
+    },
+  };
 }

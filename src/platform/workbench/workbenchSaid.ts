@@ -32,7 +32,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
       `＋ on ${wire.a}`,
       `puts ${node.a} in after what the ${wire.one} carries, offering only what takes that. It stands halfway along every ${wire.one} out of the ${node.one} chosen, along the ${wire.one} chosen and along ${wire.a} pointed at, but on none ${wire.outOf} ${dial.a}, which is ${wire.done} by hand ${wire.into} what it ${dial.does}. A step that changes nothing yet, a filter keeping every row, goes into the chain, and whatever read what the ${wire.one} carries reads it; anything else stands beside it, ${wire.done} ${wire.from} the same place.`,
     ],
-    [`Press ${output.a}'s name`, "to look at what it gives: a table's first rows, and what its columns are."],
+    [`Press ${output.a}'s name`, `to look at what it gives: a table's first rows, and what its columns are, as they are now while it is open, ${dial.a} played or a file come.`],
     [`Drag from ${pin.a}`, `to ${wire.verb} it: let go on another ${pin.one}, or in empty space to choose what comes next.`],
     [
       "How is this worked out?",

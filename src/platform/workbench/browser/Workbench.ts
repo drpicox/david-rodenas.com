@@ -48,7 +48,7 @@ import { openExamples } from "./openExamples";
 import { openHelp } from "./openHelp";
 import { openNew } from "./openNew";
 import { openKindMenu } from "./openKindMenu";
-import { openPeek } from "./openPeek";
+import { openPeek, type Peek } from "./openPeek";
 import { openTextPanel } from "./openTextPanel";
 import { seenRoomOf } from "./seenRoomOf";
 import { SignLineView } from "./SignLineView";
@@ -139,7 +139,8 @@ export class Workbench implements Bench {
   private room: { readonly width: number; readonly height: number } | null = null;
   private readonly roomWatched: ResizeObserver | undefined;
   private closeMenu: (() => void) | null = null;
-  private closePeek: (() => void) | null = null;
+  /** The look open at what an output gives, if one is, and which output it looks at, so that it follows the run. */
+  private peeked: { readonly id: string; readonly pin: string; readonly peek: Peek } | null = null;
   /** The panel open over the bench, if one is — the page's examples, the text, the help — one at a time. */
   /** The examples, the text or the help, one at a time. */
   private readonly panels = new PanelSlot();
@@ -290,8 +291,8 @@ export class Workbench implements Bench {
       this.closeMenu();
       return true;
     }
-    if (this.canvas.querySelector(".wb-peek-panel")) {
-      this.closePeek?.();
+    if (this.peeked?.peek.open) {
+      this.peeked.peek.close();
       return true;
     }
     if (this.panels.close()) return true;
@@ -325,7 +326,7 @@ export class Workbench implements Bench {
    */
   private forgetHand(): void {
     this.closeMenu?.();
-    this.closePeek?.();
+    this.peeked?.peek.close();
     // A panel put away with the keyboard in it would leave the keyboard nowhere.
     if (this.element.querySelector(".wb-examples, .wb-text, .wb-help")?.contains(document.activeElement)) this.canvas.focus({ preventScroll: true });
     this.panels.close();
@@ -351,7 +352,7 @@ export class Workbench implements Bench {
    */
   private putAway(): void {
     this.closeMenu?.();
-    this.closePeek?.();
+    this.peeked?.peek.close();
     if (this.panels.kind !== "text") this.panels.close();
     if (this.gesture) this.stopGesture();
   }
@@ -440,7 +441,17 @@ export class Workbench implements Bench {
     this.selection = new Set([...this.selection].filter((id) => ids.has(id)));
     const chosen = this.chosenWire;
     if (chosen && !wires.some(({ from, to }) => from.node === chosen.from.node && from.pin === chosen.from.pin && to.node === chosen.to.node && to.pin === chosen.to.pin)) this.chosenWire = null;
+    this.followPeek();
     this.render();
+  }
+
+  /** A look open at an output shows what it gives now, a dial played, a file come, Undo pressed with the keyboard; and is closed once what it looked at is gone. */
+  private followPeek(): void {
+    const { peeked } = this;
+    if (!peeked?.peek.open) return;
+    const look = this.lookAt(peeked.id, peeked.pin);
+    if (look) peeked.peek.show(look.html);
+    else peeked.peek.close();
   }
 
   private step(way: "undo" | "redo"): void {
@@ -670,15 +681,22 @@ export class Workbench implements Bench {
 
   /** What one output of a node gives, beside it: what it is in words, its first rows, and what its columns are. */
   private peek(id: string, pin: string, anchor: Element): void {
+    const look = this.lookAt(id, pin);
+    if (!look) return;
+    this.peeked?.peek.close();
+    this.peeked = { id, pin, peek: openPeek(this.canvas, look.title, look.html, anchor) };
+  }
+
+  /** A look at one output of a node, as the last run left it; none where the node, or the output, is not there. */
+  private lookAt(id: string, pin: string): { readonly title: string; readonly html: string } | null {
     const { kit } = this.setting;
     const node = this.work.now.nodes.find((each) => each.id === id);
     const output = this.scene.declared(id, pin, "output");
-    if (!node || !output) return;
+    if (!node || !output) return null;
     const result = this.work.evaluation.get(id);
     const said = () => footSaid(result, node.kind, this.phrases, result?.state === "blocked" ? this.scene.title(result.by) : undefined).said;
     const html = result?.state === "done" && pin in result.outputs ? peekOf(result.outputs[pin], output.type, kit).html : tag("p", {}, said() || "It has not run yet.").html;
-    this.closePeek?.();
-    this.closePeek = openPeek(this.canvas, this.phrases.gives(this.scene.title(id), output.label), html, anchor);
+    return { title: this.phrases.gives(this.scene.title(id), output.label), html };
   }
 
   private path(d: string, className: string, colour?: string): SVGElement {

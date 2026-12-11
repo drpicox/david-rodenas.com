@@ -77,6 +77,14 @@ function chooseNode(bench: Bench, node: string): void {
   bench.element.querySelector(".wb-canvas")?.dispatchEvent(new Pointer("pointerup", { bubbles: true, button: 0 }));
 }
 /** The first dial of a bench's board turned to a value, as a hand does. */
+/** The mean of the nights of the years kept from a year a dial says: 14 from 2000, 16 from 2002. */
+const MEAN: Example = {
+  title: "Mean",
+  slug: "mean",
+  about: "",
+  text: ['from = dial "From" value: 2000', "n = nights", "some = keep table: n column: year is: at-least value: from", "s = summary table: some column: nights", 'readout "The mean" value: s.mean', 'bars "Nights a year" table: some'].join("\n"),
+};
+
 function turn(bench: Bench, value: string): void {
   const control = bench.element.querySelector<HTMLInputElement | HTMLSelectElement>(".wb-dial select, .wb-dial input");
   if (!control) throw new Error("no dial on the board");
@@ -778,13 +786,6 @@ describe("a blueprint of the reader's own, begun at either bench on the site's d
  * the board say under its dials what the last edit did, and take it back.
  */
 describe("what the last edit did, said under the dials of either bench", () => {
-  /** The mean of the nights of the years kept from a year a dial says: 14 from 2000, 16 from 2002. */
-  const MEAN: Example = {
-    title: "Mean",
-    slug: "mean",
-    about: "",
-    text: ['from = dial "From" value: 2000', "n = nights", "some = keep table: n column: year is: at-least value: from", "s = summary table: some column: nights", 'readout "The mean" value: s.mean', 'bars "Nights a year" table: some'].join("\n"),
-  };
   beforeEach(() => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     Element.prototype.scrollIntoView ??= () => {};
@@ -822,6 +823,34 @@ describe("what the last edit did, said under the dials of either bench", () => {
       expect(help.get("Under the dials"), "its help, with the bench's own words for its marks").toMatch(
         /^is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again\. A (dot marks each node on the canvas|light marks each module) and each picture whose answer it changed, and a figure it changed says under it what it was\. ↶ Undo there takes it back, and Redo, there in its place, does it again\.$/,
       );
+      bench.stop();
+    });
+});
+
+/**
+ * A look open at what a node gives — beside the output pressed on the
+ * canvas, under the module chosen at the display — follows the run while it
+ * is open: a dial played, a file come, Undo pressed with the keyboard, show
+ * what the node gives now, not what it gave when the look was opened.
+ */
+describe("a look open at what a node gives, at either bench", () => {
+  beforeEach(() => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    Element.prototype.scrollIntoView ??= () => {};
+  });
+
+  for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} shows what the node gives now once a dial is turned, where the look stood`, async () => {
+      const { bench } = onAPage(make, [MEAN]);
+      bench.wake();
+      await settle();
+      bench.element.querySelector<HTMLElement>('.wb-node[data-node="some"] .wb-peek, .lc-module[data-node="some"]')?.click();
+      const look = () => bench.element.querySelector(".wb-peek-panel .bp-peek-said, .lc-give .bp-peek-said");
+      const opened = look();
+      expect(opened?.textContent).toBe("a table: 5 rows · year, nights");
+      turn(bench, "2002");
+      await settle();
+      expect([look()?.textContent, look()], "the same look").toEqual(["a table: 3 rows · year, nights", opened]);
       bench.stop();
     });
 });
