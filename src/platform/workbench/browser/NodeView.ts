@@ -77,7 +77,7 @@ export class NodeView {
     this.kindSaid = el("span", { class: "wb-kind" });
     this.foot = el("footer", { class: "wb-foot" });
     this.element = el("div", { class: "wb-node", "data-node": id });
-    this.title.addEventListener("dblclick", () => this.renaming());
+    this.title.addEventListener("dblclick", () => this.rename());
   }
 
   show({ node, result, wiredIn, wiredOut, editors, selected, foot: said, holder, changesNoAnswer = false }: NodeShown): void {
@@ -131,7 +131,7 @@ export class NodeView {
       return row;
     });
     const rename = el("button", { type: "button", class: "wb-rename", title: "Give it a name of its own (or double-click its title)", "aria-label": this.phrases.nodes.rename }, "✎");
-    rename.addEventListener("click", () => this.renaming());
+    rename.addEventListener("click", () => this.rename());
     const header = el("header", { class: "wb-head", title: kind?.summary ?? this.phrases.nodes.unknown(node.kind) }, el("span", { class: "wb-glyph", "aria-hidden": "true" }), this.title, this.kindSaid, rename);
     this.element.replaceChildren(header, ...outputs, ...inputs, this.foot);
   }
@@ -168,7 +168,7 @@ export class NodeView {
    * leaves it as it was. A title no longer writable cannot keep the keyboard,
    * which goes back to where it was: the pen, or the canvas.
    */
-  private renaming(): void {
+  rename(): void {
     const before = this.title.textContent ?? "";
     const back = keyboardBack(this.title.ownerDocument);
     this.title.setAttribute("contenteditable", "true");

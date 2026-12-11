@@ -1063,7 +1063,12 @@ export class Workbench implements Bench {
       this.render();
     });
     canvas.addEventListener("dblclick", (event) => {
-      if (this.onBackground(event.target)) this.openMenu(this.pointOf(event), undefined);
+      // A press on the canvas takes the pointer, and a browser then says the double-click to the canvas, not to what was pressed: that says where it was.
+      const captured = event.target === canvas;
+      const on = captured ? (this.pressedOn ?? canvas) : event.target;
+      if (this.onBackground(on)) this.openMenu(this.pointOf(event), undefined);
+      // On a title, it is the node's, which heard nothing of it.
+      else if (captured && on instanceof Element && on.closest(".wb-title")) this.views.get(on.closest<HTMLElement>(".wb-node")?.dataset["node"] ?? "")?.rename();
     });
     canvas.addEventListener("contextmenu", (event) => {
       if (!this.onBackground(event.target)) return;
@@ -1128,7 +1133,7 @@ export class Workbench implements Bench {
 
   private pressed(event: PointerEvent): void {
     const target = event.target as Element;
-    if (target.closest(".wb-menu, .wb-edit, .wb-promote, .wb-peek, .wb-peek-panel, .wb-plus, [contenteditable]")) return;
+    if (target.closest(".wb-menu, .wb-edit, .wb-promote, .wb-rename, .wb-peek, .wb-peek-panel, .wb-plus, [contenteditable]")) return;
     // On a phone, the page scrolls over a canvas in the page; the blueprint is worked on on the whole window.
     if (event.pointerType === "touch" && !this.focus.open) return;
     if (event.pointerType === "touch") {

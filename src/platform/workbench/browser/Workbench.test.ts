@@ -1837,6 +1837,36 @@ describe("the keyboard on the canvas", () => {
     expect(translation(), "the camera moved as far").toEqual([x - 120, y - 40]);
   });
 
+  it("renames a node by its pen pressed with a pointer: the press is no drag of the node, which would take the pointer from the pen and draw the pen anew, so that the click a browser makes of it would reach no pen", () => {
+    const { element } = bench("n = nights @ 0 0");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    const taken: number[] = [];
+    canvas.setPointerCapture = (pointer: number) => void taken.push(pointer);
+    const pen = element.querySelector<HTMLButtonElement>('.wb-node[data-node="n"] .wb-rename')!;
+    pressAsABrowserDoes(pen);
+    expect([taken.length, pen.isConnected], "the pointer left with the pen, and the pen where it was").toEqual([0, true]);
+    expect(element.querySelector('.wb-node[data-node="n"] .wb-title')?.getAttribute("contenteditable"), "its name written in place").toBe("true");
+  });
+
+  it("renames a node by a double press on its title, which a browser says to the canvas that took the pointer, and opens no menu of what to add for it, nor for one anywhere else on a node", () => {
+    const { element } = bench("n = nights @ 0 0");
+    const canvas = element.querySelector<HTMLElement>(".wb-canvas")!;
+    const node = () => element.querySelector<HTMLElement>('.wb-node[data-node="n"]')!;
+    const at = { clientX: Number.parseFloat(node().style.left) + 20, clientY: Number.parseFloat(node().style.top) + 10 };
+    // Twice pressed, and let go where the canvas has the pointer; then the double-click, where a browser sends it.
+    const doublePressed = (target: () => Element) => {
+      for (const _ of [1, 2]) {
+        press(target(), at);
+        release(canvas, at);
+      }
+      canvas.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, ...at }));
+    };
+    doublePressed(() => node().querySelector(".wb-foot")!);
+    expect([element.querySelector(".wb-menu"), node().querySelector(".wb-title")?.getAttribute("contenteditable")], "on its foot").toEqual([null, null]);
+    doublePressed(() => node().querySelector(".wb-title")!);
+    expect([element.querySelector(".wb-menu"), node().querySelector(".wb-title")?.getAttribute("contenteditable")], "on its title").toEqual([null, "true"]);
+  });
+
   it("presses a button inside the canvas with the space bar, as anywhere, and opens no menu for it", () => {
     const { element } = bench("n = nights @ 0 0");
     const rename = element.querySelector<HTMLButtonElement>('.wb-node[data-node="n"] .wb-rename')!;
