@@ -100,7 +100,10 @@ line held at its top leave it, which only the browser can measure
 the bench stands over it), and the rest is decided in node
 (`menuPlacement`). Where too little of the canvas is seen to open it in,
 the canvas is brought into view first, as little as it must be, at once;
-and ＋ Node puts what it adds a quarter of the way down the part seen. On
+and a panel over it that still leaves too little, as the text leaves none
+on a phone turned on its side, is put away then, where the menu opened
+under it, past the window's foot, holding the keyboard out of sight; and
+＋ Node puts what it adds a quarter of the way down the part seen. On
 Marta's phone, the menu's search took the keyboard as it opened, and the
 phone's rose over the canvas: under a pointer as coarse as a finger, the
 menu holds the keyboard instead, answering its arrows, Enter and Escape,

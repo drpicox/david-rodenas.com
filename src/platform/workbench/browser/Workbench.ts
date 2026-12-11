@@ -327,12 +327,16 @@ export class Workbench implements Bench {
   private forgetHand(): void {
     this.closeMenu?.();
     this.peeked?.peek.close();
-    // A panel put away with the keyboard in it would leave the keyboard nowhere.
-    if (this.element.querySelector(".wb-examples, .wb-text, .wb-help")?.contains(document.activeElement)) this.canvas.focus({ preventScroll: true });
-    this.panels.close();
+    this.closePanel();
     this.dropGesture();
     this.selection.clear();
     this.chosenWire = null;
+  }
+
+  /** The panel open over the bench put away, if one is, the keyboard given to the canvas if it was in it, where it would be left nowhere: says whether one was. */
+  private closePanel(): boolean {
+    if (this.element.querySelector(".wb-examples, .wb-text, .wb-help")?.contains(document.activeElement)) this.canvas.focus({ preventScroll: true });
+    return this.panels.close();
   }
 
   /** What a hand is doing on the canvas, stopped and drawn so: a rectangle stopped gives back what it took in, the chosen as they were before it was drawn. */
@@ -974,9 +978,12 @@ export class Workbench implements Bench {
     let { world, where } = placed();
     // Asked for where too little of the canvas is seen to open it in, under the window's foot or past its top, as on a page
     // zoomed in: the canvas is brought into view first, as little as it must be, at once, since the menu is placed on it.
+    // A panel over it that still leaves too little, as the text leaves none on a phone turned on its side, is put away
+    // then: the menu opened under it, past the window's foot, holding the keyboard out of sight.
     if (where.cramped && box.height > 0) {
       this.canvas.scrollIntoView?.({ block: "nearest", behavior: "instant" });
       ({ world, where } = placed());
+      if (where.cramped && this.closePanel()) ({ world, where } = placed());
     }
     let taken = false;
     // Asked for by ＋ Node, or the space bar, with one node chosen, or by a ＋ on a wire: what is taken is put in after it, as what comes next is, where something can come after it; a note, about it, beside it.
