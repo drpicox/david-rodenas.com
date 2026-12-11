@@ -51,7 +51,13 @@ is not put in where the reader has already changed the blueprint, or left
 it for another, before the source answered. Opened again, left or loaded
 again before then, with nothing kept of it since, it is given its picture
 once the source does answer; one whose picture the reader took out has
-been kept since, and is left as they left it.
+been kept since, and is left as they left it. On the whole window, where
+the board stands under the work, the picture is brought into view once it
+is drawn, the next steps the source offers standing right over it: the
+review found it below the fold at a desk, its top only on a phone, and
+more than a screen down at the display there. In the page, which offers
+no New, a picture comes only to one opened or loaded again, maybe while
+the reader reads on, and nothing is scrolled for it.
 
 A blueprint of the reader's own is named after its source, numbered where
 that name is taken (Days of a kind 2), and is no example of the page's:

@@ -592,6 +592,46 @@ describe("what the page counts on of a bench, whichever it is", () => {
     });
 
   for (const [name, make] of Object.entries(BENCHES))
+    it(`${name} brings the picture a blueprint of the reader's own begins with into view once it is drawn, on the whole window, where the board stands under the work, on a phone a screen and more below it; in the page, given the picture there, it scrolls nothing: the page is the reader's to scroll`, async () => {
+      const kept = new Map<string, string>();
+      let held: Yours[] = [];
+      const more: Partial<BenchSetting> = {
+        own: { get: (one) => kept.get(one.slug) ?? null, set: (one, text) => void (text === null ? kept.delete(one.slug) : kept.set(one.slug, text)) },
+        yours: { get: () => held, set: (list) => void (held = [...list]) },
+      };
+      const brought: string[] = [];
+      const was = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function (this: Element) {
+        if (this.matches(".bp-card")) brought.push(this.querySelector("figcaption")?.textContent ?? "");
+      };
+      try {
+        const begun = (bench: Bench) => {
+          bench.element.querySelector<HTMLButtonElement>('button[title^="New:"]')?.click();
+          [...bench.element.querySelectorAll<HTMLButtonElement>(".wb-new li button")].find((one) => one.querySelector("strong")?.textContent === "Nights")!.click();
+        };
+        const { bench } = onAPage(make, [NIGHTS], more);
+        bench.wake();
+        bench.element.querySelector<HTMLButtonElement>('button[title^="Full"]')?.click();
+        begun(bench);
+        await settle();
+        await settle();
+        expect(brought, "on the whole window").toEqual(["Bars"]);
+        // Begun again, and the page left before its source answered: loaded again, the blueprint is given its picture in the page.
+        begun(bench);
+        bench.stop();
+        const again = onAPage(make, [NIGHTS], { ...more, start: { example: held.at(-1)! } }).bench;
+        again.wake();
+        await settle();
+        await settle();
+        expect([...again.element.querySelectorAll(".wb-board .bp-card figcaption")].map((caption) => caption.textContent), "given its picture in the page").toEqual(["Bars"]);
+        expect(brought, "and nothing scrolled for it there").toEqual(["Bars"]);
+        again.stop();
+      } finally {
+        Element.prototype.scrollIntoView = was;
+      }
+    });
+
+  for (const [name, make] of Object.entries(BENCHES))
     it(`${name} renames a blueprint of the reader's own among the Examples, the new name said over it and in the window's title at once, and throws it away once asked again, opening the page's first in its place, where it was the one open, and leaving open the one that was, where it was not`, async () => {
       const bars = { title: "Bars", slug: "bars", about: "", text: "m = nights\nbars table: m" };
       const { bench } = onAPage(make, [NIGHTS, bars]);

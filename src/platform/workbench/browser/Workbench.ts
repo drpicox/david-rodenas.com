@@ -166,8 +166,7 @@ export class Workbench implements Bench {
   ) {
     const phrases = workbenchSaid.in(words);
     this.phrases = phrases;
-    // A blueprint of the reader's own given its first picture is looked at whole: the picture stands beside its source, maybe out of sight.
-    this.work = new OpenBlueprint(setting, () => this.drawn(), { positions: true }, phrases, () => this.fit());
+    this.work = new OpenBlueprint(setting, () => this.drawn(), { positions: true }, phrases, (picture) => this.pictured(picture));
     this.next = new NextRowView((chosen, label) => this.follow(chosen, label), phrases);
     this.signs = new SignLineView(phrases);
 
@@ -1088,6 +1087,20 @@ export class Workbench implements Bench {
     this.choose(this.work.now.nodes.map((node) => node.id));
     this.fit();
     this.render();
+  }
+
+  /**
+   * The first picture a blueprint of the reader's own was given, drawn: the
+   * whole blueprint looked at, the picture beside its source, and, on the
+   * whole window, where the board stands under a canvas as tall as the
+   * window lets it be, the picture brought into view, so that the answer
+   * New promised is seen at once, on a phone too. In the page, which offers
+   * no New, a picture comes only to one opened or loaded again, maybe while
+   * the reader reads on: the page is theirs to scroll.
+   */
+  private pictured(picture: string): void {
+    this.fit();
+    if (this.focus.open) this.board.reveal(picture);
   }
 
   /** A blueprint of the reader's own called something else: said over the canvas, and in the window's title, at once. */

@@ -455,9 +455,10 @@ export class OpenBlueprint {
    * been kept since, and is not given another.
    */
   private unpictured(example: Example): Begun | null {
-    const { nodes, wires } = this.history.now;
-    const [only] = nodes;
-    if (!only || nodes.length > 1 || wires.length > 0 || !this.isYours(example) || this.setting.own.get(example) !== null) return null;
+    // One node alone has no wire: a source has nothing to be fed.
+    const { nodes } = this.history.now;
+    if (nodes.length !== 1 || !this.isYours(example) || this.setting.own.get(example) !== null) return null;
+    const only = nodes[0]!;
     return this.setting.kit.kinds.get(only.kind)?.role === "source" ? { example, source: only.id } : null;
   }
 

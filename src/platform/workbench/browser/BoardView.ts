@@ -90,6 +90,11 @@ export class BoardView {
     this.empty.hidden = cards.length > 0 || dials.length > 0;
   }
 
+  /** A picture brought whole into view, whatever holds the board moved no more than it has to: one a reader is to see at once, which may stand under a canvas a window tall. */
+  reveal(node: string): void {
+    [...this.cards.children].find((card) => card instanceof HTMLElement && card.dataset["key"] === `card:${node}`)?.scrollIntoView?.({ block: "nearest" });
+  }
+
   /**
    * A picture, or why there is none, over the last one there was where there
    * was one, and under it, whatever it says, the way to the node that works

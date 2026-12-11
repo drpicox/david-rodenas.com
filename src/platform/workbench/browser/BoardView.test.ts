@@ -235,6 +235,16 @@ describe("the board beside the canvas", () => {
     expect(bar?.getAttribute("height")).toBe("9");
   });
 
+  it("brings one picture into view, whatever holds it moved no more than it has to, and nothing for a picture it does not show", () => {
+    const view = board();
+    view.show([], [{ node: "a", title: "Lines", painting: { html: "<svg></svg>" } }, { node: "b", title: "Bars", painting: { html: "<svg></svg>" } }]);
+    const brought: [string | null | undefined, ScrollIntoViewOptions | boolean | undefined][] = [];
+    for (const card of view.element.querySelectorAll<HTMLElement>(".bp-card")) card.scrollIntoView = (how) => void brought.push([card.querySelector("figcaption")?.textContent, how]);
+    view.reveal("b");
+    view.reveal("nowhere");
+    expect(brought).toEqual([["Bars", { block: "nearest" }]]);
+  });
+
   it("says why a picture is not there, and how to get one when there are none", () => {
     const view = board();
     view.show([], []);

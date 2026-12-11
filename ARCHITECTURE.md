@@ -586,7 +586,8 @@ after it that can be drawn of what the source gave, run alone on it first,
 laid out beside it, as part of what was begun, which Undo does not take
 apart; given too to one opened again still waiting for it, left, or loaded
 again, before its source answered. The bench is told of the picture once
-it is drawn (the `pictured` an `OpenBlueprint` is made with). It is
+it is drawn (the `pictured` an `OpenBlueprint` is made with), and on the
+whole window brings it into view (`BoardView.reveal`). It is
 no example of the page's: the page keeps it in the reader's browser, by its
 name and its text, for the place it was begun in (`BenchSetting.yours`),
 the address names it, and Examples lists it apart, to open, rename, or

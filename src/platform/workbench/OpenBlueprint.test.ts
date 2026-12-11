@@ -990,6 +990,14 @@ describe("a blueprint of the reader's own, begun at a bench", () => {
     expect(ids(away), "left for another before its source answered, and opened again").toEqual(["nights", "bars"]);
   });
 
+  it("gives no picture to a blueprint of the page's that is a source alone: the page wrote it so", async () => {
+    const { open, told } = opened(MANY);
+    open.wake();
+    await settle();
+    await settle();
+    expect([ids(open), open.canUndo, told]).toEqual([["n"], false, []]);
+  });
+
   it("waits for a file its source is fetching before it puts the picture in; and puts none in a blueprint the reader changed first, or left for another", async () => {
     let here = false;
     let arrived = () => {};

@@ -174,7 +174,7 @@ export class LcarsConsole implements Bench {
     // Kept without where the nodes stand: this display never placed them, and the workbench tidies what does not say. What it keeps
     // beside each state is what it draws of where a hand put its modules, which makes a module carried to another row a step of its
     // own, for Undo, and one put where it is drawn as it was none.
-    this.work = new OpenBlueprint(setting, () => this.render(), { positions: false, beside: (state) => standingOf(state, this.layoutOf(state)) });
+    this.work = new OpenBlueprint(setting, () => this.render(), { positions: false, beside: (state) => standingOf(state, this.layoutOf(state)) }, undefined, (picture) => this.pictured(picture));
 
     this.query = new QueryView(setting.kit, {
       write: (node, pin, value, done) => this.work.write(node, pin, value, done),
@@ -1053,6 +1053,18 @@ export class LcarsConsole implements Bench {
     this.tellAbout();
     this.focus.relabel();
     this.choose(this.work.now.nodes[0]?.id ?? null);
+  }
+
+  /**
+   * The first picture a blueprint of the reader's own was given, drawn: on
+   * the whole window, brought into view, its source still the module asked,
+   * whose next steps stand right over the board, which on a phone was a
+   * screen and more below them. In the page, which offers no New, a
+   * picture comes only to one opened or loaded again, maybe while the
+   * reader reads on: the page is theirs to scroll.
+   */
+  private pictured(picture: string): void {
+    if (this.focus.open) this.board.reveal(picture);
   }
 
   /** A blueprint of the reader's own called something else: said at the top of the display, and in the window's title, at once. */
