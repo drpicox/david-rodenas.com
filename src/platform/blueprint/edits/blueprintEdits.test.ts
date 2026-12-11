@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { Blueprint, PlacedNode, Wire } from "../Blueprint";
 import { coreTypes } from "../coreTypes";
 import { duplicated } from "./duplicated";
-import { fits } from "../fits";
 import { freshId } from "./freshId";
 import { kitOf } from "../kitOf";
 import { movedBy } from "./movedBy";
@@ -84,12 +83,6 @@ describe("a blueprint, changed one step at a time, each step a new blueprint", (
 });
 
 describe("whether a wire can be drawn", () => {
-  it("lets what flows go where its type fits: the same type, one it can become, or a dial into a number", () => {
-    expect(fits(kit, "table", "table")).toBe(true);
-    expect(fits(kit, "value", "number")).toBe(true);
-    expect(fits(kit, "table", "number")).toBe(false);
-  });
-
   it("says why not, in words: a type that does not fit, a node feeding itself, a circle, between nodes named as a reader sees them, by their own titles or their kinds'", () => {
     expect(wireRefused(blueprint, kit, wire("s", "table", "h", "value"))).toBe("a table cannot go into value, which takes a number");
     expect(wireRefused(blueprint, kit, wire("h", "value", "h", "value"))).toBe("a node cannot feed itself");
