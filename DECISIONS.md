@@ -7,6 +7,31 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### The help says first how a blueprint is changed, and the keys last (11 December 2026)
+The study of the blueprints, in the going-over that is to make them trivial
+for anyone, as David asked, found the page and the help teaching the desktop
+editor first: fourteen bullets of gestures and keys stood between the page's
+first words and its first example, which on a phone began nearly fifteen
+screens down, and the help began with wiring, its keys among its first
+lines, to a reader who came to read a picture and turn a dial. The bullets
+have moved into the help, which says only where the hands are, and the page
+says in one sentence where it is, under ?; the first example now begins five
+screens down on a phone, and what still stands before it is David's own
+prose, which is his to shorten. The help says first how a blueprint is read
+and changed — a dial turned and what it changed, how a picture is worked
+out, the next step put in, Undo, New — then the rest of what a hand does,
+and the keys last, under their name, and none of its lines before them names
+one: a reader who came to read a picture and turn a dial needs no key first,
+and a reader who wants them finds them together. What only the page said,
+the help says now: what a wire is and that it says what it carries when
+pointed at, where what comes next stands when a wire is let go in empty
+space, that one Undo takes a step out with the wires it took over, that the
+line along the top stays in view, and says when nothing reads a step yet, a
+picture greyed, Examples and Link. It scrolls within itself, as tall as 70%
+of the window, its ✕ always in reach: it ran on past the foot of the window.
+The LCARS display keeps its own help, in its own order, which a step of its
+own can rewrite.
+
 ### A panel goes as anything opened over a page goes (11 December 2026)
 The study of the blueprints, in the going-over that is to make them trivial
 for anyone, as David asked, saw the help stay open over the board and its

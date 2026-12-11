@@ -14,7 +14,7 @@ describe("how to use a bench, said where the hands are", () => {
     let closed = 0;
     openHelp(host, HELP, () => (closed += 1));
     const lines = [...host.querySelectorAll(".wb-help li strong")].map((keys) => keys.textContent);
-    expect(lines.slice(0, 3)).toEqual(["Choose a node", "＋ on a wire", "Press an output's name"]);
+    expect(lines.slice(0, 3)).toEqual(["Turn a dial on the board", "How is this worked out?", "Choose a node"]);
     expect(host.querySelector(".wb-help")?.getAttribute("aria-label")).toBe("How to use it");
     (host.querySelector(".wb-help-close") as HTMLButtonElement).click();
     expect([host.querySelector(".wb-help"), closed]).toEqual([null, 1]);
@@ -48,6 +48,17 @@ describe("how to use a bench, said where the hands are", () => {
     key(document.body, "Escape");
     document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
     expect(closed, "nothing heard once closed").toBe(2);
+  });
+
+  it("says the keys last, under their name, apart from what the hands do; and nothing of keys where a bench gives none", () => {
+    const host = document.createElement("div");
+    openHelp(host, { ...HELP, keys: workbenchSaid.keys });
+    const parts = [...(host.querySelector(".wb-help")?.children ?? [])].map((part) => `${part.tagName.toLowerCase()}${part.className ? `.${part.className}` : ""}`);
+    expect(parts).toEqual(["button.wb-help-close", "ul", "p.wb-help-keys", "ul"]);
+    expect([host.querySelector(".wb-help-keys")?.textContent, host.querySelector(".wb-help-keys + ul li strong")?.textContent]).toEqual(["Keys", "The space bar, or A,"]);
+    const none = document.createElement("div");
+    openHelp(none, HELP);
+    expect(none.querySelector(".wb-help-keys")).toBeNull();
   });
 
   it("says another bench's own lines, in its own look", () => {

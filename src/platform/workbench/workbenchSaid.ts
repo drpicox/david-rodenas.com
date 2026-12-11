@@ -24,44 +24,75 @@ const CANVAS: Vocabulary = {
 /** Everything the workbench says, in the words it is given for the parts of a blueprint. */
 function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabulary) {
   const add = `＋ ${first(node.one)}`;
-  /** What the hands do, said where the hands are, first what helps most. */
+  /**
+   * What the hands do, said where the hands are: first how a blueprint is
+   * read and changed, which is what a reader comes for — a dial turned, how
+   * a picture is worked out, the next step put in, Undo, New — then the
+   * rest of what a hand does, and no key, which are said apart, last.
+   */
   const help: readonly (readonly [string, string])[] = [
     [
-      `Choose ${node.a}`,
-      `and what could come next is offered under ${canvas.the}, some of its rows kept first: a click puts it in after it. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the chain: whatever read the ${node.one} reads it, a column further on, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, stands beside it. Either way it is ${wire.done} and written.`,
-    ],
-    [
-      `＋ on ${wire.a}`,
-      `puts ${node.a} in after what the ${wire.one} carries, offering only what takes that. It stands halfway along every ${wire.one} out of the ${node.one} chosen, along the ${wire.one} chosen and along ${wire.a} pointed at, but on none ${wire.outOf} ${dial.a}, which is ${wire.done} by hand ${wire.into} what it ${dial.does}. A step that changes nothing yet, a filter keeping every row, goes into the chain, and whatever read what the ${wire.one} carries reads it; anything else stands beside it, ${wire.done} ${wire.from} the same place.`,
-    ],
-    [`Press ${output.a}'s name`, `to look at what it gives: a table's first rows, and what its columns are, as they are now while it is open, ${dial.a} played or a file come.`],
-    [`Drag from ${pin.a}`, `to ${wire.verb} it: let go on another ${pin.one}, or in empty space to choose what comes next.`],
-    [
-      `Press ${output.a}'s ${pin.one}`,
-      `and then ${node.a}, or tap them, to ${wire.verb} them without dragging: the ${wire.one} goes ${wire.into} the ${input.one} of it that takes what the ${pin.one} gives, and where more than one does, you choose which. A step handed what it gives on, which nothing reads yet, is held next, so that a third press puts it in the chain. A press elsewhere, or Escape, lets go, and one beside a ${pin.one} of ${node.a} is a press on that ${node.one}; under fingers, ${output.a}'s ${pin.one} is taken by a tap a fingertip from it.`,
+      `${first(dial.verb)} ${dial.a} ${board.on}`,
+      `and the pictures are drawn again with the value chosen. Under the ${dial.many} is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. A tag that says changed marks each ${node.one} ${canvas.on} and each picture whose answer it changed, and a figure it changed says under it what it was. ↶ Undo there takes it back, and Redo, there in its place, does it again.`,
     ],
     [
       "How is this worked out?",
-      `under a picture ${board.on} chooses the ${node.one} that works it out, and lights ${canvas.on} what the picture stands on, while the rest stands back, for as long as that ${node.one} is the one chosen.`,
+      `under a picture ${board.on} chooses the ${node.one} that works it out — the trend, for the change each decade, not the number that shows it — brings it into the middle of ${canvas.the}, near enough to read, and lights what the picture stands on, back to where its data comes in, while the rest stands back, for as long as that ${node.one} is the one chosen.`,
     ],
-    [`${add}, or the space bar,`, `to add any ${node.one}, which either puts in after the one chosen, as what comes next is, unless that is a picture or ${dial.asNode ?? dial.a}: type what it is called, or what it does in your own words — filter, chart, average.`],
-    [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; Ctrl and the wheel zoom, as + and − do at the foot of ${canvas.the}, and a double-click, or two taps, comes nearer where it lands; F, or Fit under them, fits as much of it as can be read, from where its data comes in, or around what is chosen, in the page as on the whole window, so that a browser zoomed in draws it bigger.`],
-    ["Shift and drag", `chooses several. Delete takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it, and ${dial.a} that ${dial.done} nothing else goes with it. Ctrl+D copies them, Ctrl+Z undoes.`],
-    ["Undo, or Ctrl+Z,", "takes back the last thing done, which it names, pointed at, and the line says once it has; Ctrl+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Redo, or Ctrl+Shift+Z, does it again."],
-    [`Under the ${dial.many}`, `is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. A tag that says changed marks each ${node.one} ${canvas.on} and each picture whose answer it changed, and a figure it changed says under it what it was. ↶ Undo there takes it back, and Redo, there in its place, does it again.`],
-    ["Reset", "goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples."],
+    [
+      `Choose ${node.a}`,
+      `and what could come next is offered under ${canvas.the}, some of its rows kept first: a click puts it in after it. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the chain: whatever read the ${node.one} reads it, a column further on, and the answers after it move together when the value is chosen; one Undo takes it out again, with every ${wire.one} it took over. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, stands beside it. Either way it is ${wire.done} and written.`,
+    ],
+    [
+      "Undo",
+      "takes back the last thing done, which it names, pointed at, and the line says once it has, but never something that changed nothing. All that was typed into a field at once is one thing, taken back whole, even with the keyboard still in the field; in a box of several lines, each line typed is one, and each paste. Redo does it again, and is named the same way.",
+    ],
     ["New", `on the whole window, begins a blueprint of your own: choose where its data comes from, and it opens with a picture of it ${board.on}. This browser keeps it, and Examples lists it among yours, to rename or throw away.`],
-    [`Alt and a click on ${pin.a}`, `lets go of its ${wire.many}; so does dragging ${wire.a} off its ${input.one} into empty space.`],
+    ["Reset", "goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples."],
+    [
+      first(wire.a),
+      `goes from ${output.a}, on the right of ${node.a}, ${wire.into} ${input.a} on the left of another, of the same colour: a table ${wire.into} a table, a number ${wire.into} a number. While one is dragged, the ${pin.many} it fits are lit; pointed at, it says what it carries.`,
+    ],
+    [
+      `＋ on ${wire.a}`,
+      `puts ${node.a} in after what the ${wire.one} carries, offering only what takes that. It stands halfway along every ${wire.one} out of the ${node.one} chosen, along the ${wire.one} chosen and along ${wire.a} pointed at, but on none ${wire.outOf} ${dial.a}, which is ${wire.done} by hand ${wire.into} what it ${dial.does}; on a phone, only once Work on it has given the blueprint the whole window. A step that changes nothing yet, a filter keeping every row, goes into the chain, and whatever read what the ${wire.one} carries reads it; anything else stands beside it, ${wire.done} ${wire.from} the same place, and the line along the top says that nothing reads it yet.`,
+    ],
+    [`Press ${output.a}'s name`, `to look at what it gives: a table's first rows, and what its columns are, as they are now while it is open, ${dial.a} played or a file come.`],
+    [`Drag from ${pin.a}`, `to ${wire.verb} it: let go on another ${pin.one}, or in empty space to choose what comes next, which stands where the ${wire.one} was let go, though never to the left of what feeds it nor to the right of what it feeds, and on no other ${node.one}.`],
+    [
+      `Press ${output.a}'s ${pin.one}`,
+      `and then ${node.a}, or tap them, to ${wire.verb} them without dragging: the ${wire.one} goes ${wire.into} the ${input.one} of it that takes what the ${pin.one} gives, and where more than one does, you choose which. A step handed what it gives on, which nothing reads yet, is held next, so that a third press puts it in the chain. A press elsewhere lets go, and one beside a ${pin.one} of ${node.a} is a press on that ${node.one}; under fingers, ${output.a}'s ${pin.one} is taken by a tap a fingertip from it.`,
+    ],
+    [add, `to add any ${node.one}, which either puts in after the one chosen, as what comes next is, unless that is a picture or ${dial.asNode ?? dial.a}: type what it is called, or what it does in your own words — filter, chart, average.`],
+    [`Drag ${node.a} by its title`, `to move it, and ${canvas.the} to move about; + and − at the foot of ${canvas.the} come nearer and go further, and a double-click, or two taps, comes nearer where it lands; Fit, under them, fits as much of it as can be read, from where its data comes in, or around what is chosen, in the page as on the whole window, so that a browser zoomed in draws it bigger.`],
+    ["Double-click a title", `to rename the ${node.one}, or press ✎ beside it, which under fingers stands on the ${node.one} chosen.`],
     ["◉ beside a value", `puts it ${board.on} as ${dial.a}; ▶ on ${dial.a} plays it to its end, unless it is set otherwise meanwhile, and waits while neither ${board.the} nor ${canvas.the} is on screen.`],
     ["Words of your own", `go under a picture in its caption, the last of its ${input.many}, and in a note ${canvas.on}, added as any ${node.one} is: type note. Both are said ${board.on} as you write them, a note among the pictures, where the blueprint has it: right after the picture chosen as you add it, if one is, and the keyboard in its box.`],
-    ["Double-click a title", `to rename the ${node.one}, or press ✎ beside it, which under fingers stands on the ${node.one} chosen.`],
     [`${first(node.a)} drawn dashed`, `changes no answer: what it gives goes to no picture ${board.on}, so nothing done to it changes one until it is ${wire.done} on the way to one.`],
+    ["A picture greyed", "is the last one drawn, kept while it cannot be drawn anew, under why: its data on its way, or a step before it that cannot run, and why, with a button that finds that step."],
+    ["Examples", "opens another of the page's blueprints here, or one of yours; ● marks those you changed. It goes, as this help does, at its button pressed again, at its ✕, or at a press anywhere else."],
     [
       "Text",
-      `shows the blueprint as text, opened at the line of the ${node.one} chosen, to read, to copy or to write by hand: what is typed there is kept, not applied, when it is put away by Escape or Close, until Apply writes it or Throw away lets it go. Apply writes nothing while a line cannot be read, and says which; it leaves every ${node.one} where it stood, and stands one written anew beside what feeds it; one written into a chain gets a column of its own, what follows it moved a column further on.`,
+      `shows the blueprint as text, opened at the line of the ${node.one} chosen, to read, to copy or to write by hand: what is typed there is kept, not applied, when it is put away, until Apply writes it or Throw away lets it go; a press elsewhere leaves it open. Apply writes nothing while a line cannot be read, and says which; it leaves every ${node.one} where it stood, and stands one written anew beside what feeds it; one written into a chain gets a column of its own, what follows it moved a column further on.`,
     ],
-    ["The line along the top", "says what was just done, or why it could not be, until the next thing is; and, on its right, what is under the pointer."],
-    ["Full screen", "gives it the whole window to work in, as Work on it does under fingers; ← Back to the page, Escape or the browser's Back gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
+    ["Link", "copies a link that opens the blueprint as you left it; one to a blueprint of your own carries its name, and whoever opens it finds it among theirs, under that name."],
+    ["The line along the top", `says what was just done, or why it could not be, until the next thing is; and, on its right, what is under the pointer, down to where a filter's numbers run. It stays at the top of the window while any of ${canvas.the} is on screen.`],
+    ["Full screen", "gives it the whole window to work in, as Work on it does under fingers; ← Back to the page, or the browser's Back, gives the page back, where you were. ⤢ there hides the browser's own frame too, where it can."],
+  ];
+  /** The keys, said apart and last, under their name: a reader who came to read a picture and turn a dial needs none of them first. */
+  const keys: readonly (readonly [string, string])[] = [
+    ["The space bar, or A,", `adds ${node.a}, as ${add} does.`],
+    ["F", "fits as much of the blueprint as can be read, as Fit does."],
+    ["Shift and drag", `chooses several ${node.many}.`],
+    ["Ctrl and the wheel", "zoom, as + and − do."],
+    [
+      "Delete, or Backspace,",
+      `takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it, and ${dial.a} that ${dial.done} nothing else goes with it. What stood in no chain, a source or a picture, goes with its ${wire.many}.`,
+    ],
+    ["Ctrl+Z", "undoes, as Undo does, in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste. Ctrl+Shift+Z, or Ctrl+Y, redoes; on a Mac, ⌘ does what Ctrl does."],
+    ["Ctrl+D", "copies what is chosen."],
+    ["Ctrl+A", `chooses every ${node.one}.`],
+    [`Alt and a click on ${pin.a}`, `lets go of its ${wire.many}; so does dragging ${wire.a} off its ${input.one} into empty space.`],
     ["Escape", `lets go of one thing at a time: a menu or a panel, then a drag or ${pin.a} held, then the keyboard in ${node.a}'s field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window. A browser that keeps Escape to itself gives its full screen back first.`],
   ];
   return {
@@ -405,6 +436,7 @@ function saidIn({ node, input, output, pin, wire, dial, canvas, board }: Vocabul
     },
 
     help,
+    keys,
   };
 }
 

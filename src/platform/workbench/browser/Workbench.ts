@@ -1248,7 +1248,7 @@ export class Workbench implements Bench {
 
   /** What the hands do, said where the hands are; pressed again, put away. */
   private toggleHelp(): void {
-    this.togglePanel("help", (closed) => openHelp(this.element, { label: "How to use it", lines: this.phrases.help }, closed));
+    this.togglePanel("help", (closed) => openHelp(this.element, { label: "How to use it", lines: this.phrases.help, keys: this.phrases.keys }, closed));
   }
 
   private touching(): boolean {

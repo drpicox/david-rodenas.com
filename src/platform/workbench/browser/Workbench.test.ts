@@ -1717,6 +1717,7 @@ describe("a blueprint worked on in the page", () => {
     const { element } = bench("n = nights @ 0 0");
     (element.querySelector(".wb-help-button") as HTMLButtonElement).click();
     expect(element.querySelector(".wb-help")?.textContent).toContain("Drag from a pin");
+    expect([element.querySelector(".wb-help li strong")?.textContent, element.querySelector(".wb-help-keys")?.textContent, element.querySelector(".wb-help-keys + ul li:last-child strong")?.textContent], "how to change it first, the keys last").toEqual(["Turn a dial on the board", "Keys", "Escape"]);
     (element.querySelector(".wb-help-close") as HTMLButtonElement).click();
     expect(element.querySelector(".wb-help")).toBeNull();
   });

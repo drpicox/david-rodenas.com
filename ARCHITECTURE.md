@@ -707,7 +707,9 @@ which asks what the filter of rows asks. The line
 along the top of the canvas says what was told, or what a hand is in the
 middle of, and apart from it what is under the pointer (`statusOf`), in
 words kept in one phrasebook (`workbenchSaid`) that the help and the pins'
-titles read too, and the bench's own buttons, its board and its menu. Every
+titles read too, and the bench's own buttons, its board and its menu; the
+help, which the page points to and no longer repeats, says first how a
+blueprint is read and changed, and its keys last, apart (`openHelp`). Every
 word it says for a part of a blueprint — node, input, output, pin, wire,
 dial, canvas, board — comes from one `Vocabulary`: the canvas's own, or
 other words a feature brings behind a flag (`Feature.words`, chosen by

@@ -1493,18 +1493,31 @@ body.focus-mode {
   line-height: 1;
 }
 
+/* Read from its top, where how a blueprint is worked on is said first, and scrolled within itself: it ran on past the foot of the window. */
 .app .wb-help {
   position: absolute;
   z-index: 7;
   top: 2.4rem;
   right: 0.5rem;
   max-width: 26rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.8em 1em 0.6em;
   border: 1px solid var(--rule);
   border-radius: 8px;
   background: var(--paper);
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
   font-size: 0.8rem;
+}
+
+/* The keys, last, under their name, as New's sources are under their shelf's. */
+.app .wb-help .wb-help-keys {
+  margin: 0.9em 0 0.35em;
+  color: var(--dim);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .app .wb-help ul {
@@ -1516,11 +1529,20 @@ body.focus-mode {
   margin: 0 0 0.35em;
 }
 
+/* Where it is pressed however far the help is scrolled. */
 .app .wb-help .wb-help-close {
+  position: sticky;
+  top: 0;
   float: right;
   margin: -0.3em -0.4em 0 0.5em;
   border: none;
   padding: 0 0.3em;
+  background: var(--paper);
+}
+
+/* Filled when pointed at, as every button of the site is: the paper under it is only there to be read over what scrolls by. */
+.app .wb-help .wb-help-close:hover {
+  background: var(--accent);
 }
 
 /* On a phone a picture is drawn a third of its size: its words are drawn bigger to make up for it, a straight line's among them, and the canvas, there to be opened full screen, takes less of the page. */

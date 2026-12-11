@@ -113,23 +113,40 @@ describe("what the workbench says", () => {
     }
   });
 
-  it("in its help, how the whole window is entered and left, where + and − and Fit are and what Fit does, there as in the page, and what Escape lets go of, in the order it does", () => {
+  /** What the study of the blueprints found: the page and the help taught the desktop editor first, its keys among its first lines, to a reader who came to read a picture and turn a dial. */
+  it("in its help, first how a blueprint is read and changed — a dial turned, how a picture is worked out, the next step put in, Undo, New — and the keys last, apart, which no line before them names", () => {
+    expect(workbenchSaid.help.slice(0, 5).map(([what]) => what)).toEqual(["Turn a dial on the board", "How is this worked out?", "Choose a node", "Undo", "New"]);
+    expect(workbenchSaid.in(BOXES).help.slice(0, 5).map(([what]) => what)).toEqual(["Set a setting among the answers", "How is this worked out?", "Choose a box", "Undo", "New"]);
+    const naming = /Ctrl|⌘|Shift|\bAlt\b|space bar|Escape|Delete|Backspace|\bF\b|\bTab\b/;
+    expect(workbenchSaid.help.filter(([what, said]) => naming.test(`${what} ${said}`)).map(([what]) => what)).toEqual([]);
+    expect(workbenchSaid.keys.map(([key]) => key)).toEqual(["The space bar, or A,", "F", "Shift and drag", "Ctrl and the wheel", "Delete, or Backspace,", "Ctrl+Z", "Ctrl+D", "Ctrl+A", "Alt and a click on a pin", "Escape"]);
+  });
+
+  it("in its help, what a dial turned does, and what is said under the dials of what the last thing done did, until the next", () => {
+    expect(new Map<string, string>(workbenchSaid.help).get("Turn a dial on the board")).toBe(
+      "and the pictures are drawn again with the value chosen. Under the dials is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. A tag that says changed marks each node on the canvas and each picture whose answer it changed, and a figure it changed says under it what it was. ↶ Undo there takes it back, and Redo, there in its place, does it again.",
+    );
+  });
+
+  it("in its help, how the whole window is entered and left, where + and − and Fit are and what Fit does, there as in the page, and, among the keys, what Escape lets go of, in the order it does", () => {
     const help = new Map<string, string>(workbenchSaid.help);
-    expect(help.get("Full screen")).toMatch(/whole window.*← Back to the page, Escape or the browser's Back/);
-    expect(help.get("Drag a node by its title")).toMatch(/Ctrl and the wheel zoom, as \+ and − do at the foot of the canvas, and a double-click, or two taps, comes nearer where it lands; F, or Fit under them, fits as much of it as can be read, from where its data comes in, or around what is chosen, in the page as on the whole window, so that a browser zoomed in draws it bigger/);
-    expect(help.get("Escape")).toMatch(/one thing at a time: a menu or a panel, then a drag or a pin held, then the keyboard in a node's field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window/);
+    const keys = new Map<string, string>(workbenchSaid.keys);
+    expect(help.get("Full screen")).toMatch(/whole window.*← Back to the page, or the browser's Back, gives the page back/);
+    expect(help.get("Drag a node by its title")).toMatch(/\+ and − at the foot of the canvas come nearer and go further, and a double-click, or two taps, comes nearer where it lands; Fit, under them, fits as much of it as can be read, from where its data comes in, or around what is chosen, in the page as on the whole window, so that a browser zoomed in draws it bigger/);
+    expect([keys.get("F"), keys.get("Ctrl and the wheel")]).toEqual(["fits as much of the blueprint as can be read, as Fit does.", "zoom, as + and − do."]);
+    expect(keys.get("Escape")).toMatch(/one thing at a time: a menu or a panel, then a drag or a pin held, then the keyboard in a node's field, then what is chosen, then the browser's full screen ⤢ took, and last the whole window/);
     // A browser that keeps Escape to itself, as all but Chrome's kin do, takes its full screen back on the first.
-    expect(help.get("Escape")).toMatch(/A browser that keeps Escape to itself gives its full screen back first\.$/);
+    expect(keys.get("Escape")).toMatch(/A browser that keeps Escape to itself gives its full screen back first\.$/);
   });
 
-  it("in its help, that Undo takes back all that was typed into a field at once, or a line at a time and a paste at a time in a box of several lines, and that Ctrl+Z does so in the field itself", () => {
-    const help = new Map<string, string>(workbenchSaid.help);
-    expect(help.get("Undo, or Ctrl+Z,")).toMatch(/Ctrl\+Z in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste\./);
+  it("in its help, that Undo takes back all that was typed into a field at once, or a line at a time and a paste at a time in a box of several lines, and, among the keys, that Ctrl+Z does so in the field itself", () => {
+    expect(new Map<string, string>(workbenchSaid.help).get("Undo")).toMatch(/All that was typed into a field at once is one thing, taken back whole, even with the keyboard still in the field; in a box of several lines, each line typed is one, and each paste\./);
+    expect(new Map<string, string>(workbenchSaid.keys).get("Ctrl+Z")).toMatch(/in a field too: all that was typed into the field at once, or, in a box of several lines, the line being typed, or a paste\./);
   });
 
-  it("in its help, that Delete takes what is chosen out of the chain it stood in, joined again, and with it a dial that turned nothing else", () => {
-    expect(new Map<string, string>(workbenchSaid.help).get("Shift and drag")).toMatch(/Delete takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it\./);
-    expect(new Map<string, string>(workbenchSaid.in(BOXES).help).get("Shift and drag")).toMatch(/whatever read it reads what fed it, and a setting that set nothing else goes with it\./);
+  it("among the keys, that Delete takes what is chosen out of the chain it stood in, joined again, and with it a dial that turned nothing else", () => {
+    expect(new Map<string, string>(workbenchSaid.keys).get("Delete, or Backspace,")).toMatch(/^takes what is chosen out, and joins again the chain it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it\./);
+    expect(new Map<string, string>(workbenchSaid.in(BOXES).keys).get("Delete, or Backspace,")).toMatch(/whatever read it reads what fed it, and a setting that set nothing else goes with it\./);
   });
 
   /** What the review of the ＋ on a wire found: a ＋ that said on the wire into Trend set what it put beside, on no wire, where it would change Trend at once. */
@@ -150,10 +167,10 @@ describe("what the workbench says", () => {
   it("in its help, that a ＋ on a wire puts a node in after what it carries, where it stands, what it offers, and where what is taken goes", () => {
     const help = new Map<string, string>(workbenchSaid.help);
     expect(help.get("＋ on a wire")).toBe(
-      "puts a node in after what the wire carries, offering only what takes that. It stands halfway along every wire out of the node chosen, along the wire chosen and along a wire pointed at, but on none out of a dial, which is wired by hand into what it turns. A step that changes nothing yet, a filter keeping every row, goes into the chain, and whatever read what the wire carries reads it; anything else stands beside it, wired from the same place.",
+      "puts a node in after what the wire carries, offering only what takes that. It stands halfway along every wire out of the node chosen, along the wire chosen and along a wire pointed at, but on none out of a dial, which is wired by hand into what it turns; on a phone, only once Work on it has given the blueprint the whole window. A step that changes nothing yet, a filter keeping every row, goes into the chain, and whatever read what the wire carries reads it; anything else stands beside it, wired from the same place, and the line along the top says that nothing reads it yet.",
     );
-    expect([...help.keys()].indexOf("＋ on a wire"), "next to choosing a node, which shows it").toBe(1);
-    expect(new Map<string, string>(workbenchSaid.in(BOXES).help).get("＋ on a connection")).toMatch(/^puts a box in after what the connection carries.*, but on none from a setting, which is connected by hand to what it sets\./);
+    expect([...help.keys()].indexOf("＋ on a wire"), "next to what a wire is").toBe([...help.keys()].indexOf("A wire") + 1);
+    expect(new Map<string, string>(workbenchSaid.in(BOXES).help).get("＋ on a connection")).toMatch(/^puts a box in after what the connection carries.*, but on none from a setting, which is connected by hand to what it sets; /);
   });
 
   it("in its help, what a node drawn dashed is: one on the way to no picture of the board, which nothing done to it changes", () => {
@@ -163,7 +180,7 @@ describe("what the workbench says", () => {
 
   it("in its help, that what is typed into the text is kept when it is put away, until it is applied or thrown away", () => {
     const help = new Map<string, string>(workbenchSaid.help);
-    expect(help.get("Text")).toMatch(/kept, not applied, when it is put away by Escape or Close, until Apply writes it or Throw away lets it go/);
+    expect(help.get("Text")).toMatch(/kept, not applied, when it is put away, until Apply writes it or Throw away lets it go; a press elsewhere leaves it open/);
   });
 
   it("of what could come next: that nothing is chosen, or nothing comes after what is", () => {
@@ -200,9 +217,10 @@ describe("what the workbench says", () => {
     expect(workbenchSaid.refused.dial).toBe("a dial is turned by hand, and takes no wire");
     expect(said.next.shown("for each ten")).toBe("Among the answers: for each ten");
     expect(new Map(said.help).get("◉ beside a value")).toBe("puts it among the answers as a setting; ▶ on a setting plays it to its end, unless it is set otherwise meanwhile, and waits while neither the answers nor the drawing is on screen.");
-    expect(new Map(said.help).get("Under the settings"), "what the last edit changed marked by no name a dot has").toBe(
-      "is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. A tag that says changed marks each box in the drawing and each picture whose answer it changed, and a figure it changed says under it what it was. ↶ Undo there takes it back, and Redo, there in its place, does it again.",
+    expect(new Map(said.help).get("Set a setting among the answers"), "what the last edit changed marked by no name a dot has").toBe(
+      "and the pictures are drawn again with the value chosen. Under the settings is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again. A tag that says changed marks each box in the drawing and each picture whose answer it changed, and a figure it changed says under it what it was. ↶ Undo there takes it back, and Redo, there in its place, does it again.",
     );
+    expect(new Map(said.help).get("A connection")).toBe("goes from an answer, on the right of a box, to a setting on the left of another, of the same colour: a table to a table, a number to a number. While one is dragged, the dots it fits are lit; pointed at, it says what it carries.");
     expect(workbenchSaid.in(undefined)).toEqual({ ...workbenchSaid, in: undefined });
   });
 });

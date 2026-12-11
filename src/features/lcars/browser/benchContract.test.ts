@@ -394,7 +394,8 @@ describe("what the page counts on of a bench, whichever it is", () => {
       expect(marked(), "none changed").toEqual([["Nights", null], ["Bars", null]]);
       bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]')!.click();
       const help = new Map([...bench.element.querySelectorAll("[role=dialog] li")].map((line) => [line.querySelector("strong")?.textContent, line.textContent?.slice((line.querySelector("strong")?.textContent?.length ?? 0) + 1)]));
-      expect(help.get("Undo, or Ctrl+Z,"), "its help").toMatch(/^takes back the last thing done, which it names, pointed at, and the line says once it has;/);
+      // The canvas says its keys apart, last; the display beside what each does.
+      expect(help.get("Undo, or Ctrl+Z,") ?? help.get("Undo"), "its help").toMatch(/^takes back the last thing done, which it names, pointed at, and the line says once it has\b/);
       expect(help.get("Reset")).toBe("goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples.");
       bench.stop();
     });
@@ -818,7 +819,9 @@ describe("what the last edit did, said under the dials of either bench", () => {
       expect(said()).toBe("Done again: From set to 2002. The mean: 16, was 14. Nights a year redrawn.");
       bench.element.querySelector<HTMLButtonElement>('button[title^="Help"]')!.click();
       const help = new Map([...bench.element.querySelectorAll("[role=dialog] li")].map((line) => [line.querySelector("strong")?.textContent, line.textContent?.slice((line.querySelector("strong")?.textContent?.length ?? 0) + 1)]));
-      expect(help.get("Under the dials"), "its help, with the bench's own words for its marks").toMatch(
+      // The canvas says it in its first line, of a dial turned; the display in a line of its own.
+      const underTheDials = help.get("Under the dials") ?? /Under the dials (.*)$/.exec(help.get("Turn a dial on the board") ?? "")?.[1];
+      expect(underTheDials, "its help, with the bench's own words for its marks").toMatch(
         /^is what the last thing done did, until the next: each figure it changed, as it is now and as it was, then the pictures drawn again\. A (tag that says changed marks each node on the canvas|light marks each module) and each picture whose answer it changed, and a figure it changed says under it what it was\. ↶ Undo there takes it back, and Redo, there in its place, does it again\.$/,
       );
       bench.stop();
