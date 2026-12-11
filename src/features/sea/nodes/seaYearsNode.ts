@@ -1,4 +1,4 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import { numberSaid } from "../../../platform/blueprint/numberSaid";
 import { summaryOf } from "../../../platform/blueprint/summaryOf";
 import type { Column, Row, Table } from "../../../platform/blueprint/Table";
@@ -15,7 +15,7 @@ const daysIn = (year: number) => (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1
  * warmest day, and how many days it was at least as warm as asked — a summer
  * sea, counted, as the weather counts its hot nights.
  */
-export const seaYearsNode: NodeKind = {
+export const seaYearsNode = defineNode({
   name: "sea-years",
   title: "Sea by year",
   role: "source",
@@ -28,8 +28,7 @@ export const seaYearsNode: NodeKind = {
   ],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs, { read }) => {
-    const asked = String(inputs["point"]);
-    const warm = Number(inputs["warm"]);
+    const { point: asked, warm } = inputs;
     const { points, credit } = seaPointsRead(read, asked);
     const rows = points.flatMap((point) =>
       Object.entries(point.years).flatMap(([label, days]): Row[] => {
@@ -52,4 +51,4 @@ export const seaYearsNode: NodeKind = {
     ];
     return { outputs: { table: { columns, rows, credits: [credit] } satisfies Table } };
   },
-};
+});

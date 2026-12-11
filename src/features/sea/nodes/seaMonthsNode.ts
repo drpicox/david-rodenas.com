@@ -1,4 +1,4 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import { summaryOf } from "../../../platform/blueprint/summaryOf";
 import type { Column, Row, Table } from "../../../platform/blueprint/Table";
 import { SEASON_ORDER } from "../../../platform/data/SEASON_ORDER";
@@ -16,7 +16,7 @@ const round = (value: number) => Math.round(value * 100) / 100;
  * measured. The year still running is there as far as it goes, its months
  * never whole.
  */
-export const seaMonthsNode: NodeKind = {
+export const seaMonthsNode = defineNode({
   name: "sea-months",
   title: "Sea by month",
   role: "source",
@@ -26,7 +26,7 @@ export const seaMonthsNode: NodeKind = {
   inputs: [{ name: "point", label: "off", type: "text", initial: "barcelona", editor: seaPointChoice }],
   outputs: [{ name: "table", label: "table", type: "table" }],
   run: (inputs, { read }) => {
-    const asked = String(inputs["point"]);
+    const asked = inputs.point;
     const { points, credit } = seaPointsRead(read, asked);
     const rows = points.flatMap((point) =>
       Object.entries(point.years).flatMap(([label, days]) => {
@@ -55,4 +55,4 @@ export const seaMonthsNode: NodeKind = {
     ];
     return { outputs: { table: { columns, rows, credits: [credit] } satisfies Table } };
   },
-};
+});

@@ -109,6 +109,13 @@ describe("the sea, day by day", () => {
   it("says the normal of a day over several years to a hundredth of a degree, as the sea is given, and how far above it", () => {
     expect(tableOf(seaDaysNode, { point: "barcelona", from: 2024, to: 2025 }).rows[0]).toEqual({ day: 1, date: "2026-01-01", sst: 3.01, normal: 1.51, above: 1.5 });
   });
+
+  /** Wired from a program's figure that is none this time, a break-even never reached, a year of the normal comes as nothing. */
+  it("reads a year of its normal that comes as nothing as a year that is none, as it reads one wired from any number that is none", () => {
+    const none = tableOf(seaDaysNode, { point: "barcelona", from: Number.NaN, to: 2025 });
+    expect(tableOf(seaDaysNode, { point: "barcelona", from: undefined, to: 2025 })).toEqual(none);
+    expect(tableOf(seaDaysNode, { point: "barcelona", from: 2024, to: undefined })).toEqual(tableOf(seaDaysNode, { point: "barcelona", from: 2024, to: Number.NaN }));
+  });
 });
 
 describe("the sea's points", () => {

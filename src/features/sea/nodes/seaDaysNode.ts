@@ -1,5 +1,5 @@
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import { meansBy } from "../../../platform/blueprint/meansBy";
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
 import type { Column, Row, Table } from "../../../platform/blueprint/Table";
 import { seaPointChoice } from "./seaPointChoice";
 import { seaPointsRead } from "./seaPointsRead";
@@ -15,7 +15,7 @@ const dateOf = (year: number, day: number) => new Date(Date.UTC(year, 0, 1) + da
  * climatologists take them — and how far above it the day was. Left without
  * a year, it is the latest the site has, the one still running.
  */
-export const seaDaysNode: NodeKind = {
+export const seaDaysNode = defineNode({
   name: "sea-days",
   title: "Sea day by day",
   role: "source",
@@ -33,13 +33,14 @@ export const seaDaysNode: NodeKind = {
     const {
       points: [point],
       credit,
-    } = seaPointsRead(read, String(inputs["point"]));
+    } = seaPointsRead(read, inputs.point);
     if (!point) throw new Error("off: there is no point to read");
     const held = Object.keys(point.years).map(Number);
-    const year = inputs["year"] === undefined || inputs["year"] === "" ? Math.max(...held) : Number(inputs["year"]);
+    const year = inputs.year ?? Math.max(...held);
     const days = point.years[String(year)];
     if (!days) throw new Error(`the year: the site holds ${held[0]} to ${held.at(-1)}, not ${year}`);
-    const [from, to] = [Number(inputs["from"]), Number(inputs["to"])];
+    // Wired from a program's figure that is none this time, a break-even never reached, a year comes as nothing, and is said as one that is none, as it always was.
+    const { from = Number.NaN, to = Number.NaN } = inputs;
     const asked = Object.entries(point.years).flatMap(([label, values]) => (Number(label) < from || Number(label) > to ? [] : values.map((value, day) => ({ year: Number(label), day, value }))));
     const normal = meansBy(asked, ({ year, day }) => dateOf(year, day).slice(5), ({ value }) => value);
     const rows = days.map((sst, day): Row => {
@@ -57,4 +58,4 @@ export const seaDaysNode: NodeKind = {
     ];
     return { outputs: { table: { columns, rows, credits: [credit] } satisfies Table }, settled: { year } };
   },
-};
+});

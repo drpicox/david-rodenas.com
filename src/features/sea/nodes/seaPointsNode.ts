@@ -1,9 +1,9 @@
-import type { NodeKind } from "../../../platform/blueprint/NodeKind";
+import { defineNode } from "../../../platform/blueprint/defineNode";
 import type { Table } from "../../../platform/blueprint/Table";
 import { seaPoints } from "../seaPoints";
 
 /** The sea's points themselves: what each is called, and where its cell's centre is, to name the rows of every point at once. */
-export const seaPointsNode: NodeKind = {
+export const seaPointsNode = defineNode({
   name: "sea-points",
   title: "Sea points",
   role: "source",
@@ -26,4 +26,4 @@ export const seaPointsNode: NodeKind = {
       } satisfies Table,
     },
   }),
-};
+});
