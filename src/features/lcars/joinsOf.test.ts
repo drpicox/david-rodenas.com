@@ -23,10 +23,10 @@ describe("the conduits that could be run from one module into another", () => {
     expect(joins.plain).toBeNull();
   });
 
-  it("is run without asking into the one input nothing feeds yet, though it could take the place of what feeds another", () => {
+  it("asks which, where more than one input could take it, though nothing feeds one of them yet: the hand may mean it to take the place of what feeds the other, as the canvas asks", () => {
     const joins = joinsOf(of("a = nights\nb = nights\njoin left: a"), aKit, { node: "b" }, { node: "join" });
     expect(said(joins.wires)).toEqual(["b.table > join.left", "b.table > join.right"]);
-    expect(said(joins.plain ? [joins.plain] : [])).toEqual(["b.table > join.right"]);
+    expect(joins.plain).toBeNull();
   });
 
   it("is only into the input said, where the hand is on one, even one that is fed already", () => {

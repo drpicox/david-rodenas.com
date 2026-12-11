@@ -797,7 +797,7 @@ reads it through the one input of it that takes what the dot gives, in place
 of whatever fed it (`landingOf`). Where more than one does, a join's two
 sides or a filter's words, they are offered by name at the node, each with
 what it would read in place of (`openWhich`), rather than chosen for the
-reader, as the display chooses the only one nothing feeds yet: which side of
+reader, as the display chose the only one nothing fed yet: which side of
 a join is which is the reader's to say. A press elsewhere, Escape, a key
 that does something else on the canvas (the space bar or A, Delete, Ctrl or
 ⌘ with Z, Y, D or A), or a press off the canvas lets it go; +, − and Fit do
@@ -831,6 +831,26 @@ would close a circle is refused naming its nodes by their titles, A year a
 row needs Only one season already, where it named them by their names in
 the text, which no reader sees; on the display too, whose refusals are the
 same words.
+
+The LCARS display caught up in a step of its own. A conduit it runs, pad by
+pad or dragged onto a module, asks which input where more than one could
+take it (`joinsOf`), as the canvas asks, where it ran into the only one
+nothing fed yet, though the reader may have meant it to take the place of
+what fed the other. Run by Feed into a step that gives on what it is fed,
+which nothing reads yet (`passedOnOf`, which the canvas asks too), it runs
+on from that step, so that the module pressed next is fed by it, and the
+line says what was done and which module to press: Feed ran the conduit and
+left the reader with nothing to do next. Dragged, it does not run on, as a
+wire dragged on the canvas does not: the hand let go. Once a conduit is
+run, the line says what the module it feeds does now, which it chooses to
+show: what could come after it is offered in turn, under Next, or, of a
+picture, that it draws on the board. And Next, under the module asked, says
+while the data it would be read off is on its way that it is offered once
+that data has come, and whose, where it said nothing, as the row under the
+canvas says. Under fingers, the line says to tap the module, and that Feed
+again lets the conduit go, and of a question, that a tap elsewhere does,
+where it said to press Escape, which a phone has none of, as the menu's
+line already said.
 
 Under fingers an output's dot is taken by a tap within a fingertip of it,
 22 pixels, however near the canvas is looked at: the stylesheet gives every
@@ -2142,8 +2162,9 @@ expected, said what it lacked: dragging, and new connections. A conduit is
 run by hand now, and not as the workbench runs a wire. A module shows a
 port only for what is wired, so there is no pin to aim at: the port at a
 module's end is dragged onto a *module*, and the display works out which
-input takes it (`joinsOf`) — the only one that fits, or the only one
-nothing feeds yet — and where several could, it asks, a pad for each,
+input takes it (`joinsOf`) — the only one that fits, where it was the only
+one nothing fed yet too, until the step that made it ask as the canvas
+does — and where several could, it asks, a pad for each,
 saying what the answer would take the place of. A port, or a line written
 under a module, can still be aimed at. Lifted by the port it arrives at, a
 conduit is let go on another module, or where nothing stands, which takes

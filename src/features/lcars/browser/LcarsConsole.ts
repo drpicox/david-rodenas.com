@@ -22,6 +22,7 @@ import { keyCommandOf } from "../../../platform/workbench/keyCommandOf";
 import { menuPlacement } from "../../../platform/workbench/menuPlacement";
 import { OpenBlueprint, type Put } from "../../../platform/workbench/OpenBlueprint";
 import { PanelSlot } from "../../../platform/workbench/PanelSlot";
+import { passedOnOf } from "../../../platform/workbench/passedOnOf";
 import { joinsOf } from "../joinsOf";
 import { lcarsWords } from "../lcarsWords";
 import { questionOf } from "../questionOf";
@@ -37,7 +38,6 @@ import { QueryView } from "./QueryView";
 /** How to begin, said in three lines of a phone at most, where the line is held at the top of the work: carrying a module to another row is in the help. */
 const HINT = "Press a module to ask what it takes and gives. Drag the port at its end onto another module to feed it.";
 /** A conduit asked for at a pad: a finger has no Escape, and lets it go as it asked for it. */
-const PRESS = "Press the module it should feed: those that can take it are lit. Escape, or Feed again, lets it go.";
 const MOVED = "Moved: everything else stays where it stood. Tidy hands the layout back to the display.";
 /** What is said of a module put past the last row, or before the first, where it stood alone: a row nothing stands on is closed, so it stands where it stood, and nothing has moved. */
 const ALONE = {
@@ -71,13 +71,13 @@ const HELP: readonly (readonly [string, string])[] = [
   ],
   ["How is this worked out?", "under a picture of the board chooses the module that works it out, and lights the conduits the picture stands on, while the rest stand back, for as long as that module is the one chosen."],
   ["Press a module", "to ask what it does, what it takes and what it gives: its inputs are written there, and a table is chosen from a list of what could feed it, which says what does."],
-  ["Next", "offers what could come after the module chosen: a press puts it in after it, fed and written. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the flow: whatever read the module reads it, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, is fed beside it."],
+  ["Next", "offers what could come after the module chosen: a press puts it in after it, fed and written. A step that changes nothing yet, keeping every row until a value is chosen on it, goes into the flow: whatever read the module reads it, and the answers after it move together when the value is chosen. One that would change an answer at once, or makes something else of what it is given, a picture, a statistic, is fed beside it. While the data it is read off is on its way, it says whose."],
   ["Add", "adds a module of any kind, put in after the one chosen as Next puts it, where it takes what that one gives, unless that is a picture or a dial; Remove takes the one chosen out, and joins again the flow it stood in: whatever read it reads what fed it, and a dial that turned nothing else goes with it; Undo brings it back."],
   ["Undo", "takes back the last thing done, which it names, pointed at, and the line says once it has. All that was typed into a field at once is one thing, taken back whole; in a box of several lines, each line typed is one, and each paste. Redo does it again."],
   ["New", "on the whole window, begins a blueprint of your own: choose where its data comes from, and it opens with a picture of it on the board. This browser keeps it, and Examples lists it among yours, to rename or throw away."],
   ["Reset", "goes back to the blueprint as the page wrote it. Beside it is whose the one open is: the page's own; from a link, as a link carried it, until you change it; or yours, which this browser keeps and ● marks among the Examples."],
   ["The line at the top", "says what was just done, or what to do next. Pressed where it is cut short, it shows the whole of it."],
-  ["Feed", "beside an output runs a conduit from it pad by pad: the module pressed next is fed. Cut, beside an input, takes its conduit out."],
+  ["Feed", "beside an output runs a conduit from it pad by pad: the module pressed next is fed, by the input you say where more than one could take it, and Feed pressed again lets it go. A step it feeds that gives on what it is fed, which nothing reads yet, runs it on: the module pressed after it is fed by the step. Cut, beside an input, takes its conduit out."],
   ["Drag the port at a module's end", "onto the module it should feed: the display finds the input that takes it, and asks where several could. Let go where nothing stands, it offers what could take it."],
   ["Drag the port a conduit arrives at", "to lift it: onto another module, or off into nothing, which takes it out."],
   ["Drag a module", "up or down its column to stand it on another row. Its column is the flow's to say. Tidy hands the layout back to the display."],
@@ -108,6 +108,8 @@ interface Running {
   readonly lifted: Wired | null;
   /** Held by a hand that drags it. If not, it was asked for at a pad, and the module pressed next ends it. */
   readonly held: boolean;
+  /** What the line says while it waits for that press, where the press before it said more: run on from a step, what was just done. */
+  readonly said?: string;
   /** Where the hand is, in the schematic's own pixels, and what it is over there. */
   at?: { readonly x: number; readonly y: number };
   over?: End | null;
@@ -524,6 +526,8 @@ export class LcarsConsole implements Bench {
     );
     const result = this.work.evaluation.get(node.id);
     const holder = result?.state === "blocked" ? blueprint.nodes.find((each) => each.id === result.by) : undefined;
+    const next = this.work.nextFor(node.id);
+    const coming = next.length === 0 ? this.work.nextComing(node.id) : undefined;
     this.query.show({
       node,
       result,
@@ -531,7 +535,9 @@ export class LcarsConsole implements Bench {
       // A dial is turned the way the input it is wired into is written.
       editors: dial ? new Map([["value", dial.editor]]) : this.work.editorsOf(node),
       sources: (pin) => sourcesOf(blueprint, kit, { node: node.id, pin }),
-      next: this.work.nextFor(node.id),
+      next,
+      // Nothing to read what could come next off until the data it waits for has come: said where its pads will stand.
+      ...(coming !== undefined && { coming: this.work.phrases.next.coming(this.titleOf(coming)) }),
       ...(dial && { said: `on the board: ${dial.said}` }),
       ...(holder && { holder: holder.title ?? kit.kinds.get(holder.kind)?.title ?? holder.kind }),
       noAnswer: noAnswerOf(blueprint, kit).has(node.id),
@@ -539,9 +545,25 @@ export class LcarsConsole implements Bench {
     });
   }
 
+  /**
+   * What the line says while a conduit asked for at Feed waits for the
+   * module it should feed, as the hands at the display press, since a phone
+   * has no Escape; run on from a step, after what was just done, naming it.
+   */
+  private pressSaid(step?: string): string {
+    const fingers = this.hands() === "fingers";
+    const press = step === undefined ? (fingers ? "Tap" : "Press") : `Now ${fingers ? "tap" : "press"}`;
+    return `${press} the module ${step ?? "it"} should feed: those that can take it are lit. ${fingers ? "Feed again lets it go" : "Escape, or Feed again, lets it go"}.`;
+  }
+
+  /** The hands at the display: fingers, where the pointer is as coarse as one, which have no Escape. */
+  private hands(): "hand" | "fingers" {
+    return this.element.ownerDocument.defaultView?.matchMedia?.("(pointer: coarse)").matches ? "fingers" : "hand";
+  }
+
   /** The line at the top of the work: what was just done, what a conduit asked for at a pad waits for, or how to begin; whole where the pointer rests, or once it is pressed, where a phone's three lines cut it, until it says something else. */
   private say(words?: string): void {
-    const said = words ?? (this.running && !this.running.held ? PRESS : this.work.notice || HINT);
+    const said = words ?? (this.running && !this.running.held ? (this.running.said ?? this.pressSaid()) : this.work.notice || HINT);
     if (said !== this.status.textContent) this.status.classList.remove("whole");
     this.status.textContent = said;
     this.status.title = said;
@@ -699,8 +721,7 @@ export class LcarsConsole implements Bench {
     }
     // Said as the hands at it choose: under fingers the menu holds the keyboard, which a phone shows none of until its
     // search is tapped, and a phone has no Escape; a tap anywhere else closes it.
-    const fingers = this.element.ownerDocument.defaultView?.matchMedia?.("(pointer: coarse)").matches ?? false;
-    const [narrow, away] = fingers ? ["tapping the search to narrow it", "a tap elsewhere"] : ["typing to narrow it", "Escape"];
+    const [narrow, away] = this.hands() === "fingers" ? ["tapping the search to narrow it", "a tap elsewhere"] : ["typing to narrow it", "Escape"];
     this.say(
       fed
         ? `Choose what it feeds, ${narrow}; ${away} lets the conduit go.`
@@ -1005,17 +1026,26 @@ export class LcarsConsole implements Bench {
       return;
     }
     const joins = joinsOf(base, this.setting.kit, running.from, target);
-    if (joins.plain) return this.join(base, joins.plain, running.lifted);
+    if (joins.plain) return this.join(base, joins.plain, running.lifted, !running.held);
     this.render();
     if (joins.wires.length === 0) return this.work.tell(`Not wired: ${joins.refused}.`);
-    this.askWhich(base, joins.wires, running.lifted, where);
+    this.askWhich(base, joins.wires, running.lifted, where, !running.held);
   }
 
-  /** A conduit run: the module it feeds is chosen, so that what it takes and gives now is said. One lifted and put back where it was changes nothing. */
-  private join(base: OpenBlueprint["now"], wire: Wired, lifted: Wired | null): void {
+  /**
+   * A conduit run: the module it feeds is chosen, so that what it takes and
+   * gives now is said, and the line says what it does now. Run pad by pad
+   * into a step that gives on what it is fed, which nothing reads yet, it
+   * runs on from that step, as the canvas's two presses do, so that the
+   * module pressed next is fed by it: Feed left the reader with nothing to
+   * do next. One lifted and put back where it was changes nothing.
+   */
+  private join(base: OpenBlueprint["now"], wire: Wired, lifted: Wired | null, onward = false): void {
     const back = lifted !== null && lifted.from.node === wire.from.node && lifted.from.pin === wire.from.pin && lifted.to.node === wire.to.node && lifted.to.pin === wire.to.pin;
     if (back) return this.render();
     this.work.edit(withWire(base, wire), this.feedsSaid(wire));
+    const next = onward ? passedOnOf(this.work.now, this.setting.kit, wire) : null;
+    if (next) this.running = { from: { ...next, port: next.pin }, lifted: null, held: false, said: `${this.nowFeeds(wire)}. ${this.pressSaid(this.titleOf(next.node))}` };
     this.choose(wire.to.node);
     this.work.tell(this.fedSaid(wire));
   }
@@ -1026,8 +1056,15 @@ export class LcarsConsole implements Bench {
     this.work.tell(this.fedSaid(wire));
   }
 
+  /** A conduit run, said with what the module it feeds does now, which it is chosen to show: offers what could come after it, or draws on the board. */
   private fedSaid(wire: Wired): string {
-    return `${this.outputSaid(wire)} now feeds ${this.inputSaid(wire)} of ${this.titleOf(wire.to.node)}.`;
+    const kind = this.kindOf(wire.to.node);
+    if ((kind?.outputs.length ?? 0) > 0) return `${this.nowFeeds(wire)}. What could come after ${this.titleOf(wire.to.node)} is offered in turn.`;
+    return kind?.role === "paint" ? `${this.nowFeeds(wire)}, which draws on the board.` : `${this.nowFeeds(wire)}.`;
+  }
+
+  private nowFeeds(wire: Wired): string {
+    return `${this.outputSaid(wire)} now feeds ${this.inputSaid(wire)} of ${this.titleOf(wire.to.node)}`;
   }
 
   /** A conduit run, as Undo names it: in this display's words, which the bench's would not be. */
@@ -1041,10 +1078,10 @@ export class LcarsConsole implements Bench {
   }
 
   /** The display asks which of the conduits that could be run is meant, where the hand let go: a pad for each, saying what it would take the place of. */
-  private askWhich(base: OpenBlueprint["now"], wires: readonly Wired[], lifted: Wired | null, where: { readonly x: number; readonly y: number }): void {
+  private askWhich(base: OpenBlueprint["now"], wires: readonly Wired[], lifted: Wired | null, where: { readonly x: number; readonly y: number }, onward: boolean): void {
     const { asked, choices } = questionOf(base, this.setting.kit, wires);
     const box = this.body.getBoundingClientRect();
-    this.say("Say which, at the pads; Escape lets the conduit go.");
+    this.say(`Say which, at the pads; ${this.hands() === "fingers" ? "a tap elsewhere" : "Escape"} lets the conduit go.`);
     this.panels.toggle("which", (closed) =>
       openChoice(
         this.body,
@@ -1054,7 +1091,7 @@ export class LcarsConsole implements Bench {
         choices,
         (at) => {
           const wire = wires[at];
-          if (wire) this.join(base, wire, lifted);
+          if (wire) this.join(base, wire, lifted, onward);
         },
         () => {
           closed();

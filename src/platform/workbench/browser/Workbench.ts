@@ -34,6 +34,7 @@ import { landingOf } from "../landingOf";
 import { menuPlacement } from "../menuPlacement";
 import { OpenBlueprint, type Put, type StepPlaced } from "../OpenBlueprint";
 import { PanelSlot } from "../PanelSlot";
+import { passedOnOf } from "../passedOnOf";
 import { pinAt, type PinFound } from "../pinAt";
 import { placedAfter } from "../placedAfter";
 import { placedAnew } from "../placedAnew";
@@ -1685,23 +1686,8 @@ export class Workbench implements Bench {
     const from = this.outputSaid(wire.from);
     this.edit(withWire(this.work.now, wire));
     this.work.tell(this.phrases.readsNow(this.scene.title(wire.to.node), this.intoSaid(wire), from));
-    const next = this.passedOn(wire);
+    const next = passedOnOf(this.work.now, this.setting.kit, wire);
     if (next) this.hold(next, true);
-  }
-
-  /**
-   * The output of a step a wire hands what it gives on, which nothing reads
-   * yet: held next. None of a step that takes the same through another
-   * input too, a join, whose other side is what comes next; nor of a
-   * picture, a statistic, or anything else.
-   */
-  private passedOn(wire: Wire): PinRef | null {
-    const node = this.work.now.nodes.find((each) => each.id === wire.to.node);
-    const kind = node && this.setting.kit.kinds.get(node.kind);
-    const type = kind?.inputs.find((pin) => pin.name === wire.to.pin)?.type;
-    if (!kind || kind.role !== "step" || kind.inputs.filter((pin) => pin.type === type).length !== 1) return null;
-    const out = kind.outputs.find((pin) => pin.type === type && !this.scene.wiredOutOf(wire.to.node).has(pin.name));
-    return out ? { node: wire.to.node, pin: out.name } : null;
   }
 
   /** What an output is called where a box is to read it: its node's title, or, where the node gives more than one, the output of it. */

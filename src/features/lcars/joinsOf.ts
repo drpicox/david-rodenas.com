@@ -11,7 +11,7 @@ export interface JoinEnd {
 export interface Joins {
   /** Every conduit that could be run, the ends being what they are. */
   readonly wires: readonly Wire[];
-  /** The one to run without asking: the only one there is, or the only one into an input nothing feeds yet. */
+  /** The one to run without asking: the only one there is. */
   readonly plain: Wire | null;
   /** Why none can be, in words; nothing when one can. */
   readonly refused: string | null;
@@ -23,9 +23,10 @@ export interface Joins {
  * a port only for what is wired, so what is let go on a module is let go on
  * all of its inputs at once. Every pair of an output and an input that a
  * wire may join is one — but not the conduit already there. Where there is
- * only one, or only one into an input nothing feeds yet, it is run without
- * asking; where there are several, which is asked. Where there is none, why
- * not is said in the words a wire is refused in.
+ * only one, it is run without asking; where there are several, which is
+ * asked, as the canvas asks, though nothing feeds one of them yet: the hand
+ * may mean it to take the place of what feeds another. Where there is none,
+ * why not is said in the words a wire is refused in.
  */
 export function joinsOf(blueprint: Blueprint, kit: Kit, from: JoinEnd, to: JoinEnd): Joins {
   const nodeOf = (id: string) => blueprint.nodes.find((node) => node.id === id);
@@ -44,6 +45,5 @@ export function joinsOf(blueprint: Blueprint, kit: Kit, from: JoinEnd, to: JoinE
   const fitting = all.filter((_, at) => refusals[at] === null);
   const wires = fitting.filter((wire) => !there(wire));
   if (wires.length === 0) return none(fitting.length > 0 ? "it feeds it there already" : (refusals[0] ?? "nothing fits"));
-  const free = wires.filter((wire) => !fed(wire));
-  return { wires, plain: wires.length === 1 ? (wires[0] ?? null) : free.length === 1 ? (free[0] ?? null) : null, refused: null };
+  return { wires, plain: wires.length === 1 ? (wires[0] ?? null) : null, refused: null };
 }

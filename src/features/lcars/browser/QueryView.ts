@@ -23,6 +23,8 @@ export interface QueryShown {
   readonly sources: (input: string) => readonly Source[];
   /** What could come after it, a press away: what each pad says, and the kind of node it adds. */
   readonly next: readonly { readonly label: string; readonly kind: string }[];
+  /** What is said where those pads will stand while there are none, the data they are read off still on its way: whose it is. */
+  readonly coming?: string;
   /** What it says instead of what came out, when the holder knows better: a dial says its value by name. */
   readonly said?: string;
   /** The title of the module that holds it back, where one does: what it says names it, as a reader knows it. */
@@ -269,18 +271,21 @@ export class QueryView {
   }
 
   /** The pads for what could come next, built again only when what is offered changes, so one is never pulled from under a hand. */
-  private showNext({ node, next }: QueryShown): void {
-    const offered = next.map((offer) => offer.label).join("\u0000");
-    this.next.hidden = next.length === 0;
+  private showNext({ node, next, coming }: QueryShown): void {
+    const waiting = next.length === 0 ? coming : undefined;
+    const offered = [waiting ?? "", ...next.map((offer) => offer.label)].join("\u0000");
+    this.next.hidden = next.length === 0 && waiting === undefined;
     if (offered === this.offered) return;
     this.offered = offered;
     this.next.replaceChildren(
       el("span", { class: "lc-next-said" }, "Next"),
-      ...next.map((offer) => {
-        const take = el("button", { type: "button", title: `Add it, fed from this module: ${this.kit.kinds.get(offer.kind)?.title ?? offer.kind}` }, offer.label);
-        take.addEventListener("click", () => this.hands.follow(node.id, offer.label));
-        return take;
-      }),
+      ...(waiting !== undefined
+        ? [el("span", { class: "lc-next-coming" }, waiting)]
+        : next.map((offer) => {
+            const take = el("button", { type: "button", title: `Add it, fed from this module: ${this.kit.kinds.get(offer.kind)?.title ?? offer.kind}` }, offer.label);
+            take.addEventListener("click", () => this.hands.follow(node.id, offer.label));
+            return take;
+          })),
     );
   }
 }

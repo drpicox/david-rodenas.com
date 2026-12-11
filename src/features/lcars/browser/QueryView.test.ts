@@ -309,6 +309,17 @@ describe("a module of the schematic, asked what it is", () => {
     expect(element.querySelectorAll(".lc-next button").length).toBe(1);
   });
 
+  it("says at Next, in place of its pads, what it is told of what could come after it while the data that waits for is on its way; and the pads once there are some", () => {
+    const { view, element, shown } = query("n = nights");
+    view.show(shown("n", "n = nights", { coming: "offered once Far's data has come." }));
+    const next = element.querySelector<HTMLElement>(".lc-next")!;
+    expect([next.hidden, next.textContent, next.querySelectorAll("button").length]).toEqual([false, "Nextoffered once Far's data has come.", 0]);
+    view.show(shown("n", "n = nights", { next: [{ label: "Trend of nights", kind: "trend" }] }));
+    expect([next.hidden, next.textContent]).toEqual([false, "NextTrend of nights"]);
+    view.show(shown("n"));
+    expect(next.hidden).toBe(true);
+  });
+
   it("asks for the module chosen to be taken away", () => {
     const { view, element, asked, shown } = query("n = nights");
     view.show(shown("n"));

@@ -249,6 +249,12 @@
   font-size: 0.85rem;
 }
 
+/* Where the pads will stand, while what they are read off is on its way: said as what the module does is, quietly. */
+.app .lc-next-coming {
+  color: var(--lc-peach);
+  font-size: 0.85rem;
+}
+
 .app .lcars .lc-next button {
   border-radius: 0;
   background: var(--lc-gold);
