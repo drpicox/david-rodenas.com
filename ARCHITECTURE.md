@@ -477,7 +477,8 @@ rows a step before it left out of what it shows, three at most, by their
 keys and by the step (`leftOutOf`, followed back from the input a picture
 shows, or the tables a chart draws, along the tables its rows come
 through, never along a number a step was only handed; a step left rows
-out where it gave back some of the very rows it was handed): 2005 and 2026
+out where it gave back some of the very rows it was handed, which
+`rowsLeftOut` works out of one step for whatever says it): 2005 and 2026
 left out by Only the whole years, under a change each decade worked out
 without them. Straight under the picture, before all that, they say the
 words a reader wrote in its caption, as they were written, line by line

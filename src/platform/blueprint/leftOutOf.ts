@@ -1,11 +1,8 @@
 import type { Blueprint } from "./Blueprint";
 import type { Evaluation } from "./Evaluation";
 import type { Kit } from "./kitOf";
-import { cellLabel } from "./nodes/cellLabel";
+import { rowsLeftOut } from "./rowsLeftOut";
 import type { Table } from "./Table";
-
-/** No more rows than this are named: more, and a line under a picture would be a list. */
-const MOST = 3;
 
 const and = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? ""));
 
@@ -42,18 +39,12 @@ export function leftOutOf(blueprint: Blueprint, kit: Kit, evaluation: Evaluation
     for (const into of tables) {
       const handed = result.inputs[into.name] as Table | undefined;
       if (handed === undefined) continue;
-      const was = new Set(handed.rows);
       for (const out of stepKind.outputs.filter((pin) => pin.type === "table")) {
         const gave = result.outputs[out.name] as Table | undefined;
-        // Only a step that gave back some of the very rows it was handed left the others out: one that made rows of its own made them anew.
-        if (gave === undefined || !gave.rows.every((row) => was.has(row))) continue;
-        const kept = new Set(gave.rows);
-        const left = handed.rows.filter((row) => !kept.has(row));
-        if (left.length === 0) continue;
-        if (left.length > MOST) return undefined;
-        const keys = handed.columns.filter((column) => column.key);
-        const naming = keys.length > 0 ? keys : handed.columns.slice(0, 1);
-        said.push(`${and(left.map((row) => naming.map((column) => cellLabel(row[column.name])).join(" ")))} left out by ${step?.title ?? stepKind.title}`);
+        const left = gave && rowsLeftOut(handed, gave);
+        if (left === undefined || left.count === 0) continue;
+        if (left.named === undefined) return undefined;
+        said.push(`${and(left.named)} left out by ${step?.title ?? stepKind.title}`);
       }
     }
     for (const wire of blueprint.wires) if (wire.to.node === at && tables.some((pin) => pin.name === wire.to.pin)) ahead.push(wire.from.node);

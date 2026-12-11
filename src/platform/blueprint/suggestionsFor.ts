@@ -3,6 +3,7 @@ import type { Evaluation } from "./Evaluation";
 import type { Kit } from "./kitOf";
 import { lowestOf } from "./lowestOf";
 import type { Literal, OutputPin } from "./NodeKind";
+import { pluralOf } from "./pluralOf";
 import type { Column, Table } from "./Table";
 
 /** A next step offered after a node: a kind to add, wired from one of its outputs into an input of the new node, with its inputs written. */
@@ -63,27 +64,8 @@ function joinsFor(table: Table, from: string, blueprint: Blueprint, id: string, 
 /** Columns named for where something came from or goes to — a stacked row's table, an arrow's two files, a bin's two ends — which no plural says some of. */
 const ENDS = new Set(["from", "to"]);
 
-/**
- * The keys of the site's own tables, as a person says more than one of them.
- * No plural is made by rule of any other name, which may be a reader's own,
- * in their own language, where a rule makes no word: any, a year in Catalan,
- * is not anies.
- */
-const PLURALS: ReadonlyMap<string, string> = new Map([
-  ["year", "years"],
-  ["month", "months"],
-  ["season", "seasons"],
-  ["hour", "hours"],
-  ["day", "days"],
-  ["station", "stations"],
-  ["point", "points"],
-  ["file", "files"],
-  ["box", "boxes"],
-  ["commit", "commits"],
-]);
-
 /** What a filter of some of a key's values keeps, said: some years, some stations; and of a name of a reader's own, some rows by it, as it is. */
-const someOf = (name: string) => PLURALS.get(name.toLowerCase()) ?? `rows by ${name}`;
+const someOf = (name: string) => pluralOf(name) ?? `rows by ${name}`;
 
 /** Whether a column holds more than one value: of one that holds a single value, there is nothing to keep some of. */
 function varies(table: Table, column: string): boolean {

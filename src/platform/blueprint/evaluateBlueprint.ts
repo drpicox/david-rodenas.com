@@ -1,6 +1,7 @@
 import type { Blueprint, PlacedNode, Wire } from "./Blueprint";
 import type { Done, Evaluation, NodeResult } from "./Evaluation";
 import type { Kit } from "./kitOf";
+import { literalAs } from "./literalAs";
 import type { Change, InputPin, Literal, NodeKind, Ran, RunContext } from "./NodeKind";
 import { Pending } from "./Pending";
 
@@ -27,16 +28,6 @@ function ordered(blueprint: Blueprint): { order: PlacedNode[]; circled: PlacedNo
   }
   const placed = new Set(order);
   return { order, circled: blueprint.nodes.filter((node) => !placed.has(node)) };
-}
-
-const flagOf = (value: unknown) => value === true || value === "yes" || value === "true" || value === "on" || value === 1;
-
-/** A value written by hand, as the input takes it: a typed "12" is twelve, a "yes" is true. */
-function literalAs(type: string, literal: Literal): unknown {
-  if (type === "number") return Number(literal);
-  if (type === "flag") return flagOf(literal);
-  if (type === "text") return String(literal);
-  return literal;
 }
 
 type Resolved = { readonly inputs: Record<string, unknown>; readonly changes: Record<string, Change> } | { readonly result: NodeResult };
