@@ -7,6 +7,54 @@ why, so the reasoning survives longer than the memory of it.
 
 ## Decided
 
+### The answers first, a flag (11 December 2026)
+The second of the two ways to be tried of making the blueprints trivial for
+anyone, as David asked, is now a bench a reader can choose (`?answers=on`,
+`flags answers on`), which no trial draws yet: the board alone, as the page
+wrote it, and under every picture and number How is this made?, which
+unfolds right there the steps that make it. The decisions in it:
+
+- **The board leads, in the order the page wrote it.** Nothing is moved to
+  stand first. The answer asked about spans the board's width while its
+  steps are unfolded under it, so that they have the room the list of steps
+  has, and goes back beside the others once they are folded.
+- **The steps unfolded are the list's own**: the same cards, sentences and
+  boxes, the same chooser with its ticks and its values, the same menu of a
+  step, the same bar, the same words, the same names at Undo, Redo and the
+  line under the dials (`StepCards`, `StepsBar`, which both benches draw,
+  and `StepCards.calledIn`). Only where the steps stand differs, so that a
+  trial of the two measures that, and nothing besides.
+- **One answer's steps unfolded at a time**, numbered from one along its
+  chain; the middle of more than seven folded behind one press that says
+  how many steps it folds, and which, the keyboard on the first of them
+  once they are shown.
+- **The reader is taken to the step that works the answer out**, as the
+  list takes them, brought into view clear of the prompt and the strip and
+  saying there why. How is this made? pressed again, or Escape, folds them,
+  the keyboard back on the button wherever it was among the steps.
+- **A step put in stands where it was put**, the keyboard on it; one the
+  answer unfolded does not read, left out of what it applies to, unfolds
+  the first answer that does, in its place: a reader who put a step in
+  wants to see what it does.
+- **A table of the reader's own stands on the board where a dial would**: a
+  box to paste into, with what it gave under it, one value in two places
+  with the step that reads it. In Your own, the answers are made from it,
+  and making one's own should not begin by unfolding anything.
+- **Folding is no question.** Unfolding How is this made? is counted as how
+  an answer is made asked, as Find is; folding it again is counted as
+  nothing.
+- **The canvas is a press away twice**: on the bar, Work on it as nodes and
+  wires, and at the foot of each chain unfolded, Work on these steps as
+  nodes, or as boxes, in plain words; both open it in the place, on the
+  blueprint as it now is.
+- **A reader with both flags on keeps the list**, listed first, as a reader
+  with the display and the list keeps the display.
+- **The contract every bench is held to names the menu as lacking here**,
+  since what can come after a step opens only under an answer unfolded,
+  and no part of it stands on the bench as it opens; the bench's own tests
+  hold the rest of it: the keys pressed in it its own, and a search that
+  finds nothing said.
+
 ### Undo says a value written on a step by the step's own sentence (11 December 2026)
 The review of the blueprints' words, in the going-over that is to make the
 blueprints trivial for anyone, as David asked, found Undo, Redo and the line

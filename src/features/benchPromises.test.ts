@@ -46,7 +46,10 @@ const PRESSED_BY: Readonly<Record<Part, string>> = { "the menu": 'button[title^=
  * offers it once is held to the whole promise from then on, as this list
  * is told by the test that finds it.
  */
-const LACKING: Readonly<Record<string, readonly Part[]>> = {};
+const LACKING: Readonly<Record<string, readonly Part[]>> = {
+  // Its menu of what to add opens only under a step of an answer unfolded, which no promise here unfolds: AnswersBench.test.ts holds the keyboard given back to the bench from it, and words that find nothing counted once.
+  "the bench of answers": ["the menu"],
+};
 
 /** The page the build writes, its prompt wired as the composition root wires it, and a bench on it with the page's blueprints. */
 function onAPage(make: BenchMaker, examples: readonly Example[] = [NIGHTS], more: Partial<BenchSetting> = {}): { bench: Bench; prompt: HTMLInputElement } {

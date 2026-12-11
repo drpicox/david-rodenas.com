@@ -1049,6 +1049,18 @@
   display: none;
 }
 
+/* What a bench stands on the board where a dial would — the reader's own table — laid out as the dials are, over them. */
+.app .wb-stood {
+  display: grid;
+  gap: 0.6em 1.2em;
+  margin: 0 0 1em;
+}
+
+/* Under a picture whose way to how it is made unfolds it there, the place the bench fills: it lays nothing out of its own. */
+.app .wb-unfolded {
+  margin: 0.6em 0 0;
+}
+
 /*
  * Under the dials, what the last edit did: what was done, dim, then what it
  * changed, in ink — the number a reader turned a dial to see, which stands

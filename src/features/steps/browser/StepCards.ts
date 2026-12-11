@@ -180,6 +180,13 @@ export class StepCards {
     return (state, id) => knownAs(state, kit, id);
   }
 
+  /** What a step is called, wherever it is named (`knownAs`), and what it gave, as its card says it: for a bench that stands it elsewhere too, a table of the reader's own on the board. */
+  saidOf(node: string): { readonly name: string; readonly gave: string; readonly trouble: boolean } {
+    const { work, kit } = this;
+    const { gave, trouble } = stepSaidOf({ node, shown: [] }, work.now, kit, work.evaluation, this.setting.files.read, new Map());
+    return { name: this.nameOf(node), gave, trouble };
+  }
+
   /** A step's card as drawn, by its node: none, for one not drawn. */
   element(node: string): HTMLLIElement | undefined {
     return this.cards.get(node)?.element;

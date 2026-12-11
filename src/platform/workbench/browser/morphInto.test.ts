@@ -54,4 +54,24 @@ describe("markup drawn again over what is there", () => {
     expect(host.querySelector("ul")?.firstElementChild).toBe(b);
     expect(host.textContent).toBe("bac");
   });
+
+  /**
+   * A place a bench fills itself, inside markup the frame draws: what is
+   * unfolded under a picture of the board. Drawn again, its insides are the
+   * bench's, and a field a hand is typing in there keeps the keyboard.
+   */
+  it("leaves the insides of an element marked as another's own as they are, its own attributes drawn again", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    host.innerHTML = '<figure data-key="card:a"><p>title</p><div class="slot" data-key="unfolded" data-own=""></div></figure>';
+    const slot = host.querySelector(".slot")!;
+    const field = document.createElement("input");
+    slot.append(field);
+    field.focus();
+    morphInto(host, '<figure data-key="card:a"><p>new title</p><div class="slot open" data-key="unfolded" data-own=""></div></figure>');
+    expect([host.querySelector(".slot"), slot.className, slot.firstChild, document.activeElement, host.querySelector("p")?.textContent]).toEqual([slot, "slot open", field, field, "new title"]);
+    morphInto(host, '<figure data-key="card:a"><p>new title</p></figure>');
+    expect(host.querySelector(".slot"), "gone with its insides, once the markup has it no more").toBeNull();
+    host.remove();
+  });
 });

@@ -647,3 +647,100 @@ describe("a picture the blueprint cannot paint anew", () => {
     expect(view.element.querySelector(".bp-problem")?.textContent).toBe("On its way…");
   });
 });
+
+/**
+ * A bench that answers first unfolds, under the picture asked, the steps
+ * that make it, where the reader is looking, rather than taking them to a
+ * canvas: the board keeps a place for it there, which the bench fills, and
+ * leaves it to the bench as it draws the pictures again around it.
+ */
+describe("a board whose way to how a picture is made unfolds under it", () => {
+  const unfolding = (bench: Partial<BoardHands> = {}) =>
+    new BoardView({ turn: () => {}, find: () => {}, trace: () => {}, point: () => {}, pointHow: () => {}, rename: () => {}, undo: () => {}, redo: () => {}, ...bench }, workbenchSaid, undefined, true);
+  const cards = (value: number) => [
+    { node: "b", title: "Bars", painting: { html: "<svg></svg>" } },
+    { node: "r", title: "Each decade", painting: NUMBER(value) },
+  ];
+
+  it("keeps a place under the picture asked, after its button, which says it is open, and the button of every other that it is not; none, where it unfolds nothing", () => {
+    const view = unfolding();
+    view.show([], cards(20), "r");
+    const shut = view.element.querySelector('.bp-card[data-key="card:b"] .wb-how');
+    const open = view.element.querySelector('.bp-card[data-key="card:r"] .wb-how');
+    expect([shut?.getAttribute("aria-expanded"), open?.getAttribute("aria-expanded")]).toEqual(["false", "true"]);
+    expect(open?.nextElementSibling).toBe(view.unfoldedIn("r"));
+    expect([view.unfoldedIn("r")?.className, view.unfoldedIn("b"), view.unfoldedIn("nowhere")]).toEqual(["wb-unfolded", null, null]);
+    view.show([], cards(20));
+    expect([view.unfoldedIn("r"), view.element.querySelector(".wb-how")?.getAttribute("aria-expanded")], "folded").toEqual([null, "false"]);
+    const plain = board();
+    plain.show([], cards(20), "r");
+    expect([plain.unfoldedIn("r"), plain.element.querySelector(".wb-how[aria-expanded]")], "the canvas's board, whose How takes the reader to the canvas").toEqual([null, null]);
+  });
+
+  it("leaves what the bench put in that place as it is while the picture over it is drawn again, a field a hand types in keeping the keyboard", () => {
+    const view = unfolding();
+    document.body.replaceChildren(view.element);
+    view.show([], cards(20), "r");
+    const field = document.createElement("input");
+    view.unfoldedIn("r")?.append(field);
+    field.focus();
+    view.show([], cards(24), "r");
+    expect([view.element.querySelector(".bp-readout .value")?.textContent, view.unfoldedIn("r")?.firstChild, document.activeElement]).toEqual(["24", field, field]);
+    document.body.replaceChildren();
+  });
+
+  it("points at nothing of the board while a hand is among what the bench put under a picture, and at the picture again once it is over the picture", () => {
+    const pointed: (string | null)[] = [];
+    const view = unfolding({ point: (node) => pointed.push(node) });
+    view.show([], cards(20), "r");
+    const step = el("li", { "data-node": "fit" }, el("span", {}, "Fit a straight line"));
+    view.unfoldedIn("r")?.append(step);
+    step.firstElementChild?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    view.element.querySelector('.bp-card[data-key="card:r"] figcaption')?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(pointed).toEqual([null, "r"]);
+  });
+
+  it("says which picture a way to the step that holds it back is under, as well as the step", () => {
+    const asked: [string, string | undefined][] = [];
+    const view = unfolding({ find: (node, picture) => asked.push([node, picture]) });
+    view.show([], [{ node: "r", title: "Each decade", was: NUMBER(20), held: TREND }]);
+    view.element.querySelector<HTMLButtonElement>(".wb-held")?.click();
+    expect(asked).toEqual([["fit", "r"]]);
+  });
+});
+
+/**
+ * In Your own, the reader's table is what they change, as a dial is what a
+ * reader of another blueprint turns: a bench stands it on the board where a
+ * dial would, before the dials, as the data comes before what is turned on
+ * it, so that what the last edit did still stands right under the dial
+ * turned.
+ */
+describe("what a bench stands on the board where a dial would", () => {
+  it("stands before the dials, what the last edit did right under them, kept as the board is drawn again, and goes when the bench takes it away, leaving the board as every bench draws it", () => {
+    const view = board();
+    const table = el("div", { class: "mine" }, "your table");
+    view.stand([table]);
+    view.show([station], [{ node: "b", title: "Bars", painting: { html: "<svg></svg>" } }]);
+    const parts = [...view.element.children].map((part) => part.className);
+    expect(parts.slice(0, 3)).toEqual(["wb-stood", "wb-dials", "wb-report"]);
+    expect(view.element.querySelector(".wb-stood")?.firstChild).toBe(table);
+    view.show([], []);
+    expect([view.element.querySelector(".wb-stood")?.firstChild, view.element.querySelector(".wb-empty")?.hasAttribute("hidden")], "a board with something to change is no empty board").toEqual([table, true]);
+    view.stand([]);
+    expect([view.element.querySelector(".wb-stood"), [...view.element.children].map((part) => part.className)]).toEqual([null, ["wb-dials", "wb-report", "wb-cards", "wb-empty"]]);
+    expect(view.element.querySelector(".wb-empty")?.hasAttribute("hidden"), "nothing on it any more").toBe(false);
+  });
+
+  it("leaves a table the keyboard is in where it stands as it is handed again", () => {
+    const view = board();
+    document.body.replaceChildren(view.element);
+    const field = el("textarea", {});
+    const table = el("div", {}, field);
+    view.stand([table]);
+    field.focus();
+    view.stand([table]);
+    expect([table.parentElement?.className, document.activeElement]).toEqual(["wb-stood", field]);
+    document.body.replaceChildren();
+  });
+});

@@ -139,8 +139,9 @@ The top level says what this is: a frame, and the features standing in it.
     canvas, the board, the menu, the text, which draw it. Mounted by
     `main.ts`, the one place that knows every feature's nodes — and, where a
     feature brings another bench behind a flag (`Feature.benches`), which
-    bench a blueprint opens at: the LCARS display (`lcars`), or the list of
-    steps (`steps`), each handed the words a reader asked for
+    bench a blueprint opens at: the LCARS display (`lcars`), the list of
+    steps (`steps`), or the answers first (`answers`), each handed the words
+    a reader asked for
   - `browser/mountPlayer` — how anything that moves is played: only on screen,
     with a button to pause it, resting on its last frame, never for a reader
     who asked for less motion

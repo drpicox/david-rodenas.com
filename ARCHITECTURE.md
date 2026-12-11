@@ -660,8 +660,9 @@ not name it: Reset, Tidy, an agent's blueprint, a module carried to another
 row of the display, which the blueprint does not hold. So Undo and Redo name
 what they would take back or do again, at both benches, and the line says
 what they did. `editSaid` is handed how the bench names a node — as the
-bench calls it, where it says (`Keeping.called`), the list of steps a trend
-by the figure it works out, Each decade, or else by its title —, writes a
+bench calls it, where it says (`Keeping.called`), the list of steps and the
+answers first a trend by the figure it works out, Each decade, as their
+steps call it (`StepCards.calledIn`), or else by its title —, writes a
 value and says a step, by `OpenBlueprint`, which knows the kit, so that it
 needs nothing but the blueprint's shape, a value said as its editor says it
 and a sentence read into its parts. Each of the
@@ -833,9 +834,10 @@ left nowhere, nothing of one blueprint left over the next — is held of
 every bench the site has, the canvas and each a feature brings, beside the
 list of features (`benchPromises.test.ts`), each check shown a bench that
 breaks it, and a part a bench does not offer yet named there, held to be
-lacking, and every other part held of it — none now, since the list of steps
-opens what can be put in after a step through the same menu; what the canvas
-and the display do alike
+lacking, and every other part held of it — the menu, at the bench of
+answers, which opens what can be put in after a step only under an answer
+unfolded, and whose own tests hold it there; what the canvas and the display
+do alike
 besides, `benchContract.test.ts` holds of both. So is what a reader does at
 any of them told, to be counted, by what it is alone, from one closed list
 (`BENCH_EVENTS`, `BenchSetting.told`): what every bench does alike — a dial
@@ -990,3 +992,25 @@ again what the step reads (`handsOnTo`, `withoutReader`, mended as
 title said over its sentence, takes it out as the canvas takes a node out,
 or shows the rows it gave under it (`rowsShownOf`, as `peekOf` peeks at
 them).
+
+`steps` brings a second bench, behind a flag of its own (`?answers=on`),
+which no trial draws either: the answers first (`AnswersBench`). The board
+alone leads, in the order the page wrote it, and under every picture and
+number How is this made? unfolds, in a place the board leaves to the bench
+under that answer (`BoardView.unfoldedIn`, marked `data-own`, whose insides
+`morphInto` leaves as they are), the steps that make it (`chainOf`), one
+answer at a time, as one list (`HowPanel`): the cards the list of steps
+draws, each changed where it stands, with what can come after it and its
+menu (`StepCards`, which both benches draw), numbered along the chain, the
+middle of more than seven folded behind one press that says how many steps
+it folds, and which. The answer spans the board's width while its steps are
+unfolded, the reader is taken to the step that works it out, as the list
+takes them, and the strip watches the button pressed. A table of the
+reader's own — an input a whole table is pasted into, nothing wired into it
+— stands on the board where a dial would (`YourTable`, stood there by
+`BoardView.stand`), one value in two places with the step that reads it.
+The bar over both benches is one (`StepsBar`): Examples, Reset and whose the
+blueprint open is, Undo and Redo, the text, the link, the help, and the
+canvas a press away, as at the foot of each chain unfolded, Work on these
+steps as nodes, in the reader's words. A reader with both flags on keeps
+the list.

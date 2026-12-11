@@ -3,8 +3,11 @@
  * flag steps. The bar, the board and the panels are the frame's, drawn as
  * they are at the canvas; what is here is the list, and where it stands.
  * Every size is in the page's type, so that a browser's zoom makes all of
- * it bigger at once.
+ * it bigger at once. The answers first, behind the flag answers, draw the
+ * same steps under an answer, and say where in a stylesheet of their own.
  */
+@import "./browser/AnswersBench.css";
+
 .app .st-bench {
   position: relative;
 }

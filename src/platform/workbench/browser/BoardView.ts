@@ -41,8 +41,8 @@ function choosingFigures(event: MouseEvent): boolean {
 /** What the board asks of whoever holds the blueprint. */
 export interface BoardHands {
   turn(node: string, value: Literal, done: boolean): void;
-  /** Bring a node into view on the canvas, and choose it. */
-  find(node: string): void;
+  /** Bring a node into view on the canvas, and choose it: the step that holds back the picture its way is under. */
+  find(node: string, picture?: string): void;
   /** How a picture is worked out, asked under it: the node that works it out chosen and brought into view, and what the picture stands on lit. */
   trace(picture: string): void;
   /**
@@ -73,6 +73,14 @@ export interface BoardHands {
 export class BoardView {
   readonly element: HTMLElement;
   private readonly dials = el("div", { class: "wb-dials" });
+  /**
+   * Where a dial would be, what a bench stands there: the reader's own table,
+   * which is what they change. Before the dials, as the data comes before
+   * what is turned on it, so that what the last edit did stands right under
+   * the dial turned; and on the board only while it holds something, so that
+   * a board with nothing stood on it is the board every bench draws.
+   */
+  private readonly stood = el("div", { class: "wb-stood" });
   private readonly cards = el("div", { class: "wb-cards" });
   private readonly empty: HTMLElement;
   /** Under the dials, what the last edit did: what was done, then, heard as it changes, what it changed; and the button that takes it back, or does again what Undo took. */
@@ -92,11 +100,13 @@ export class BoardView {
   /**
    * @param phrases the words it says: the canvas's, or those the bench is told
    * @param pictures the kinds an empty board says to paint with, as the bench's kit calls them
+   * @param unfolds whether the way to how a picture is made unfolds it under the picture asked, in a place the bench fills (`unfoldedIn`), rather than taking the reader elsewhere: the button then says whether it is open
    */
   constructor(
     private readonly hands: BoardHands,
     private readonly phrases: WorkbenchSaid = workbenchSaid,
     pictures: readonly string[] = ["Bars", "Lines", "Scatter"],
+    private readonly unfolds = false,
   ) {
     this.empty = el("p", { class: "wb-empty" }, phrases.board.empty(pictures));
     this.back = el("button", { type: "button", class: "wb-report-back", hidden: true }, phrases.report.undo);
@@ -111,12 +121,14 @@ export class BoardView {
       const button = (event.target as Element | null)?.closest<HTMLElement>("button[data-trace], button[data-node]");
       const number = choosingFigures(event) ? undefined : howOfNumber(event.target);
       if (button?.dataset["trace"]) this.hands.trace(button.dataset["trace"]);
-      else if (button?.dataset["node"]) this.hands.find(button.dataset["node"]);
+      else if (button?.dataset["node"]) this.hands.find(button.dataset["node"], button.closest<HTMLElement>("[data-key^='card:']")?.dataset["key"]?.slice("card:".length));
       else if (number) this.hands.trace(number);
     });
     // Pointing at a dial or a picture lights the node it comes from, at the way to the step that holds a picture back, that step, and at the way to
     // how a picture is worked out, or at a number, which is a way to it too, what it would choose: which is which, on the board and on the canvas.
     this.element.addEventListener("pointerover", (event) => {
+      // What a bench put under a picture is the bench's, as its steps are: a hand among them points at nothing of the board, though they stand in the picture.
+      if ((event.target as Element | null)?.closest(".wb-unfolded")) return this.hands.point(null);
       const how = (event.target as Element | null)?.closest<HTMLElement>(".wb-how[data-trace]")?.dataset["trace"] ?? howOfNumber(event.target);
       if (how) return this.hands.pointHow(how);
       const from = (event.target as Element | null)?.closest<HTMLElement>(".wb-dial[data-node], .bp-problem [data-node], [data-key^='card:']");
@@ -141,7 +153,7 @@ export class BoardView {
     this.showDials(dials);
     const news = this.showReport(report);
     morphInto(this.cards, cards.map((card) => this.cardOf(card, card.node === traced, report).html).join(""));
-    this.empty.hidden = cards.length > 0 || dials.length > 0;
+    this.showEmpty();
     if (news) this.bring();
   }
 
@@ -190,7 +202,30 @@ export class BoardView {
 
   /** A picture brought whole into view, whatever holds the board moved no more than it has to: one a reader is to see at once, which may stand under a canvas a window tall. */
   reveal(node: string): void {
-    [...this.cards.children].find((card) => card instanceof HTMLElement && card.dataset["key"] === `card:${node}`)?.scrollIntoView?.({ block: "nearest" });
+    this.cardFor(node)?.scrollIntoView?.({ block: "nearest" });
+  }
+
+  /** The place under a picture unfolded, which the bench fills and the board leaves as it is: none, under one not unfolded. */
+  unfoldedIn(node: string): HTMLElement | null {
+    return this.cardFor(node)?.querySelector<HTMLElement>(":scope > .wb-unfolded") ?? null;
+  }
+
+  /** What a bench stands on the board where a dial would, in place of what it stood there; the same, left where it stands, the keyboard with it. */
+  stand(parts: readonly HTMLElement[]): void {
+    const same = parts.length === this.stood.children.length && parts.every((part, at) => this.stood.children[at] === part);
+    if (!same) this.stood.replaceChildren(...parts);
+    if (parts.length === 0) this.stood.remove();
+    else if (this.stood.parentElement !== this.element) this.element.prepend(this.stood);
+    this.showEmpty();
+  }
+
+  /** What an empty board says to do, said while there is nothing on it: no dial, nothing stood where one would be, no picture. */
+  private showEmpty(): void {
+    this.empty.hidden = this.cards.children.length > 0 || this.dials.children.length > 0 || this.stood.children.length > 0;
+  }
+
+  private cardFor(node: string): HTMLElement | undefined {
+    return [...this.cards.children].find((card): card is HTMLElement => card instanceof HTMLElement && card.dataset["key"] === `card:${node}`);
   }
 
   /**
@@ -223,7 +258,9 @@ export class BoardView {
       card.leftOut ? tag("p", { class: "bp-left-out" }, card.leftOut) : null,
       (shown?.credits ?? []).length > 0 ? tag("p", { class: "bp-credits" }, `Source: ${(shown?.credits ?? []).join(" ")}`) : null,
       // Keyed, so that a picture that comes or goes before it never takes the button a hand, or the keyboard, is on.
-      card.note ? null : tag("button", { type: "button", class: "wb-how", "data-key": "how", "data-trace": card.node, "aria-label": this.phrases.board.howOf(card.title) }, this.phrases.board.how),
+      card.note ? null : tag("button", { type: "button", class: "wb-how", "data-key": "how", "data-trace": card.node, "aria-label": this.phrases.board.howOf(card.title), "aria-expanded": this.unfolds ? String(traced) : undefined }, this.phrases.board.how),
+      // What it is made of, unfolded under it, is the bench's to draw: drawn again, the board leaves it as it is.
+      this.unfolds && traced && !card.note ? tag("div", { class: "wb-unfolded", "data-key": "unfolded", "data-own": true }) : null,
     );
   }
 

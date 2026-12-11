@@ -2,11 +2,16 @@
 const same = (a: Node, b: Node) =>
   a.nodeType === b.nodeType && a.nodeName === b.nodeName && (a.nodeType !== Node.ELEMENT_NODE || (a as Element).getAttribute("data-key") === (b as Element).getAttribute("data-key"));
 
-/** One element made to look like another, attributes and all, without being replaced. */
+/**
+ * One element made to look like another, attributes and all, without being
+ * replaced. One marked `data-own` is a place whoever drew the markup left to
+ * someone else to fill — a bench, under a picture of the board — whose
+ * insides are theirs: only its own attributes are drawn again.
+ */
 function morphElement(from: Element, to: Element): void {
   for (const { name } of [...from.attributes]) if (!to.hasAttribute(name)) from.removeAttribute(name);
   for (const { name, value } of [...to.attributes]) if (from.getAttribute(name) !== value) from.setAttribute(name, value);
-  morphChildren(from, to);
+  if (!to.hasAttribute("data-own")) morphChildren(from, to);
 }
 
 /**

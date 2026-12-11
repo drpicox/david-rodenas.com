@@ -1,0 +1,84 @@
+/*
+ * The blueprints answering first, behind the flag answers: the bar, the
+ * board and the panels are the frame's, as the list of steps has them, and
+ * under the answer asked, the steps that make it, each drawn as the list
+ * draws a step. Every size is in the page's type, so that a browser's zoom
+ * makes all of it bigger at once.
+ */
+.app .an-bench {
+  position: relative;
+}
+
+/* The keyboard is put on the answers by the bench itself, not by Tab: no ring round the whole of them. */
+.app .an-answers:focus {
+  outline: none;
+}
+
+/* The answer unfolded stands across the board, its steps under it as wide as it: in a number's card, a column wide, a step would read a few words a line. */
+.app .an-bench .wb-cards .bp-card.traced {
+  grid-column: 1 / -1;
+}
+
+/*
+ * What it shows keeps about the width it had beside the others, as wide as
+ * two of them, while only its steps stand across the board: a chart drawn as
+ * wide as the board is as tall again, and pushes the steps out of view.
+ */
+.app .an-bench .wb-cards .bp-card.traced > :not(.wb-how, .wb-unfolded) {
+  max-width: 42rem;
+}
+
+/* Its button says it is open, as what it unfolded stands right under it. */
+.app .an-bench .wb-how[aria-expanded="true"] {
+  font-weight: 600;
+}
+
+.app .an-how-head {
+  margin: 0 0 0.6em;
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+
+.app .an-folded {
+  list-style: none;
+}
+
+/* The steps folded in the middle of a long chain, and the way to work on them as the canvas draws them: words that are pressed, as the way to how an answer is made is. */
+.app .an-fold,
+.app .an-these {
+  padding: 0.15em 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.app .an-fold:hover,
+.app .an-these:hover {
+  text-decoration: underline;
+}
+
+@media (pointer: coarse) {
+  .app .an-fold,
+  .app .an-these {
+    min-height: 44px;
+  }
+}
+
+.app .an-how-foot {
+  margin: 0.8em 0 0;
+}
+
+/* A table pasted whole is wider than a dial's choice: as wide as the board, the box a few rows tall. */
+.app .an-table textarea {
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+/* What the reader's table gave, as what a step gave: in the warning's colour where a line of it cannot be read. */
+.app .an-table-gave.trouble {
+  color: var(--warn);
+}
